@@ -16,12 +16,17 @@ const patchViewerInteraction = (
     return viewerInteraction;
   }
 
-  return {
-    ...viewerInteraction,
-    ...(patch.watched !== undefined ? { watched: patch.watched } : {}),
-    ...(patch.liked !== undefined ? { liked: patch.liked } : {}),
-    ...(patch.rating !== undefined ? { rating: patch.rating } : {}),
-  };
+  const next = { ...viewerInteraction };
+  if (patch.watched !== undefined) {
+    next.watched = patch.watched;
+  }
+  if (patch.liked !== undefined) {
+    next.liked = patch.liked;
+  }
+  if (patch.rating !== undefined) {
+    next.rating = patch.rating;
+  }
+  return next;
 };
 
 // Optimistically patches every cached detail-view variant (all reviewsSort

@@ -78,13 +78,13 @@ export const addViewerArchiveState = async (
 export const toAvailableGenresFromItems = (
   items: SeriesArchiveItem[],
 ): SeriesArchiveGenreOption[] => {
-  return buildAvailableGenresFromItems(items) as SeriesArchiveGenreOption[];
+  return buildAvailableGenresFromItems(items);
 };
 
 export const getArchivePeriodWindow = (
   period: SeriesArchivePeriod,
 ): TvArchivePeriodWindow => {
-  const window = computeArchivePeriodWindow(period as ArchivePeriod);
+  const window = computeArchivePeriodWindow(period);
 
   return {
     firstAirDateGte: window.dateGte,
@@ -102,7 +102,7 @@ export const isSeriesInArchivePeriod = (
   // Preserves the exact original call - firstAirYear passed as fallback.
   const timestamp = toFirstAirTimestamp(series.firstAirDate, series.firstAirYear);
 
-  return isItemInArchivePeriod(timestamp, series.firstAirYear, period as ArchivePeriod, {
+  return isItemInArchivePeriod(timestamp, series.firstAirYear, period, {
     dateGte: periodWindow.firstAirDateGte,
     dateLte: periodWindow.firstAirDateLte,
     startYear: periodWindow.startYear,
@@ -160,7 +160,7 @@ export const getTmdbMinVoteCountForPeriod = (
   sortBy: SeriesArchiveSort,
 ): number => {
   return getGenericTmdbMinVoteCountForPeriod(
-    period as ArchivePeriod,
+    period,
     sortBy,
     "rating_tmdb_desc",
     RATING_SORT_MIN_VOTE_COUNT_BY_PERIOD as Record<ArchivePeriod, number>,

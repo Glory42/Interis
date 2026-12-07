@@ -45,6 +45,23 @@ export class FilmsRepository {
     tagline: string | null;
     genres: { id: number; name: string }[];
   }) {
+    const updateSet: Partial<typeof films.$inferInsert> = {
+      title: input.title,
+      originalTitle: input.originalTitle,
+      posterPath: input.posterPath,
+      backdropPath: input.backdropPath,
+      releaseDate: input.releaseDate,
+      releaseYear: input.releaseYear,
+      runtime: input.runtime,
+      overview: input.overview,
+      tagline: input.tagline,
+      genres: input.genres,
+      cachedAt: new Date(),
+    };
+    if (input.director) {
+      updateSet.director = input.director;
+    }
+
     const [inserted] = await db
       .insert(films)
       .values({
@@ -63,20 +80,7 @@ export class FilmsRepository {
       })
       .onConflictDoUpdate({
         target: films.tmdbId,
-        set: {
-          title: input.title,
-          originalTitle: input.originalTitle,
-          posterPath: input.posterPath,
-          backdropPath: input.backdropPath,
-          releaseDate: input.releaseDate,
-          releaseYear: input.releaseYear,
-          ...(input.director ? { director: input.director } : {}),
-          runtime: input.runtime,
-          overview: input.overview,
-          tagline: input.tagline,
-          genres: input.genres,
-          cachedAt: new Date(),
-        },
+        set: updateSet,
       })
       .returning();
 

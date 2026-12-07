@@ -121,7 +121,7 @@ function RecapStoryRoute() {
       year={review.year}
       initialSlideId={slide}
       onSlideChange={handleSlideChange}
-      onShare={handleShare}
+      onShare={() => void handleShare()}
       onExit={handleExit}
       renderSlide={renderSlide}
     />

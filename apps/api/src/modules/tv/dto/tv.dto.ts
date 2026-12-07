@@ -118,23 +118,23 @@ const optionalArchiveLanguageSchema = optionalTrimmedTextSchema.transform((value
 
 const archiveSortSchema = optionalTrimmedTextSchema.transform((value): SeriesArchiveSort => {
   if (!value) {
-    return DEFAULT_ARCHIVE_SORT as SeriesArchiveSort;
+    return DEFAULT_ARCHIVE_SORT;
   }
 
   return (seriesArchiveSortValues as readonly string[]).includes(value)
     ? (value as SeriesArchiveSort)
-    : (DEFAULT_ARCHIVE_SORT as SeriesArchiveSort);
+    : (DEFAULT_ARCHIVE_SORT);
 });
 
 const archivePeriodSchema = optionalTrimmedTextSchema.transform(
   (value): SeriesArchivePeriod => {
     if (!value) {
-      return DEFAULT_ARCHIVE_PERIOD as SeriesArchivePeriod;
+      return DEFAULT_ARCHIVE_PERIOD;
     }
 
     return (seriesArchivePeriodValues as readonly string[]).includes(value)
       ? (value as SeriesArchivePeriod)
-      : (DEFAULT_ARCHIVE_PERIOD as SeriesArchivePeriod);
+      : (DEFAULT_ARCHIVE_PERIOD);
   },
 );
 
@@ -197,7 +197,7 @@ export const normalizeSeriesDetailQuery = (
   const data = parsed.success ? parsed.data : {};
 
   return {
-    reviewsSort: data.reviewsSort ?? (DEFAULT_DETAIL_REVIEWS_SORT as SeriesDetailReviewSort),
+    reviewsSort: data.reviewsSort ?? (DEFAULT_DETAIL_REVIEWS_SORT),
     reviewsPage: data.reviewsPage ?? DEFAULT_DETAIL_REVIEWS_PAGE,
     reviewsLimit: data.reviewsLimit ?? DEFAULT_DETAIL_REVIEWS_LIMIT,
   };
@@ -212,8 +212,8 @@ export const normalizeSeriesArchiveQuery = (
   return {
     genre: data.genre ?? null,
     language: data.language ?? null,
-    sort: data.sort ?? (DEFAULT_ARCHIVE_SORT as SeriesArchiveSort),
-    period: data.period ?? (DEFAULT_ARCHIVE_PERIOD as SeriesArchivePeriod),
+    sort: data.sort ?? (DEFAULT_ARCHIVE_SORT),
+    period: data.period ?? (DEFAULT_ARCHIVE_PERIOD),
     page: data.page ?? DEFAULT_ARCHIVE_PAGE,
     limit: data.limit ?? DEFAULT_ARCHIVE_LIMIT,
   };

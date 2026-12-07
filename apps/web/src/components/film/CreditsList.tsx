@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import { cn } from "@/lib/utils";
 
-export type CreditRow = { key?: string; label: string; value: ReactNode };
+// Deliberately excludes ReactNode's Promise branch: these values are rendered
+// synchronously, and a Promise here would be a bug.
+export type CreditRow = { key?: string; label: string; value: string | ReactElement | null };
 
 // Film-credits layout: label, dotted leader, value. Rows without a value are left out.
 export const CreditsList = ({ rows, className }: { rows: CreditRow[]; className?: string }) => (

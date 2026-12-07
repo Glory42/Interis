@@ -194,7 +194,7 @@ export function ProfileReviewDetailPage({
             canReadSpoiler={canReadSpoiler}
             onRevealSpoiler={() => setIsSpoilerRevealed(true)}
             likeBusy={likeBusy}
-            onToggleLike={toggleLike}
+            onToggleLike={() => void toggleLike()}
             showReportAction={!isOwnReview}
             onReport={() => {
               void handleReport();
@@ -218,7 +218,7 @@ export function ProfileReviewDetailPage({
             onCommentDraftChange={setCommentDraft}
             addCommentPending={addCommentMutation.isPending}
             addCommentError={addCommentMutation.isError}
-            onSubmitComment={submitComment}
+            onSubmitComment={() => void submitComment()}
           />
         </div>
 

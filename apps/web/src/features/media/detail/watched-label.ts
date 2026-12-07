@@ -7,10 +7,9 @@ export const formatWatchedLabel = (watchedDate: string | null | undefined, now =
   if (Number.isNaN(date.getTime())) return null;
 
   const sameYear = date.getFullYear() === now.getFullYear();
-  const label = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    ...(sameYear ? {} : { year: "numeric" }),
-  }).format(date);
-  return `Watched ${label}`;
+  const options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+  if (!sameYear) {
+    options.year = "numeric";
+  }
+  return `Watched ${new Intl.DateTimeFormat("en-US", options).format(date)}`;
 };

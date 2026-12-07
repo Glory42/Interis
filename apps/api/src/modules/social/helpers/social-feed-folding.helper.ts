@@ -35,12 +35,18 @@ const toRow = (entry: GroupedFeedEntry, day: string): FeedRow =>
 const toFoldedRow = (run: GroupedFeedEntry[], day: string): FeedRow => {
   const key = run.map(entryId).join("+");
   const items = run.flatMap((entry) => (entry.kind === "activity" ? [entry.item] : []));
-  if (items.length > 0) {
+  const [firstItem] = items;
+  if (firstItem) {
     const usernames = items.flatMap((item) => (item.metadata.targetUsername ? [item.metadata.targetUsername] : []));
-    return { kind: "follows", key, day, actor: items[0]!.actor, usernames };
+    return { kind: "follows", key, day, actor: firstItem.actor, usernames };
   }
+
   const groups = run.flatMap((entry) => (entry.kind === "title" ? [entry] : []));
-  const first = groups[0]!;
+  const [first] = groups;
+  if (!first) {
+    throw new Error("Cannot fold a feed run with no activity and no title entries");
+  }
+
   if (first.seasonNumber !== null) {
     return { kind: "episodes", key, day, actor: first.actor, movie: first.movie, groups };
   }
@@ -51,17 +57,29 @@ const toFoldedRow = (run: GroupedFeedEntry[], day: string): FeedRow => {
 // Entries arrive newest first; a same-day run sharing a fold key becomes one row,
 // and a run of one keeps its own row.
 export const foldFeedEntries = (entries: GroupedFeedEntry[], timeZone: string): FeedRow[] => {
-  const days = entries.map((entry) => toDayKey(entryCreatedAt(entry), timeZone));
+  const dayEntries = entries.map((entry) => ({ entry, day: toDayKey(entryCreatedAt(entry), timeZone) }));
   const rows: FeedRow[] = [];
   let index = 0;
-  while (index < entries.length) {
-    const day = days[index]!;
-    const key = foldKey(entries[index]!, day);
+
+  while (index < dayEntries.length) {
+    const current = dayEntries[index];
+    if (!current) break;
+
+    const key = foldKey(current.entry, current.day);
     let end = index + 1;
-    while (key !== null && end < entries.length && foldKey(entries[end]!, days[end]!) === key) end += 1;
-    const run = entries.slice(index, end);
-    rows.push(run.length > 1 ? toFoldedRow(run, day) : toRow(run[0]!, day));
+    while (key !== null && end < dayEntries.length) {
+      const next = dayEntries[end];
+      if (!next || foldKey(next.entry, next.day) !== key) break;
+      end += 1;
+    }
+
+    const run = dayEntries.slice(index, end).map((item) => item.entry);
+    const [firstRun] = run;
+    if (firstRun) {
+      rows.push(run.length > 1 ? toFoldedRow(run, current.day) : toRow(firstRun, current.day));
+    }
     index = end;
   }
+
   return rows;
 };

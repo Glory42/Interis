@@ -1,3 +1,4 @@
+import { cssVariables } from "@/lib/css-variables";
 import { cn } from "@/lib/utils";
 
 type SegmentedTone = "primary" | "film" | "series";
@@ -33,7 +34,7 @@ export const Segmented = <T extends string>({
       "inline-flex overflow-hidden rounded-md border border-[color:var(--line-strong)]",
       className,
     )}
-    style={{ "--segment-tone": toneVar[tone] } as React.CSSProperties}
+    style={cssVariables({ "--segment-tone": toneVar[tone] })}
   >
     {options.map((option, index) => {
       const isActive = option.value === value;

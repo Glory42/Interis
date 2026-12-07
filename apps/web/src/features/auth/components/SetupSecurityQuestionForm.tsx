@@ -40,7 +40,7 @@ export const SetupSecurityQuestionForm = () => {
         Interis doesn't send reset emails. If you forget your password, this question is how you get back in.
       </p>
 
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+      <form className="mt-6 space-y-4" onSubmit={(event) => void handleSubmit(event)}>
         <div>
           <p className="kicker mb-1.5 text-muted-foreground">Pick one or write your own</p>
           <div className="flex flex-wrap gap-2">

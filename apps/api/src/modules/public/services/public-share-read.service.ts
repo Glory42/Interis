@@ -9,6 +9,22 @@ import { displayNameOf } from "../helpers/share-meta-format.helper";
 
 export type ShareMediaKind = "film" | "series";
 
+export type ShareReview = {
+  id: string;
+  version: string;
+  authorUsername: string;
+  authorName: string;
+  authorAvatarUrl: string | null;
+  content: string;
+  containsSpoilers: boolean;
+  mediaKind: ShareMediaKind;
+  mediaTitle: string;
+  year: number | null;
+  posterPath: string | null;
+  backdropPath: string | null;
+  rating: number | null;
+};
+
 // A content version for card URLs, so an edit gets a fresh image past every cache.
 const versionOf = (date: Date) => Math.floor(date.getTime() / 1000).toString(36);
 
@@ -23,7 +39,7 @@ const genreNames = (genres: { name: string }[] | null | undefined) => (genres ??
 // Normalised, public-only reads behind link previews and share cards. Never writes
 // (Films and Series go through findForRead).
 export class PublicShareReadService {
-  static async getReview(reviewId: string) {
+  static async getReview(reviewId: string): Promise<ShareReview | null> {
     if (!isUuid(reviewId)) return null;
     const row = await PublicShareRepository.findReview(reviewId);
     if (!row) return null;
@@ -45,7 +61,7 @@ export class PublicShareReadService {
       authorAvatarUrl: row.authorAvatarUrl,
       content: row.content,
       containsSpoilers: row.containsSpoilers,
-      mediaKind: (isFilm ? "film" : "series") as ShareMediaKind,
+      mediaKind: (isFilm ? "film" : "series") satisfies ShareMediaKind,
       mediaTitle,
       year: isFilm ? row.filmYear : row.seriesYear,
       posterPath: isFilm ? row.filmPosterPath : row.seriesPosterPath,

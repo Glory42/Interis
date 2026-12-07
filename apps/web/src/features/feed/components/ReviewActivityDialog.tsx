@@ -137,7 +137,7 @@ export const ReviewActivityDialog = ({
                   canReadSpoiler={!detail.containsSpoilers || isSpoilerRevealed}
                   onRevealSpoiler={() => setIsSpoilerRevealed(true)}
                   likeBusy={likeBusy}
-                  onToggleLike={toggleLike}
+                  onToggleLike={() => void toggleLike()}
                   showReportAction={false}
                   onReport={() => {}}
                 />
@@ -151,7 +151,7 @@ export const ReviewActivityDialog = ({
                   onCommentDraftChange={setCommentDraft}
                   addCommentPending={addCommentMutation.isPending}
                   addCommentError={addCommentMutation.isError}
-                  onSubmitComment={submitComment}
+                  onSubmitComment={() => void submitComment()}
                 />
               </>
             )}

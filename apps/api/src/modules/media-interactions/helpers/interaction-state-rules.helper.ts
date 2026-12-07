@@ -61,14 +61,26 @@ export function resolveInteractionUpdate(input: InteractionStateInput): Resolved
     isWatched: input.watched ?? isImplicitlyWatched ?? false,
   };
 
-  const updateSet: Partial<InteractionStateRow> = {
-    ...(input.liked !== undefined && { liked: input.liked }),
-    ...(input.watchlisted !== undefined && { watchlisted: input.watchlisted }),
-    ...(shouldAutoClearWatchlist && { watchlisted: false }),
-    ...(input.rating !== undefined && { rating: input.rating ?? null }),
-    ...(input.watched !== undefined && { isWatched: input.watched }),
-    ...(isImplicitlyWatched && { isWatched: true }),
-  };
+  const updateSet: Partial<InteractionStateRow> = {};
+
+  if (input.liked !== undefined) {
+    updateSet.liked = input.liked;
+  }
+  if (input.watchlisted !== undefined) {
+    updateSet.watchlisted = input.watchlisted;
+  }
+  if (shouldAutoClearWatchlist) {
+    updateSet.watchlisted = false;
+  }
+  if (input.rating !== undefined) {
+    updateSet.rating = input.rating ?? null;
+  }
+  if (input.watched !== undefined) {
+    updateSet.isWatched = input.watched;
+  }
+  if (isImplicitlyWatched) {
+    updateSet.isWatched = true;
+  }
 
   return { insertValues, updateSet };
 }

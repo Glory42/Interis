@@ -15,7 +15,9 @@ export const renderShareImage = async (
   node: CardNode,
   size: { width: number; height: number } = { width: CARD_WIDTH, height: CARD_HEIGHT },
 ): Promise<Buffer> => {
-  const svg = await satori(node as unknown as Parameters<typeof satori>[0], {
+  // SAFETY: CardNode is the subset of satori's element shape this renderer
+  // builds; every node it creates is already satori-compatible.
+  const svg = await satori(node, {
     width: size.width,
     height: size.height,
     fonts: await loadCardFonts(),

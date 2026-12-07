@@ -12,7 +12,6 @@ import type { FilmsRepository } from "../repositories/films.repository";
 import type { FilmsReviewsRepository } from "../repositories/films-reviews.repository";
 import type { FilmDetailReviewSort } from "../dto/films.dto";
 import type {
-  FilmDetailRatingBreakdownBucket,
   FilmDetailResponse,
   FilmDetailReviewItem,
   FilmReviewsPageResponse,
@@ -191,7 +190,7 @@ export const assembleFilmDetail = (inputs: FilmDetailInputs): FilmDetailResponse
     ratingBreakdown: {
       totalRatedReviews: ratingBreakdown.totalRatedReviews,
       averageRating: ratingBreakdown.averageRating,
-      buckets: ratingBreakdown.buckets as FilmDetailRatingBreakdownBucket[],
+      buckets: ratingBreakdown.buckets,
     },
     similar,
   };

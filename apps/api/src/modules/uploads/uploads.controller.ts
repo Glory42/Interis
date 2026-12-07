@@ -1,5 +1,4 @@
 import type { Request, Response } from "express";
-import type { UploadType } from "../../infrastructure/r2/client";
 import {
   sendErrorForStatus,
   sendValidationError,
@@ -19,7 +18,7 @@ export class UploadsController {
 
     const result = await UploadsService.requestUpload(
       req.user.id,
-      parsed.data.uploadType as UploadType,
+      parsed.data.uploadType,
       parsed.data.contentType,
       parsed.data.fileSizeBytes,
     );

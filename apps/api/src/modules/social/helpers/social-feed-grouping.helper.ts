@@ -6,27 +6,35 @@ import type {
   GroupedFeedEntry,
 } from "../types/social-feed.types";
 
-const groupKey = (item: FeedItem, timeZone: string): string | null => {
+type TitleGroupIdentity = {
+  key: string;
+  movie: NonNullable<FeedItem["movie"]>;
+};
+
+const groupKey = (item: FeedItem, timeZone: string): TitleGroupIdentity | null => {
   if (!item.movie || !FEED_KINDS[item.kind].joinTitleGroup) {
     return null;
   }
 
-  return [
-    item.actor.id,
-    item.movie.mediaType,
-    item.movie.tmdbId,
-    item.metadata.seasonNumber ?? "",
-    item.metadata.episodeNumber ?? "",
-    toDayKey(item.createdAt, timeZone),
-  ].join(":");
+  return {
+    key: [
+      item.actor.id,
+      item.movie.mediaType,
+      item.movie.tmdbId,
+      item.metadata.seasonNumber ?? "",
+      item.metadata.episodeNumber ?? "",
+      toDayKey(item.createdAt, timeZone),
+    ].join(":"),
+    movie: item.movie,
+  };
 };
 
-const startGroup = (item: FeedItem): FeedTitleGroup => ({
+const startGroup = (item: FeedItem, movie: NonNullable<FeedItem["movie"]>): FeedTitleGroup => ({
   kind: "title",
   id: item.id,
   createdAt: item.createdAt,
   actor: item.actor,
-  movie: item.movie!,
+  movie,
   seasonNumber: item.metadata.seasonNumber,
   episodeNumber: item.metadata.episodeNumber,
   watched: false,
@@ -58,16 +66,16 @@ export const groupFeedItems = (items: FeedItem[], timeZone: string): GroupedFeed
   const groupsByKey = new Map<string, FeedTitleGroup>();
 
   for (const item of items) {
-    const key = groupKey(item, timeZone);
-    if (!key) {
+    const identity = groupKey(item, timeZone);
+    if (!identity) {
       entries.push({ kind: "activity", item });
       continue;
     }
 
-    let group = groupsByKey.get(key);
+    let group = groupsByKey.get(identity.key);
     if (!group) {
-      group = startGroup(item);
-      groupsByKey.set(key, group);
+      group = startGroup(item, identity.movie);
+      groupsByKey.set(identity.key, group);
       entries.push(group);
     }
     addToGroup(group, item);

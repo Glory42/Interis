@@ -67,7 +67,8 @@ export class ProfileDiaryService {
           releaseYear: entry.movieReleaseYear,
         },
         review: toReview(entry),
-        ...(isOwner ? { note: entry.note } : {}),
+        // Serialized JSON omits undefined, so non-owners never see the key.
+        note: isOwner ? entry.note : undefined,
       })),
       ...seriesEntries.map((entry) => ({
         id: entry.id,
@@ -85,7 +86,8 @@ export class ProfileDiaryService {
           releaseYear: entry.releaseYear,
         },
         review: toReview(entry),
-        ...(isOwner ? { note: entry.note } : {}),
+        // Serialized JSON omits undefined, so non-owners never see the key.
+        note: isOwner ? entry.note : undefined,
       })),
     ];
 

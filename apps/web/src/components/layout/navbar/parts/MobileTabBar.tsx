@@ -1,6 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { CircleUser, Film, LogIn, Rss, Tv, type LucideIcon } from "lucide-react";
-import type { CSSProperties } from "react";
 import { isSectionActive, useSlidingMarker } from "@/components/layout/navbar/use-sliding-marker";
 
 const itemClass =
@@ -45,7 +44,7 @@ export const MobileTabBar = ({ username }: { username: string | null }) => {
           to={to}
           params={params}
           className={itemClass}
-          activeProps={{ style: { color } as CSSProperties }}
+          activeProps={{ style: { color } }}
           activeOptions={{ exact, includeSearch: false }}
           viewTransition
         >

@@ -59,7 +59,7 @@ export const useStoryPlayer = ({
   const [manualPause, setManualPause] = useState(false);
   const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.hidden);
 
-  const current = slides[index] ?? slides[0]!;
+  const current = slides[index] ?? slides[0];
   const isPlaying = !reducedMotion && index > 0 && index < lastIndex;
   const isPaused = manualPause || hidden;
   const progress = index === 0 || index === lastIndex ? 1 : Math.min(1, elapsed / STORY_ADVANCE_MS);

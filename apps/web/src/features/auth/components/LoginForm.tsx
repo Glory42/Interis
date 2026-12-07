@@ -57,7 +57,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
   };
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit}>
+    <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
       <AccountField
         id="login-email"
         name="email"

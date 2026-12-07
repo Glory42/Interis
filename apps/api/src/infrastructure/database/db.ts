@@ -40,6 +40,9 @@ const createDb = () => {
         "DIRECT_DATABASE_URL points at a Neon host. Refusing to run the test suite against Neon - use a local Postgres.",
       );
     }
+    // SAFETY: node-postgres and neon-http expose the same Postgres query
+    // builder over the same schema, and nothing here calls .transaction();
+    // only the transport differs.
     return drizzleNodePostgres(new Pool({ connectionString: directDatabaseUrl }), {
       schema,
     }) as unknown as ReturnType<typeof drizzleNeonHttp<typeof schema>>;

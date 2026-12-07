@@ -36,11 +36,13 @@ export const followedUserFeedKind = ownLikes({
   },
   isDead: (parsed, context) =>
     !context.users.has(parsed.activity.entityId) || contentKind.isDead(parsed, context),
-  project: (parsed, context) =>
-    projectItem(parsed, context, {
+  project: (parsed, context) => {
+    const target = context.users.get(parsed.activity.entityId);
+    return projectItem(parsed, context, {
       review: reviewById(context, parsed.metadata.reviewId),
-      metadata: { targetUsername: context.users.get(parsed.activity.entityId)!.username },
-    }),
+      metadata: target ? { targetUsername: target.username } : {},
+    });
+  },
 });
 
 // A private list stays out of every feed, its owner's included, and comes back
@@ -53,10 +55,10 @@ export const createdListFeedKind = ownLikes({
   isDead: (parsed, context) =>
     !context.lists.get(parsed.activity.entityId)?.isPublic || contentKind.isDead(parsed, context),
   project: (parsed, context) => {
-    const list = context.lists.get(parsed.activity.entityId)!;
+    const list = context.lists.get(parsed.activity.entityId);
     return projectItem(parsed, context, {
       review: reviewById(context, parsed.metadata.reviewId),
-      metadata: { listId: list.id, listTitle: list.title },
+      metadata: list ? { listId: list.id, listTitle: list.title } : {},
     });
   },
 });

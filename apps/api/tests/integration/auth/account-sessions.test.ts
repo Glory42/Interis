@@ -43,16 +43,13 @@ describe("account sessions", () => {
 
   const request = (path: string, init: RequestInit, jar?: CookieJar) =>
     apiRequest(getServer().baseUrl, path, init, jar);
-  const postJson = (path: string, body: unknown, jar?: CookieJar, userAgent?: string) =>
-    request(
-      path,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json", ...(userAgent ? { "user-agent": userAgent } : {}) },
-        body: JSON.stringify(body),
-      },
-      jar,
-    );
+  const postJson = (path: string, body: unknown, jar?: CookieJar, userAgent?: string) => {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (userAgent) {
+      headers["user-agent"] = userAgent;
+    }
+    return request(path, { method: "POST", headers, body: JSON.stringify(body) }, jar);
+  };
 
   // Another device: a fresh cookie jar signed in with its own user agent.
   const signInDevice = async (owner: SignedUpTestUser, userAgent = SAFARI_IPHONE) => {

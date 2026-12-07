@@ -76,7 +76,8 @@ test("toggling watchlist/watch/like/rating on a movie reflects on the profile ta
           response.request().method() === "PUT",
       );
       const box = await slider.boundingBox();
-      await slider.click({ position: { x: box!.width * 0.8, y: box!.height / 2 } });
+      if (!box) throw new Error("Rating slider has no bounding box");
+      await slider.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
       await expect(slider).toHaveAttribute("aria-valuenow", "8", { timeout: 10_000 });
       await ratingSaved;
     });

@@ -14,7 +14,7 @@ export const fillLastTwelveMonths = (rows: DetailedStats["entriesPerMonth"], now
   return Array.from({ length: 12 }, (_, index) => {
     const date = new Date(now.getFullYear(), now.getMonth() - 11 + index, 1);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-    return { key, label: MONTH_INITIALS[date.getMonth()]!, count: counts.get(key) ?? 0 };
+    return { key, label: MONTH_INITIALS[date.getMonth()], count: counts.get(key) ?? 0 };
   });
 };
 

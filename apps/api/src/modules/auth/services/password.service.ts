@@ -36,7 +36,11 @@ const verifyLegacyPbkdf2 = async (plaintext: string, stored: string): Promise<bo
     return false;
   }
 
-  const [, iterations, saltB64, hashB64] = match as unknown as [string, string, string, string];
+  const [, iterations, saltB64, hashB64] = match;
+  if (!iterations || !saltB64 || !hashB64) {
+    return false;
+  }
+
   const keyMaterial = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(plaintext),

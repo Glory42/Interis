@@ -27,11 +27,9 @@ export const useSaveTaste = (statusParam: string) => {
   return useMutation({
     mutationFn: (items: TasteItem[]) => saveTaste(items),
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: viewerStatusKeys.items(statusParam) }),
-        // New taste, new matches.
-        queryClient.removeQueries({ queryKey: [...socialKeys.all, "suggestions"] }),
-      ]);
+      await queryClient.invalidateQueries({ queryKey: viewerStatusKeys.items(statusParam) });
+      // New taste, new matches.
+      queryClient.removeQueries({ queryKey: [...socialKeys.all, "suggestions"] });
     },
   });
 };

@@ -20,11 +20,13 @@ const commentKind = (table: (ids: FeedIds) => Set<string>, rows: (context: FeedC
     addUuid(table(ids), parsed.activity.entityId);
   },
   isDead: (parsed, context) => contentKind.isDead(parsed, context) || !rows(context).has(parsed.activity.entityId),
-  project: (parsed, context) =>
-    projectItem(parsed, context, {
+  project: (parsed, context) => {
+    const row = rows(context).get(parsed.activity.entityId);
+    return projectItem(parsed, context, {
       review: reviewById(context, parsed.metadata.reviewId),
-      metadata: { excerpt: truncateExcerpt(rows(context).get(parsed.activity.entityId)!.content) },
-    }),
+      metadata: { excerpt: truncateExcerpt(row?.content ?? "") },
+    });
+  },
 });
 
 export const reviewCommentFeedKind = commentKind((ids) => ids.reviewComments, (context) => context.reviewComments);

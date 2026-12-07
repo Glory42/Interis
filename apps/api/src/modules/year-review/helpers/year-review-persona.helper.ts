@@ -223,7 +223,8 @@ export const resolvePersona = (input: PersonaInput): YearReviewPersona | null =>
   const ranked = PERSONA_ORDER.map((id) => ({ id, score: scores[id] })).sort(
     (a, b) => b.score - a.score || PERSONA_ORDER.indexOf(a.id) - PERSONA_ORDER.indexOf(b.id),
   );
-  const winner = ranked[0]!;
+  const winner = ranked[0];
+  if (!winner) return null;
 
   // A thin year needs a clear signal; the Devotee floor is not enough.
   if (input.depth === "thin" && (input.logs < 5 || winner.score < 0.6)) return null;

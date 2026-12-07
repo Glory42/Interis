@@ -129,7 +129,7 @@ export const toDiaryRows = (diaryItems: DiaryItem[]): DiaryRow[] => {
       dayLabel:
         previous === row.watchedDate || Number.isNaN(weekday.getTime())
           ? null
-          : { day: dateParts.day, weekday: WEEKDAYS[weekday.getDay()]! },
+          : { day: dateParts.day, weekday: WEEKDAYS[weekday.getDay()] },
     };
   });
 };
@@ -141,15 +141,19 @@ export const toDiaryMonths = (rows: DiaryRow[], hasMore: boolean): DiaryMonth[] 
   const months: DiaryMonth[] = [];
   for (const row of rows) {
     const key = row.dateParts.monthKey;
-    if (months.at(-1)?.key !== key) {
+    let current = months.at(-1);
+    if (!current || current.key !== key) {
       const [year, month] = key.split("-");
       const label = month ? `${MONTH_NAMES[Number(month) - 1]} ${year}` : "UNDATED";
-      months.push({ key, label, count: 0, rows: [] });
+      current = { key, label, count: 0, rows: [] };
+      months.push(current);
     }
-    const current = months.at(-1)!;
     current.rows.push(row);
     current.count = (current.count ?? 0) + 1;
   }
-  if (hasMore && months.length > 0) months.at(-1)!.count = null;
+  if (hasMore) {
+    const lastMonth = months.at(-1);
+    if (lastMonth) lastMonth.count = null;
+  }
   return months;
 };

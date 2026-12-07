@@ -50,7 +50,7 @@ export const RegisterForm = () => {
   };
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+    <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
       <AccountField
         id="register-username"
         name="username"

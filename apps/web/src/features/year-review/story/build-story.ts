@@ -87,19 +87,24 @@ const directorSlide = (review: YearReview): DirectorSlide => ({
   kind: "director",
   id: "director",
   label: LABELS.director,
-  director: review.topDirectors[0]!,
+  director: review.topDirectors[0],
   titles: review.directorTitles,
 });
 
-const hasTimeMachine = (review: YearReview) =>
+type TimeMachineReview = YearReview & {
+  viewingAge: number;
+  pre1980Share: number;
+};
+
+const hasTimeMachine = (review: YearReview): review is TimeMachineReview =>
   review.viewingAge !== null && review.pre1980Share !== null;
 
-const timeMachineSlide = (review: YearReview): TimeMachineSlide => ({
+const timeMachineSlide = (review: TimeMachineReview): TimeMachineSlide => ({
   kind: "time-machine",
   id: "time-machine",
   label: LABELS.timeMachine,
-  viewingAge: review.viewingAge!,
-  pre1980Share: review.pre1980Share!,
+  viewingAge: review.viewingAge,
+  pre1980Share: review.pre1980Share,
   decades: review.decades,
 });
 
