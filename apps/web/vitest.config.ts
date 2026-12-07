@@ -28,6 +28,22 @@ export default defineConfig({
     },
     setupFiles: ["./tests/support/setup.ts"],
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],
+    // Queries wait up to 5s (see tests/support/setup.ts); leave headroom.
+    testTimeout: 20000,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/routeTree.gen.ts", "src/**/*.d.ts"],
+      // Floors sit a few points below the measured baseline so ordinary
+      // drift doesn't block unrelated PRs, but a real regression does.
+      thresholds: {
+        lines: 68,
+        statements: 68,
+        functions: 71,
+        branches: 76,
+      },
+    },
     clearMocks: true,
     restoreMocks: true,
     css: true,

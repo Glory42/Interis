@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { delay, http, HttpResponse } from "msw";
-import { screen, waitForElementToBeRemoved, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
@@ -39,7 +39,9 @@ describe("AdminUsersPanel search", () => {
     await user.click(within(row).getByRole("button", { name: "Suspend" }));
     expect(screen.getByRole("dialog", { name: "Suspend account" })).toBeInTheDocument();
 
-    await waitForElementToBeRemoved(() => screen.queryByText("@other_one"));
+    // waitFor, not waitForElementToBeRemoved: under full-suite load the delayed
+    // response can land before this line, so the element may already be gone.
+    await waitFor(() => expect(screen.queryByText("@other_one")).not.toBeInTheDocument());
     expect(screen.getByRole("dialog", { name: "Suspend account" })).toBeInTheDocument();
   });
 });
