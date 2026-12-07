@@ -40,7 +40,14 @@ describe("DeveloperPage", () => {
 
   it("builds a pasteable snippet from the sentence and previews the real response", async () => {
     const user = userEvent.setup();
-    server.use(http.get("*/api/public/glory42/diary", () => HttpResponse.json([{ media: { title: "Clayface" } }])));
+    server.use(
+      http.get("*/api/public/glory42/diary", ({ request }) => {
+        // The public API sends `Access-Control-Allow-Origin: *`, so sending cookies
+        // would make the browser reject the response off-origin.
+        expect(request.credentials).toBe("omit");
+        return HttpResponse.json([{ media: { title: "Clayface" } }]);
+      }),
+    );
     renderWithProviders(<DeveloperPage />, { routePath: "/developer" });
 
     const name = await screen.findByLabelText("Username");

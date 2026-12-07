@@ -26,7 +26,11 @@ export const DeveloperTryIt = () => {
   const name = username.trim() || ":username";
   const path = `/${encodeURIComponent(name)}/${option.path}?limit=${limit}`;
   const snippet = buildSnippet(kind, `${publicApiBase()}${path}`, endpoint);
-  const preview = useMutation({ mutationFn: () => apiRequest<unknown>(`/api/public${path}`) });
+  // The public API answers with `Access-Control-Allow-Origin: *` and credentials disabled,
+  // so a credentialed request (apiRequest's default) is blocked by CORS off-origin.
+  const preview = useMutation({
+    mutationFn: () => apiRequest<unknown>(`/api/public${path}`, { credentials: "omit" }),
+  });
 
   return (
     <section aria-labelledby="try-it">
