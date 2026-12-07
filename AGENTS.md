@@ -16,6 +16,7 @@ bun run typecheck    # tsc --noEmit
 bun run lint         # fast ESLint pass (incl. anti-slop rules, 380-line max per file)
 bun run lint:types   # type-aware anti-slop pass (CI; builds the TS program)
 bun test             # all tests (needs DIRECT_DATABASE_URL → local Postgres)
+bun run test:coverage # all tests + src line-coverage floor (same as CI)
 bun run test:integration   # integration tests only (also test:contract, test:unit)
 bun run lint:arch    # architecture layer check (see constraints below)
 bunx drizzle-kit generate  # generate migration after schema change

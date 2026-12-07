@@ -6,6 +6,9 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   frontend:
     name: Frontend Tests
@@ -22,8 +25,8 @@ jobs:
         run: bun install
         working-directory: apps/web
 
-      - name: Run frontend tests
-        run: bun run test
+      - name: Run frontend tests with coverage
+        run: bun run test:coverage
         working-directory: apps/web
 
       - name: Run frontend typecheck
@@ -36,6 +39,10 @@ jobs:
 
       - name: Run frontend type-aware lint
         run: bun run lint:types
+        working-directory: apps/web
+
+      - name: Run frontend build
+        run: bun run build
         working-directory: apps/web
 
   backend:
@@ -99,20 +106,24 @@ jobs:
         run: bun run lint:arch
         working-directory: apps/api
 
+      # A schema edit without its generated migration must not reach master -
+      # Render applies drizzle-kit migrate on every deploy.
+      - name: Check generated migrations are committed
+        run: |
+          bunx drizzle-kit generate
+          if [ -n "$(git status --porcelain -- drizzle)" ]; then
+            git status --porcelain -- drizzle
+            echo "Schema changed but apps/api/drizzle is stale. Run 'bunx drizzle-kit generate' in apps/api and commit the result."
+            exit 1
+          fi
+        working-directory: apps/api
+
       - name: Run backend migrations
         run: bun run scripts/docker-migrate.ts
         working-directory: apps/api
 
-      - name: Run backend integration tests
-        run: bun run test:ci
-        working-directory: apps/api
-
-      - name: Run backend contract tests
-        run: bun run test:contract
-        working-directory: apps/api
-
-      - name: Run backend unit tests
-        run: bun run test:unit
+      - name: Run backend tests with coverage
+        run: bun run test:coverage
         working-directory: apps/api
 
   e2e:

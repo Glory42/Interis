@@ -690,15 +690,22 @@ at the repo root (`prepare` script), so no separate setup step is needed.
 ### CI
 
 GitHub Actions ([`.github/workflows/test-suite.yml`](.github/workflows/test-suite.yml))
-runs frontend tests/typecheck/lint/type-aware lint, and backend
+runs frontend tests/typecheck/lint/type-aware lint/build, and backend
 typecheck/lint/type-aware lint/architecture checks plus the full integration,
-contract and unit suites, on every PR and
-push to `master`. The backend runs against a throwaway `postgres:16-alpine`
+contract and unit suites with a line-coverage floor, on every PR and
+push to `master`. It also fails when a schema edit has no committed Drizzle
+migration (`bunx drizzle-kit generate` leaves a clean `apps/api/drizzle`).
+The backend runs against a throwaway `postgres:16-alpine`
 service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is
 involved. The e2e job runs the e2e typecheck, fast and type-aware lint, and
 Playwright suite against an identical container and only needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
 for the real `TMDB_ACCESS_TOKEN` secret.
+
+Two more workflows run alongside it: [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)
+scans JavaScript/TypeScript on PRs, `master` pushes and a weekly schedule, and
+[`.github/workflows/link-check.yml`](.github/workflows/link-check.yml) runs
+lychee over the Markdown docs when they change.
 
 ## AI agent guidance
 
