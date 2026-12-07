@@ -57,6 +57,11 @@ export const listEntries = pgTable(
   },
   (table) => [
     index("le_added_by_idx").on(table.addedByUserId),
+    // The partial unique indexes below cannot serve a bare list_id lookup:
+    // their predicates are not implied by `WHERE list_id = ...`.
+    index("le_list_idx").on(table.listId),
+    index("le_movie_idx").on(table.movieId).where(sql`movie_id IS NOT NULL`),
+    index("le_series_idx").on(table.tvSeriesId).where(sql`tv_series_id IS NOT NULL`),
     uniqueIndex("le_movie_unique")
       .on(table.listId, table.movieId)
       .where(sql`movie_id IS NOT NULL`),
@@ -77,7 +82,11 @@ export const listLikes = pgTable(
       .references(() => lists.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (table) => [unique("list_likes_unique").on(table.userId, table.listId)],
+  (table) => [
+    unique("list_likes_unique").on(table.userId, table.listId),
+    // "Who liked this list" and the like count filter by list_id alone.
+    index("list_like_list_idx").on(table.listId),
+  ],
 );
 
 export const listCollaboratorStatusEnum = pgEnum("list_collaborator_status", ["invited", "accepted"]);
