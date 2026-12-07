@@ -26,10 +26,22 @@ const environment: Environment = {
       natives.set(key, global[key]);
     }
 
-    const result = await jsdomEnvironment.setup(global, options);
+    const result = await jsdomEnvironment.setup(global, {
+      ...options,
+      jsdom: { url: "http://localhost:3000", ...options.jsdom },
+    });
 
     for (const [key, value] of natives) {
       global[key] = value;
+    }
+
+    // Node 26 exposes `localStorage`/`sessionStorage` as undefined globals.
+    // Vitest skips any window key already present on globalThis, so jsdom's
+    // real implementations never make it across. Copy them explicitly.
+    for (const key of ["localStorage", "sessionStorage"] as const) {
+      if (global[key] === undefined) {
+        global[key] = global.jsdom.window[key];
+      }
     }
 
     return result;
