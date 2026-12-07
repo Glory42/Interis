@@ -13,7 +13,8 @@ Interis is a social movie journal app (Letterboxd-inspired). Users log watches, 
 # from repo root: docker compose up postgres db-proxy   — local DB for dev + tests (never use Neon)
 bun run dev          # watch mode dev server (port 5000)
 bun run typecheck    # tsc --noEmit
-bun run lint         # ESLint (incl. 380-line max per file)
+bun run lint         # fast ESLint pass (incl. anti-slop rules, 380-line max per file)
+bun run lint:types   # type-aware anti-slop pass (CI; builds the TS program)
 bun test             # all tests (needs DIRECT_DATABASE_URL → local Postgres)
 bun run test:integration   # integration tests only (also test:contract, test:unit)
 bun run lint:arch    # architecture layer check (see constraints below)
@@ -27,7 +28,8 @@ bun run test:db:reset      # reset test DB (TEST_DB_ALLOW_RESET=1 for a non-"tes
 ```bash
 bun run dev          # Vite dev server (port 5173, proxies /api to :5000)
 bun run typecheck    # tsr generate + tsc -b
-bun run lint         # ESLint
+bun run lint         # fast ESLint pass (incl. anti-slop rules)
+bun run lint:types   # type-aware anti-slop pass (CI; builds the TS program)
 bun run test         # Vitest run
 bun run build        # tsr generate + tsc -b + vite build
 bun run routes:generate  # regenerate TanStack Router route tree (required after adding/renaming routes)
@@ -36,6 +38,9 @@ bun run routes:generate  # regenerate TanStack Router route tree (required after
 ### E2E (run from `apps/e2e/`)
 ```bash
 bun run test:smoke   # Playwright smoke tests
+bun run typecheck    # tsc --noEmit
+bun run lint         # fast ESLint pass (incl. anti-slop rules)
+bun run lint:types   # type-aware anti-slop pass
 ```
 
 ## Environment
@@ -110,6 +115,14 @@ constants/              # Magic values / enums
 
 **Enforced by `bun run lint` (ESLint):**
 - No single backend file over 380 lines (applies repo-wide under `src/`, the frontend's `max-lines` rule caps files at 330)
+- Repo-local anti-slop rules from `tools/eslint-plugin-interis/`: no chained type assertions (`as unknown as Foo`), no `as any`, no conditional empty-object spreads (`...(cond ? {} : {key})`), no `refetchInterval` polling, no focused/skipped tests, and no new module mocks outside the per-app `allowFiles` list. These run on every commit via lint-staged and in CI.
+- `@typescript-eslint/no-non-null-assertion` for `src` (tests and `drizzle.config.ts` are exempt).
+- A chained assertion that is genuinely safe needs a `// SAFETY: <why>` comment immediately above the statement (see `db.ts` and `render-share-card.ts`). The comment is an audit trail, not an escape hatch for guesses.
+
+**Enforced by `bun run lint:types` (type-aware, CI only):**
+- No floating promises, misused promises, unnecessary type assertions, or awaited non-promises.
+- No object-literal type assertions (`{ ... } as Foo`; use a typed const or `satisfies`).
+- This pass builds the TypeScript program, so it takes minutes — keep it in CI, not the pre-commit hook.
 
 **Auth:** `requireAuth` middleware (`commons/middlewares/requireAuth.ts`) sets `req.user`/`req.session`. For optional auth use `resolveViewerUserIdFromHeaders()` from `commons/auth/session-resolver.helper.ts`. Admin-only routes use `requireAdmin`.
 
@@ -172,7 +185,7 @@ Apply these to every new feature, not just when something is already slow — th
 - **Independent async work:** run independent `await`s via `Promise.all`, never sequentially. Only chain awaits when one genuinely depends on the previous result.
 - **N+1 queries:** never loop over rows firing one query per row. Collect the needed ids first, batch-fetch with a single `inArray(...)` query, build a `Map` for O(1) lookup, then do a synchronous pass to assemble results. See `buildFeedFallbackMediaContext` in `social-feed-context.helper.ts` for the pattern.
 - **Pagination:** any list endpoint tied to user-generated content (feed, likes, watchlist, reviews, lists) must be bounded and paginated from day one — never return a whole collection. Apply a default limit server-side even when the client omits one. Prefer cursor/keyset pagination (`WHERE (createdAt, id) < cursor`) for feeds that grow continuously; offset/limit is fine for simpler bounded lists.
-- **Indexes:** any new table with a column used in `WHERE`/`JOIN` (`userId`, `movieId`, other FK columns) needs an explicit `index()` in the entity definition — the PK alone doesn't cover it. See `diary.entity.ts` or `social.entity.ts` for the pattern.
+- **Indexes:** any new table with a column used in `WHERE`/`JOIN` (`userId`, `movieId`, other FK columns) needs an explicit `index()` in the entity definition — the PK alone doesn't cover it. See `diary.entity.ts` or `social.entity.ts` for the pattern. `apps/api/tests/integration/schema/foreign-key-indexes.test.ts` fails on a new FK without a leading index, unless it has a documented exemption in that file.
 - **Frontend state sync:** don't use `useEffect` + `setState` to copy a prop or query result into local state — it costs an extra render/commit and is easy to get subtly wrong. Either derive the value during render (track a `prevValue` and adjust state inline, no effect) or force a remount with `key={id}` so state initializes fresh. Reserve `useEffect` for real side effects (DOM/window listeners, timers, non-React APIs).
 - **List rendering:** wrap grid/list item components in `React.memo` when they render inside a `.map()` on a page that also holds unrelated local state (open menus, filters, tabs) — otherwise every item re-renders on every unrelated state change.
 
