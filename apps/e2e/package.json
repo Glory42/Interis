@@ -6,11 +6,17 @@
     "test": "playwright test",
     "test:smoke": "playwright test tests/smoke",
     "test:journeys": "playwright test tests/journeys",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:types": "eslint . --config eslint.typecheck.config.js"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.1",
     "@playwright/test": "^1.55.0",
     "@types/node": "^26.1.1",
-    "typescript": "^5.9.3"
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0"
   }
 }

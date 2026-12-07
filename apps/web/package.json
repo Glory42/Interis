@@ -9,6 +9,7 @@
     "build": "tsr generate && tsc -b && vite build",
     "typecheck": "tsr generate && tsc -b",
     "lint": "eslint .",
+    "lint:types": "eslint src --config eslint.typecheck.config.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
