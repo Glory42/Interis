@@ -22,7 +22,7 @@ export class TvActivityService {
         TvTrackingService.getSeasonEpisodeNumbers(series.tmdbId, seasonNumber),
       ),
     );
-    return new Map(seasonNumbers.map((seasonNumber, index) => [seasonNumber, episodeNumbers[index]!]));
+    return new Map(seasonNumbers.map((seasonNumber, index) => [seasonNumber, episodeNumbers[index] ?? []]));
   }
 
   // The sidebar "Watch" toggle and a Series log both say "I watched this", so

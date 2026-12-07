@@ -5,13 +5,17 @@ import { ACTIVITY_TYPE_BY_FLAG, diffInteractionActivity } from "../helpers/inter
 import type { InteractionStateInput } from "../helpers/interaction-state-rules.helper";
 import type { InteractionRowFor, MediaInteractionAdapter } from "../types/media-interaction.types";
 
-const STORES = {
+type StoreByKind = {
+  [K in MediaType]: MediaInteractionStore<InteractionRowFor<K>>;
+};
+
+const STORES: StoreByKind = {
   movie: MediaInteractions.forMovie(),
   tv: MediaInteractions.forSeries(),
-} as const;
+};
 
-const storeFor = <TKind extends MediaType>(kind: TKind) =>
-  STORES[kind] as unknown as MediaInteractionStore<InteractionRowFor<TKind>>;
+const storeFor = <TKind extends MediaType>(kind: TKind): MediaInteractionStore<InteractionRowFor<TKind>> =>
+  STORES[kind];
 
 // The Interaction module: a user's liked / watchlisted / watched / rating
 // writes, once for Films and Series. Only what an adapter supplies differs.

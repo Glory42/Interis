@@ -52,7 +52,7 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
       event.preventDefault();
       add(text);
     } else if (event.key === "Backspace" && text === "" && value.length > 0) {
-      remove(value[value.length - 1]!);
+      remove(value[value.length - 1]);
     }
   };
 

@@ -93,7 +93,7 @@ export const SettingsProfileSection = () => {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSaveChanges} className="border p-6 shell-border surface">
+      <form onSubmit={(event) => void handleSaveChanges(event)} className="border p-6 shell-border surface">
         <p className="mb-6 text-lg font-bold text-foreground">Profile Info</p>
 
         <div className="flex flex-col gap-8 sm:flex-row">

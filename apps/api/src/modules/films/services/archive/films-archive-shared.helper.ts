@@ -21,13 +21,13 @@ import type { FilmsArchivePeriodWindow } from "./films-archive.types";
 export const toAvailableGenresFromItems = (
   items: FilmArchiveItem[],
 ): ArchiveGenreOption[] => {
-  return buildAvailableGenresFromItems(items) as ArchiveGenreOption[];
+  return buildAvailableGenresFromItems(items);
 };
 
 export const getArchivePeriodWindow = (
   period: FilmArchivePeriod,
 ): FilmsArchivePeriodWindow => {
-  const window = computeArchivePeriodWindow(period as ArchivePeriod);
+  const window = computeArchivePeriodWindow(period);
 
   return {
     releaseDateGte: window.dateGte,
@@ -57,7 +57,7 @@ export const getTmdbMinVoteCountForPeriod = (
   sortBy: FilmArchiveSort,
 ): number => {
   return getGenericTmdbMinVoteCountForPeriod(
-    period as ArchivePeriod,
+    period,
     sortBy,
     "rating_tmdb_desc",
     RATING_SORT_MIN_VOTE_COUNT_BY_PERIOD as Record<ArchivePeriod, number>,
@@ -81,7 +81,7 @@ export const isFilmInArchivePeriod = (
   // Preserves the exact original call - no release-year fallback passed here.
   const timestamp = toReleaseTimestamp(movie.releaseDate, null);
 
-  return isItemInArchivePeriod(timestamp, movie.releaseYear, period as ArchivePeriod, {
+  return isItemInArchivePeriod(timestamp, movie.releaseYear, period, {
     dateGte: periodWindow.releaseDateGte,
     dateLte: periodWindow.releaseDateLte,
     startYear: periodWindow.startYear,

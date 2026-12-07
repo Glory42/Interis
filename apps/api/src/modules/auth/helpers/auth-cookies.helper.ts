@@ -1,13 +1,13 @@
-import type { Response } from "express";
+import type { CookieOptions, Response } from "express";
 import { env } from "../../../infrastructure/config/env";
 import type { IssuedSession } from "../types/auth.types";
 
 const isProduction = env.NODE_ENV === "production";
 
-const baseCookieOptions = {
+const baseCookieOptions: CookieOptions = {
   httpOnly: true,
   secure: isProduction,
-  sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
+  sameSite: isProduction ? "none" : "lax",
   path: "/",
 };
 

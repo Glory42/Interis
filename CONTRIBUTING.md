@@ -646,18 +646,22 @@ Playwright suites live in `apps/e2e/tests/` (`smoke/`, `journeys/`). Playwright 
 
 ```bash
 cd apps/e2e
-bun run test:smoke      # or test:journeys, or test for everything
+bun run typecheck      # tsc --noEmit
+bun run lint           # fast ESLint pass (incl. anti-slop rules)
+bun run lint:types     # type-aware anti-slop pass
+bun run test:smoke     # or test:journeys, or test for everything
 ```
 
 ## Quality checks
 
-Run these before submitting a PR (or from the repo root: `bun run typecheck && bun run lint && bun run lint:arch && bun run test`):
+Run these before submitting a PR (or from the repo root: `bun run typecheck && bun run lint && bun run lint:types && bun run lint:arch && bun run test`):
 
 ```bash
 # Backend
 cd apps/api
 bun run typecheck
 bun run lint
+bun run lint:types
 bun run lint:arch
 bun test
 
@@ -666,8 +670,18 @@ cd apps/web
 bun run test
 bun run typecheck
 bun run lint
+bun run lint:types
 bun run build
 ```
+
+`lint` is the fast syntax pass, including the repo-local anti-slop rules in
+`tools/eslint-plugin-interis` (chained type assertions, `as any`,
+conditional empty-object spreads, `refetchInterval`, focused/skipped tests,
+and new module mocks outside the allowlist), plus `no-non-null-assertion` in
+`src`. `lint:types` is the
+slower type-aware pass (floating/misused promises, unnecessary assertions); it
+runs in CI rather than the pre-commit hook because it builds the TypeScript
+program.
 
 A Husky pre-commit hook runs ESLint (`--fix`) on staged `apps/web`/`apps/api`
 files automatically — it installs itself the first time you run `bun install`
@@ -676,12 +690,13 @@ at the repo root (`prepare` script), so no separate setup step is needed.
 ### CI
 
 GitHub Actions ([`.github/workflows/test-suite.yml`](.github/workflows/test-suite.yml))
-runs frontend tests/typecheck/lint, and backend typecheck/lint/architecture
-checks plus the full integration, contract and unit suites, on every PR and
+runs frontend tests/typecheck/lint/type-aware lint, and backend
+typecheck/lint/type-aware lint/architecture checks plus the full integration,
+contract and unit suites, on every PR and
 push to `master`. The backend runs against a throwaway `postgres:16-alpine`
 service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is
-involved. The e2e job runs the e2e typecheck and Playwright suite against an
-identical container and only needs the `a`
+involved. The e2e job runs the e2e typecheck, fast and type-aware lint, and
+Playwright suite against an identical container and only needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
 for the real `TMDB_ACCESS_TOKEN` secret.
 

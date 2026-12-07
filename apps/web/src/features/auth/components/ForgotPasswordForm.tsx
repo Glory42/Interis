@@ -67,7 +67,7 @@ export const ForgotPasswordForm = () => {
 
   if (question) {
     return (
-      <form className="space-y-4" onSubmit={handleReset}>
+      <form className="space-y-4" onSubmit={(event) => void handleReset(event)}>
         <StepLabel step={2} />
         <p className="body-s text-muted-foreground">
           <span>{maskEmail(email.trim())}</span>
@@ -116,7 +116,7 @@ export const ForgotPasswordForm = () => {
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleLookup}>
+    <form className="space-y-4" onSubmit={(event) => void handleLookup(event)}>
       <StepLabel step={1} />
       <AccountField
         id="forgot-password-email"

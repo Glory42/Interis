@@ -72,7 +72,7 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
     );
   }
   const activeIndex = index % count;
-  const active = items[activeIndex]!;
+  const active = items[activeIndex];
   const reelLabel = `Reel ${pad(activeIndex + 1)}/${pad(count)}${
     active.tmdbRating !== null ? ` · TMDB ${active.tmdbRating.toFixed(1)}` : ""
   }`;

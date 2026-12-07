@@ -71,7 +71,8 @@ export const normalizeGenres = <TGenre extends RawGenreLike>(
         return null;
       }
 
-      return { id: maybeId, name: maybeName } as TGenre;
+      const normalizedGenre: RawGenreLike = { id: maybeId, name: maybeName };
+      return normalizedGenre as TGenre;
     })
     .filter((genre): genre is TGenre => genre !== null);
 };

@@ -22,6 +22,10 @@ export default defineConfig({
     // versions - see the file for why this is necessary for MSW-backed
     // network calls to work under jsdom. See also tests/support/setup.ts.
     environment: "./tests/support/environments/jsdom-native-fetch.ts",
+    // jsdom refuses localStorage on its default opaque about:blank origin.
+    environmentOptions: {
+      jsdom: { url: "http://localhost:3000" },
+    },
     setupFiles: ["./tests/support/setup.ts"],
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],
     clearMocks: true,

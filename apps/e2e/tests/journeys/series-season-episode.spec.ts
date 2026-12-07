@@ -51,7 +51,8 @@ test("toggles episode/season/series watch state and rating, and writes a season 
       // to right, saves on release) - clicking 90% along it lands on 9.
       const episodeRating = episode1.getByRole("slider", { name: "Episode rating out of 10" });
       const episodeBox = await episodeRating.boundingBox();
-      await episodeRating.click({ position: { x: episodeBox!.width * 0.9, y: episodeBox!.height / 2 } });
+      if (!episodeBox) throw new Error("Episode rating slider has no bounding box");
+      await episodeRating.click({ position: { x: episodeBox.width * 0.9, y: episodeBox.height / 2 } });
       await expect(episodeRating).toHaveAttribute("aria-valuenow", "9", { timeout: 10_000 });
     });
 
@@ -62,7 +63,8 @@ test("toggles episode/season/series watch state and rating, and writes a season 
 
       const seasonRating = season1Row.getByRole("slider", { name: "Season rating out of 10" });
       const seasonBox = await seasonRating.boundingBox();
-      await seasonRating.click({ position: { x: seasonBox!.width * 0.8, y: seasonBox!.height / 2 } });
+      if (!seasonBox) throw new Error("Season rating slider has no bounding box");
+      await seasonRating.click({ position: { x: seasonBox.width * 0.8, y: seasonBox.height / 2 } });
       await expect(seasonRating).toHaveAttribute("aria-valuenow", "8", { timeout: 10_000 });
     });
 
@@ -148,7 +150,8 @@ test("toggles episode/season/series watch state and rating, and writes a season 
       const slider = sidebar.getByRole("slider", { name: "Rating out of 10" });
       await expect(slider).toHaveAttribute("tabindex", "0", { timeout: 10_000 });
       const box = await slider.boundingBox();
-      await slider.click({ position: { x: box!.width * 0.8, y: box!.height / 2 } });
+      if (!box) throw new Error("Series rating slider has no bounding box");
+      await slider.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
       await expect(slider).toHaveAttribute("aria-valuenow", "8", { timeout: 10_000 });
     });
 

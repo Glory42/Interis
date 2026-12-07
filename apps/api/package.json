@@ -16,6 +16,7 @@
     "test:ci": "bun run test:integration",
     "typecheck": "bunx tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
+    "lint:types": "eslint src --config eslint.typecheck.config.js",
     "lint:arch": "bun run scripts/architecture-check.ts"
   },
   "devDependencies": {

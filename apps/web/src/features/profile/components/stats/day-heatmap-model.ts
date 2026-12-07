@@ -34,8 +34,11 @@ export const toDayHeatmap = (rows: DetailedStats["logsPerDay"], now: Date): Heat
       const count = counts.get(dayKey(date)) ?? 0;
       return { key: dayKey(date), label: dayLabel(date, count), count, level: heatLevelFor(count) };
     });
-    const month = dates.find((date) => date.getFullYear() === year)!.getMonth();
-    weeks.push({ key: dayKey(start), month: month !== previousMonth ? MONTHS[month]! : null, days });
+    const monthDate = dates.find((date) => date.getFullYear() === year);
+    if (!monthDate) continue;
+
+    const month = monthDate.getMonth();
+    weeks.push({ key: dayKey(start), month: month !== previousMonth ? MONTHS[month] : null, days });
     previousMonth = month;
   }
   return weeks;

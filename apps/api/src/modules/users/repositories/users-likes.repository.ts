@@ -6,7 +6,6 @@ import { films } from "../../films/films.entity";
 import { tvSeries } from "../../tv/tv.entity";
 import { reviews, reviewLikes } from "../../reviews/reviews.entity";
 import { lists, listLikes, listEntries } from "../../lists/lists.entity";
-import type { MediaType } from "../../media/constants/media-type.constant";
 
 export class UsersLikesRepository {
   static async getLikedReviews(userId: string, limit?: number, offset?: number) {
@@ -72,7 +71,7 @@ export class UsersLikesRepository {
         containsSpoilers: row.containsSpoilers,
         createdAt: row.createdAt.toISOString(),
         likedAt: row.likedAt.toISOString(),
-        mediaType: (isMovie ? "movie" : "tv") as MediaType,
+        mediaType: (isMovie ? "movie" : "tv"),
         mediaSourceId: row.mediaSourceId,
         reviewerUsername: row.reviewerUsername,
         reviewerDisplayUsername: row.reviewerDisplayUsername,

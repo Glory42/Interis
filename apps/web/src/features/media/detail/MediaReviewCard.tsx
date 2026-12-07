@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
-import { memo, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { memo, useState, type MouseEvent, type ReactNode } from "react";
+import { cssVariables } from "@/lib/css-variables";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import { formatRatingLabel } from "@/lib/rating";
@@ -97,13 +98,11 @@ export const MediaReviewCard = memo(function MediaReviewCard({
   return (
     <article
       className="cursor-pointer rounded-xl border bg-[var(--row-bg)] p-4 transition-colors hover:bg-[var(--row-hover-bg)]"
-      style={
-        {
-          borderColor: moduleStyles.border,
-          "--row-bg": moduleStyles.panel,
-          "--row-hover-bg": moduleStyles.panelElevated,
-        } as CSSProperties
-      }
+      style={cssVariables({
+        borderColor: moduleStyles.border,
+        "--row-bg": moduleStyles.panel,
+        "--row-hover-bg": moduleStyles.panelElevated,
+      })}
       onClick={handleRowClick}
     >
       <div className="mb-3 flex items-start justify-between gap-4">
@@ -162,12 +161,10 @@ export const MediaReviewCard = memo(function MediaReviewCard({
           }}
           disabled={isLikePending}
           className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--like-color)] transition-colors hover:text-[var(--like-hover-color)] disabled:cursor-not-allowed disabled:opacity-60"
-          style={
-            {
-              "--like-color": viewerHasLiked ? moduleStyles.accent : moduleStyles.faint,
-              "--like-hover-color": viewerHasLiked ? moduleStyles.faint : moduleStyles.text,
-            } as CSSProperties
-          }
+          style={cssVariables({
+            "--like-color": viewerHasLiked ? moduleStyles.accent : moduleStyles.faint,
+            "--like-hover-color": viewerHasLiked ? moduleStyles.faint : moduleStyles.text,
+          })}
         >
           {isLikePending ? (
             <TickLoader />

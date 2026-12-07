@@ -134,14 +134,14 @@ const ListFormPageContent = ({
       setPendingItems((prev) => {
         const next = [...prev];
         const [moved] = next.splice(from, 1);
-        next.splice(to, 0, moved!);
+        next.splice(to, 0, moved);
         return next;
       });
     } else {
       if (!list) return;
       const next = [...list.items];
       const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved!);
+      next.splice(to, 0, moved);
       await reorderMutation.mutateAsync(
         next.map((item, idx) => ({ id: item.id, position: idx + 1 })),
       );

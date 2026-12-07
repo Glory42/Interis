@@ -1,5 +1,6 @@
-import { useCallback, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { MenuPanel, type MenuOption } from "@/components/ui/MenuPanel";
+import { cssVariables } from "@/lib/css-variables";
 
 export type { MenuOption };
 
@@ -53,7 +54,7 @@ export const Menu = <T extends string>({
             setIsOpen(true);
           }
         }}
-        style={{ "--menu-accent": accent } as CSSProperties}
+        style={cssVariables({ "--menu-accent": accent })}
         className={triggerClassName}
       >
         {trigger}

@@ -7,6 +7,7 @@ import {
   sharedContentGone,
 } from "../social-feed-item.helper";
 import type { FeedContext, FeedKind, ParsedActivity } from "../../types/social-feed-kind.types";
+import type { FeedMetadata } from "../../types/social-feed.types";
 
 // Writing or liking a review: the review is the activity's whole point, so it
 // is dead without it, and it always shows the live review's text.
@@ -37,19 +38,19 @@ export const diaryEntryFeedKind: FeedKind = {
   },
   isDead: (parsed, context) => !logOf(parsed, context) || sharedContentGone(parsed, context, null),
   project: (parsed, context) => {
-    const log = logOf(parsed, context)!;
+    const log = logOf(parsed, context);
     const review =
-      reviewById(context, parsed.metadata.reviewId) ?? context.reviews.byDiaryEntryId.get(log.id) ?? null;
-    return projectItem(parsed, context, {
-      review,
-      metadata: {
-        ...liveReviewMetadata(review),
-        rating: log.rating,
-        rewatch: log.rewatch,
-        logId: log.id,
-        watchedDate: log.watchedDate,
-      },
-    });
+      reviewById(context, parsed.metadata.reviewId) ??
+      (log ? context.reviews.byDiaryEntryId.get(log.id) : null) ??
+      null;
+    const metadata: Partial<FeedMetadata> = { ...liveReviewMetadata(review) };
+    if (log) {
+      metadata.rating = log.rating;
+      metadata.rewatch = log.rewatch;
+      metadata.logId = log.id;
+      metadata.watchedDate = log.watchedDate;
+    }
+    return projectItem(parsed, context, { review, metadata });
   },
   joinTitleGroup: (group, item) => {
     group.watched = true;

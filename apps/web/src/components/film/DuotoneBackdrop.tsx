@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { cssVariables } from "@/lib/css-variables";
 import { cn } from "@/lib/utils";
 
 const toneTint = {
@@ -29,7 +30,7 @@ export const DuotoneBackdrop = ({
   <div
     aria-hidden="true"
     className={cn("duotone absolute inset-0 overflow-hidden", className)}
-    style={{ "--duotone-tint": tintColor ?? toneTint[tone] } as CSSProperties}
+    style={cssVariables({ "--duotone-tint": tintColor ?? toneTint[tone] })}
   >
     <div className="duotone-media absolute inset-0">{children}</div>
     <div className="duotone-tint absolute inset-0" />

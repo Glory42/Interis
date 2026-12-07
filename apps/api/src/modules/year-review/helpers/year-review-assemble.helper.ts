@@ -1,4 +1,3 @@
-import type { MediaType } from "../../media/constants/media-type.constant";
 import type {
   YearReview,
   YearReviewDepth,
@@ -106,7 +105,7 @@ export const toMostLikedReview = (row: MostLikedRow | null): YearReview["reviews
   }
   return {
     id: row.id,
-    mediaType: (isFilm ? "movie" : "tv") as MediaType,
+    mediaType: (isFilm ? "movie" : "tv"),
     tmdbId: row.tmdbId,
     mediaTitle,
     posterPath: row.posterPath,

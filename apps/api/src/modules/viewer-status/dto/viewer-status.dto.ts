@@ -13,9 +13,14 @@ export const ViewerStatusQuerySchema = z.object({
     .transform((raw) => raw.split(",").map((item) => item.trim()))
     .pipe(z.array(z.string().regex(itemPattern)).max(VIEWER_STATUS_MAX_ITEMS))
     .transform((items) =>
-      [...new Set(items)].map((item) => {
-        const [, mediaType, tmdbId] = itemPattern.exec(item)!;
-        return { mediaType: mediaType as "movie" | "tv", tmdbId: Number(tmdbId) };
+      [...new Set(items)].flatMap((item) => {
+        const match = itemPattern.exec(item);
+        if (!match) return [];
+
+        const [, mediaType, tmdbId] = match;
+        if ((mediaType !== "movie" && mediaType !== "tv") || !tmdbId) return [];
+
+        return [{ mediaType, tmdbId: Number(tmdbId) }];
       }),
     ),
 });

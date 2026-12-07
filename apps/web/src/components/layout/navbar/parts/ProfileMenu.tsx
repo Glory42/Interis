@@ -123,7 +123,7 @@ export const ProfileMenu = ({
           </Link>
           <button
             type="button"
-            onClick={onSignOut}
+            onClick={() => void onSignOut()}
             disabled={isLogoutPending}
             className={dropdownItemClass}
           >

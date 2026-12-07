@@ -18,7 +18,6 @@ import type { TvSeasonInteractionsRepository } from "../repositories/tv-season-i
 import { countWatchedEpisodesBySeason, type calculateViewerTracking } from "./tv-tracking.helper";
 import type { SeriesDetailReviewSort } from "../dto/tv.dto";
 import type {
-  SeriesDetailRatingBreakdownBucket,
   SeriesDetailResponse,
   SeriesDetailReviewItem,
   SeriesReviewsPageResponse,
@@ -232,7 +231,7 @@ export const assembleSeriesDetail = (inputs: SeriesDetailInputs): SeriesDetailRe
     ratingBreakdown: {
       totalRatedReviews: ratingBreakdown.totalRatedReviews,
       averageRating: ratingBreakdown.averageRating,
-      buckets: ratingBreakdown.buckets as SeriesDetailRatingBreakdownBucket[],
+      buckets: ratingBreakdown.buckets,
     },
     similar,
     viewerTracking: inputs.viewerTracking,

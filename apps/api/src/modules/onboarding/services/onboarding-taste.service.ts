@@ -33,8 +33,10 @@ export class OnboardingTasteService {
           saved += 1;
           return;
         }
-        const { mediaType, tmdbId } = chunk[index]!;
-        failed.push({ mediaType, tmdbId });
+        const item = chunk[index];
+        if (!item) return;
+
+        failed.push({ mediaType: item.mediaType, tmdbId: item.tmdbId });
       });
     }
 

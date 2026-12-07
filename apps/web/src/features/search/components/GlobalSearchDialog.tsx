@@ -85,7 +85,7 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
     }
     if ((event.metaKey || event.ctrlKey) && SCOPE_BY_KEY[event.key]) {
       event.preventDefault();
-      setScope(SCOPE_BY_KEY[event.key]!);
+      setScope(SCOPE_BY_KEY[event.key]);
       return;
     }
     if (event.key === "Enter" && state.normalizedQuery.length === 0 && recentSearches[0]) {

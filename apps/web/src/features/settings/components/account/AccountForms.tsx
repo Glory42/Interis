@@ -121,7 +121,11 @@ export const RecoveryQuestionForm = ({ onClose, onDone, isReplacing }: FormProps
     event.preventDefault();
     setError(null);
     try {
-      await mutation.mutateAsync({ question: question.trim(), answer: answer.trim(), ...(isReplacing ? { currentPassword: password } : {}) });
+      await mutation.mutateAsync({
+        question: question.trim(),
+        answer: answer.trim(),
+        currentPassword: isReplacing ? password : undefined,
+      });
       onDone("Recovery question saved.");
     } catch (caught) {
       setError(errorOf(caught, "Could not save the recovery question right now."));

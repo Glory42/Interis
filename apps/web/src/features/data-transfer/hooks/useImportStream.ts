@@ -81,7 +81,7 @@ export function useImportStream() {
       }
 
       if (event.type === "done") {
-        queryClient.invalidateQueries({ queryKey: diaryKeys.all });
+        void queryClient.invalidateQueries({ queryKey: diaryKeys.all });
         setState({
           phase: "done",
           format: capturedFormat,

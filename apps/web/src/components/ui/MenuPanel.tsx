@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
 import { placeMenuPanel } from "@/components/ui/menu-placement";
+import { cssVariables } from "@/lib/css-variables";
 import { cn } from "@/lib/utils";
 
 export type MenuOption<T extends string> = {
@@ -136,7 +137,7 @@ export const MenuPanel = <T extends string>({
       onKeyDown={handleKeyDown}
       // Clicks never move focus out of the panel; hovering moves it between items.
       onMouseDown={(event) => event.preventDefault()}
-      style={{ "--menu-accent": accent } as CSSProperties}
+      style={cssVariables({ "--menu-accent": accent })}
       className="fixed top-0 left-0 z-155 flex max-w-[calc(100vw-1rem)] min-w-44 animate-[fade-only_120ms_ease-out] flex-col overflow-y-auto overscroll-contain rounded-[4px] border border-[color:var(--line-strong)] bg-[color:var(--surface)] py-1 text-[13px] leading-snug text-foreground shadow-[var(--theme-navbar-shadow)]"
     >
       {options.map((option) => {

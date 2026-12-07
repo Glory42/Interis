@@ -1,9 +1,9 @@
-import pino from "pino";
+import pino, { type LoggerOptions } from "pino";
 import { env } from "../../infrastructure/config/env";
 
 const isProduction = env.NODE_ENV === "production";
 
-export const logger = pino({
+const loggerOptions: LoggerOptions = {
   level: isProduction ? "info" : "debug",
   redact: {
     paths: [
@@ -14,16 +14,17 @@ export const logger = pino({
     ],
     remove: true,
   },
-  ...(isProduction
-    ? {}
-    : {
-        transport: {
-          target: "pino-pretty",
-          options: {
-            colorize: true,
-            ignore: "pid,hostname",
-            translateTime: "HH:MM:ss",
-          },
-        },
-      }),
-});
+};
+
+if (!isProduction) {
+  loggerOptions.transport = {
+    target: "pino-pretty",
+    options: {
+      colorize: true,
+      ignore: "pid,hostname",
+      translateTime: "HH:MM:ss",
+    },
+  };
+}
+
+export const logger = pino(loggerOptions);

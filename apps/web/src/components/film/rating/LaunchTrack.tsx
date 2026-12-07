@@ -1,4 +1,5 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { cssVariables } from "@/lib/css-variables";
 import { Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -104,7 +105,7 @@ export const LaunchTrack = ({
     if (event.key in keyed) {
       event.preventDefault();
       setSavedValue(undefined);
-      setDraft(keyed[event.key]!);
+      setDraft(keyed[event.key]);
     } else if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
       setDraft(null);
@@ -145,7 +146,7 @@ export const LaunchTrack = ({
           isSmall ? "h-6" : "h-9",
           disabled ? "cursor-not-allowed opacity-40" : "cursor-ew-resize",
         )}
-        style={{ "--launch-accent": accentColor } as CSSProperties}
+        style={cssVariables({ "--launch-accent": accentColor })}
       >
         <div className="absolute inset-x-0 top-1/2 border-t-2 border-[color:var(--line)]" />
         <div className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,var(--line-strong)_0_1px,transparent_1px_calc(10%-0.1px))]" />

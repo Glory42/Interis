@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { AnyPgColumn, AnyPgTable } from "drizzle-orm/pg-core";
 import { db } from "../../infrastructure/database/db";
 import { filmInteractions } from "../interactions/interactions.entity";
 import { seriesInteractions } from "../tv/tv.entity";
@@ -10,10 +10,9 @@ import {
   type InteractionStateRow,
 } from "./helpers/interaction-state-rules.helper";
 
-type InteractionTable = typeof filmInteractions | typeof seriesInteractions;
-
 type InteractionAdapterConfig = {
-  table: InteractionTable;
+  table: AnyPgTable;
+  userIdColumn: AnyPgColumn;
   fkColumn: AnyPgColumn;
   fkKey: "movieId" | "seriesId";
   // Series have no watched column: watch_status is their watched truth
@@ -47,11 +46,11 @@ export type MediaInteractionStore<TRow extends InteractionStateRow = Interaction
 // every caller actually sees.
 function makeInteractionAdapter({
   table,
+  userIdColumn,
   fkColumn,
   fkKey,
   watchedFromStatus,
 }: InteractionAdapterConfig): MediaInteractionStore {
-  const userIdColumn = table.userId;
 
   const toStateRow = (row: StoredRow | undefined): InteractionStateRow | null => {
     if (!row) return null;
@@ -69,9 +68,9 @@ function makeInteractionAdapter({
   async function find(userId: string, mediaId: number): Promise<InteractionStateRow | null> {
     const rows = (await db
       .select()
-      .from(table as any) // eslint-disable-line @typescript-eslint/no-explicit-any
+      .from(table)
       .where(and(eq(userIdColumn, userId), eq(fkColumn, mediaId)))
-      .limit(1)) as unknown as StoredRow[];
+      .limit(1)) as StoredRow[];
 
     return toStateRow(rows[0]);
   }
@@ -85,7 +84,7 @@ function makeInteractionAdapter({
     const set = withoutWatched(updateSet);
 
     const rows = (await db
-      .insert(table as any) // eslint-disable-line @typescript-eslint/no-explicit-any
+      .insert(table)
       .values({ userId, [fkKey]: mediaId, ...withoutWatched(insertValues) })
       .onConflictDoUpdate({
         target: [userIdColumn, fkColumn],
@@ -93,7 +92,7 @@ function makeInteractionAdapter({
         // still has to return the row.
         set: Object.keys(set).length > 0 ? set : { updatedAt: new Date() },
       })
-      .returning()) as unknown as StoredRow[];
+      .returning()) as StoredRow[];
 
     return toStateRow(rows[0]);
   }
@@ -122,6 +121,7 @@ export const MediaInteractions = {
   forMovie: (): MediaInteractionStore =>
     makeInteractionAdapter({
       table: filmInteractions,
+      userIdColumn: filmInteractions.userId,
       fkColumn: filmInteractions.movieId,
       fkKey: "movieId",
       watchedFromStatus: false,
@@ -130,6 +130,7 @@ export const MediaInteractions = {
   forSeries: (): MediaInteractionStore<SeriesInteractionStateRow> =>
     makeInteractionAdapter({
       table: seriesInteractions,
+      userIdColumn: seriesInteractions.userId,
       fkColumn: seriesInteractions.seriesId,
       fkKey: "seriesId",
       watchedFromStatus: true,

@@ -127,7 +127,7 @@ const optionalArchiveLanguageSchema = optionalTrimmedTextSchema.transform((value
 
 const archiveSortSchema = optionalTrimmedTextSchema.transform((value): FilmArchiveSort => {
   if (!value) {
-    return DEFAULT_ARCHIVE_SORT as FilmArchiveSort;
+    return DEFAULT_ARCHIVE_SORT;
   }
 
   if (value === "rating_desc") {
@@ -136,18 +136,18 @@ const archiveSortSchema = optionalTrimmedTextSchema.transform((value): FilmArchi
 
   return (filmArchiveSortValues as readonly string[]).includes(value)
     ? (value as FilmArchiveSort)
-    : (DEFAULT_ARCHIVE_SORT as FilmArchiveSort);
+    : (DEFAULT_ARCHIVE_SORT);
 });
 
 const archivePeriodSchema = optionalTrimmedTextSchema.transform(
   (value): FilmArchivePeriod => {
     if (!value) {
-      return DEFAULT_ARCHIVE_PERIOD as FilmArchivePeriod;
+      return DEFAULT_ARCHIVE_PERIOD;
     }
 
     return (filmArchivePeriodValues as readonly string[]).includes(value)
       ? (value as FilmArchivePeriod)
-      : (DEFAULT_ARCHIVE_PERIOD as FilmArchivePeriod);
+      : (DEFAULT_ARCHIVE_PERIOD);
   },
 );
 
@@ -210,7 +210,7 @@ export const normalizeFilmDetailQuery = (
   const data = parsed.success ? parsed.data : {};
 
   return {
-    reviewsSort: data.reviewsSort ?? (DEFAULT_DETAIL_REVIEWS_SORT as FilmDetailReviewSort),
+    reviewsSort: data.reviewsSort ?? (DEFAULT_DETAIL_REVIEWS_SORT),
     reviewsPage: data.reviewsPage ?? DEFAULT_DETAIL_REVIEWS_PAGE,
     reviewsLimit: data.reviewsLimit ?? DEFAULT_DETAIL_REVIEWS_LIMIT,
   };
@@ -225,8 +225,8 @@ export const normalizeFilmArchiveQuery = (
   return {
     genre: data.genre ?? null,
     language: data.language ?? null,
-    sort: data.sort ?? (DEFAULT_ARCHIVE_SORT as FilmArchiveSort),
-    period: data.period ?? (DEFAULT_ARCHIVE_PERIOD as FilmArchivePeriod),
+    sort: data.sort ?? (DEFAULT_ARCHIVE_SORT),
+    period: data.period ?? (DEFAULT_ARCHIVE_PERIOD),
     page: data.page ?? DEFAULT_ARCHIVE_PAGE,
     limit: data.limit ?? DEFAULT_ARCHIVE_LIMIT,
   };

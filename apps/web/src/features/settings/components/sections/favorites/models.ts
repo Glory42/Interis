@@ -113,9 +113,9 @@ export const describeTopPickChanges = (
   if (changed.length === 0) return null;
   const [a, b] = changed;
   const isSwap =
-    changed.length === 2 && a!.group === b!.group &&
-    slotKey(saved[a!.group]![a!.index]!) === slotKey(current[b!.group]![b!.index]!) &&
-    slotKey(saved[b!.group]![b!.index]!) === slotKey(current[a!.group]![a!.index]!);
+    changed.length === 2 && a.group === b.group &&
+    slotKey(saved[a.group][a.index]) === slotKey(current[b.group][b.index]) &&
+    slotKey(saved[b.group][b.index]) === slotKey(current[a.group][a.index]);
   const pad = (index: number) => String(index + 1).padStart(2, "0");
-  return isSwap ? `Order changed: ${pad(a!.index)} ⇄ ${pad(b!.index)}` : `${changed.length} unsaved change${changed.length === 1 ? "" : "s"}`;
+  return isSwap ? `Order changed: ${pad(a.index)} ⇄ ${pad(b.index)}` : `${changed.length} unsaved change${changed.length === 1 ? "" : "s"}`;
 };

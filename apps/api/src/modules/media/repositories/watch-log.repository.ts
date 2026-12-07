@@ -89,8 +89,10 @@ function makeWatchLogStore(t: WatchLogTableConfig): WatchLogStore {
   const ownedColumns = { ...rowColumns, note: t.note };
   // Newest watch first, the later-created on a tie.
   const latestFirst = [desc(t.watchedDate), desc(t.createdAt)];
-  const byId = (entryId: string, userId?: string): SQL =>
-    userId === undefined ? eq(t.id, entryId) : and(eq(t.id, entryId), eq(t.userId, userId))!;
+  const byId = (entryId: string, userId?: string): SQL => {
+    if (userId === undefined) return eq(t.id, entryId);
+    return and(eq(t.id, entryId), eq(t.userId, userId)) ?? eq(t.id, entryId);
+  };
   const ofTitle = (userId: string, mediaId: number) =>
     and(eq(t.userId, userId), eq(t.mediaId, mediaId));
 

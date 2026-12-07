@@ -92,5 +92,5 @@ export const splitBiographySource = (
   if (!match) return { biography, biographySource: null };
 
   const text = biography.slice(0, match.index).trim();
-  return { biography: text.length > 0 ? text : null, biographySource: match[1]!.trim() };
+  return { biography: text.length > 0 ? text : null, biographySource: match[1]?.trim() ?? null };
 };

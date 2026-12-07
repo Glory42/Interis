@@ -92,8 +92,12 @@ export class ReportsController {
   static async removeContent(req: Request<ReportParams>, res: Response): Promise<void> {
     const parsed = ReportParamsSchema.safeParse(req.params);
     const body = RemoveContentSchema.safeParse(req.body ?? {});
-    if (!parsed.success || !body.success) {
-      sendValidationError(res, (parsed.error ?? body.error)!);
+    if (!parsed.success) {
+      sendValidationError(res, parsed.error);
+      return;
+    }
+    if (!body.success) {
+      sendValidationError(res, body.error);
       return;
     }
 
@@ -135,8 +139,12 @@ export class ReportsController {
   ): Promise<void> {
     const params = ReportTargetParamsSchema.safeParse(req.params);
     const body = CloseReportTargetSchema.safeParse(req.body ?? {});
-    if (!params.success || !body.success) {
-      sendValidationError(res, (params.error ?? body.error)!);
+    if (!params.success) {
+      sendValidationError(res, params.error);
+      return;
+    }
+    if (!body.success) {
+      sendValidationError(res, body.error);
       return;
     }
 

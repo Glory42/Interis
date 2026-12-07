@@ -51,14 +51,24 @@ const initialDraft = (subject: LogSubject): LogDraft =>
 const createInput = (draft: LogDraft, extras: { note: string; tags: string[] }): CreateLogInput => {
   const review = draft.review.trim();
   const note = extras.note.trim();
-  return {
+  const input: CreateLogInput = {
     watchedDate: draft.watchedDate,
-    ...(draft.rating !== null ? { rating: draft.rating } : {}),
     rewatch: draft.rewatch,
-    ...(review ? { review, containsSpoilers: draft.containsSpoilers } : {}),
-    ...(note ? { note } : {}),
-    ...(extras.tags.length > 0 ? { tags: extras.tags } : {}),
   };
+  if (draft.rating !== null) {
+    input.rating = draft.rating;
+  }
+  if (review) {
+    input.review = review;
+    input.containsSpoilers = draft.containsSpoilers;
+  }
+  if (note) {
+    input.note = note;
+  }
+  if (extras.tags.length > 0) {
+    input.tags = extras.tags;
+  }
+  return input;
 };
 
 // Only what changed; emptying the review text deletes the attached Review.
@@ -119,10 +129,11 @@ export const useLogEditor = (
 
   const liked = likedOverride ?? titleLike.liked;
   const likedChanged = liked !== titleLike.liked;
+  const baseChanges = subject.type === "existing" ? editInput(subject, draft) : null;
   const changes =
-    subject.type === "existing"
-      ? { ...editInput(subject, draft), ...(privateBaseline ? privateFieldChanges(privateBaseline, privateEdit) : {}) }
-      : null;
+    baseChanges && privateBaseline
+      ? { ...baseChanges, ...privateFieldChanges(privateBaseline, privateEdit) }
+      : baseChanges;
   const canSubmit = changes === null || Object.keys(changes).length > 0 || likedChanged;
 
   const change = (patch: Partial<LogDraft>) => {
