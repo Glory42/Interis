@@ -141,3 +141,62 @@ ruleTester.run("no-refetch-interval", ruleFor("no-refetch-interval"), {
     },
   ],
 });
+
+ruleTester.run("no-raw-fetch", ruleFor("no-raw-fetch"), {
+  valid: [
+    { code: 'const response = await apiRequest("/api/movies");' },
+    {
+      code: 'const response = await fetch("/api/uploads");',
+      filename: "src/features/uploads/api.ts",
+      options: [{ allowFiles: ["src/features/uploads/api.ts"] }],
+    },
+  ],
+  invalid: [
+    {
+      code: 'const response = await fetch("/api/movies");',
+      errors: [{ messageId: "rawFetch" }],
+    },
+    {
+      code: 'const response = await window.fetch("/api/movies");',
+      errors: [{ messageId: "rawFetch" }],
+    },
+  ],
+});
+
+ruleTester.run("require-async-handler", ruleFor("require-async-handler"), {
+  valid: [
+    {
+      code: `
+        const router = Router();
+        router.get("/movies", asyncHandler(Controller.list));
+        router.post("/movies", requireAuth, asyncHandler(Controller.create));
+        router.use(requireAuth);
+      `,
+    },
+    {
+      code: `
+        const router = express.Router();
+        const handler = asyncHandler(Controller.list);
+        router.get("/movies", handler);
+      `,
+    },
+  ],
+  invalid: [
+    {
+      code: `
+        const router = Router();
+        router.get("/movies", Controller.list);
+      `,
+      errors: [{ messageId: "asyncHandler" }],
+    },
+    {
+      code: `
+        const router = Router();
+        router.post("/movies", requireAuth, async (request, response) => {
+          response.json({});
+        });
+      `,
+      errors: [{ messageId: "asyncHandler" }],
+    },
+  ],
+});

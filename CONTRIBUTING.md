@@ -677,7 +677,8 @@ bun run build
 `lint` is the fast syntax pass, including the repo-local anti-slop rules in
 `tools/eslint-plugin-interis` (chained type assertions, `as any`,
 conditional empty-object spreads, `refetchInterval`, focused/skipped tests,
-and new module mocks outside the allowlist), plus `no-non-null-assertion` in
+new module mocks outside the allowlist, raw `fetch()` outside the api client's
+allowlist, and unwrapped route handlers), plus `no-non-null-assertion` in
 `src`. `lint:types` is the
 slower type-aware pass (floating/misused promises, unnecessary assertions); it
 runs in CI rather than the pre-commit hook because it builds the TypeScript
@@ -700,7 +701,11 @@ service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is
 involved. The e2e job runs the e2e typecheck, fast and type-aware lint, and
 Playwright suite against an identical container and only needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
-for the real `TMDB_ACCESS_TOKEN` secret.
+for the real `TMDB_ACCESS_TOKEN` secret. A **Repo Tooling** job runs
+`bun run audit:repo`: the skill trees must match, theme ids/tokens must agree
+across backend, web, registry and CSS, invalidation keys must be narrow, every
+route file must be mounted, and `apps/api/.env.example` must document every
+key the API reads.
 
 Two more workflows run alongside it: [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)
 scans JavaScript/TypeScript on PRs, `master` pushes and a weekly schedule, and
@@ -715,13 +720,13 @@ The repo ships instructions for AI coding agents, checked in so every tool start
 - [`CLAUDE.md`](./CLAUDE.md) — imports `AGENTS.md` via `@AGENTS.md` and adds only Claude Code-specific notes.
 - `.claude/skills/` and `.agents/skills/` — the same six workflow skills (`add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`), mirrored for Claude Code/OpenCode and Codex respectively.
 
-When a project convention changes, update `AGENTS.md` (and this file if the rule is contributor-facing). When you add or edit a skill, edit both skill folders — they must stay byte-identical, which the `Agent Skills In Sync` CI job enforces with `diff -r`.
+When a project convention changes, update `AGENTS.md` (and this file if the rule is contributor-facing). When you add or edit a skill, edit `.claude/skills/` and run `bun run skills:sync`; `bun run skills:check` (also the Repo Tooling CI job) verifies both trees stay byte-identical.
 
 ## Submitting changes
 
 1. Create a branch from `master` with a descriptive name (e.g., `feat/movie-reviews`, `fix/diary-rating-display`).
 2. Make your changes following the conventions above.
-3. Run quality checks (type check, lint, tests, build).
+3. Run quality checks (type check, lint, tests, build, `bun run audit:repo`).
 4. Commit with a clear message describing what changed and why.
 5. Open a pull request — the [PR template](.github/pull_request_template.md) prompts for:
    - A summary of the changes.

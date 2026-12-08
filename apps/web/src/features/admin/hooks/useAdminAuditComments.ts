@@ -3,7 +3,8 @@ import { deleteAdminComment, listAdminComments, listAuditLog } from "@/features/
 import { useAdminPagedList } from "@/features/admin/hooks/useAdminPagedList";
 
 const commentsKey = ["admin", "comments"] as const;
-const auditKey = (actor: string) => ["admin", "audit", actor] as const;
+const auditRoot = ["admin", "audit"] as const;
+const auditKey = (actor: string) => [...auditRoot, actor] as const;
 
 export const useAdminComments = () => useAdminPagedList(commentsKey, listAdminComments);
 
@@ -14,7 +15,7 @@ export const useDeleteAdminComment = () => {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: commentsKey }),
-        queryClient.invalidateQueries({ queryKey: ["admin", "audit"] }),
+        queryClient.invalidateQueries({ queryKey: auditRoot }),
       ]);
     },
   });

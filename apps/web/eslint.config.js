@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
-import interis from '../../tools/eslint-plugin-interis/index.js'
+import interis, { createRecommendedRules } from '../../tools/eslint-plugin-interis/index.js'
 
 export default defineConfig([
   globalIgnores(['dist']),
@@ -22,27 +22,34 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
-      'interis/no-any-assertion': 'error',
-      'interis/no-chained-type-assertions': 'error',
-      'interis/no-conditional-empty-object-spread': 'error',
-      'interis/no-focused-tests': 'error',
-      'interis/no-module-mocking': [
+      ...createRecommendedRules({
+        maxLines: 330,
+        moduleMockAllowFiles: [
+          'tests/unit/features/data-transfer/useImportStream.test.tsx',
+          'tests/unit/features/media/log-editor.test.tsx',
+          'tests/unit/features/media/media-cache-wiring.test.tsx',
+          'tests/unit/features/push/push-settings.test.tsx',
+        ],
+      }),
+    },
+  },
+  {
+    // apiRequest() owns cookie handling, timeouts and error parsing. Raw fetch
+    // is limited to the streaming/upload/blob paths that need a different
+    // response shape; add a file here only for that reason.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'interis/no-raw-fetch': [
         'error',
         {
-          // Deliberate service seams in unit tests. New module mocks need a
-          // reason, not just a copy-paste of the nearest test.
           allowFiles: [
-            'tests/unit/features/data-transfer/useImportStream.test.tsx',
-            'tests/unit/features/media/log-editor.test.tsx',
-            'tests/unit/features/media/media-cache-wiring.test.tsx',
-            'tests/unit/features/push/push-settings.test.tsx',
+            'src/lib/api-client.ts',
+            'src/features/data-transfer/api.ts',
+            'src/features/uploads/api.ts',
+            'src/features/year-review/story/story-share.ts',
           ],
         },
       ],
-      'interis/no-refetch-interval': 'error',
-      'interis/no-skipped-tests': 'error',
-      '@typescript-eslint/no-non-null-assertion': 'error',
-      'max-lines': ['error', { max: 330, skipBlankLines: true, skipComments: true }],
     },
   },
   {
