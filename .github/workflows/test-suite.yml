@@ -214,16 +214,20 @@ jobs:
         run: bun run test
         working-directory: apps/e2e
 
-  agent-skills:
-    name: Agent Skills In Sync
+  tooling:
+    name: Repo Tooling
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       # Codex reads .agents/skills; Claude Code and OpenCode read .claude/skills.
-      # Both trees must stay byte-identical so every agent gets the same
-      # instructions — see the "Agent skills" section of AGENTS.md.
-      - name: Check mirrored skill folders match
-        run: diff -r .claude/skills .agents/skills
+      # The audits are read-only and dependency-free, so no install step is
+      # needed — see tools/README.md.
+      - name: Run repo audits
+        run: bun run audit:repo

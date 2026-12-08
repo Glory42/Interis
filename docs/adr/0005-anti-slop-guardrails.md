@@ -16,6 +16,8 @@ Two ESLint passes, split by cost.
 - `no-refetch-interval` — rejects React Query polling. A single poll kept Neon compute awake around the clock before (2026-10-21).
 - `no-focused-tests` / `no-skipped-tests` — reject `.only` and `.skip`, which silently shrink the suite.
 - `no-module-mocking` — rejects `vi.mock`, `jest.mock`, and Bun `mock.module` unless the file is in the app's explicit `allowFiles` list. The existing service seams are exempt; a new mock needs a deliberate entry.
+- `no-raw-fetch` — rejects raw `fetch()` outside `apiRequest()` and the explicit streaming/upload/blob allowlist, so cookie handling, timeouts and error parsing stay in one place.
+- `require-async-handler` — rejects route handlers that aren't wrapped in `asyncHandler()`. Express does not catch a rejected promise from an async handler, so the process would crash instead of reaching the error middleware.
 
 The same pass also enables `@typescript-eslint/no-non-null-assertion` for `src`. Tests and `drizzle.config.ts` are exempt: fixture indexing does not need production's evidence standard.
 
@@ -26,7 +28,7 @@ The two passes are wired into the API, web, and e2e packages' existing ESLint se
 ## What is deliberately not automated
 
 - **`unknown` parameters.** Most of this repo's `unknown` parameters are boundary parsers (`theme`, query strings, TMDB payloads) where `unknown` is the correct input type. A blanket ban would push authors to lie about the input type. Parse at the boundary remains the rule.
-- **Semantic performance and security slop.** N+1 queries, writes on GET, broad cache invalidation, auth coverage, and injection risks need graph, database, or intent context. They stay in the `performance-check`, `codebase-audit`, and review workflows. The foreign-key index coverage test is the first structural check; route inventory and Semgrep are next.
+- **Semantic performance and security slop.** N+1 queries, writes on GET, broad cache invalidation, auth coverage, and injection risks need graph, database, or intent context. They stay in the `performance-check`, `codebase-audit`, and review workflows. The foreign-key index coverage test is the first structural check; the `tools/` audits (route mounts, query invalidation, theme sync, env docs) extend that layer.
 - **Test doubles.** Tests may keep chained and non-null assertions for minimal fixtures that only implement the fields under test; the rules are off for `tests/**`.
 - **Module mocks and dictionary types.** Existing Bun `mock.module` and Vitest `vi.mock` tests are allowlisted; a new one fails unless its file is deliberately added. Refactoring every service to constructor injection would add more code than it removes. `Record<string, unknown>` is the honest type at JSON and route boundaries; internal query bags should become named types as they are touched, not under a blanket ban.
 

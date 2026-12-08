@@ -44,6 +44,19 @@ bun run lint         # fast ESLint pass (incl. anti-slop rules)
 bun run lint:types   # type-aware anti-slop pass
 ```
 
+### Repo tooling (run from the repo root)
+```bash
+bun run skills:sync    # mirror .claude/skills -> .agents/skills
+bun run skills:check   # verify both skill trees match byte-for-byte
+bun run audit:themes   # theme ids/tokens across backend, web, registry and CSS
+bun run audit:queries  # React Query invalidation keys
+bun run audit:routes   # every *.routes.ts is mounted in register-routes.ts
+bun run audit:env      # env schema vs apps/api/.env.example
+bun run audit:repo     # all of the above
+```
+The tools live in `tools/` and are read-only except `skills:sync`. See
+[`tools/README.md`](tools/README.md).
+
 ## Environment
 
 `apps/api/.env` (see `apps/api/.env.example`):
@@ -57,7 +70,7 @@ CORS_ORIGIN=http://localhost:5173,http://localhost:4173
 PORT=5000
 TZ=UTC   # driver reads naive timestamps back in the process TZ
 # Optional: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME, R2_PUBLIC_URL
-# Optional, have defaults: JWT_ACCESS_TTL_SECONDS, REFRESH_TOKEN_TTL_SECONDS, AUTH_ACCESS_COOKIE_NAME, AUTH_REFRESH_COOKIE_NAME
+# Optional, have defaults: NODE_ENV, JWT_ACCESS_TTL_SECONDS, REFRESH_TOKEN_TTL_SECONDS, AUTH_ACCESS_COOKIE_NAME, AUTH_REFRESH_COOKIE_NAME, TRUST_PROXY
 ```
 
 **Local dev and the test suite must run against a local Postgres, never Neon** —
@@ -116,7 +129,7 @@ constants/              # Magic values / enums
 
 **Enforced by `bun run lint` (ESLint):**
 - No single backend file over 380 lines (applies repo-wide under `src/`, the frontend's `max-lines` rule caps files at 330)
-- Repo-local anti-slop rules from `tools/eslint-plugin-interis/`: no chained type assertions (`as unknown as Foo`), no `as any`, no conditional empty-object spreads (`...(cond ? {} : {key})`), no `refetchInterval` polling, no focused/skipped tests, and no new module mocks outside the per-app `allowFiles` list. These run on every commit via lint-staged and in CI.
+- Repo-local anti-slop rules from `tools/eslint-plugin-interis/`: no chained type assertions (`as unknown as Foo`), no `as any`, no conditional empty-object spreads (`...(cond ? {} : {key})`), no `refetchInterval` polling, no focused/skipped tests, no new module mocks outside the per-app `allowFiles` list, no raw `fetch()` outside the api client's allowlist, and no route handler that isn't wrapped in `asyncHandler()`. These run on every commit via lint-staged and in CI.
 - `@typescript-eslint/no-non-null-assertion` for `src` (tests and `drizzle.config.ts` are exempt).
 - A chained assertion that is genuinely safe needs a `// SAFETY: <why>` comment immediately above the statement (see `db.ts` and `render-share-card.ts`). The comment is an audit trail, not an escape hatch for guesses.
 
@@ -207,7 +220,7 @@ Apply these to every new feature, not just when something is already slow — th
 
 ## Agent skills
 
-Repo skills live in two mirrored locations: `.claude/skills/` (read by Claude Code and OpenCode) and `.agents/skills/` (read by Codex). Codex does not read `.claude/skills`, and Claude Code does not read `.agents/skills`, so **the two copies must stay byte-identical** — CI checks this with `diff -r .claude/skills .agents/skills`. When you add or edit a skill, edit both copies.
+Repo skills live in two mirrored locations: `.claude/skills/` (read by Claude Code and OpenCode) and `.agents/skills/` (read by Codex). Codex does not read `.claude/skills`, and Claude Code does not read `.agents/skills`, so **the two copies must stay byte-identical**. Edit `.claude/skills/`, run `bun run skills:sync`, and let `bun run skills:check` (also in CI) verify the result.
 
 Available skills: `add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`. Invoke them by name (Claude Code: `/commit`; Codex: `/skills` or `$commit`), or let the agent pick one implicitly from its description.
 
