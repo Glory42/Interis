@@ -7,6 +7,7 @@ import {
   pickProjectionBoothFilm,
 } from "@/features/easter-eggs/projection-booth-films";
 import { useSecretThemeUnlocked, SECRET_THEME_LABEL } from "@/features/theme/secret-theme";
+import { useIsRedRoomTheme } from "@/features/theme/useIsRedRoomTheme";
 
 const CREDITS = [
   ["Directed by", "Everyone who logs a watch."],
@@ -18,6 +19,7 @@ const CREDITS = [
 export const ProjectionBoothPage = () => {
   const navigate = useNavigate();
   const isThemeUnlocked = useSecretThemeUnlocked();
+  const isRedRoomTheme = useIsRedRoomTheme();
   const [lastPick, setLastPick] = useState<number | null>(null);
 
   const rollAFilm = () => {
@@ -112,7 +114,9 @@ export const ProjectionBoothPage = () => {
           </dl>
           <p className="body-s mt-5 text-muted-foreground">
             {isThemeUnlocked
-              ? `The projectionist's print is unlocked: ${SECRET_THEME_LABEL} lives in Settings → Theme.`
+              ? isRedRoomTheme
+                ? `The holiday print is running: ${SECRET_THEME_LABEL} lives in Settings → Theme. Merry screening.`
+                : `The projectionist's print is unlocked: ${SECRET_THEME_LABEL} lives in Settings → Theme.`
               : "The projectionist's tip: ten quick taps on the logo unlocks a hidden print."}
           </p>
         </div>

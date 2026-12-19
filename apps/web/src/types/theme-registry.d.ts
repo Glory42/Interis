@@ -9,6 +9,7 @@ type ThemeRegistryEntry = {
   id: ThemeRegistryId;
   label: string;
   description?: string;
+  favicon?: string;
   preview?: ThemeRegistryPreview;
   secret?: boolean;
 };

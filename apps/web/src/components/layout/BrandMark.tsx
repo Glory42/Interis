@@ -13,12 +13,12 @@ export const BrandMark = ({ className }: BrandMarkProps) => (
       style={{ fill: "color-mix(in srgb, var(--primary) 65%, black)" }}
     />
     <path
+      className="brand-ghost-eye"
       d="M457.502704 321.27085m-101.667991 0a101.66799 101.66799 0 1 0 203.335981 0 101.66799 101.66799 0 1 0-203.335981 0Z"
-      style={{ fill: "color-mix(in srgb, var(--primary) 35%, white)" }}
     />
     <path
+      className="brand-ghost-eye"
       d="M782.840273 321.27085m-101.66799 0a101.66799 101.66799 0 1 0 203.335981 0 101.66799 101.66799 0 1 0-203.335981 0Z"
-      style={{ fill: "color-mix(in srgb, var(--primary) 35%, white)" }}
     />
   </svg>
 );

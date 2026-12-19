@@ -24,4 +24,13 @@ describe("late show", () => {
 
     expect(await screen.findByText("Late show · the projector's still warm")).toBeInTheDocument();
   });
+
+  it("switches the landing hero to the Red Room holiday copy", async () => {
+    document.documentElement.dataset.themeId = "red-room";
+    renderWithProviders(<LandingHero specimen={null} now={new Date(2026, 0, 1, 14, 0)} />);
+
+    expect(await screen.findByText("Holiday print · a diary for films and TV")).toBeInTheDocument();
+    expect(screen.getByText(/give it a light rating from 1 to 10/)).toBeInTheDocument();
+    expect(screen.getByText("Diary · Lights · Reels · Feed")).toBeInTheDocument();
+  });
 });

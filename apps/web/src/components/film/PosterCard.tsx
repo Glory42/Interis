@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { Link } from "@tanstack/react-router";
-import { Rocket } from "lucide-react";
+import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { ViewerStatus } from "@/features/viewer-status/api";
 import { tmdbImageUrl, type TmdbImageSize } from "@/lib/tmdb-image";
 import { cn } from "@/lib/utils";
@@ -51,7 +51,7 @@ const PosterSlate = ({ status, tmdbScore }: { status?: ViewerStatus | null; tmdb
         </span>
         {status.rating !== null ? (
           <span aria-label={`Your score ${status.rating.toFixed(1)}`} className="flex items-center gap-0.5 text-primary">
-            <Rocket aria-hidden className="size-2.5" />
+            <RatingGlyph className="size-2.5" />
             {status.rating.toFixed(1)}
           </span>
         ) : null}

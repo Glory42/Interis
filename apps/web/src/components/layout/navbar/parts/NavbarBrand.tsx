@@ -33,7 +33,7 @@ export const NavbarBrand = () => {
         onClick={handleClick}
         className="group -my-3 flex shrink-0 touch-manipulation items-center gap-2 py-3 select-none"
       >
-        <span key={spinCount} className={cn("inline-flex shrink-0", spinCount > 0 && "brand-reel-spin")}>
+        <span key={spinCount} className={cn("brand-mark relative inline-flex shrink-0", spinCount > 0 && "brand-reel-spin")}>
           <BrandMark className="h-4 w-4 shrink-0" />
         </span>
         <span className="font-mono text-[11px] font-extrabold tracking-widest text-foreground/80 transition-colors group-hover:text-foreground">

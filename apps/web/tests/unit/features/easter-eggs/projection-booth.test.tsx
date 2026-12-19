@@ -31,6 +31,14 @@ describe("ProjectionBoothPage", () => {
 
     expect(await screen.findByText(/Red Room lives in Settings → Theme/)).toBeInTheDocument();
   });
+
+  it("calls out the holiday print while Red Room is running", async () => {
+    unlockSecretTheme();
+    document.documentElement.dataset.themeId = "red-room";
+    renderWithProviders(<ProjectionBoothPage />);
+
+    expect(await screen.findByText(/holiday print is running/)).toBeInTheDocument();
+  });
 });
 
 describe("pickProjectionBoothFilm", () => {
