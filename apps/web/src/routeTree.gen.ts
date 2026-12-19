@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as SetupSecurityQuestionRouteImport } from './routes/setup-security-question'
+import { Route as ProjectionBoothRouteImport } from './routes/projection-booth'
 import { Route as DeveloperRouteImport } from './routes/developer'
 import { Route as AuthLayoutRouteImport } from './routes/_authLayout'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
@@ -70,6 +71,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const SetupSecurityQuestionRoute = SetupSecurityQuestionRouteImport.update({
   id: '/setup-security-question',
   path: '/setup-security-question',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectionBoothRoute = ProjectionBoothRouteImport.update({
+  id: '/projection-booth',
+  path: '/projection-booth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DeveloperRoute = DeveloperRouteImport.update({
@@ -333,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/developer': typeof DeveloperRoute
+  '/projection-booth': typeof ProjectionBoothRoute
   '/setup-security-question': typeof SetupSecurityQuestionRoute
   '/welcome': typeof WelcomeRoute
   '/profile/$username': typeof ProfileUsernameRouteRouteWithChildren
@@ -384,6 +391,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/developer': typeof DeveloperRoute
+  '/projection-booth': typeof ProjectionBoothRoute
   '/setup-security-question': typeof SetupSecurityQuestionRoute
   '/welcome': typeof WelcomeRoute
   '/forgot-password': typeof AuthLayoutForgotPasswordRoute
@@ -438,6 +446,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRouteRouteWithChildren
   '/_authLayout': typeof AuthLayoutRouteWithChildren
   '/developer': typeof DeveloperRoute
+  '/projection-booth': typeof ProjectionBoothRoute
   '/setup-security-question': typeof SetupSecurityQuestionRoute
   '/welcome': typeof WelcomeRoute
   '/profile/$username': typeof ProfileUsernameRouteRouteWithChildren
@@ -493,6 +502,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/settings'
     | '/developer'
+    | '/projection-booth'
     | '/setup-security-question'
     | '/welcome'
     | '/profile/$username'
@@ -544,6 +554,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/developer'
+    | '/projection-booth'
     | '/setup-security-question'
     | '/welcome'
     | '/forgot-password'
@@ -597,6 +608,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/_authLayout'
     | '/developer'
+    | '/projection-booth'
     | '/setup-security-question'
     | '/welcome'
     | '/profile/$username'
@@ -652,6 +664,7 @@ export interface RootRouteChildren {
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
   DeveloperRoute: typeof DeveloperRoute
+  ProjectionBoothRoute: typeof ProjectionBoothRoute
   SetupSecurityQuestionRoute: typeof SetupSecurityQuestionRoute
   WelcomeRoute: typeof WelcomeRoute
   ProfileUsernameRouteRoute: typeof ProfileUsernameRouteRouteWithChildren
@@ -681,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/setup-security-question'
       fullPath: '/setup-security-question'
       preLoaderRoute: typeof SetupSecurityQuestionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projection-booth': {
+      id: '/projection-booth'
+      path: '/projection-booth'
+      fullPath: '/projection-booth'
+      preLoaderRoute: typeof ProjectionBoothRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/developer': {
@@ -1149,6 +1169,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
   DeveloperRoute: DeveloperRoute,
+  ProjectionBoothRoute: ProjectionBoothRoute,
   SetupSecurityQuestionRoute: SetupSecurityQuestionRoute,
   WelcomeRoute: WelcomeRoute,
   ProfileUsernameRouteRoute: ProfileUsernameRouteRouteWithChildren,

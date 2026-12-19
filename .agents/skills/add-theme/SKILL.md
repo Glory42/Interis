@@ -53,7 +53,7 @@ Both whitelists (backend and frontend) must be in sync — a theme ID present in
 Add the theme ID to the `ThemeRegistryId` union type:
 
 ```typescript
-type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "marquee" | "your-theme-id";
+type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "this-is-cinema" | "your-theme-id";
 ```
 
 Missing this causes type errors wherever `ThemeRegistryId` is used as a narrowed string type.

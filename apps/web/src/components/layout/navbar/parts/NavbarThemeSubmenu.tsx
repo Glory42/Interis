@@ -2,16 +2,18 @@ import { useState } from "react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useUpdateMyTheme } from "@/features/theme/hooks/useTheme";
 import { listThemes, resolveThemeId } from "@/features/theme/theme-registry";
+import { useSecretThemeUnlocked } from "@/features/theme/secret-theme";
 import { applyAndPersistTheme } from "@/features/theme/theme-runtime";
 
 export const NavbarThemeSubmenu = () => {
   const { user } = useAuth();
   const updateThemeMutation = useUpdateMyTheme();
   const resolvedThemeId = resolveThemeId(user?.themeId);
+  const secretThemeUnlocked = useSecretThemeUnlocked();
   const [optimisticThemeId, setOptimisticThemeId] = useState<string | null>(null);
   const activeThemeId = optimisticThemeId ?? resolvedThemeId;
 
-  const themes = listThemes();
+  const themes = listThemes(secretThemeUnlocked);
 
   const handleSelect = async (themeId: string) => {
     if (themeId === activeThemeId || updateThemeMutation.isPending) return;

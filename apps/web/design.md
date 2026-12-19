@@ -8,7 +8,7 @@ file when the system needs to grow.
 
 Interis ships a full user-facing multi-theme system (`public/theme-registry.js`
 + `src/index.css` `:root[data-theme-id="..."]` blocks — Rose Pine, NULL://LOG,
-Nitrate and Marquee). Themes are switched live by the
+Nitrate and This Is Cinema). Themes are switched live by the
 user and validated full-stack (see root `CLAUDE.md` → Theme system). This is a
 product feature, not incidental styling.
 
@@ -28,7 +28,7 @@ never a new color token that isn't theme-aware.
 
 **Editorial** — applied as structural discipline (hairlines over boxes,
 asymmetric rhythm, restraint, no card-in-card, no decorative eyebrows) layered
-on top of the app's three dark themes and the light Marquee theme, with the
+on top of the app's dark themes, with the
 reel/slate film vocabulary (`.slate` strips, duotone backdrops, rockets) from
 `docs/design-review/`. The genre governs
 layout/type/motion/component voice; it does not govern color.
@@ -60,7 +60,8 @@ Preserved, not replaced — the existing pairing is already distinctive
 (neither Inter nor Geist):
 
 - Display: **Space Grotesk**, weight 600–700 (`--theme-display-font`;
-  Marquee swaps in **Playfair Display**)
+  This Is Cinema swaps in **Instrument Serif**, and the hidden Red Room
+  swaps in **Playfair Display**)
 - Body: **Sora**, weight 400 (`--theme-body-font`)
 - Mono: **JetBrains Mono** (`--theme-kicker-font`), for numbers and metadata
   only

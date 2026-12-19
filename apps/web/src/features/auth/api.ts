@@ -8,7 +8,7 @@ import {
   type MeProfile,
   type RegisterInput,
 } from "@/types/api";
-import { syncThemeFromServer } from "@/features/theme/theme-runtime";
+import { syncThemeFromAccount } from "@/features/theme/theme-runtime";
 import { normalizeUsername, validateUsernameInput } from "@/features/auth/username";
 
 const unknownAuthResponseSchema = z.unknown();
@@ -41,7 +41,7 @@ export const getCurrentUser = async (): Promise<MeProfile | null> => {
       method: "GET",
     });
     const profile = meProfileSchema.parse(response);
-    const themeId = syncThemeFromServer(profile.themeId);
+    const themeId = syncThemeFromAccount(profile.themeId);
 
     return {
       ...profile,

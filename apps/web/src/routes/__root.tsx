@@ -11,8 +11,10 @@ import { AppNavbar } from "@/components/layout/AppNavbar";
 import { NotFoundPage } from "@/components/layout/NotFoundPage";
 import { MobileTabBar } from "@/components/layout/navbar/parts/MobileTabBar";
 import { Toaster } from "@/components/ui/Toaster";
+import { EasterEggProvider } from "@/features/easter-eggs/EasterEggProvider";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePushMessages } from "@/features/push/hooks/usePushMessages";
+import { useSecretThemeAccountSync } from "@/features/theme/useSecretThemeAccountSync";
 import { GlobalSearchDialogProvider } from "@/features/search/components/GlobalSearchDialogProvider";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 import { cn } from "@/lib/utils";
@@ -25,6 +27,7 @@ const RootLayout = () => {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user } = useAuth();
   usePushMessages();
+  useSecretThemeAccountSync();
   const isGuestLanding = pathname === "/" && !user;
   // Phones keep the tab bar everywhere, detail pages included; only the guest landing hides it.
   const showTabBar = !isGuestLanding;
@@ -46,19 +49,21 @@ const RootLayout = () => {
   return (
     <>
       <HeadContent />
-      <GlobalSearchDialogProvider>
-        <div className="relative z-10 flex min-h-screen flex-col">
-          <AppNavbar />
-          <main className={cn("min-w-0 flex-1 pb-10", showTabBar && "pb-24 md:pb-10")}>
-            <div className="animate-route-enter motion-reduce:animate-none">
-              <Outlet />
-            </div>
-          </main>
-          <AppFooter />
-          {showTabBar ? <MobileTabBar username={user?.username ?? null} /> : null}
-        </div>
-      </GlobalSearchDialogProvider>
-      <Toaster />
+      <EasterEggProvider>
+        <GlobalSearchDialogProvider>
+          <div className="relative z-10 flex min-h-screen flex-col">
+            <AppNavbar />
+            <main className={cn("min-w-0 flex-1 pb-10", showTabBar && "pb-24 md:pb-10")}>
+              <div className="animate-route-enter motion-reduce:animate-none">
+                <Outlet />
+              </div>
+            </main>
+            <AppFooter />
+            {showTabBar ? <MobileTabBar username={user?.username ?? null} /> : null}
+          </div>
+        </GlobalSearchDialogProvider>
+        <Toaster />
+      </EasterEggProvider>
       {import.meta.env.DEV ? <TanStackRouterDevtools position="bottom-right" /> : null}
     </>
   );

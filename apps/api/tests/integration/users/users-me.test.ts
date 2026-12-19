@@ -199,7 +199,7 @@ describe("users /me", () => {
       expect(body.themeId).toBe("rose-pine");
     });
 
-    it("saves Nitrate and moves a stale Tokyo Night id to it", async () => {
+    it("saves supported themes, moves Tokyo Night to Nitrate and retires Marquee", async () => {
       const { jar } = await signUpTestUser(getServer().baseUrl, "umenitrate");
       const putTheme = async (themeId: string) => {
         const response = await apiRequest(
@@ -218,6 +218,9 @@ describe("users /me", () => {
 
       expect(await putTheme("nitrate")).toBe("nitrate");
       expect(await putTheme("tokyo-night")).toBe("nitrate");
+      expect(await putTheme("marquee")).toBe("rose-pine");
+      expect(await putTheme("this-is-cinema")).toBe("this-is-cinema");
+      expect(await putTheme("red-room")).toBe("red-room");
     });
 
     it("updates the theme", async () => {

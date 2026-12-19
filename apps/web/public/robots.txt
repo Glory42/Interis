@@ -31,6 +31,7 @@ Disallow: /
 User-agent: *
 Disallow: /admin
 Disallow: /settings
+Disallow: /projection-booth
 Disallow: /login
 Disallow: /register
 Disallow: /forgot-password

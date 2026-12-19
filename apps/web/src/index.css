@@ -283,76 +283,162 @@
   --module-neutral: #ab9c86;
 }
 
-:root[data-theme-id="marquee"], [data-theme-preview="marquee"] {
-  color-scheme: light;
-
+:root[data-theme-id="this-is-cinema"], [data-theme-preview="this-is-cinema"] {
   /* Roles: every theme defines the same set. */
-  --bg: #faf6ee;
-  --surface: #ffffff;
-  --raised: #fffaf0;
-  --fg: #2b211a;
-  --faint: #b3a48c;
-  --line: rgba(43, 33, 26, 0.12);
-  --line-strong: rgba(43, 33, 26, 0.26);
-  --film: #9a5b12;
-  --series: #0f766e;
-  --like: #b8123a;
-  --danger: #c2410c;
-  --warning: #9a5b12;
-  --success: #0f766e;
-  --grain: 0.12;
+  --bg: #0d0c0b;
+  --surface: #161513;
+  --raised: #1f1e1b;
+  --fg: #f2ede1;
+  --faint: #6d6961;
+  --line: rgba(242, 237, 225, 0.12);
+  --line-strong: rgba(242, 237, 225, 0.24);
+  --film: #e9e2d3;
+  --series: #b9c4cc;
+  --like: #ff6b6b;
+  --danger: #ff6b6b;
+  --warning: #f0e6c8;
+  --success: #d8ddd5;
+  --grain: 0.34;
 
   /* Library and legacy names, derived from the roles above. */
-  --background: #faf6ee;
-  --foreground: #2b211a;
-  --card: #ffffff;
-  --card-foreground: #2b211a;
-  --popover: #fffaf0;
-  --popover-foreground: #2b211a;
-  --primary: #b8123a;
-  --primary-foreground: #fffaf0;
-  --secondary: #fffaf0;
-  --secondary-foreground: #2b211a;
-  --muted: #f3ebde;
-  --muted-foreground: #6b5b4a;
-  --accent: #9a5b12;
-  --accent-foreground: #faf6ee;
-  --border: #c4bfb7;
-  --input: #fffaf0;
-  --ring: #b8123a;
-  --destructive: #c2410c;
-  --aura-primary: #b8123a;
-  --aura-secondary: #0f766e;
-  --aura-muted: #b3a48c;
+  --background: #0d0c0b;
+  --foreground: #f2ede1;
+  --card: #161513;
+  --card-foreground: #f2ede1;
+  --popover: #1f1e1b;
+  --popover-foreground: #f2ede1;
+  --primary: #f2ede1;
+  --primary-foreground: #0d0c0b;
+  --secondary: #1f1e1b;
+  --secondary-foreground: #f2ede1;
+  --muted: #090908;
+  --muted-foreground: #b5b0a6;
+  --accent: #e9e2d3;
+  --accent-foreground: #0d0c0b;
+  --border: #403d37;
+  --input: #1f1e1b;
+  --ring: #f2ede1;
+  --destructive: #ff6b6b;
+  --aura-primary: #f2ede1;
+  --aura-secondary: #b9c4cc;
+  --aura-muted: #6d6961;
   --theme-hero-gradient: radial-gradient(
-      95% 72% at 50% 0%,
-      rgba(184, 18, 58, 0.1),
-      transparent 60%
+      92% 76% at 10% 0%,
+      rgba(242, 237, 225, 0.13),
+      transparent 62%
     ),
-    linear-gradient(180deg, rgba(250, 246, 238, 0.1) 0%, rgba(250, 246, 238, 0.95) 100%);
+    radial-gradient(
+      70% 60% at 95% 100%,
+      rgba(185, 196, 204, 0.1),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(13, 12, 11, 0.08) 0%,
+      rgba(13, 12, 11, 0.94) 100%
+    );
   --theme-hero-gradient-opacity: 1;
   --theme-hero-pattern: none;
   --theme-hero-pattern-size: auto;
   --theme-hero-pattern-position: center;
   --theme-hero-pattern-opacity: 0;
-  --theme-modal-overlay: rgba(43, 33, 26, 0.45);
-  --theme-modal-border: rgba(184, 18, 58, 0.22);
-  --theme-modal-shadow: 0 34px 72px -42px rgba(43, 33, 26, 0.35),
-    0 18px 36px -30px rgba(184, 18, 58, 0.15);
-  --theme-navbar-bg: rgba(255, 250, 240, 0.92);
-  --theme-navbar-border: rgba(226, 213, 192, 0.8);
-  --theme-navbar-shadow: 0 14px 30px -26px rgba(43, 33, 26, 0.2);
-  --theme-navbar-overlay: rgba(255, 250, 240, 0.5);
+  --theme-modal-overlay: rgba(6, 5, 5, 0.88);
+  --theme-modal-border: rgba(242, 237, 225, 0.26);
+  --theme-modal-shadow: 0 32px 70px -42px rgba(0, 0, 0, 0.9),
+    0 16px 28px -24px rgba(242, 237, 225, 0.14);
+  --theme-navbar-bg: rgba(13, 12, 11, 0.94);
+  --theme-navbar-border: rgba(242, 237, 225, 0.2);
+  --theme-navbar-shadow: 0 14px 30px -26px rgba(0, 0, 0, 0.82);
+  --theme-navbar-overlay: rgba(6, 5, 5, 0.6);
   --theme-body-font: "Sora Variable", "Sora", "Segoe UI", sans-serif;
-  --theme-display-font: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --theme-display-font: "Instrument Serif", "Playfair Display Variable", Georgia, serif;
   --theme-display-letter-spacing: 0em;
-  --theme-display-shadow: none;
+  --theme-display-shadow: 0 2px 20px rgba(242, 237, 225, 0.1);
   --theme-kicker-font: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --theme-kicker-tracking: 0.18em;
   --theme-kicker-weight: 700;
-  --module-movie: #9a5b12;
-  --module-serial: #0f766e;
-  --module-neutral: #6b5b4a;
+  --module-movie: #e9e2d3;
+  --module-serial: #b9c4cc;
+  --module-neutral: #b5b0a6;
+}
+
+:root[data-theme-id="red-room"], [data-theme-preview="red-room"] {
+  /* Roles: every theme defines the same set. */
+  --bg: #3d0a10;
+  --surface: #4f0d15;
+  --raised: #64121c;
+  --fg: #ffe9df;
+  --faint: #b06a6c;
+  --line: rgba(255, 233, 223, 0.14);
+  --line-strong: rgba(255, 233, 223, 0.28);
+  --film: #ffd166;
+  --series: #ffb4c2;
+  --like: #ffb3c7;
+  --danger: #ff9e9e;
+  --warning: #ffe08a;
+  --success: #b8e6c8;
+  --grain: 0.28;
+
+  /* Library and legacy names, derived from the roles above. */
+  --background: #3d0a10;
+  --foreground: #ffe9df;
+  --card: #4f0d15;
+  --card-foreground: #ffe9df;
+  --popover: #64121c;
+  --popover-foreground: #ffe9df;
+  --primary: #ff9e8f;
+  --primary-foreground: #2a0508;
+  --secondary: #64121c;
+  --secondary-foreground: #ffe9df;
+  --muted: #2e070c;
+  --muted-foreground: #e8bdb8;
+  --accent: #ffb4a8;
+  --accent-foreground: #2a0508;
+  --border: #8f3b41;
+  --input: #64121c;
+  --ring: #ff9e8f;
+  --destructive: #ff9e9e;
+  --aura-primary: #ff9e8f;
+  --aura-secondary: #ffd166;
+  --aura-muted: #b06a6c;
+  --theme-hero-gradient: radial-gradient(
+      92% 76% at 10% 0%,
+      rgba(255, 158, 143, 0.22),
+      transparent 62%
+    ),
+    radial-gradient(
+      70% 60% at 95% 100%,
+      rgba(255, 209, 102, 0.12),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(61, 10, 16, 0.08) 0%,
+      rgba(61, 10, 16, 0.94) 100%
+    );
+  --theme-hero-gradient-opacity: 1;
+  --theme-hero-pattern: none;
+  --theme-hero-pattern-size: auto;
+  --theme-hero-pattern-position: center;
+  --theme-hero-pattern-opacity: 0;
+  --theme-modal-overlay: rgba(24, 3, 6, 0.88);
+  --theme-modal-border: rgba(255, 158, 143, 0.3);
+  --theme-modal-shadow: 0 32px 70px -42px rgba(0, 0, 0, 0.9),
+    0 16px 28px -24px rgba(255, 158, 143, 0.22);
+  --theme-navbar-bg: rgba(61, 10, 16, 0.94);
+  --theme-navbar-border: rgba(255, 158, 143, 0.24);
+  --theme-navbar-shadow: 0 14px 30px -26px rgba(0, 0, 0, 0.8);
+  --theme-navbar-overlay: rgba(24, 3, 6, 0.6);
+  --theme-body-font: "Sora Variable", "Sora", "Segoe UI", sans-serif;
+  --theme-display-font: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --theme-display-letter-spacing: 0em;
+  --theme-display-shadow: 0 2px 22px rgba(255, 158, 143, 0.22);
+  --theme-kicker-font: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --theme-kicker-tracking: 0.18em;
+  --theme-kicker-weight: 700;
+  --module-movie: #ffd166;
+  --module-serial: #ffb4c2;
+  --module-neutral: #e8bdb8;
 }
 
 @layer base {
@@ -501,6 +587,69 @@
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes leader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rocket-launch {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(45deg) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--rocket-dx, 0px)), calc(-50% - 132px)) rotate(45deg)
+      scale(1.1);
+  }
+}
+
+@keyframes rocket-label {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  12%,
+  78% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes brand-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nitrate-flicker {
+  0%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  91.5% {
+    opacity: 0.05;
+  }
+  92% {
+    opacity: 0;
+  }
+  94% {
+    opacity: 0.035;
+  }
+  94.5% {
+    opacity: 0;
   }
 }
 
@@ -867,6 +1016,37 @@
   .animate-film-strip:focus-within {
     animation-play-state: paused;
   }
+
+  /* Easter eggs: leader wedge, rocket launch burst, logo spin, and two theme quirks. */
+  .intermission-wedge {
+    animation: leader-spin 1.2s linear infinite;
+    transform-origin: 60px 60px;
+  }
+
+  .rocket-burst-rocket {
+    animation: rocket-launch 1100ms var(--ease-out) both;
+    animation-delay: var(--rocket-delay, 0ms);
+  }
+
+  .rocket-burst-label {
+    animation: rocket-label 2400ms ease both;
+  }
+
+  .brand-reel-spin {
+    animation: brand-spin 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Nitrate: an old print — the lamp occasionally catches. */
+  :root[data-theme-id="nitrate"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background: #ffe2b0;
+    opacity: 0;
+    animation: nitrate-flicker 13s steps(1, end) infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -879,8 +1059,22 @@
   }
 
   .animate-like-pop,
-  .animate-film-strip {
+  .animate-film-strip,
+  .intermission-wedge,
+  .brand-reel-spin {
     animation: none;
+  }
+
+  .rocket-burst-rocket {
+    display: none;
+  }
+
+  .rocket-burst-label {
+    animation: none;
+  }
+
+  :root[data-theme-id="nitrate"] body::after {
+    display: none;
   }
 }
 

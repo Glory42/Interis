@@ -1,7 +1,9 @@
 import { RotateCcw } from "lucide-react";
 import { MIN_QUERY_LENGTH } from "./constants";
 import { viewerStatusKey } from "@/features/viewer-status/api";
+import { SearchSecretCard } from "./SearchSecretCard";
 import { SearchResultRow } from "./SearchResultRow";
+import { getSearchSecret } from "./search-secrets";
 import type { SearchResultEntry, SearchSectionOffset } from "./types";
 import { useSearchViewerMarks } from "./useSearchViewerMarks";
 
@@ -18,6 +20,7 @@ type GlobalSearchResultsProps = {
   onClearRecent: () => void;
   onHoverIndex: (index: number) => void;
   onSelectEntry: (entry: SearchResultEntry) => void;
+  onShowIntermission: () => void;
 };
 
 const Divider = ({ label, action }: { label: string; action?: React.ReactNode }) => (
@@ -49,8 +52,10 @@ export const GlobalSearchResults = ({
   onClearRecent,
   onHoverIndex,
   onSelectEntry,
+  onShowIntermission,
 }: GlobalSearchResultsProps) => {
   const { statuses, followedIds } = useSearchViewerMarks(sectionOffsets);
+  const secret = getSearchSecret(normalizedQuery);
 
   if (normalizedQuery.length === 0) {
     return recentSearches.length > 0 ? (
@@ -98,6 +103,8 @@ export const GlobalSearchResults = ({
         </>
       ) : null}
 
+      {secret ? <SearchSecretCard secret={secret} onShowIntermission={onShowIntermission} /> : null}
+
       {visibleSections.map(({ section, startIndex }) => (
         <section key={section.target} role="group" aria-label={section.label}>
           <Divider label={section.label} action={<span>{section.items.length}</span>} />
@@ -127,7 +134,7 @@ export const GlobalSearchResults = ({
         </section>
       ))}
 
-      {!isAnyLoading && visibleSections.length === 0 ? (
+      {!isAnyLoading && visibleSections.length === 0 && secret === null ? (
         <div className="px-4 py-3">
           <p className="display-4 text-foreground">{`Nothing in the reel for “${normalizedQuery}”.`}</p>
           <p className="body-s mt-1 text-muted-foreground">Titles come from TMDB. Check the spelling, or try the original title.</p>

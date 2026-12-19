@@ -225,7 +225,7 @@ The story is theme-aware. The screening room borrows the active theme's stage, t
 | `primary-fg` | `--primary-foreground` | Text on the CTA |
 | `grain` | `--grain` | Film grain strength |
 
-Scrims use `color-mix` against `--bg`, not a baked black. Rose Pine, NULL://LOG and Nitrate stay dark; Marquee is a bright "paper" cut with stronger washes so its dark ink stays readable. Share cards are separate artifacts and keep their fixed 1080×1920 / 1200×630 Cinema palette.
+Scrims use `color-mix` against `--bg`, not a baked black. All themes stay dark, so the washes stay low and let the room carry the colour. Share cards are separate artifacts and keep their fixed 1080×1920 / 1200×630 Cinema palette.
 
 ### The room
 

@@ -3,6 +3,11 @@ import {
   getThemeRegistry,
   resolveThemeId,
 } from "@/features/theme/theme-registry";
+import {
+  SECRET_THEME_ID,
+  hasPendingSecretThemeSave,
+  unlockSecretTheme,
+} from "@/features/theme/secret-theme";
 
 export const THEME_STORAGE_KEY = "tic-theme-id";
 
@@ -68,6 +73,21 @@ export const bootstrapStoredTheme = (): string => {
   return applyAndPersistTheme(resolvedThemeId);
 };
 
+// A secret theme saved on the account also unlocks the picker entry on this device.
 export const syncThemeFromServer = (rawThemeId: unknown): string => {
-  return applyAndPersistTheme(rawThemeId);
+  const themeId = applyAndPersistTheme(rawThemeId);
+  if (getThemeById(themeId).secret) {
+    unlockSecretTheme();
+  }
+  return themeId;
+};
+
+// After auth, a guest's pending secret unlock wins over the account's old theme until it is saved.
+export const syncThemeFromAccount = (rawThemeId: unknown): string => {
+  if (hasPendingSecretThemeSave()) {
+    unlockSecretTheme();
+    return applyAndPersistTheme(SECRET_THEME_ID);
+  }
+
+  return syncThemeFromServer(rawThemeId);
 };

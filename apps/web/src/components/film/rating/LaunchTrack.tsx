@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cssVariables } from "@/lib/css-variables";
 import { Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,8 @@ export const LaunchTrack = ({
   const hasMovedRef = useRef(false);
   const [draft, setDraft] = useState<number | null>(value);
   const [savedValue, setSavedValue] = useState<number | null | undefined>(undefined);
+  const [burst, setBurst] = useState<{ id: number; kind: "ten" | "half" } | null>(null);
+  const burstIdRef = useRef(0);
 
   // Follow outside changes (another save, a refetch) without an effect.
   const [prevValue, setPrevValue] = useState(value);
@@ -52,8 +54,25 @@ export const LaunchTrack = ({
     setDraft(value);
   }
 
+  useEffect(() => {
+    if (!burst) return;
+    const timer = window.setTimeout(() => setBurst(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [burst]);
+
+  const triggerBurst = (kind: "ten" | "half") => {
+    burstIdRef.current += 1;
+    setBurst({ id: burstIdRef.current, kind });
+  };
+
   const commit = (next: number | null) => {
     if (next === value) return;
+    // Ten rockets leave the pad; a half star gets a shrug.
+    if (next === MAX) {
+      triggerBurst("ten");
+    } else if (next === MIN) {
+      triggerBurst("half");
+    }
     onCommit(next);
     setSavedValue(next);
   };
@@ -124,7 +143,10 @@ export const LaunchTrack = ({
   const isSmall = size === "sm";
 
   return (
-    <div className={cn("select-none", isSmall ? "w-32" : "w-full max-w-72", className)}>
+    <div
+      className={cn("relative select-none", isSmall ? "w-32" : "w-full max-w-72", className)}
+      style={cssVariables({ "--launch-accent": accentColor })}
+    >
       <div
         ref={trackRef}
         role="slider"
@@ -146,7 +168,6 @@ export const LaunchTrack = ({
           isSmall ? "h-6" : "h-9",
           disabled ? "cursor-not-allowed opacity-40" : "cursor-ew-resize",
         )}
-        style={cssVariables({ "--launch-accent": accentColor })}
       >
         <div className="absolute inset-x-0 top-1/2 border-t-2 border-[color:var(--line)]" />
         <div className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,var(--line-strong)_0_1px,transparent_1px_calc(10%-0.1px))]" />
@@ -211,6 +232,44 @@ export const LaunchTrack = ({
           ) : null}
         </div>
       )}
+
+      {burst ? (
+        <div key={burst.id} className="pointer-events-none absolute inset-0">
+          {burst.kind === "ten" ? (
+            <>
+              <span aria-hidden>
+                {[-30, -18, -6, 6, 18, 30, 0].map((dx) => (
+                  <Rocket
+                    key={dx}
+                    className="rocket-burst-rocket absolute top-1/2 size-4 fill-current text-[color:var(--launch-accent)]"
+                    style={{
+                      left: `${50 + dx}%`,
+                      ...cssVariables({
+                        "--rocket-dx": `${dx * 1.4}px`,
+                        "--rocket-delay": `${Math.abs(dx) * 2}ms`,
+                      }),
+                    }}
+                  />
+                ))}
+              </span>
+              <span
+                role="status"
+                className="rocket-burst-label absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-primary-foreground uppercase"
+                style={{ background: "var(--launch-accent)" }}
+              >
+                10 / 10 · Into orbit
+              </span>
+            </>
+          ) : (
+            <span
+              role="status"
+              className="rocket-burst-label absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] border border-[color:var(--line-strong)] bg-background px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-muted-foreground uppercase"
+            >
+              0.5 / 10 · Not for me, chief.
+            </span>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 };

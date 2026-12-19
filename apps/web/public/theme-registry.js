@@ -30,14 +30,25 @@ window.__THIS_IS_CINEMA_THEME_REGISTRY__ = {
       swatches: ["#14100c", "#1c1712", "#f2a33a", "#e2765a"],
     },
   },
-  marquee: {
-    id: "marquee",
-    label: "Marquee",
+  "this-is-cinema": {
+    id: "this-is-cinema",
+    label: "This Is Cinema",
     description:
-      "Warm cinema-lobby light theme — cream and parchment with marquee crimson and brass-gold accents.",
+      "Silver-screen noir: ink black, warm ivory and film-strip greys, with one red accent for likes.",
     preview: {
-      mode: "light",
-      swatches: ["#faf6ee", "#ffffff", "#b8123a", "#9a5b12"],
+      mode: "dark",
+      swatches: ["#0d0c0b", "#161513", "#f2ede1", "#e9e2d3"],
+    },
+  },
+  "red-room": {
+    id: "red-room",
+    label: "Red Room",
+    description:
+      "The secret print: the whole theatre in velvet crimson, from curtain to carpet.",
+    secret: true,
+    preview: {
+      mode: "dark",
+      swatches: ["#3d0a10", "#4f0d15", "#ff9e8f", "#ffd166"],
     },
   },
 };

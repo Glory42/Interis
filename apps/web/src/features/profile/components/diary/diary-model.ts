@@ -26,8 +26,8 @@ export type DiaryRow = {
     monthKey: string;
   };
   showMonthCell: boolean;
-  // Big day number and weekday, on the first row of each day only.
-  dayLabel: { day: string; weekday: string } | null;
+  // Big day number and weekday, on the first row of each day only, plus that day's log count.
+  dayLabel: { day: string; weekday: string; count: number } | null;
 };
 
 export type DiaryMonth = {
@@ -116,6 +116,11 @@ export const toDiaryRows = (diaryItems: DiaryItem[]): DiaryRow[] => {
     };
   });
 
+  const logsPerDate = new Map<string, number>();
+  for (const item of diaryItems) {
+    logsPerDate.set(item.watchedDate, (logsPerDate.get(item.watchedDate) ?? 0) + 1);
+  }
+
   return normalizedRows.map((row, index) => {
     const dateParts = toDateParts(row.watchedDate);
     const previous = index > 0 ? normalizedRows[index - 1]?.watchedDate : undefined;
@@ -129,7 +134,11 @@ export const toDiaryRows = (diaryItems: DiaryItem[]): DiaryRow[] => {
       dayLabel:
         previous === row.watchedDate || Number.isNaN(weekday.getTime())
           ? null
-          : { day: dateParts.day, weekday: WEEKDAYS[weekday.getDay()] },
+          : {
+              day: dateParts.day,
+              weekday: WEEKDAYS[weekday.getDay()],
+              count: logsPerDate.get(row.watchedDate) ?? 1,
+            },
     };
   });
 };
