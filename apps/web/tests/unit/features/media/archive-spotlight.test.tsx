@@ -18,9 +18,9 @@ describe("toWeekLabel", () => {
 });
 
 const spotlightItems = [
-  { tmdbId: 550, title: "Fight Club", year: 1999, credit: "Directed by David Fincher", backdropUrl: "/a.jpg", tmdbRating: 8.4 },
-  { tmdbId: 680, title: "Pulp Fiction", year: 1994, credit: "Directed by Quentin Tarantino", backdropUrl: "/b.jpg", tmdbRating: 8.5 },
-  { tmdbId: 13, title: "Forrest Gump", year: 1994, credit: null, backdropUrl: "/c.jpg", tmdbRating: null },
+  { tmdbId: 550, title: "Fight Club", year: 1999, credit: "Directed by David Fincher", backdropUrl: "/a.jpg", meta: "Drama · English", tmdbRating: 8.4 },
+  { tmdbId: 680, title: "Pulp Fiction", year: 1994, credit: "Directed by Quentin Tarantino", backdropUrl: "/b.jpg", meta: "Crime · English", tmdbRating: 8.5 },
+  { tmdbId: 13, title: "Forrest Gump", year: 1994, credit: null, backdropUrl: "/c.jpg", meta: "Drama · English", tmdbRating: null },
 ];
 
 describe("ArchiveSpotlight", () => {
@@ -50,6 +50,7 @@ describe("ArchiveSpotlight", () => {
     expect(await screen.findByText("Interis · Films · Trending")).toBeInTheDocument();
     expect(screen.getByText("WK 45 · NOV 2–8")).toBeInTheDocument();
     expect(screen.getByText("Directed by David Fincher")).toBeInTheDocument();
+    expect(screen.getByText("Drama · English")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Fight Club/ })).toHaveAttribute("href", "/movies/550");
     expect(screen.getByText("Reel 01/03 · TMDB 8.4")).toBeInTheDocument();
   });

@@ -24,7 +24,7 @@ import { MediaArchivePage } from "@/features/media/archive/MediaArchivePage";
 import { ArchiveSpotlight, type SpotlightItem } from "@/features/media/archive/ArchiveSpotlight";
 import { dedupeBy } from "@/lib/dedupe-by";
 import { getBackdropUrl, getPosterUrl } from "@/features/media/tmdb-images";
-import { formatArchiveCount } from "@/features/media/labels";
+import { formatArchiveCount, toLanguageLabel } from "@/features/media/labels";
 import type { ArchiveRatingSource } from "@/features/media/types";
 
 export const TvArchivePage = () => {
@@ -72,6 +72,13 @@ export const TvArchivePage = () => {
           year: series.firstAirYear,
           credit: series.creator ? `Created by ${series.creator}` : null,
           backdropUrl: getBackdropUrl(series.backdropPath),
+          meta: [
+            ...series.genres.slice(0, 3).map((genre) => genre.name),
+            series.network,
+            toLanguageLabel(series.languageCode),
+          ]
+            .filter((part): part is string => Boolean(part))
+            .join(" · "),
           tmdbRating: series.tmdbRatingOutOfTen,
         })),
     [firstPage],
