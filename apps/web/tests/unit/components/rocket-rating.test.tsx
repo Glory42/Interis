@@ -95,6 +95,21 @@ describe("LaunchTrack", () => {
     expect(onCommit).toHaveBeenLastCalledWith(0.5);
     expect(screen.getByRole("status")).toHaveTextContent("0.5 / 10 · Not for me, chief.");
   });
+
+  it("lights up the Red Room holiday print", async () => {
+    document.documentElement.dataset.themeId = "red-room";
+    const onCommit = vi.fn();
+    const { container } = render(<LaunchTrack value={null} onCommit={onCommit} />);
+
+    expect(container.querySelectorAll('[data-rating-glyph="bulb"]').length).toBeGreaterThan(0);
+    expect(container.querySelector(".lucide-rocket")).not.toBeInTheDocument();
+    expect(screen.getByText("Not rated · drag to light up")).toBeInTheDocument();
+
+    screen.getByRole("slider", { name: "Rating out of 10" }).focus();
+    await userEvent.keyboard("{End}");
+
+    expect(screen.getByRole("status")).toHaveTextContent("10 / 10 · All lit up");
+  });
 });
 
 describe("RocketDisplay", () => {

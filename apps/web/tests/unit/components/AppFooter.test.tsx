@@ -22,4 +22,12 @@ describe("AppFooter", () => {
     const footer = await screen.findByRole("contentinfo");
     expect(footer).toHaveTextContent("Late show · back tomorrow");
   });
+
+  it("wishes a merry screening in Red Room", async () => {
+    document.documentElement.dataset.themeId = "red-room";
+    renderWithProviders(<AppFooter now={new Date(2026, 0, 1, 14, 0)} />);
+
+    const footer = await screen.findByRole("contentinfo");
+    expect(footer).toHaveTextContent("Merry screening · logged, not filtered");
+  });
 });

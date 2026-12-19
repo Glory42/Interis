@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { BookText, ChevronRight, Rocket } from "lucide-react";
+import { BookText, ChevronRight } from "lucide-react";
+import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { SeriesArchiveItem } from "@/features/tv/api";
 import { SERIES_MODULE_STYLES } from "@/features/tv/components/series-archive/constants";
 import {
@@ -71,7 +72,7 @@ export const ListSeriesRow = ({
           style={{ color: SERIES_MODULE_STYLES.accent }}
         >
           {Array.from({ length: 10 }).map((_, index) => (
-            <Rocket
+            <RatingGlyph
               key={`serial-archive-list-star-${series.tmdbId}-${index}`}
               className={cn(
                 "h-2.5 w-2.5",

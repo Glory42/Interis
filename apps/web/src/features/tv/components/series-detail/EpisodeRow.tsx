@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CheckCheck, Ellipsis, Heart, PenLine, Rocket } from "lucide-react";
+import { CheckCheck, Ellipsis, Heart, PenLine } from "lucide-react";
+import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { SeriesSeasonDetailResponse } from "@/features/tv/api";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
 import { toDateLabel, toEpisodeCodeLabel } from "@/features/tv/components/series-detail/utils";
@@ -73,7 +74,7 @@ export const EpisodeRow = ({
               <>
                 {" · "}
                 <span aria-label={`Rated ${interaction.rating}`} className="text-primary">
-                  <Rocket aria-hidden className="inline size-2.5 align-[-1px]" /> {interaction.rating}
+                  <RatingGlyph className="inline size-2.5 align-[-1px]" /> {interaction.rating}
                 </span>
               </>
             ) : null}

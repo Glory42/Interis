@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cssVariables } from "@/lib/css-variables";
-import { Rocket } from "lucide-react";
+import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
+import { useIsRedRoomTheme } from "@/features/theme/useIsRedRoomTheme";
 import { cn } from "@/lib/utils";
 
 const MIN = 0.5;
@@ -46,6 +47,7 @@ export const LaunchTrack = ({
   const [savedValue, setSavedValue] = useState<number | null | undefined>(undefined);
   const [burst, setBurst] = useState<{ id: number; kind: "ten" | "half" } | null>(null);
   const burstIdRef = useRef(0);
+  const isRedRoomTheme = useIsRedRoomTheme();
 
   // Follow outside changes (another save, a refetch) without an effect.
   const [prevValue, setPrevValue] = useState(value);
@@ -179,8 +181,7 @@ export const LaunchTrack = ({
             boxShadow: "0 0 10px color-mix(in srgb, var(--launch-accent) 60%, transparent)",
           }}
         />
-        <Rocket
-          aria-hidden
+        <RatingGlyph
           className={cn(
             "absolute top-1/2 fill-current",
             isSmall ? "size-4" : "size-6",
@@ -188,7 +189,7 @@ export const LaunchTrack = ({
           )}
           style={{
             left: `${fill}%`,
-            transform: "translate(-50%, -50%) rotate(45deg)",
+            transform: isRedRoomTheme ? "translate(-50%, -50%)" : "translate(-50%, -50%) rotate(45deg)",
             color: draft === null ? "var(--line-strong)" : "var(--launch-accent)",
           }}
         />
@@ -213,7 +214,9 @@ export const LaunchTrack = ({
         <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-muted-foreground">
           <span>
             {draft === null
-              ? "Not rated · drag to launch"
+              ? isRedRoomTheme
+                ? "Not rated · drag to light up"
+                : "Not rated · drag to launch"
               : confirmSaves && savedValue === draft
                 ? `Saved ${draft.toFixed(1)} ✓`
                 : `${draft.toFixed(1)} / 10`}
@@ -239,7 +242,7 @@ export const LaunchTrack = ({
             <>
               <span aria-hidden>
                 {[-30, -18, -6, 6, 18, 30, 0].map((dx) => (
-                  <Rocket
+                  <RatingGlyph
                     key={dx}
                     className="rocket-burst-rocket absolute top-1/2 size-4 fill-current text-[color:var(--launch-accent)]"
                     style={{
@@ -257,7 +260,7 @@ export const LaunchTrack = ({
                 className="rocket-burst-label absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-primary-foreground uppercase"
                 style={{ background: "var(--launch-accent)" }}
               >
-                10 / 10 · Into orbit
+                {isRedRoomTheme ? "10 / 10 · All lit up" : "10 / 10 · Into orbit"}
               </span>
             </>
           ) : (

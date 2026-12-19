@@ -1,5 +1,6 @@
 import { memo } from "react";
-import { Check, Rocket } from "lucide-react";
+import { Check } from "lucide-react";
+import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { OnboardingTitle } from "@/features/onboarding/api";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,7 @@ const TasteTileBase = ({ title, tileKey, watched, rating, onToggle }: TasteTileP
         ) : null}
         {watched && rating !== null ? (
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-0.5 bg-background/85 px-1.5 py-[3px] font-mono text-[10px] font-semibold text-primary">
-            <Rocket aria-hidden className="size-2.5" />
+            <RatingGlyph className="size-2.5" />
             {rating.toFixed(1)}
           </span>
         ) : null}

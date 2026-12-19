@@ -371,8 +371,8 @@
   --faint: #b06a6c;
   --line: rgba(255, 233, 223, 0.14);
   --line-strong: rgba(255, 233, 223, 0.28);
-  --film: #ffd166;
-  --series: #ffb4c2;
+  --film: #ff7480;
+  --series: #9fe0b3;
   --like: #ffb3c7;
   --danger: #ff9e9e;
   --warning: #ffe08a;
@@ -436,8 +436,8 @@
   --theme-kicker-font: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
   --theme-kicker-tracking: 0.18em;
   --theme-kicker-weight: 700;
-  --module-movie: #ffd166;
-  --module-serial: #ffb4c2;
+  --module-movie: #ff7480;
+  --module-serial: #9fe0b3;
   --module-neutral: #e8bdb8;
 }
 
@@ -627,6 +627,20 @@
   }
 }
 
+@keyframes holiday-bulb-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--rocket-dx, 0px)), calc(-50% - 132px)) scale(1.1);
+  }
+}
+
 @keyframes brand-spin {
   to {
     transform: rotate(360deg);
@@ -650,6 +664,75 @@
   }
   94.5% {
     opacity: 0;
+  }
+}
+
+@keyframes red-room-snow {
+  from {
+    background-position: 10px 30px, 60px 110px, 130px 40px, 30px 90px;
+  }
+
+  to {
+    background-position: 180px 270px, -170px 430px, 420px 400px, 160px 280px;
+  }
+}
+
+@keyframes red-room-twinkle {
+  from {
+    opacity: 0.7;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes null-log-ghost-glitch {
+  0%,
+  82%,
+  90%,
+  100% {
+    transform: translate(0, 0);
+    filter: drop-shadow(1px 0 0 rgba(0, 255, 136, 0.45)) drop-shadow(-1px 0 0 rgba(0, 207, 255, 0.3));
+  }
+
+  84% {
+    transform: translate(-1px, 0) skewX(-4deg);
+    filter: drop-shadow(2px 0 0 rgba(0, 255, 136, 0.65)) drop-shadow(-2px 0 0 rgba(0, 207, 255, 0.45));
+  }
+
+  86% {
+    transform: translate(1px, 0.5px) skewX(3deg);
+    filter: drop-shadow(-2px 0 0 rgba(0, 255, 136, 0.6)) drop-shadow(2px 0 0 rgba(0, 207, 255, 0.4));
+  }
+
+  88% {
+    transform: translate(-0.5px, 0);
+    filter: drop-shadow(1px 0 0 rgba(0, 255, 136, 0.45)) drop-shadow(-1px 0 0 rgba(0, 207, 255, 0.3));
+  }
+}
+
+@keyframes nitrate-logo-flicker {
+  0%,
+  86%,
+  100% {
+    opacity: 1;
+  }
+
+  87% {
+    opacity: 0.55;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  93% {
+    opacity: 0.8;
+  }
+
+  94% {
+    opacity: 1;
   }
 }
 
@@ -1047,6 +1130,124 @@
     opacity: 0;
     animation: nitrate-flicker 13s steps(1, end) infinite;
   }
+
+  /* Red Room: the holiday print — snow, fairy lights, and a Santa hat on the ghost. */
+  :root[data-theme-id="red-room"] .app-shell::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(255, 248, 236, 0.9) 0 1.2px, transparent 1.7px),
+      radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 0.9px, transparent 1.4px),
+      radial-gradient(circle, rgba(255, 209, 102, 0.75) 0 1.3px, transparent 1.9px),
+      radial-gradient(circle, rgba(159, 224, 179, 0.7) 0 1px, transparent 1.5px);
+    background-size: 170px 240px, 230px 320px, 290px 360px, 130px 190px;
+    background-position: 10px 30px, 60px 110px, 130px 40px, 30px 90px;
+    animation: red-room-snow 24s linear infinite;
+  }
+
+  :root[data-theme-id="red-room"] .slate {
+    background-image:
+      radial-gradient(circle, #ffd166 0 1px, transparent 1.5px),
+      radial-gradient(circle, #ff8f7f 0 1px, transparent 1.5px),
+      radial-gradient(circle, #9fe0b3 0 1px, transparent 1.5px);
+    background-size: 30px 3px;
+    background-position: 3px 0, 13px 0, 23px 0;
+    background-repeat: repeat-x;
+  }
+
+  :root[data-theme-id="red-room"] [data-theme-preview] .slate {
+    background-image: none;
+  }
+
+  :root[data-theme-id="red-room"] .theme-navbar-shell::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -2px;
+    height: 5px;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, #ffd166 0 1.5px, transparent 2px),
+      radial-gradient(circle, #ff8f7f 0 1.5px, transparent 2px),
+      radial-gradient(circle, #9fe0b3 0 1.5px, transparent 2px);
+    background-size: 36px 5px;
+    background-position: 3px 1px, 15px 1px, 27px 1px;
+    background-repeat: repeat-x;
+    filter: drop-shadow(0 0 3px rgba(255, 209, 102, 0.45));
+    animation: red-room-twinkle 4.5s ease-in-out infinite alternate;
+  }
+
+  :root[data-theme-id="red-room"] .brand-mark::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 5px;
+    width: 10px;
+    height: 9px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M4 14C4 8 8 3 15 3c4 0 6 2.5 5 5.5-.8 2.2-3.2 3-5.5 2.3L12 17H4Z' fill='%23d63a45'/%3E%3Crect x='1.5' y='12.5' width='14' height='5' rx='2.5' fill='%23fff8ef'/%3E%3Ccircle cx='20' cy='8.5' r='2.8' fill='%23fff8ef'/%3E%3C/svg%3E") center / contain no-repeat;
+    transform: rotate(9deg);
+    transform-origin: center bottom;
+  }
+
+  .brand-ghost-eye {
+    fill: color-mix(in srgb, var(--primary) 35%, white);
+  }
+
+  /* This Is Cinema's ivory body needs soft stone eyes so they read without going hollow. */
+  :root[data-theme-id="this-is-cinema"] .brand-ghost-eye {
+    fill: #a39b8e;
+  }
+
+  /* NULL://LOG: the phosphor ghost glitches itself briefly every couple of seconds. */
+  :root[data-theme-id="null-log"] .brand-mark svg {
+    transform-origin: center;
+    filter: drop-shadow(1px 0 0 rgba(0, 255, 136, 0.45)) drop-shadow(-1px 0 0 rgba(0, 207, 255, 0.3));
+    animation: null-log-ghost-glitch 2.8s steps(1, end) infinite;
+  }
+
+  /* Nitrate: old film-gate corners around the ghost, with an old-projector glow and flicker. */
+  :root[data-theme-id="nitrate"] .brand-mark svg {
+    filter: drop-shadow(0 0 3px rgba(242, 163, 58, 0.3));
+    animation: nitrate-logo-flicker 8s steps(1, end) infinite;
+  }
+
+  :root[data-theme-id="nitrate"] .brand-mark::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    background:
+      linear-gradient(#f2a33a, #f2a33a) left top / 4px 1px no-repeat,
+      linear-gradient(#f2a33a, #f2a33a) left top / 1px 4px no-repeat,
+      linear-gradient(#f2a33a, #f2a33a) right top / 4px 1px no-repeat,
+      linear-gradient(#f2a33a, #f2a33a) right top / 1px 4px no-repeat,
+      linear-gradient(#f2a33a, #f2a33a) left bottom / 4px 1px no-repeat,
+      linear-gradient(#f2a33a, #f2a33a) left bottom / 1px 4px no-repeat,
+      linear-gradient(#f2a33a, #f2a33a) right bottom / 4px 1px no-repeat,
+      linear-gradient(#f2a33a, #f2a33a) right bottom / 1px 4px no-repeat;
+    opacity: 0.7;
+    animation: nitrate-logo-flicker 8s steps(1, end) infinite;
+  }
+
+  /* This Is Cinema: a tiny red bow tie on the ghost's chest. */
+  :root[data-theme-id="this-is-cinema"] .brand-mark::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 4px;
+    width: 8px;
+    height: 5px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M1.5 2.5 8 6 1.5 9.5Z' fill='%23ff6b6b'/%3E%3Cpath d='M18.5 2.5 12 6 18.5 9.5Z' fill='%23ff6b6b'/%3E%3Crect x='7.5' y='3.5' width='5' height='5' rx='1.5' fill='%23ffd0d0'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  :root[data-theme-id="red-room"] .rocket-burst-rocket {
+    animation-name: holiday-bulb-rise;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1075,6 +1276,20 @@
 
   :root[data-theme-id="nitrate"] body::after {
     display: none;
+  }
+
+  :root[data-theme-id="red-room"] .app-shell::before {
+    display: none;
+  }
+
+  :root[data-theme-id="red-room"] .theme-navbar-shell::after {
+    animation: none;
+  }
+
+  :root[data-theme-id="null-log"] .brand-mark svg,
+  :root[data-theme-id="nitrate"] .brand-mark svg,
+  :root[data-theme-id="nitrate"] .brand-mark::after {
+    animation: none;
   }
 }
 

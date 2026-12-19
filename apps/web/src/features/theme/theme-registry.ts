@@ -9,6 +9,7 @@ export type ThemeDefinition = {
   id: string;
   label: string;
   description?: string;
+  favicon?: string;
   preview?: ThemePreview;
   // Kept out of the picker until the viewer finds it (the projection booth's secret theme).
   secret?: boolean;
@@ -70,10 +71,13 @@ const normalizeThemeIdInput = (rawThemeId: unknown): string | null => {
   return RENAMED_THEME_IDS[normalizedThemeId] ?? normalizedThemeId;
 };
 
+const DEFAULT_THEME_FAVICON = "/favicons/rose-pine.svg";
+
 const fallbackTheme: ThemeDefinition = {
   id: DEFAULT_THEME_ID,
   label: "Rose Pine",
   description: "The real Rosé Pine palette: iris for actions, rose for films, foam for TV.",
+  favicon: DEFAULT_THEME_FAVICON,
   preview: {
     mode: "dark",
     swatches: ["#191724", "#1f1d2e", "#c4a7e7", "#ebbcba"],
@@ -159,3 +163,6 @@ export const getThemeById = (rawThemeId: unknown): ThemeDefinition => {
   const resolvedThemeId = resolveThemeId(rawThemeId);
   return getThemeRegistry()[resolvedThemeId] ?? fallbackTheme;
 };
+
+export const getThemeFaviconHref = (rawThemeId: unknown): string =>
+  getThemeById(rawThemeId).favicon ?? DEFAULT_THEME_FAVICON;

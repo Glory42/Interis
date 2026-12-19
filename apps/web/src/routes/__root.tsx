@@ -15,6 +15,7 @@ import { EasterEggProvider } from "@/features/easter-eggs/EasterEggProvider";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePushMessages } from "@/features/push/hooks/usePushMessages";
 import { useSecretThemeAccountSync } from "@/features/theme/useSecretThemeAccountSync";
+import { useThemeFavicon } from "@/features/theme/useThemeFavicon";
 import { GlobalSearchDialogProvider } from "@/features/search/components/GlobalSearchDialogProvider";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ const RootLayout = () => {
   const { user } = useAuth();
   usePushMessages();
   useSecretThemeAccountSync();
+  useThemeFavicon();
   const isGuestLanding = pathname === "/" && !user;
   // Phones keep the tab bar everywhere, detail pages included; only the guest landing hides it.
   const showTabBar = !isGuestLanding;
@@ -37,7 +39,7 @@ const RootLayout = () => {
     return (
       <>
         <HeadContent />
-        <main className="min-h-screen">
+        <main className="app-shell relative z-10 min-h-screen">
           <Outlet />
         </main>
         <Toaster />
@@ -51,7 +53,7 @@ const RootLayout = () => {
       <HeadContent />
       <EasterEggProvider>
         <GlobalSearchDialogProvider>
-          <div className="relative z-10 flex min-h-screen flex-col">
+          <div className="app-shell relative z-10 flex min-h-screen flex-col">
             <AppNavbar />
             <main className={cn("min-w-0 flex-1 pb-10", showTabBar && "pb-24 md:pb-10")}>
               <div className="animate-route-enter motion-reduce:animate-none">

@@ -14,6 +14,8 @@ export type SpotlightItem = {
   // "Directed by …" / "Created by …"
   credit: string | null;
   backdropUrl: string;
+  // "Science Fiction / Action · English" — desktop caption.
+  meta?: string | null;
   tmdbRating: number | null;
 };
 
@@ -54,7 +56,8 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
           <span>{`Interis · ${kindLabel} · ${modeLabel}`}</span>
           <span>{toWeekLabel(now ?? new Date())}</span>
         </div>
-        <div className="relative h-[210px] animate-pulse bg-foreground/8 sm:h-[300px]">
+        <div className="relative aspect-video overflow-hidden md:aspect-auto md:h-[clamp(340px,30vw,460px)]">
+          <div className="size-full animate-pulse bg-foreground/8" />
           <div className="absolute bottom-4 left-4 space-y-2">
             <Skeleton className="h-2.5 w-40 rounded-sm bg-white/10" />
             <Skeleton className="h-7 w-56 rounded-sm bg-white/10" />
@@ -95,22 +98,38 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
         to={detailRoute}
         params={{ tmdbId: String(active.tmdbId) }}
         viewTransition
-        className="relative block h-[210px] overflow-hidden sm:h-[300px]"
+        className="relative block overflow-hidden"
       >
-        <DuotoneBackdrop tone={tone} fade={false}>
-          <img key={active.backdropUrl} src={active.backdropUrl} alt="" className="size-full object-cover" />
-        </DuotoneBackdrop>
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-        <OutlinedRank
-          value={activeIndex + 1}
-          className="absolute top-3 right-4 text-[56px] [-webkit-text-stroke:1.5px_rgba(255,255,255,0.7)] sm:text-[80px]"
-        />
-        <div className="absolute right-24 bottom-4 left-4">
-          {active.credit ? <p className="mono-meta uppercase text-white/80">{active.credit}</p> : null}
-          <p className="display-2 leading-tight text-white">
-            {active.title}
-            {active.year ? <span className="ml-2 text-base font-normal text-white/70">({active.year})</span> : null}
-          </p>
+        <div className="relative aspect-video overflow-hidden bg-[color:var(--slate)] md:aspect-auto md:h-[clamp(340px,30vw,460px)]">
+          <DuotoneBackdrop tone={tone} fade={false}>
+            <img
+              src={active.backdropUrl}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 hidden size-full scale-110 object-cover opacity-55 blur-2xl md:block"
+            />
+            <img
+              key={active.backdropUrl}
+              src={active.backdropUrl}
+              alt=""
+              className="relative mx-auto block h-full w-full max-w-full object-contain md:w-auto md:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+            />
+          </DuotoneBackdrop>
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25" />
+          <OutlinedRank
+            value={activeIndex + 1}
+            className="absolute top-3 right-4 text-[56px] [-webkit-text-stroke:1.5px_rgba(255,255,255,0.7)] sm:text-[80px] md:top-5 md:right-6 md:text-[92px] xl:text-[108px] leading-none"
+          />
+          <div className="absolute right-24 bottom-4 left-4 md:right-8 md:bottom-6 md:left-8">
+            {active.credit ? <p className="mono-meta uppercase text-white/80">{active.credit}</p> : null}
+            <p className="font-display text-[22px] leading-tight font-bold tracking-[-0.02em] text-white md:text-[28px] xl:text-[32px]">
+              {active.title}
+              {active.year ? <span className="ml-2 text-base font-normal text-white/70">({active.year})</span> : null}
+            </p>
+            {active.meta ? (
+              <p className="mono-meta mt-1.5 hidden uppercase text-white/60 md:block">{active.meta}</p>
+            ) : null}
+          </div>
         </div>
       </Link>
 

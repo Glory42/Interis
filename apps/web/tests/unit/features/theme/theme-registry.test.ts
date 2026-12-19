@@ -76,6 +76,13 @@ describe("theme registry", () => {
     }
   });
 
+  it("gives every theme its own favicon", () => {
+    unlockSecretTheme();
+    for (const theme of listThemes()) {
+      expect(theme.favicon, theme.id).toBe(`/favicons/${theme.id}.svg`);
+    }
+  });
+
   it("applies a theme by id alone, with no inline colours", () => {
     applyThemeToDom("nitrate");
 
