@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useUpdateMyTheme } from "@/features/theme/hooks/useTheme";
 import { getDefaultThemeId, listThemes, resolveThemeId, type ThemeDefinition } from "@/features/theme/theme-registry";
+import { useSecretThemeUnlocked } from "@/features/theme/secret-theme";
 import { cn } from "@/lib/utils";
 import { applyAndPersistTheme } from "@/features/theme/theme-runtime";
 import { isApiError } from "@/lib/api-client";
@@ -10,6 +11,7 @@ import { isApiError } from "@/lib/api-client";
 export const SettingsThemeSection = () => {
   const { user, isUserLoading } = useAuth();
   const updateThemeMutation = useUpdateMyTheme();
+  const secretThemeUnlocked = useSecretThemeUnlocked();
 
   const resolvedThemeId = resolveThemeId(user?.themeId);
 
@@ -50,7 +52,7 @@ export const SettingsThemeSection = () => {
     }
   };
 
-  const themeOptions = listThemes();
+  const themeOptions = listThemes(secretThemeUnlocked);
   const defaultThemeId = getDefaultThemeId();
 
   return (

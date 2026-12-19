@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { listThemes, resolveThemeId } from "@/features/theme/theme-registry";
+import { SECRET_THEME_ID, unlockSecretTheme } from "@/features/theme/secret-theme";
 import { applyThemeToDom } from "@/features/theme/theme-runtime";
 
-const THEME_IDS = ["rose-pine", "null-log", "nitrate", "marquee"] as const;
+const THEME_IDS = ["rose-pine", "null-log", "nitrate", "this-is-cinema"] as const;
+const ALL_THEME_IDS = [...THEME_IDS, SECRET_THEME_ID] as const;
 
 // Loads the same registry script index.html runs before React.
 beforeAll(() => {
@@ -48,11 +50,27 @@ describe("theme registry", () => {
     expect(listThemes().map((theme) => theme.id)).toEqual([...THEME_IDS]);
   });
 
+  it("keeps the secret theme out of the picker until it is unlocked", () => {
+    expect(listThemes().map((theme) => theme.id)).toEqual([...THEME_IDS]);
+    expect(listThemes().some((theme) => theme.id === SECRET_THEME_ID)).toBe(false);
+
+    expect(unlockSecretTheme()).toBe(true);
+    expect(listThemes().map((theme) => theme.id)).toEqual([...ALL_THEME_IDS]);
+    expect(listThemes(false).map((theme) => theme.id)).toEqual([...THEME_IDS]);
+    expect(resolveThemeId(SECRET_THEME_ID)).toBe(SECRET_THEME_ID);
+  });
+
   it("moves a stale Tokyo Night choice to Nitrate", () => {
     expect(resolveThemeId("tokyo-night")).toBe("nitrate");
   });
 
+  it("retires Marquee to the default theme", () => {
+    expect(resolveThemeId("marquee")).toBe("rose-pine");
+    expect(listThemes().map((theme) => theme.id)).not.toContain("marquee");
+  });
+
   it("keeps colours out of the registry script", () => {
+    unlockSecretTheme();
     for (const theme of listThemes()) {
       expect(theme, theme.id).not.toHaveProperty("tokens");
     }
@@ -65,7 +83,7 @@ describe("theme registry", () => {
     expect(document.documentElement.getAttribute("style") ?? "").toBe("");
   });
 
-  it.each(THEME_IDS)("%s text roles reach 4.5:1 on bg and surface", (themeId) => {
+  it.each(ALL_THEME_IDS)("%s text roles reach 4.5:1 on bg and surface", (themeId) => {
     const tokens = readThemeTokens()[themeId]!;
     const textRoles = ["--fg", "--muted-foreground", "--primary", "--film", "--series", "--like", "--danger", "--warning", "--success"];
 

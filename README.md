@@ -41,10 +41,10 @@ track shows one episode at a time, and see what the people you follow are watchi
 
 ### Themes
 
-Rose Pine, NULL://LOG, Nitrate and Marquee — pick one in settings, or
+Rose Pine, NULL://LOG, Nitrate and This Is Cinema — pick one in settings, or
 [add your own](ADDING-THEMES.md).
 
-![The same profile in the Rose Pine, NULL://LOG, Nitrate and Marquee themes](docs/screenshots/themes.webp)
+![Theme examples from Interis](docs/screenshots/themes.webp)
 
 ## Public API
 

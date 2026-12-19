@@ -22,7 +22,7 @@ const row = (overrides: Partial<DiaryRowModel> = {}): DiaryRowModel => ({
   tags: [],
   dateParts: { month: "OCT", day: "28", year: "2026", monthKey: "2026-10" },
   showMonthCell: true,
-  dayLabel: { day: "28", weekday: "WED" },
+  dayLabel: { day: "28", weekday: "WED", count: 1 },
   ...overrides,
 });
 
@@ -46,6 +46,13 @@ describe("DiaryRow", () => {
     );
     expect(await screen.findByText("Series")).toBeInTheDocument();
     expect(container).not.toHaveTextContent("----");
+  });
+
+  it("marks a two-log day as a double feature on its first row", async () => {
+    renderWithProviders(
+      <DiaryRow row={row({ rewatch: false, dayLabel: { day: "28", weekday: "WED", count: 2 } })} username="glory42" />,
+    );
+    expect(await screen.findByText("Film · double feature")).toBeInTheDocument();
   });
 
   it("gives the owner ⋯ to edit the log", async () => {

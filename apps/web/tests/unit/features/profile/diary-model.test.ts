@@ -40,8 +40,8 @@ describe("toDiaryMonths", () => {
       ["NOVEMBER 2026", 1 + 1],
       ["OCTOBER 2026", 1],
     ]);
-    expect(months[0]!.rows.map((row) => row.dayLabel)).toEqual([{ day: "02", weekday: "MON" }, null]);
-    expect(months[1]!.rows[0]!.dayLabel).toEqual({ day: "28", weekday: "WED" });
+    expect(months[0]!.rows.map((row) => row.dayLabel)).toEqual([{ day: "02", weekday: "MON", count: 2 }, null]);
+    expect(months[1]!.rows[0]!.dayLabel).toEqual({ day: "28", weekday: "WED", count: 1 });
   });
 
   it("leaves the last month uncounted while older entries are still unloaded", () => {

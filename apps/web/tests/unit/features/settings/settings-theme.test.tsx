@@ -7,10 +7,12 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
+import { SECRET_THEME_ID, unlockSecretTheme } from "@/features/theme/secret-theme";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import { SettingsThemeSection } from "@/features/settings/components/sections/SettingsThemeSection";
 
-const THEME_IDS = ["rose-pine", "null-log", "nitrate", "marquee"];
+const THEME_IDS = ["rose-pine", "null-log", "nitrate", "this-is-cinema"];
+const ALL_THEME_IDS = [...THEME_IDS, SECRET_THEME_ID];
 
 beforeAll(() => {
   const source = readFileSync(resolve(__dirname, "../../../../public/theme-registry.js"), "utf8");
@@ -37,6 +39,8 @@ describe("theme tiles", () => {
     }
     const roseTile = screen.getByRole("button", { name: /Rose Pine/ });
     expect(within(roseTile).getByText("Default")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /This Is Cinema/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Red Room/ })).not.toBeInTheDocument();
   });
 
   it("applies a theme the moment it's tapped and saves it", async () => {
@@ -55,12 +59,20 @@ describe("theme tiles", () => {
     expect(await screen.findByText("Theme saved.")).toBeInTheDocument();
     expect(saved).toEqual({ themeId: "nitrate" });
   });
+
+  it("adds Red Room to the picker once the projection booth is unlocked", async () => {
+    unlockSecretTheme();
+    renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
+
+    expect(await screen.findByRole("button", { name: /Red Room/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(4);
+  });
 });
 
 describe("theme tokens", () => {
   it("lets a preview tile take any theme's colours, not only the page root", () => {
     const css = readFileSync(resolve(__dirname, "../../../../src/index.css"), "utf8");
-    for (const id of THEME_IDS) {
+    for (const id of ALL_THEME_IDS) {
       expect(css, id).toMatch(new RegExp(`\\[data-theme-preview="${id}"\\][^{]*\\{`));
     }
   });

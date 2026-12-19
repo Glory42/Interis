@@ -46,7 +46,7 @@ The frontend proxies `/api` requests to the backend during development.
 - CSV data export/import
 - Public API endpoints (`/api/public/*`) for external widgets
 - Avatar uploads via Cloudflare R2
-- Theme system (rose-pine, null-log, nitrate, marquee)
+- Theme system (rose-pine, null-log, nitrate, this-is-cinema)
 
 ## Architecture
 

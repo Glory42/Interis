@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { landingKicker } from "@/features/easter-eggs/late-show";
 
-export const LandingHero = ({ specimen }: { specimen: ReactNode }) => (
+export const LandingHero = ({ specimen, now = new Date() }: { specimen: ReactNode; now?: Date }) => (
   <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-10 pb-6 lg:grid-cols-[1fr_26rem] lg:items-center lg:pt-16">
     <div>
-      <p className="kicker text-primary">A diary for films and TV</p>
+      <p className="kicker text-primary">{landingKicker(now)}</p>
       <h1 className="display-1 mt-2 leading-[0.95] text-foreground">Every watch, remembered.</h1>
       <p className="body mt-4 max-w-xl text-muted-foreground">
         Log what you watch, give it a rocket rating from 1 to 10, track shows one episode at a time, and see what the people you follow are watching.

@@ -8,6 +8,7 @@ import { GlobalSearchResults } from "@/features/search/components/global-search/
 import { openSearchEntry } from "@/features/search/components/global-search/navigation";
 import type { SearchResultEntry } from "@/features/search/components/global-search/types";
 import { useGlobalSearchState } from "@/features/search/components/global-search/useGlobalSearchState";
+import { useEasterEggs } from "@/features/easter-eggs/easter-eggs-context";
 import { clearRecentSearches, pushRecentSearch, readRecentSearches } from "@/features/search/recent-searches";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [, setRecentVersion] = useState(0);
   const state = useGlobalSearchState();
+  const { showIntermission } = useEasterEggs();
   const scope: SearchScope = state.scopedTarget ?? "everything";
   const recentSearches = isOpen && state.normalizedQuery.length === 0 ? readRecentSearches() : [];
 
@@ -192,6 +194,10 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
             }}
             onHoverIndex={state.setHighlightedIndex}
             onSelectEntry={openEntry}
+            onShowIntermission={() => {
+              closeDialog();
+              showIntermission();
+            }}
           />
         </div>
 

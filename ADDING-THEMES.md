@@ -61,7 +61,7 @@ export const SUPPORTED_THEME_IDS = [
   "rose-pine",
   "null-log",
   "nitrate",
-  "marquee",
+  "this-is-cinema",
   "your-theme-id",  // <-- add here
 ] as const;
 ```
@@ -82,7 +82,7 @@ If you are retiring an existing theme, move it from `SUPPORTED_THEME_IDS` to the
 Add your theme ID to `SUPPORTED_THEME_IDS`:
 
 ```typescript
-const SUPPORTED_THEME_IDS = ["rose-pine", "null-log", "nitrate", "marquee", "your-theme-id"] as const;
+const SUPPORTED_THEME_IDS = ["rose-pine", "null-log", "nitrate", "this-is-cinema", "your-theme-id"] as const;
 ```
 
 Making your theme the new default touches more than `DEFAULT_THEME_ID` here: the backend `DEFAULT_THEME_ID`, `window.__THIS_IS_CINEMA_DEFAULT_THEME_ID__` in `theme-registry.js`, the `"rose-pine"` fallbacks in the `index.html` startup script and `fallbackTheme` in this file, and the plain `:root` block in `index.css`, which holds the default palette.
@@ -108,6 +108,8 @@ Add the picker metadata only:
     },
   },
 ```
+
+Add `secret: true` to keep a theme out of the picker until the viewer unlocks it (see `red-room` and `apps/web/src/features/theme/secret-theme.ts`); everything else — backend whitelist, CSS block, type and tests — stays the same.
 
 ---
 
@@ -136,7 +138,7 @@ If the theme names a font that isn't loaded yet, add its `@fontsource` package a
 Update the `ThemeRegistryId` union type to include your theme:
 
 ```typescript
-type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "marquee" | "your-theme-id";
+type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "this-is-cinema" | "your-theme-id";
 ```
 
 ---

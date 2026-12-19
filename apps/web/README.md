@@ -154,7 +154,7 @@ feature/
 | `search/` | ⌘K search and recent searches |
 | `settings/` | Settings pages |
 | `social/` | Follow graph |
-| `theme/` | Theme system (rose-pine, null-log, nitrate, marquee) |
+| `theme/` | Theme system (rose-pine, null-log, nitrate, this-is-cinema) |
 | `tv/` | TV archive, series detail, seasons and episodes |
 | `uploads/` | Avatar uploads |
 | `viewer-status/` | Batched watched/liked/rating marks for poster cards |
@@ -182,4 +182,4 @@ feature/
 
 - In local dev, keep `VITE_API_BASE_URL` empty so `/api` calls go through Vite proxy.
 - If routes change, run `bun run routes:generate` (also included in build/typecheck scripts).
-- Supported themes: rose-pine, null-log, nitrate, marquee.
+- Supported themes: rose-pine, null-log, nitrate, this-is-cinema.

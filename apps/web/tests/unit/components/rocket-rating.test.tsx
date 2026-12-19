@@ -73,6 +73,28 @@ describe("LaunchTrack", () => {
     await userEvent.keyboard("{Delete}");
     expect(onCommit).toHaveBeenCalledWith(null);
   });
+
+  it("launches the rockets at 10 / 10", async () => {
+    const onCommit = vi.fn();
+    render(<LaunchTrack value={null} onCommit={onCommit} />);
+
+    screen.getByRole("slider", { name: "Rating out of 10" }).focus();
+    await userEvent.keyboard("{End}");
+
+    expect(onCommit).toHaveBeenLastCalledWith(10);
+    expect(screen.getByRole("status")).toHaveTextContent("10 / 10 · Into orbit");
+  });
+
+  it("shrugs at a 0.5 / 10", async () => {
+    const onCommit = vi.fn();
+    render(<LaunchTrack value={null} onCommit={onCommit} />);
+
+    screen.getByRole("slider", { name: "Rating out of 10" }).focus();
+    await userEvent.keyboard("{Home}");
+
+    expect(onCommit).toHaveBeenLastCalledWith(0.5);
+    expect(screen.getByRole("status")).toHaveTextContent("0.5 / 10 · Not for me, chief.");
+  });
 });
 
 describe("RocketDisplay", () => {

@@ -23,7 +23,13 @@ export const DiaryRow = ({ row, username, isOwner = false }: DiaryRowProps) => {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const canEdit = isOwner && row.tmdbId !== null;
   const isSeries = row.channel === "serial";
-  const kicker = [isSeries ? "Series" : "Film", row.rewatch ? "rewatch" : null].filter(Boolean).join(" · ");
+  const kicker = [
+    isSeries ? "Series" : "Film",
+    row.rewatch ? "rewatch" : null,
+    row.dayLabel && row.dayLabel.count >= 2 ? "double feature" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="flex items-center gap-3 border-b border-[color:var(--line)] py-2.5">

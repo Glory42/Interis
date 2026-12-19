@@ -1,4 +1,4 @@
-type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "marquee";
+type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "this-is-cinema" | "red-room";
 
 type ThemeRegistryPreview = {
   mode: "light" | "dark";
@@ -10,6 +10,7 @@ type ThemeRegistryEntry = {
   label: string;
   description?: string;
   preview?: ThemeRegistryPreview;
+  secret?: boolean;
 };
 
 declare global {

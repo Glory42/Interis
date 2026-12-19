@@ -6,6 +6,7 @@ import { routeTree } from "./routeTree.gen";
 import { queryClient } from "./lib/query-client";
 import { installSafeViewTransitions } from "./lib/view-transition";
 import { bootstrapStoredTheme } from "@/features/theme/theme-runtime";
+import { installProjectionBoothConsoleHint } from "@/features/easter-eggs/console-hint";
 import "@fontsource-variable/sora";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
@@ -38,6 +39,7 @@ if (!rootElement) {
 
 bootstrapStoredTheme();
 installSafeViewTransitions();
+installProjectionBoothConsoleHint();
 
 createRoot(rootElement).render(
   <StrictMode>

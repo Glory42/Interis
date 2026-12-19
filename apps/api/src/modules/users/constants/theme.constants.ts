@@ -4,7 +4,8 @@ export const SUPPORTED_THEME_IDS = [
   "rose-pine",
   "null-log",
   "nitrate",
-  "marquee",
+  "this-is-cinema",
+  "red-room",
 ] as const;
 
 export type ThemeId = (typeof SUPPORTED_THEME_IDS)[number];
@@ -22,6 +23,7 @@ const RENAMED_THEME_IDS: Record<string, ThemeId> = {
 };
 
 const LEGACY_THEME_IDS = new Set([
+  "marquee",
   "amoled",
   "gruvbox",
   "arkheion",

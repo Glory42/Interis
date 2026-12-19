@@ -227,4 +227,4 @@ Tests use `bun:test`. Integration suites (`tests/integration/<module>/`) spin up
 - Ratings are on a 10-"rocket" scale: 0.5–10 in half steps.
 - Public endpoints are intentionally rate-limited to protect backend resources.
 - Username policy enforces 3-20 chars, lowercase alphanumeric + underscore, with a reserved list.
-- Supported themes: rose-pine, null-log, nitrate, marquee.
+- Supported themes: rose-pine, null-log, nitrate, this-is-cinema.

@@ -10,6 +10,7 @@ import {
   toMediaShelfType,
   type MediaShelfFilter,
 } from "@/features/profile/components/media-shelf-filter";
+import { DiaryMilestones } from "@/features/profile/components/milestones/DiaryMilestones";
 import { useIsOwnProfile, useUserDiary, useUserProfile } from "@/features/profile/hooks/useProfile";
 
 type ProfileDiaryPageProps = {
@@ -40,6 +41,9 @@ export const ProfileDiaryPage = ({ username }: ProfileDiaryPageProps) => {
 
   const rows = useMemo(() => toDiaryRows(filteredItems), [filteredItems]);
   const months = useMemo(() => toDiaryMonths(rows, Boolean(diaryQuery.hasNextPage)), [rows, diaryQuery.hasNextPage]);
+  const totalLogs = stats
+    ? (stats.movieEntryCount ?? 0) + (stats.serialEntryCount ?? 0)
+    : items.length;
 
   return (
     <>
@@ -86,6 +90,10 @@ export const ProfileDiaryPage = ({ username }: ProfileDiaryPageProps) => {
         <p className="body-s py-6 text-center text-muted-foreground">
           {`No ${filter === "movie" ? "films" : "series"} in the loaded diary yet.`}
         </p>
+      ) : null}
+
+      {!diaryQuery.isPending && !diaryQuery.isError && items.length > 0 ? (
+        <DiaryMilestones items={items} totalLogs={totalLogs} />
       ) : null}
 
       {months.map((month) => (

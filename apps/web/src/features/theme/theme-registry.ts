@@ -1,3 +1,5 @@
+import { isSecretThemeUnlocked } from "@/features/theme/secret-theme";
+
 export type ThemePreview = {
   mode: "light" | "dark";
   swatches: string[];
@@ -8,11 +10,13 @@ export type ThemeDefinition = {
   label: string;
   description?: string;
   preview?: ThemePreview;
+  // Kept out of the picker until the viewer finds it (the projection booth's secret theme).
+  secret?: boolean;
 };
 
 const DEFAULT_THEME_ID = "rose-pine";
 
-const SUPPORTED_THEME_IDS = ["rose-pine", "null-log", "nitrate", "marquee"] as const;
+const SUPPORTED_THEME_IDS = ["rose-pine", "null-log", "nitrate", "this-is-cinema", "red-room"] as const;
 
 const SUPPORTED_THEME_ID_SET = new Set<string>(SUPPORTED_THEME_IDS);
 
@@ -26,6 +30,7 @@ const RENAMED_THEME_IDS: Record<string, string> = {
 };
 
 const LEGACY_THEME_IDS = new Set([
+  "marquee",
   "amoled",
   "gruvbox",
   "arkheion",
@@ -115,11 +120,14 @@ export const getDefaultThemeId = (): string => {
   return Object.keys(registry)[0] ?? fallbackTheme.id;
 };
 
-export const listThemes = (): ThemeDefinition[] => {
+export const listThemes = (includeSecret = isSecretThemeUnlocked()): ThemeDefinition[] => {
   const registry = getThemeRegistry();
   const supportedThemes = SUPPORTED_THEME_IDS.map(
     (themeId) => registry[themeId],
-  ).filter((theme): theme is ThemeDefinition => Boolean(theme));
+  ).filter(
+    (theme): theme is ThemeDefinition =>
+      Boolean(theme) && (includeSecret || !theme.secret),
+  );
 
   return supportedThemes.length > 0 ? supportedThemes : [fallbackTheme];
 };
