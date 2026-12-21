@@ -54,6 +54,17 @@ export const unlockSecretTheme = (): boolean => {
   return true;
 };
 
+// Locks the secret theme again in this browser; returns false when it was already locked.
+export const lockSecretTheme = (): boolean => {
+  if (!isSecretThemeUnlocked()) {
+    return false;
+  }
+
+  writeFlag(SECRET_THEME_STORAGE_KEY, false);
+  listeners.forEach((listener) => listener());
+  return true;
+};
+
 // A guest unlocked the theme, so the next account that signs in on this browser should save it.
 export const hasPendingSecretThemeSave = (): boolean =>
   readFlag(SECRET_THEME_PENDING_SAVE_KEY);

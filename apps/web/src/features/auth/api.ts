@@ -41,7 +41,10 @@ export const getCurrentUser = async (): Promise<MeProfile | null> => {
       method: "GET",
     });
     const profile = meProfileSchema.parse(response);
-    const themeId = syncThemeFromAccount(profile.themeId);
+    const themeId = syncThemeFromAccount(
+      profile.themeId,
+      profile.secretThemeUnlocked,
+    );
 
     return {
       ...profile,

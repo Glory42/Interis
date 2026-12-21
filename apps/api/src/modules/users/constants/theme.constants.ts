@@ -10,6 +10,13 @@ export const SUPPORTED_THEME_IDS = [
 
 export type ThemeId = (typeof SUPPORTED_THEME_IDS)[number];
 
+// Themes that stay hidden behind an unlock (see ADDING-THEMES.md).
+export const SECRET_THEME_IDS = ["red-room"] as const satisfies readonly ThemeId[];
+
+const SECRET_THEME_ID_SET = new Set<string>(SECRET_THEME_IDS);
+
+export const isSecretThemeId = (themeId: string): boolean => SECRET_THEME_ID_SET.has(themeId);
+
 export const DEFAULT_THEME_ID: ThemeId = "rose-pine";
 
 const MAX_THEME_ID_LENGTH = 64;

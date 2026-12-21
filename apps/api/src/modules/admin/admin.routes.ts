@@ -26,6 +26,7 @@ router.post(
   asyncHandler(AdminController.resetUserPassword),
 );
 router.post("/users/:username/suspend", asyncHandler(AdminController.suspendUser));
+router.post("/users/:username/secret-theme", asyncHandler(AdminController.setSecretTheme));
 router.post("/users/:username/unsuspend", asyncHandler(AdminController.unsuspendUser));
 router.post("/users/:username/promote", asyncHandler(AdminController.promoteUser));
 router.post("/users/:username/demote", asyncHandler(AdminController.demoteUser));

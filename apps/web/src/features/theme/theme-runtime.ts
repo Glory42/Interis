@@ -1,4 +1,5 @@
 import {
+  getDefaultThemeId,
   getThemeById,
   getThemeRegistry,
   resolveThemeId,
@@ -6,6 +7,7 @@ import {
 import {
   SECRET_THEME_ID,
   hasPendingSecretThemeSave,
+  lockSecretTheme,
   unlockSecretTheme,
 } from "@/features/theme/secret-theme";
 
@@ -73,21 +75,36 @@ export const bootstrapStoredTheme = (): string => {
   return applyAndPersistTheme(resolvedThemeId);
 };
 
-// A secret theme saved on the account also unlocks the picker entry on this device.
-export const syncThemeFromServer = (rawThemeId: unknown): string => {
-  const themeId = applyAndPersistTheme(rawThemeId);
-  if (getThemeById(themeId).secret) {
+// The account's unlock flag controls the picker entry; a secret theme saved
+// without the flag (e.g. switched off by an admin) falls back to the default.
+export const syncThemeFromServer = (
+  rawThemeId: unknown,
+  secretThemeUnlocked = false,
+): string => {
+  if (secretThemeUnlocked) {
     unlockSecretTheme();
+  } else {
+    lockSecretTheme();
   }
-  return themeId;
+
+  const requestedTheme = getThemeById(rawThemeId);
+  const allowedThemeId =
+    requestedTheme.secret && !secretThemeUnlocked
+      ? getDefaultThemeId()
+      : rawThemeId;
+
+  return applyAndPersistTheme(allowedThemeId);
 };
 
 // After auth, a guest's pending secret unlock wins over the account's old theme until it is saved.
-export const syncThemeFromAccount = (rawThemeId: unknown): string => {
+export const syncThemeFromAccount = (
+  rawThemeId: unknown,
+  secretThemeUnlocked = false,
+): string => {
   if (hasPendingSecretThemeSave()) {
     unlockSecretTheme();
     return applyAndPersistTheme(SECRET_THEME_ID);
   }
 
-  return syncThemeFromServer(rawThemeId);
+  return syncThemeFromServer(rawThemeId, secretThemeUnlocked);
 };

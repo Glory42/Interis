@@ -23,6 +23,7 @@ const detail = (overrides: Record<string, unknown> = {}) => ({
     avatarUrl: null,
     isAdmin: false,
     isSuspended: true,
+    secretThemeUnlocked: false,
     createdAt: "2025-03-14T10:00:00.000Z",
     suspendedAt: "2026-11-06T19:31:00.000Z",
     suspendedReason: "harassment, 3 reports",
@@ -71,6 +72,37 @@ describe("AdminUserDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "Suspend for 7 days" }));
 
     await vi.waitFor(() => expect(body).toEqual({ durationDays: 7, reason: "Spam links", adminPassword: "admin-pass-1" }));
+  });
+
+  it("toggles a user's secret theme on and off", async () => {
+    const user = userEvent.setup();
+    let enabled = true;
+    const saved: unknown[] = [];
+    server.use(
+      http.get("*/api/admin/users/reel_drifter", () =>
+        HttpResponse.json(detail({ isSuspended: false, secretThemeUnlocked: enabled })),
+      ),
+      http.post("*/api/admin/users/reel_drifter/secret-theme", async ({ request }) => {
+        const body = (await request.json()) as { enabled: boolean };
+        saved.push(body);
+        enabled = body.enabled;
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    const { container } = renderWithProviders(<AdminUserDetailPage username="reel_drifter" />, { queryClient: asAdmin() });
+
+    expect(await screen.findByRole("button", { name: "Turn off secret theme" })).toBeInTheDocument();
+    expect(container).toHaveTextContent("Secret themeOn");
+    await user.click(screen.getByRole("button", { name: "Turn off secret theme" }));
+
+    await vi.waitFor(() => expect(saved).toEqual([{ enabled: false }]));
+    expect(await screen.findByRole("button", { name: "Turn on secret theme" })).toBeInTheDocument();
+    expect(container).toHaveTextContent("Secret themeOff");
+
+    await user.click(screen.getByRole("button", { name: "Turn on secret theme" }));
+    await vi.waitFor(() => expect(saved).toEqual([{ enabled: false }, { enabled: true }]));
+    expect(await screen.findByRole("button", { name: "Turn off secret theme" })).toBeInTheDocument();
+    expect(container).toHaveTextContent("Secret themeOn");
   });
 
   it("offers no account actions on your own page", async () => {

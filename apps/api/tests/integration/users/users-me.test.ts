@@ -37,8 +37,9 @@ describe("users /me", () => {
       const { jar, username } = await signUpTestUser(getServer().baseUrl, "umeself");
       const response = await apiRequest(getServer().baseUrl, "/api/users/me", {}, jar);
       expect(response.status).toBe(200);
-      const body = (await response.json()) as { username: string };
+      const body = (await response.json()) as { username: string; secretThemeUnlocked: boolean };
       expect(body.username).toBe(username);
+      expect(body.secretThemeUnlocked).toBe(false);
     });
   });
 
@@ -221,6 +222,33 @@ describe("users /me", () => {
       expect(await putTheme("marquee")).toBe("rose-pine");
       expect(await putTheme("this-is-cinema")).toBe("this-is-cinema");
       expect(await putTheme("red-room")).toBe("red-room");
+    });
+
+    it("unlocks the secret theme flag when Red Room is chosen and keeps it after switching away", async () => {
+      const { jar } = await signUpTestUser(getServer().baseUrl, "umesecret");
+      const putTheme = (themeId: string) =>
+        apiRequest(
+          getServer().baseUrl,
+          "/api/users/me/theme",
+          {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ themeId }),
+          },
+          jar,
+        );
+      const getMe = async () => {
+        const response = await apiRequest(getServer().baseUrl, "/api/users/me", {}, jar);
+        expect(response.status).toBe(200);
+        return (await response.json()) as { themeId: string; secretThemeUnlocked: boolean };
+      };
+
+      expect((await getMe()).secretThemeUnlocked).toBe(false);
+      expect((await putTheme("red-room")).status).toBe(200);
+      expect(await getMe()).toMatchObject({ themeId: "red-room", secretThemeUnlocked: true });
+
+      expect((await putTheme("nitrate")).status).toBe(200);
+      expect(await getMe()).toMatchObject({ themeId: "nitrate", secretThemeUnlocked: true });
     });
 
     it("updates the theme", async () => {

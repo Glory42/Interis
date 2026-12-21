@@ -66,6 +66,11 @@ export class UsersService {
     return updated ? { themeId: normalizeThemeId(updated.themeId) } : null;
   }
 
+  static async setSecretThemeUnlocked(userId: string, enabled: boolean) {
+    const updated = await UsersProfileRepository.setSecretThemeUnlocked(userId, enabled);
+    return updated ? { ...updated, themeId: normalizeThemeId(updated.themeId) } : null;
+  }
+
   static async setAdminStatus(userId: string, isAdmin: boolean) {
     return UsersProfileRepository.setAdminStatus(userId, isAdmin);
   }

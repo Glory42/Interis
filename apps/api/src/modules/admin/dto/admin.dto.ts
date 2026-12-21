@@ -16,6 +16,10 @@ export const AdminResetPasswordSchema = z.object({
   adminPassword: adminPasswordSchema,
 });
 
+export const AdminSecretThemeSchema = z.object({
+  enabled: z.boolean(),
+});
+
 export const AdminSuspendUserSchema = z.object({
   reason: z.string().trim().max(500).optional(),
   // Omitted = until an admin lifts it.

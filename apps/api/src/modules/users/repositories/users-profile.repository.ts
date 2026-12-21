@@ -3,7 +3,12 @@ import { db } from "../../../infrastructure/database/db";
 import { securityAnswers, user } from "../../../infrastructure/database/auth.entity";
 import { profiles } from "../users.entity";
 import type { UpdateProfileDto } from "../dto/users.dto";
-import type { ThemeId } from "../constants/theme.constants";
+import {
+  DEFAULT_THEME_ID,
+  SECRET_THEME_IDS,
+  isSecretThemeId,
+  type ThemeId,
+} from "../constants/theme.constants";
 import { UsersTopPicksRepository } from "./users-top-picks.repository";
 
 const profileSelect = {
@@ -52,6 +57,7 @@ export class UsersProfileRepository {
     const [result] = await db
       .select({
         ...profileSelect,
+        secretThemeUnlocked: profiles.secretThemeUnlocked,
         hasSecurityQuestion: sql<boolean>`exists (select 1 from ${securityAnswers} where ${securityAnswers.userId} = ${profiles.userId})`,
         onboardingCompletedAt: profiles.onboardingCompletedAt,
       })
@@ -139,11 +145,42 @@ export class UsersProfileRepository {
   }
 
   static async updateTheme(userId: string, themeId: ThemeId) {
+    const patch: { themeId: ThemeId; secretThemeUnlocked?: boolean } = { themeId };
+    // Choosing a secret theme is also an unlock, so the choice survives later theme switches.
+    if (isSecretThemeId(themeId)) {
+      patch.secretThemeUnlocked = true;
+    }
+
     const [updated] = await db
       .update(profiles)
-      .set({ themeId })
+      .set(patch)
       .where(eq(profiles.userId, userId))
       .returning({ themeId: profiles.themeId });
+
+    return updated ?? null;
+  }
+
+  static async setSecretThemeUnlocked(userId: string, enabled: boolean) {
+    const secretIds = sql.join(
+      SECRET_THEME_IDS.map((themeId) => sql`${themeId}`),
+      sql`, `,
+    );
+    const [updated] = await db
+      .update(profiles)
+      .set(
+        enabled
+          ? { secretThemeUnlocked: true }
+          : {
+              secretThemeUnlocked: false,
+              // Turning the secret theme off also moves the account off it.
+              themeId: sql<string>`case when ${profiles.themeId} in (${secretIds}) then ${DEFAULT_THEME_ID} else ${profiles.themeId} end`,
+            },
+      )
+      .where(eq(profiles.userId, userId))
+      .returning({
+        themeId: profiles.themeId,
+        secretThemeUnlocked: profiles.secretThemeUnlocked,
+      });
 
     return updated ?? null;
   }

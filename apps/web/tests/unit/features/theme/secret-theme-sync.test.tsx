@@ -38,7 +38,7 @@ afterEach(() => {
   clearToasts();
 });
 
-const profile = (themeId: string) => ({
+const profile = (themeId: string, secretThemeUnlocked = false) => ({
   id: "user_1",
   name: null,
   email: "me@example.com",
@@ -48,6 +48,7 @@ const profile = (themeId: string) => ({
   avatarUrl: null,
   favoriteGenres: [],
   themeId,
+  secretThemeUnlocked,
   isAdmin: false,
   createdAt: "2026-01-01T00:00:00.000Z",
   hasSecurityQuestion: true,
@@ -60,8 +61,8 @@ const SyncProbe = () => {
 };
 
 describe("secret theme sync from the server", () => {
-  it("unlocks the picker entry when the account already uses Red Room", () => {
-    expect(syncThemeFromServer(SECRET_THEME_ID)).toBe(SECRET_THEME_ID);
+  it("unlocks the picker entry when the account has the secret theme enabled", () => {
+    expect(syncThemeFromServer(SECRET_THEME_ID, true)).toBe(SECRET_THEME_ID);
 
     expect(document.documentElement.dataset.themeId).toBe(SECRET_THEME_ID);
     expect(window.localStorage.getItem("tic-theme-id")).toBe(SECRET_THEME_ID);
@@ -70,14 +71,24 @@ describe("secret theme sync from the server", () => {
   });
 
   it("does not unlock the secret theme for an ordinary account theme", () => {
-    expect(syncThemeFromServer("nitrate")).toBe("nitrate");
+    expect(syncThemeFromServer("nitrate", false)).toBe("nitrate");
     expect(window.localStorage.getItem("tic-secret-theme-unlocked")).toBeNull();
+  });
+
+  it("locks the local picker entry and falls back to the default when an admin turns it off", () => {
+    syncThemeFromServer(SECRET_THEME_ID, true);
+
+    expect(syncThemeFromServer(SECRET_THEME_ID, false)).toBe("rose-pine");
+    expect(document.documentElement.dataset.themeId).toBe("rose-pine");
+    expect(window.localStorage.getItem("tic-theme-id")).toBe("rose-pine");
+    expect(window.localStorage.getItem("tic-secret-theme-unlocked")).toBeNull();
+    expect(listThemes().map((theme) => theme.id)).not.toContain(SECRET_THEME_ID);
   });
 
   it("keeps a pending guest unlock over the account theme until it is saved", () => {
     markPendingSecretThemeSave();
 
-    expect(syncThemeFromAccount("nitrate")).toBe(SECRET_THEME_ID);
+    expect(syncThemeFromAccount("nitrate", false)).toBe(SECRET_THEME_ID);
     expect(document.documentElement.dataset.themeId).toBe(SECRET_THEME_ID);
     expect(window.localStorage.getItem("tic-theme-id")).toBe(SECRET_THEME_ID);
     expect(window.localStorage.getItem("tic-secret-theme-unlocked")).toBe("1");
@@ -85,13 +96,13 @@ describe("secret theme sync from the server", () => {
   });
 
   it("uses the account theme when no guest unlock is pending", () => {
-    expect(syncThemeFromAccount("nitrate")).toBe("nitrate");
+    expect(syncThemeFromAccount("nitrate", false)).toBe("nitrate");
     expect(window.localStorage.getItem("tic-theme-id")).toBe("nitrate");
   });
 
   it("keeps the pending Red Room active when /api/users/me loads after a guest unlock", async () => {
     markPendingSecretThemeSave();
-    server.use(http.get("*/api/users/me", () => HttpResponse.json(profile("rose-pine"))));
+    server.use(http.get("*/api/users/me", () => HttpResponse.json(profile("rose-pine", false))));
 
     const me = await getCurrentUser();
 
@@ -101,13 +112,25 @@ describe("secret theme sync from the server", () => {
   });
 
   it("auto-unlocks Red Room from an account that saved it on another device", async () => {
-    server.use(http.get("*/api/users/me", () => HttpResponse.json(profile(SECRET_THEME_ID))));
+    server.use(http.get("*/api/users/me", () => HttpResponse.json(profile(SECRET_THEME_ID, true))));
 
     const me = await getCurrentUser();
 
     expect(me?.themeId).toBe(SECRET_THEME_ID);
     expect(window.localStorage.getItem("tic-secret-theme-unlocked")).toBe("1");
     expect(listThemes().map((theme) => theme.id)).toContain(SECRET_THEME_ID);
+  });
+
+  it("locks Red Room out on load when an admin turned it off for the account", async () => {
+    syncThemeFromServer(SECRET_THEME_ID, true);
+    server.use(http.get("*/api/users/me", () => HttpResponse.json(profile(SECRET_THEME_ID, false))));
+
+    const me = await getCurrentUser();
+
+    expect(me?.themeId).toBe("rose-pine");
+    expect(document.documentElement.dataset.themeId).toBe("rose-pine");
+    expect(window.localStorage.getItem("tic-secret-theme-unlocked")).toBeNull();
+    expect(listThemes().map((theme) => theme.id)).not.toContain(SECRET_THEME_ID);
   });
 });
 
@@ -116,7 +139,7 @@ describe("useSecretThemeAccountSync", () => {
     markPendingSecretThemeSave();
     const saved: unknown[] = [];
     server.use(
-      http.get("*/api/users/me", () => HttpResponse.json(profile(SECRET_THEME_ID))),
+      http.get("*/api/users/me", () => HttpResponse.json(profile(SECRET_THEME_ID, true))),
       http.put("*/api/users/me/theme", async ({ request }) => {
         saved.push(await request.json());
         return HttpResponse.json({ themeId: SECRET_THEME_ID });

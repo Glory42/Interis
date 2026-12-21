@@ -252,6 +252,7 @@ export const meProfileSchema = z
     avatarUrl: z.string().nullish(),
     favoriteGenres: z.array(favoriteGenreSchema).nullish(),
     themeId: z.string().optional(),
+    secretThemeUnlocked: z.boolean().default(false),
     isAdmin: z.boolean(),
     createdAt: z.string().optional(),
     hasSecurityQuestion: z.boolean(),
