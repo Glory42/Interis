@@ -206,8 +206,11 @@ jobs:
       - name: Run e2e type-aware lint
         run: pnpm --filter @interis/e2e lint:types
 
+      # GitHub's ubuntu-24.04 runner already ships Chromium's system libraries;
+      # --with-deps runs an apt-get step that has been hanging under pnpm exec.
       - name: Install Playwright browsers
-        run: pnpm --filter @interis/e2e exec playwright install --with-deps chromium
+        timeout-minutes: 10
+        run: pnpm --filter @interis/e2e exec playwright install chromium
 
       - name: Run e2e tests
         run: pnpm --filter @interis/e2e test
