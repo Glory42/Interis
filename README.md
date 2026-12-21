@@ -89,12 +89,15 @@ For running without Docker, tests and quality checks, see
 
 ## Project layout
 
+This is a pnpm workspace monorepo with one root `pnpm-lock.yaml`; Bun remains the API runtime and runs Bun-specific scripts/tests.
+
 ```text
 apps/
 ├── api/    Express API — domain modules, Drizzle schema and migrations
 ├── web/    React app
 ├── docs/   Astro + Starlight site for the public API
 └── e2e/    Playwright smoke tests
+packages/   Reserved for shared platform-neutral workspace packages
 ```
 
 ## Documentation

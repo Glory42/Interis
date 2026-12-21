@@ -8,7 +8,7 @@ The repo already had strict TypeScript (`strict`, `noUncheckedIndexedAccess`), `
 
 Two ESLint passes, split by cost.
 
-**Fast syntax pass — `bun run lint`, lint-staged, CI.** A dependency-free repo-local plugin at `tools/eslint-plugin-interis/` adds:
+**Fast syntax pass — `pnpm lint`, lint-staged, CI.** A dependency-free repo-local plugin at `tools/eslint-plugin-interis/` adds:
 
 - `no-chained-type-assertions` — rejects `as unknown as Foo`. A genuinely safe conversion needs a `// SAFETY: <why>` comment immediately above the statement, which keeps the exception visible in review.
 - `no-any-assertion` — rejects `as any`, including lines that already disable `@typescript-eslint/no-explicit-any`.
@@ -21,7 +21,7 @@ Two ESLint passes, split by cost.
 
 The same pass also enables `@typescript-eslint/no-non-null-assertion` for `src`. Tests and `drizzle.config.ts` are exempt: fixture indexing does not need production's evidence standard.
 
-**Type-aware pass — `bun run lint:types`, CI only.** `apps/*/eslint.typecheck.config.js` enables the rules that need the TypeScript program: no floating promises, no misused promises (async handlers passed to void props), no unnecessary type assertions, no awaited non-promises, and no object-literal assertions. It takes minutes because it builds the program, so it does not run on commit.
+**Type-aware pass — `pnpm lint:types`, CI only.** `apps/*/eslint.typecheck.config.js` enables the rules that need the TypeScript program: no floating promises, no misused promises (async handlers passed to void props), no unnecessary type assertions, no awaited non-promises, and no object-literal assertions. It takes minutes because it builds the program, so it does not run on commit.
 
 The two passes are wired into the API, web, and e2e packages' existing ESLint setup rather than a second linter. The plugin is vendored, not an npm dependency, so the team can change a rule without waiting for a release.
 

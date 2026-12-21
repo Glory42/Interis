@@ -23,7 +23,7 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Found a
 
 ## Project overview
 
-Interis is a social film and TV diary. It is a Bun monorepo with four packages:
+Interis is a social film and TV diary. It is a pnpm workspace monorepo with four apps (and reserved `packages/*` for shared workspace code):
 
 | Package | Purpose |
 | --- | --- |
@@ -31,6 +31,8 @@ Interis is a social film and TV diary. It is a Bun monorepo with four packages:
 | `apps/web/` | React 19 SPA with TanStack Router + Query, Tailwind CSS v4 |
 | `apps/docs/` | Astro (Starlight) documentation site |
 | `apps/e2e/` | Playwright end-to-end tests |
+
+pnpm manages dependencies and workspaces with a single root `pnpm-lock.yaml`; Bun remains the runtime for the API and Bun scripts/tools. Never run `bun install`, `bun add`, or `bunx` — use `pnpm install`, `pnpm add --filter <package>`, and `pnpm exec <tool>`.
 
 The frontend proxies `/api` requests to the backend during development.
 
@@ -155,7 +157,7 @@ Folders are added as needed; larger features (`films`, `tv`, `profile`) split `a
 - **Route-driven frontend**: the frontend is route-driven and feature-oriented, with route-level error boundaries for major layouts.
 - **API decomposition**: film/TV frontend APIs are split into `api/{schemas,types,mappers,requests}` submodules behind stable `api.ts` barrels.
 - **DTO normalization**: backend query parsing is schema-first with explicit default/clamp normalization.
-- **Architecture enforcement**: ESLint `max-lines` rules (330 lines per frontend file, 380 per backend file) and backend `bun run lint:arch` prevent oversized files, cross-layer imports, and reintroduction of removed transitional wrappers.
+- **Architecture enforcement**: ESLint `max-lines` rules (330 lines per frontend file, 380 per backend file) and backend `pnpm lint:arch` prevent oversized files, cross-layer imports, and reintroduction of removed transitional wrappers.
 - **Performance-first**: scoped cache invalidation, paginated list endpoints, batched queries (no N+1) and cached external API reads are enforced conventions — see [Performance conventions](#performance-conventions) and the `/performance-check` skill.
 
 ## Development setup
@@ -194,7 +196,13 @@ multi-statement execution, which Neon's HTTP driver can't do; with
 
 ### Manual per-app setup
 
-1. Clone the repository and enter the project directory.
+1. Clone the repository, enter the project directory, and install all workspace dependencies once from the repo root:
+
+```bash
+pnpm install
+```
+
+This also installs the Husky hooks via the root `prepare` script. `pnpm` and the Node version in `.nvmrc` are pinned at the repo root; the API runtime still uses Bun.
 
 2. Set up the backend environment:
 
@@ -228,32 +236,26 @@ VITE_API_PROXY_TARGET=http://localhost:5000
 VITE_API_BASE_URL=
 ```
 
-4. Start the local database and run migrations:
+4. Start the local database and run migrations (from the repo root):
 
 ```bash
 cd ../..
 docker compose up -d postgres db-proxy
-cd apps/api
-bun install
-bun run scripts/docker-migrate.ts   # applies to local Postgres via DIRECT_DATABASE_URL
+pnpm --filter @interis/api db:migrate:local   # applies to local Postgres via DIRECT_DATABASE_URL
 ```
 
-(`bunx drizzle-kit migrate` targets Neon and is for the Render pre-deploy step only.)
+(`pnpm --filter @interis/api exec drizzle-kit migrate` targets Neon and is for the Render pre-deploy step only.)
 
 5. Start both services:
 
 ```bash
-# Terminal 1 - backend
-cd apps/api
-bun run dev
+# from the repo root (runs API + web with concurrently)
+pnpm dev
 
-# Terminal 2 - frontend
-cd apps/web
-bun install
-bun run dev
+# or separately
+pnpm --filter @interis/api dev
+pnpm --filter @interis/web dev
 ```
-
-Or, from the repo root, `bun install && bun run install:all` once (the root install also sets up the Husky hook), then `bun run dev` to start both with `concurrently`.
 
 6. Open `http://localhost:5173` in your browser.
 
@@ -282,8 +284,8 @@ Entities are exported in dependency order to satisfy foreign key references:
 6. Generate and apply the migration:
 
 ```bash
-bunx drizzle-kit generate            # writes the SQL to drizzle/
-bun run scripts/docker-migrate.ts    # applies it to your local Postgres
+pnpm --filter @interis/api exec drizzle-kit generate   # writes the SQL to drizzle/
+pnpm --filter @interis/api db:migrate:local            # applies it to your local Postgres
 ```
 
 ### Drizzle configuration
@@ -306,7 +308,8 @@ export default defineConfig({
 
 - Use TypeScript everywhere. No JavaScript files.
 - Use ES modules (`import`/`export`), not CommonJS.
-- Use `bun` for all package management and script execution.
+- Use pnpm for dependency/workspace management (`pnpm install`, `pnpm add --filter <package>`, `pnpm exec`); never run `bun install`/`bun add`/`bunx`. Bun is the runtime/test runner for the API and Bun scripts/tools (`bun test`, package scripts that invoke `bun`).
+- Workspace code lives in `apps/*` and shared platform-neutral packages in `packages/*`; apps may depend on packages, never on other apps. Use `workspace:*` for internal dependencies.
 - Keep files focused. One responsibility per file.
 - Prefer explicit types over `any`. Let inference work where it is clear.
 - Use `async`/`await`, not `.then()` chains.
@@ -555,11 +558,11 @@ Run the `/performance-check` skill (`.claude/skills/performance-check/`, mirrore
 1. Create a directory under `src/modules/<feature>/`.
 2. Define the entity in `<feature>.entity.ts`.
 3. Export the entity file from `src/infrastructure/database/entities.ts` in FK order.
-4. Generate and apply the migration (`bunx drizzle-kit generate && bun run scripts/docker-migrate.ts`).
+4. Generate and apply the migration (`pnpm --filter @interis/api exec drizzle-kit generate && pnpm --filter @interis/api db:migrate:local`).
 5. Create the repository, service, controller, and routes files.
 6. Mount the router in `src/infrastructure/routing/register-routes.ts`.
 7. Add DTOs, helpers, types, and constants as needed.
-8. Run `bun run lint:arch` to check layer boundaries.
+8. Run `pnpm lint:arch` to check layer boundaries.
 
 ### Frontend
 
@@ -568,7 +571,7 @@ Run the `/performance-check` skill (`.claude/skills/performance-check/`, mirrore
 3. Create React Query hooks in `hooks/`.
 4. Build UI components in `components/`.
 5. Create the route file in `src/routes/`.
-6. Run `bun run routes:generate` to update the route tree.
+6. Run `pnpm --filter @interis/web routes:generate` to update the route tree.
 
 ## Testing
 
@@ -615,11 +618,11 @@ with `DIRECT_DATABASE_URL` pointing at it; the suite throws rather than fall
 back to Neon):
 
 ```bash
-bun test                    # everything
-bun run test:integration
-bun run test:contract
-bun run test:unit
-bun run test:db:reset       # reset the test DB (TEST_DB_ALLOW_RESET=1 for a DB not named "test")
+pnpm --filter @interis/api test                # everything
+pnpm --filter @interis/api test:integration
+pnpm --filter @interis/api test:contract
+pnpm --filter @interis/api test:unit
+pnpm --filter @interis/api test:db:reset       # reset the test DB (TEST_DB_ALLOW_RESET=1 for a DB not named "test")
 ```
 
 ### Frontend
@@ -636,8 +639,7 @@ Core directories:
 Run tests:
 
 ```bash
-cd apps/web
-bun run test
+pnpm --filter @interis/web test
 ```
 
 ### E2E
@@ -645,33 +647,30 @@ bun run test
 Playwright suites live in `apps/e2e/tests/` (`smoke/`, `journeys/`). Playwright starts both dev servers itself, so it needs the backend env (local Postgres, `JWT_ACCESS_SECRET`, a real `TMDB_ACCESS_TOKEN`).
 
 ```bash
-cd apps/e2e
-bun run typecheck      # tsc --noEmit
-bun run lint           # fast ESLint pass (incl. anti-slop rules)
-bun run lint:types     # type-aware anti-slop pass
-bun run test:smoke     # or test:journeys, or test for everything
+pnpm --filter @interis/e2e typecheck      # tsc --noEmit
+pnpm --filter @interis/e2e lint           # fast ESLint pass (incl. anti-slop rules)
+pnpm --filter @interis/e2e lint:types     # type-aware anti-slop pass
+pnpm --filter @interis/e2e test:smoke     # or test:journeys, or test for everything
 ```
 
 ## Quality checks
 
-Run these before submitting a PR (or from the repo root: `bun run typecheck && bun run lint && bun run lint:types && bun run lint:arch && bun run test`):
+Run these before submitting a PR (or from the repo root: `pnpm typecheck && pnpm lint && pnpm lint:types && pnpm lint:arch && pnpm test`):
 
 ```bash
 # Backend
-cd apps/api
-bun run typecheck
-bun run lint
-bun run lint:types
-bun run lint:arch
-bun test
+pnpm --filter @interis/api typecheck
+pnpm --filter @interis/api lint
+pnpm --filter @interis/api lint:types
+pnpm --filter @interis/api lint:arch
+pnpm --filter @interis/api test
 
 # Frontend
-cd apps/web
-bun run test
-bun run typecheck
-bun run lint
-bun run lint:types
-bun run build
+pnpm --filter @interis/web test
+pnpm --filter @interis/web typecheck
+pnpm --filter @interis/web lint
+pnpm --filter @interis/web lint:types
+pnpm --filter @interis/web build
 ```
 
 `lint` is the fast syntax pass, including the repo-local anti-slop rules in
@@ -685,7 +684,7 @@ runs in CI rather than the pre-commit hook because it builds the TypeScript
 program.
 
 A Husky pre-commit hook runs ESLint (`--fix`) on staged `apps/web`/`apps/api`
-files automatically — it installs itself the first time you run `bun install`
+files automatically — it installs itself the first time you run `pnpm install`
 at the repo root (`prepare` script), so no separate setup step is needed.
 
 ### CI
@@ -695,14 +694,14 @@ runs frontend tests/typecheck/lint/type-aware lint/build, and backend
 typecheck/lint/type-aware lint/architecture checks plus the full integration,
 contract and unit suites with a line-coverage floor, on every PR and
 push to `master`. It also fails when a schema edit has no committed Drizzle
-migration (`bunx drizzle-kit generate` leaves a clean `apps/api/drizzle`).
+migration (`pnpm --filter @interis/api exec drizzle-kit generate` leaves a clean `apps/api/drizzle`).
 The backend runs against a throwaway `postgres:16-alpine`
 service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is
 involved. The e2e job runs the e2e typecheck, fast and type-aware lint, and
 Playwright suite against an identical container and only needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
 for the real `TMDB_ACCESS_TOKEN` secret. A **Repo Tooling** job runs
-`bun run audit:repo`: the skill trees must match, theme ids/tokens must agree
+`pnpm audit:repo`: the skill trees must match, theme ids/tokens must agree
 across backend, web, registry and CSS, invalidation keys must be narrow, every
 route file must be mounted, and `apps/api/.env.example` must document every
 key the API reads.
@@ -720,13 +719,13 @@ The repo ships instructions for AI coding agents, checked in so every tool start
 - [`CLAUDE.md`](./CLAUDE.md) — imports `AGENTS.md` via `@AGENTS.md` and adds only Claude Code-specific notes.
 - `.claude/skills/` and `.agents/skills/` — the same six workflow skills (`add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`), mirrored for Claude Code/OpenCode and Codex respectively.
 
-When a project convention changes, update `AGENTS.md` (and this file if the rule is contributor-facing). When you add or edit a skill, edit `.claude/skills/` and run `bun run skills:sync`; `bun run skills:check` (also the Repo Tooling CI job) verifies both trees stay byte-identical.
+When a project convention changes, update `AGENTS.md` (and this file if the rule is contributor-facing). When you add or edit a skill, edit `.claude/skills/` and run `pnpm skills:sync`; `pnpm skills:check` (also the Repo Tooling CI job) verifies both trees stay byte-identical.
 
 ## Submitting changes
 
 1. Create a branch from `master` with a descriptive name (e.g., `feat/movie-reviews`, `fix/diary-rating-display`).
 2. Make your changes following the conventions above.
-3. Run quality checks (type check, lint, tests, build, `bun run audit:repo`).
+3. Run quality checks (type check, lint, tests, build, `pnpm audit:repo`).
 4. Commit with a clear message describing what changed and why.
 5. Open a pull request — the [PR template](.github/pull_request_template.md) prompts for:
    - A summary of the changes.

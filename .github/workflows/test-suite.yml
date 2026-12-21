@@ -18,32 +18,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Install frontend dependencies
-        run: bun install
-        working-directory: apps/web
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Run frontend tests with coverage
-        run: bun run test:coverage
-        working-directory: apps/web
+        run: pnpm --filter @interis/web test:coverage
 
       - name: Run frontend typecheck
-        run: bun run typecheck
-        working-directory: apps/web
+        run: pnpm --filter @interis/web typecheck
 
       - name: Run frontend lint
-        run: bun run lint
-        working-directory: apps/web
+        run: pnpm --filter @interis/web lint
 
       - name: Run frontend type-aware lint
-        run: bun run lint:types
-        working-directory: apps/web
+        run: pnpm --filter @interis/web lint:types
 
       - name: Run frontend build
-        run: bun run build
-        working-directory: apps/web
+        run: pnpm --filter @interis/web build
 
   backend:
     name: Backend Tests
@@ -83,48 +86,49 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Install backend dependencies
-        run: bun install
-        working-directory: apps/api
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Run backend typecheck
-        run: bun run typecheck
-        working-directory: apps/api
+        run: pnpm --filter @interis/api typecheck
 
       - name: Run backend lint
-        run: bun run lint
-        working-directory: apps/api
+        run: pnpm --filter @interis/api lint
 
       - name: Run backend type-aware lint
-        run: bun run lint:types
-        working-directory: apps/api
+        run: pnpm --filter @interis/api lint:types
 
       - name: Run backend architecture check
-        run: bun run lint:arch
-        working-directory: apps/api
+        run: pnpm --filter @interis/api lint:arch
 
       # A schema edit without its generated migration must not reach master -
       # Render applies drizzle-kit migrate on every deploy.
       - name: Check generated migrations are committed
         run: |
-          bunx drizzle-kit generate
-          if [ -n "$(git status --porcelain -- drizzle)" ]; then
-            git status --porcelain -- drizzle
-            echo "Schema changed but apps/api/drizzle is stale. Run 'bunx drizzle-kit generate' in apps/api and commit the result."
+          pnpm --filter @interis/api exec drizzle-kit generate
+          if [ -n "$(git status --porcelain -- apps/api/drizzle)" ]; then
+            git status --porcelain -- apps/api/drizzle
+            echo "Schema changed but apps/api/drizzle is stale. Run 'pnpm --filter @interis/api exec drizzle-kit generate' from the repo root and commit the result."
             exit 1
           fi
-        working-directory: apps/api
 
       - name: Run backend migrations
-        run: bun run scripts/docker-migrate.ts
-        working-directory: apps/api
+        run: pnpm --filter @interis/api db:migrate:local
 
       - name: Run backend tests with coverage
-        run: bun run test:coverage
-        working-directory: apps/api
+        run: pnpm --filter @interis/api test:coverage
 
   e2e:
     name: E2E Tests
@@ -175,44 +179,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Install backend dependencies
-        run: bun install
-        working-directory: apps/api
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Run backend migrations
-        run: bun run scripts/docker-migrate.ts
-        working-directory: apps/api
-
-      - name: Install frontend dependencies
-        run: bun install
-        working-directory: apps/web
-
-      - name: Install e2e dependencies
-        run: bun install
-        working-directory: apps/e2e
+        run: pnpm --filter @interis/api db:migrate:local
 
       - name: Run e2e typecheck
-        run: bun run typecheck
-        working-directory: apps/e2e
+        run: pnpm --filter @interis/e2e typecheck
 
       - name: Run e2e lint
-        run: bun run lint
-        working-directory: apps/e2e
+        run: pnpm --filter @interis/e2e lint
 
       - name: Run e2e type-aware lint
-        run: bun run lint:types
-        working-directory: apps/e2e
+        run: pnpm --filter @interis/e2e lint:types
 
+      # GitHub's ubuntu-24.04 runner already ships Chromium's system libraries;
+      # skip Playwright's --with-deps apt-get step (which hung in CI).
       - name: Install Playwright browsers
-        run: bunx playwright install --with-deps chromium
-        working-directory: apps/e2e
+        timeout-minutes: 10
+        run: pnpm --filter @interis/e2e exec playwright install chromium
 
       - name: Run e2e tests
-        run: bun run test
-        working-directory: apps/e2e
+        run: pnpm --filter @interis/e2e test
 
   tooling:
     name: Repo Tooling
@@ -223,11 +224,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
       # Codex reads .agents/skills; Claude Code and OpenCode read .claude/skills.
       # The audits are read-only and dependency-free, so no install step is
       # needed — see tools/README.md.
+      - name: Ensure no bun.lock files exist
+        run: |
+          if git ls-files | grep -E '(^|/)bun\.lock$'; then
+            echo "bun.lock found — this repo uses pnpm (pnpm-lock.yaml). Remove bun.lock."
+            exit 1
+          fi
+
       - name: Run repo audits
-        run: bun run audit:repo
+        run: pnpm audit:repo

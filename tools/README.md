@@ -5,17 +5,17 @@ TypeScript run by Bun; none of these add a dependency.
 
 | Tool | Command | Checks |
 | --- | --- | --- |
-| `skills-sync.ts` | `bun run skills:sync` / `bun run skills:check` | Mirrors `.claude/skills` into `.agents/skills`, or verifies the trees match byte-for-byte |
-| `theme-audit.ts` | `bun run audit:themes` | Backend ids, web ids, the public registry, CSS blocks, rename/legacy maps, token parity, preview swatches |
-| `query-audit.ts` | `bun run audit:queries` | React Query invalidation calls use a query key, and don't inline a literal key |
-| `route-mount-audit.ts` | `bun run audit:routes` | Every `*.routes.ts` is imported by `register-routes.ts`, and every import is used |
-| `env-audit.ts` | `bun run audit:env` | Every key the API reads is documented in `apps/api/.env.example`, with no stale keys |
-| `eslint-plugin-interis/` | `bun run lint` in each app | Repo-local syntax rules; see its [README](./eslint-plugin-interis/README.md) |
+| `skills-sync.ts` | `pnpm skills:sync` / `pnpm skills:check` | Mirrors `.claude/skills` into `.agents/skills`, or verifies the trees match byte-for-byte |
+| `theme-audit.ts` | `pnpm audit:themes` | Backend ids, web ids, the public registry, CSS blocks, rename/legacy maps, token parity, preview swatches |
+| `query-audit.ts` | `pnpm audit:queries` | React Query invalidation calls use a query key, and don't inline a literal key |
+| `route-mount-audit.ts` | `pnpm audit:routes` | Every `*.routes.ts` is imported by `register-routes.ts`, and every import is used |
+| `env-audit.ts` | `pnpm audit:env` | Every key the API reads is documented in `apps/api/.env.example`, with no stale keys |
+| `eslint-plugin-interis/` | `pnpm lint` in each app | Repo-local syntax rules; see its [README](./eslint-plugin-interis/README.md) |
 
 Run everything with:
 
 ```bash
-bun run audit:repo
+pnpm audit:repo
 ```
 
 The audits are read-only. They fail with a file and line (or source name) and

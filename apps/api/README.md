@@ -30,12 +30,11 @@ Express 5 + TypeScript API for Interis.
 ## Getting started
 
 ```bash
-cd apps/api
-bun install
-bun run dev
+pnpm install                      # from the repo root (installs all workspaces)
+pnpm --filter @interis/api dev    # or: cd apps/api && pnpm run dev
 ```
 
-Default server port is `5000` unless `PORT` is set.
+Default server port is `5000` unless `PORT` is set. Use pnpm for workspace commands/dependencies; never run `bun install`/`bunx` (Bun is the API runtime and test runner).
 
 ## Environment variables
 
@@ -64,18 +63,20 @@ from the repo root brings it up. Neon is production-only (Render env vars).
 
 ## Scripts
 
+Run from the repo root via `pnpm --filter @interis/api <script>` (or `cd apps/api && pnpm run <script>`):
+
 ```bash
-bun run dev     # watch mode
-bun run start   # single run
-bun test        # test suite
-bun run test:integration  # integration tests (needs local Postgres)
-bun run test:contract     # contract tests
-bun run test:unit         # unit tests
-bun run db:migrate:local  # apply migrations to local Postgres (scripts/docker-migrate.ts)
-bun run test:db:reset     # truncate tables (guarded)
-bun run typecheck  # type check
-bun run lint       # ESLint (incl. 380-line max per file)
-bun run lint:arch  # architecture guard rails
+pnpm --filter @interis/api dev            # watch mode (Bun)
+pnpm --filter @interis/api start          # single run (Bun)
+pnpm --filter @interis/api test           # bun test suite
+pnpm --filter @interis/api test:integration  # integration tests (needs local Postgres)
+pnpm --filter @interis/api test:contract     # contract tests
+pnpm --filter @interis/api test:unit         # unit tests
+pnpm --filter @interis/api db:migrate:local  # apply migrations to local Postgres (scripts/docker-migrate.ts)
+pnpm --filter @interis/api test:db:reset     # truncate tables (guarded)
+pnpm --filter @interis/api typecheck     # type check
+pnpm --filter @interis/api lint          # ESLint (incl. 380-line max per file)
+pnpm --filter @interis/api lint:arch     # architecture guard rails
 ```
 
 ## Database and migrations
@@ -87,9 +88,9 @@ bun run lint:arch  # architecture guard rails
 Common Drizzle commands:
 
 ```bash
-bunx drizzle-kit generate            # generate migration from schema changes
-bun run scripts/docker-migrate.ts    # apply migrations to local Postgres (DIRECT_DATABASE_URL)
-bunx drizzle-kit migrate             # apply migrations to Neon — prod / Render pre-deploy only
+pnpm --filter @interis/api exec drizzle-kit generate   # generate migration from schema changes
+pnpm --filter @interis/api db:migrate:local            # apply migrations to local Postgres (DIRECT_DATABASE_URL)
+pnpm --filter @interis/api exec drizzle-kit migrate    # apply migrations to Neon — prod / Render pre-deploy only
 ```
 
 ## Project structure
@@ -210,12 +211,12 @@ constants/               -> Magic values, defaults, enums
 - **In-memory caching**: TMDB client uses Map-based caches with TTL and in-flight request deduplication via the shared `createCachedTmdbFetcher` helper (`infrastructure/tmdb/tmdb-cache.helper.ts`) — wrap any new per-id TMDB read with it rather than writing a bespoke cache
 - **Factory pattern**: `createApp()` for testable server creation
 - **FK order in schema**: `entities.ts` exports in dependency order to satisfy FK references
-- **Architecture guardrails**: `lint:arch` blocks cross-layer imports (controller->repository, dto->service/repository, etc.); the 380-line file cap is enforced by ESLint (`bun run lint`)
+- **Architecture guardrails**: `lint:arch` blocks cross-layer imports (controller->repository, dto->service/repository, etc.); the 380-line file cap is enforced by ESLint (`pnpm --filter @interis/api lint`)
 
 ## Testing
 
 ```bash
-bun test
+pnpm --filter @interis/api test
 ```
 
 Tests use `bun:test`. Integration suites (`tests/integration/<module>/`) spin up a real Express server on a random port against the local Postgres in `DIRECT_DATABASE_URL`; `tests/contract/` and `tests/unit/` cover response shapes and pure logic. CI (`.github/workflows/test-suite.yml`) runs typecheck, lint, `lint:arch`, migrations, then the integration, contract and unit suites.

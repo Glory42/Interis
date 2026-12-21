@@ -19,7 +19,7 @@ Delegate the search legwork to a subagent when your harness provides one (Claude
 ## Audit areas
 
 ### 1. Architecture layer violations
-Run `bun run lint:arch` from `apps/api/`. Capture any violations and report them verbatim. This catches:
+Run `pnpm lint:arch` from the repo root (or `pnpm --filter @interis/api lint:arch`). Capture any violations and report them verbatim. This catches:
 - Controllers importing repositories directly (must go through service)
 - Services importing controllers
 - Repositories importing services
@@ -28,7 +28,7 @@ Run `bun run lint:arch` from `apps/api/`. Capture any violations and report them
 If `lint:arch` passes, note that explicitly.
 
 ### 2. Oversized files
-ESLint `max-lines` caps backend files under `apps/api/src/` at 380 lines and frontend files at 330 (both skip blank lines and comments), so `bun run lint` in each app is the authoritative check. For a quick view of files near the limit:
+ESLint `max-lines` caps backend files under `apps/api/src/` at 380 lines and frontend files at 330 (both skip blank lines and comments), so `pnpm --filter @interis/api lint` / `pnpm --filter @interis/web lint` (or root `pnpm lint`) is the authoritative check. For a quick view of files near the limit:
 ```bash
 find apps/api/src apps/web/src -name "*.ts" -o -name "*.tsx" | grep -v routeTree.gen | xargs wc -l | sort -rn | head -20
 ```
@@ -40,7 +40,7 @@ For every `*.entity.ts` in `apps/api/src/modules/` (plus `apps/api/src/infrastru
 Reference: `diary.entity.ts`, `social.entity.ts` for the pattern.
 
 ### 4. Schema / migration drift
-Check that every entity exported from `apps/api/src/infrastructure/database/entities.ts` has a corresponding migration covering its current shape. Look for columns that exist in entity files but have no `ALTER TABLE ... ADD COLUMN` in any migration — this suggests a schema was edited without running `bunx drizzle-kit generate`.
+Check that every entity exported from `apps/api/src/infrastructure/database/entities.ts` has a corresponding migration covering its current shape. Look for columns that exist in entity files but have no `ALTER TABLE ... ADD COLUMN` in any migration — this suggests a schema was edited without running `pnpm --filter @interis/api exec drizzle-kit generate`.
 
 ### 5. Unregistered entities
 Scan `apps/api/src/modules/*/*.entity.ts` and `apps/api/src/infrastructure/database/auth.entity.ts` and cross-check against `apps/api/src/infrastructure/database/entities.ts`. Flag any entity that is defined but never exported from the central file (Drizzle won't track it for migrations).
@@ -55,7 +55,7 @@ grep -rn "TODO\|FIXME\|HACK\|XXX" apps/api/src apps/web/src --include="*.ts" --i
 Group by module. Distinguish between `TODO` (intentional deferral) and `FIXME` / `HACK` (known broken / workaround code that needs resolution).
 
 ### 8. Frontend route tree consistency
-Check that every file under `apps/web/src/routes/` is properly included in the generated route tree (`apps/web/src/routeTree.gen.ts`). If a route file exists but is absent from the tree, the developer likely added a route file without running `bun run routes:generate`.
+Check that every file under `apps/web/src/routes/` is properly included in the generated route tree (`apps/web/src/routeTree.gen.ts`). If a route file exists but is absent from the tree, the developer likely added a route file without running `pnpm --filter @interis/web routes:generate`.
 
 ### 9. Stale public API docs
 For every route registered under `/api/public` in `apps/api/src/modules/public/`, confirm there is a corresponding `.md` file in `apps/docs/src/content/docs/api/endpoints/` and that the endpoint table in `apps/docs/src/content/docs/api/overview.md` lists it. Flag any public route without documentation.

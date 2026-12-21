@@ -1,0 +1,26 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+nodeLinker: hoisted
+
+catalog:
+  "@eslint/js": "^9.39.1"
+  eslint: "^9.39.1"
+  globals: "^16.5.0"
+  typescript: "~5.9.3"
+  typescript-eslint: "^8.48.0"
+  zod: "^4.3.6"
+
+allowBuilds:
+  esbuild: true
+  msw: true
+  sharp: true
+
+permissions:
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/router-plugin':
+    skills: false
+  dotenv:
+    skills: false

@@ -11,4 +11,4 @@ The project guide itself lives in [`AGENTS.md`](AGENTS.md) and is imported above
 - **Skills:** read from `.claude/skills/` — `add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`. They are mirrored byte-for-byte in `.agents/skills/` for Codex; edit both copies or CI (`diff -r`) fails.
 - **Search:** use the `Explore` subagent for wide, read-only searches so the main context stays small; read files directly when the scope is a handful of files.
 - **Fan-out:** `codebase-audit`, `codebase-cleanup`, `refactor-hunt` and `performance-check` are written to delegate full-tree search work to subagents.
-- **Permissions:** `.claude/settings.local.json` allows `bun run *` without prompting.
+- **Permissions:** `.claude/settings.local.json` allows `bun run *` and `pnpm *` without prompting (pnpm owns installs/workspace commands; Bun runs API scripts/tests/tools).

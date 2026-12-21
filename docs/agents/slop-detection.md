@@ -8,9 +8,9 @@ The code gate covers `apps/api`, `apps/web`, and `apps/e2e`. `apps/docs` is pros
 
 ## 1. Deterministic syntax and types — already in the repo
 
-- `bun run lint`: the rules in `tools/eslint-plugin-interis/` plus the normal ESLint config. Runs on commit (lint-staged) and in CI.
-- `bun run lint:types`: floating/misused promises, unnecessary assertions, object-literal assertions. CI only because it builds the TypeScript program.
-- `bun run lint:arch`: backend layer boundaries.
+- `pnpm lint`: the rules in `tools/eslint-plugin-interis/` plus the normal ESLint config. Runs on commit (lint-staged) and in CI.
+- `pnpm lint:types`: floating/misused promises, unnecessary assertions, object-literal assertions. CI only because it builds the TypeScript program.
+- `pnpm lint:arch`: backend layer boundaries.
 
 If a pattern can be stated as "this AST shape is wrong", it belongs here.
 
@@ -36,7 +36,7 @@ These are good CI gates because they are binary and do not depend on taste.
 | --- | --- | --- |
 | Injection, XSS, SSRF, unsafe redirects | Semgrep (`p/nodejs`, `p/expressjs`, `p/react`, `p/secrets`) | Run in CI; keep a reviewed baseline for existing findings |
 | Secrets in the working tree/history | `gitleaks` | Pre-commit or CI |
-| Vulnerable dependencies | `bun audit --production` | CI; start report-only if the tree is currently red |
+| Vulnerable dependencies | `pnpm audit --prod` | CI; start report-only if the tree is currently red |
 | Hardcoded credentials / risky APIs | Core ESLint `no-eval`, `no-new-func`, `no-script-url`; custom rule for `dangerouslySetInnerHTML`, `sql.raw` with interpolation | Fast rules for the precise cases |
 
 ## 4. Behavior tests — the performance and auth rules that lint cannot see
@@ -87,9 +87,9 @@ Treat the answers as review comments, not build failures.
 ESLint 9 bulk suppressions are the baseline mechanism:
 
 ```bash
-cd apps/api   # or apps/web
-bunx eslint . --suppress-all          # write the current findings to eslint-suppressions.json
-bunx eslint . --prune-suppressions    # drop entries that no longer occur
+# from the repo root; pick the app you are linting
+pnpm --filter @interis/api exec eslint --suppress-all   # write the current findings to eslint-suppressions.json
+pnpm --filter @interis/api exec eslint --prune-suppressions   # drop entries that no longer occur
 ```
 
 Commit the suppressions file, gate the rule as `error`, and remove suppressions as the cleanup lands. This blocks new violations without pretending the legacy ones are fixed.

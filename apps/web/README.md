@@ -30,12 +30,11 @@ React + Vite frontend for Interis.
 ## Getting started
 
 ```bash
-cd apps/web
-bun install
-bun run dev
+pnpm install                        # from the repo root (installs all workspaces)
+pnpm --filter @interis/web dev      # or: cd apps/web && pnpm run dev
 ```
 
-By default, Vite runs on `http://localhost:5173` and proxies `/api` to the backend.
+By default, Vite runs on `http://localhost:5173` and proxies `/api` to the backend. Use pnpm for workspace commands/dependencies; never run `bun install`/`bunx`.
 
 ## Environment variables
 
@@ -48,16 +47,18 @@ Create `apps/web/.env`:
 
 ## Scripts
 
+Run from the repo root via `pnpm --filter @interis/web <script>` (or `cd apps/web && pnpm run <script>`):
+
 ```bash
-bun run dev              # start Vite dev server
-bun run routes:generate  # regenerate TanStack Router tree
-bun run typecheck        # route generation + TypeScript build check
-bun run lint             # ESLint
-bun run build            # production build
-bun run preview          # preview production build
-bun run test             # Vitest (run)
-bun run test:watch       # Vitest watch mode
-bun run test:coverage    # Vitest with coverage
+pnpm --filter @interis/web dev              # start Vite dev server
+pnpm --filter @interis/web routes:generate  # regenerate TanStack Router tree
+pnpm --filter @interis/web typecheck        # route generation + TypeScript build check
+pnpm --filter @interis/web lint             # ESLint
+pnpm --filter @interis/web build            # production build
+pnpm --filter @interis/web preview          # preview production build
+pnpm --filter @interis/web test             # Vitest (run)
+pnpm --filter @interis/web test:watch       # Vitest watch mode
+pnpm --filter @interis/web test:coverage    # Vitest with coverage
 ```
 
 ## Testing
@@ -70,8 +71,7 @@ bun run test:coverage    # Vitest with coverage
 Run tests:
 
 ```bash
-cd apps/web
-bun run test
+pnpm --filter @interis/web test
 ```
 
 ## Route map
@@ -181,5 +181,5 @@ feature/
 ## Notes
 
 - In local dev, keep `VITE_API_BASE_URL` empty so `/api` calls go through Vite proxy.
-- If routes change, run `bun run routes:generate` (also included in build/typecheck scripts).
+- If routes change, run `pnpm --filter @interis/web routes:generate` (also included in build/typecheck scripts).
 - Supported themes: rose-pine, null-log, nitrate, this-is-cinema.

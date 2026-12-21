@@ -79,7 +79,7 @@ If changes span multiple areas, use the primary one. For broad cross-cutting cha
 5. **One concern per commit**: If changes touch unrelated areas, split into separate commits.
 6. **Specific files**: Stage with `git add <specific files>`, never `git add .` or `git add -A`.
 7. **docs/ check**: If the diff changes a public API route, DB schema, or feed metadata shape, check the relevant file in `apps/docs/src/content/docs/` and update it if it's now out of date. Stage the updated doc alongside the other files.
-8. **Migration check**: If a Drizzle entity changed, confirm a migration was generated (`bunx drizzle-kit generate`) before committing the schema file.
+8. **Migration check**: If a Drizzle entity changed, confirm a migration was generated (`pnpm --filter @interis/api exec drizzle-kit generate`) before committing the schema file.
 
 ## Workflow
 

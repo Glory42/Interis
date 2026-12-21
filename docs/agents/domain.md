@@ -20,10 +20,15 @@ The `/domain-modeling` skill updates these as terms or decisions get resolved. D
 ├── docs/adr/
 │   ├── 0001-global-trending-on-interis.md
 │   ├── 0002-movie-as-canonical-naming-across-frontend-and-backend.md
-│   └── 0003-films-and-tv-as-code-naming-wire-names-unchanged.md
-└── apps/
-    ├── api/
-    └── web/
+│   ├── 0003-films-and-tv-as-code-naming-wire-names-unchanged.md
+│   ├── 0004-recap-story-as-an-immersive-route.md
+│   └── 0005-anti-slop-guardrails.md
+├── apps/
+│   ├── api/
+│   ├── web/
+│   ├── docs/
+│   └── e2e/
+└── packages/          # shared platform-neutral workspace packages (reserved)
 ```
 
 ## Use the glossary's vocabulary
