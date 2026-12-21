@@ -21,6 +21,8 @@ export const profiles = pgTable("profile", {
   avatarUrl: text("avatar_url"),
   favoriteGenres: jsonb("favorite_genres").$type<string[]>().default([]).notNull(),
   themeId: text("theme").default(DEFAULT_THEME_ID).notNull(),
+  // Whether the account may use secret themes; admins can toggle it per user.
+  secretThemeUnlocked: boolean("secret_theme_unlocked").default(false).notNull(),
   isAdmin: boolean("is_admin").default(false).notNull(),
   isSuspended: boolean("is_suspended").default(false).notNull(),
   suspendedAt: timestamp("suspended_at"),

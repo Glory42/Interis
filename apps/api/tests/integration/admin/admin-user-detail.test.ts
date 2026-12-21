@@ -7,7 +7,13 @@ import { startTestServer, type RunningTestServer } from "../../support/app/test-
 
 type ListedUser = { username: string };
 type UserDetail = {
-  user: { username: string; email: string; isAdmin: boolean; isSuspended: boolean };
+  user: {
+    username: string;
+    email: string;
+    isAdmin: boolean;
+    isSuspended: boolean;
+    secretThemeUnlocked: boolean;
+  };
   counts: Record<string, number>;
   sessions: Record<string, unknown>[];
 };
@@ -81,6 +87,7 @@ describe("admin user detail", () => {
       email: target.email,
       isAdmin: false,
       isSuspended: false,
+      secretThemeUnlocked: false,
     });
     expect(detail.counts).toMatchObject({
       movieEntryCount: 0,
@@ -124,5 +131,57 @@ describe("admin user detail", () => {
       items: { action: string; targetLabel: string | null }[];
     };
     expect(audit.items[0]).toMatchObject({ action: "user.revoke_sessions", targetLabel: target.username });
+  });
+
+  it("toggles a user's secret theme on and off and logs both", async () => {
+    const admin = await makeAdmin("audsecret");
+    const target = await signUpTestUser(getServer().baseUrl, "audsecrett");
+    const path = `/api/admin/users/${target.username}/secret-theme`;
+    const me = async () => {
+      const response = await get("/api/users/me", target.jar);
+      expect(response.status).toBe(200);
+      return (await response.json()) as { themeId: string; secretThemeUnlocked: boolean };
+    };
+    const detail = async () =>
+      (await (await get(`/api/admin/users/${target.username}`, admin.jar)).json()) as UserDetail;
+
+    expect((await post(path, { enabled: true }, admin.jar)).status).toBe(200);
+    expect(await me()).toMatchObject({ themeId: "rose-pine", secretThemeUnlocked: true });
+    expect((await detail()).user.secretThemeUnlocked).toBe(true);
+
+    expect(
+      (
+        await apiRequest(
+          getServer().baseUrl,
+          "/api/users/me/theme",
+          {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ themeId: "red-room" }),
+          },
+          target.jar,
+        )
+      ).status,
+    ).toBe(200);
+
+    expect((await post(path, { enabled: false }, admin.jar)).status).toBe(200);
+    expect(await me()).toMatchObject({ themeId: "rose-pine", secretThemeUnlocked: false });
+    expect((await detail()).user.secretThemeUnlocked).toBe(false);
+
+    const audit = (await (await get(`/api/admin/audit?actor=${admin.username}`, admin.jar)).json()) as {
+      items: { action: string; targetLabel: string | null }[];
+    };
+    expect(audit.items.slice(0, 2)).toMatchObject([
+      { action: "user.disable_secret_theme", targetLabel: target.username },
+      { action: "user.enable_secret_theme", targetLabel: target.username },
+    ]);
+  });
+
+  it("rejects an invalid secret theme toggle", async () => {
+    const admin = await makeAdmin("audsecretbad");
+    const target = await signUpTestUser(getServer().baseUrl, "audsecretbadt");
+
+    const response = await post(`/api/admin/users/${target.username}/secret-theme`, { enabled: "yes" }, admin.jar);
+    expect(response.status).toBe(400);
   });
 });

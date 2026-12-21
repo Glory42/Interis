@@ -95,6 +95,20 @@ export class AdminService {
     await auditUserAction(actor, "reset_password", userRow?.id ?? username, username);
   }
 
+  static async setUserSecretTheme(
+    actor: AuditActor,
+    username: string,
+    enabled: boolean,
+  ): Promise<void> {
+    const userRow = await AuthUsersRepository.findByUsername(username);
+    if (!userRow) {
+      throw new BadRequestError("User not found");
+    }
+
+    await UsersService.setSecretThemeUnlocked(userRow.id, enabled);
+    await auditUserAction(actor, enabled ? "enable_secret_theme" : "disable_secret_theme", userRow.id, username);
+  }
+
   static async suspendUser(
     actor: AuditActor,
     adminPassword: string | undefined,

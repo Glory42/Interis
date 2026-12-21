@@ -8,6 +8,7 @@ const adminUserDetailSchema = z.object({
     email: z.string(),
     isAdmin: z.boolean(),
     isSuspended: z.boolean(),
+    secretThemeUnlocked: z.boolean(),
     createdAt: z.coerce.date(),
     suspendedAt: z.coerce.date().nullable(),
     suspendedReason: z.string().nullable(),
@@ -52,3 +53,16 @@ export const revokeUserSessions = passwordAction("/revoke-sessions");
 export const forcePasswordReset = passwordAction("/force-password-reset");
 export const promoteToAdmin = passwordAction("/promote");
 export const demoteFromAdmin = passwordAction("/demote");
+
+export const setUserSecretTheme = async ({
+  username,
+  enabled,
+}: {
+  username: string;
+  enabled: boolean;
+}): Promise<void> => {
+  await apiRequest<unknown, { enabled: boolean }>(userPath(username, "/secret-theme"), {
+    method: "POST",
+    body: { enabled },
+  });
+};

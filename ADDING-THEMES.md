@@ -109,7 +109,7 @@ Add the picker metadata only:
   },
 ```
 
-Add `secret: true` to keep a theme out of the picker until the viewer unlocks it (see `red-room` and `apps/web/src/features/theme/secret-theme.ts`); everything else — backend whitelist, CSS block, type and tests — stays the same.
+Add `secret: true` to keep a theme out of the picker until the viewer unlocks it (see `red-room` and `apps/web/src/features/theme/secret-theme.ts`), and add its id to `SECRET_THEME_IDS` in `apps/api/src/modules/users/constants/theme.constants.ts` so admins can toggle access to it. Everything else — backend whitelist, CSS block, type and tests — stays the same.
 
 ---
 

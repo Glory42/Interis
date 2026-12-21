@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { AdminDeleteUserAction } from "@/features/admin/components/AdminDeleteUserAction";
 import { AdminSuspendDialog } from "@/features/admin/components/AdminSuspendDialog";
-import { useDemote, useForceReset, useLiftSuspension, usePromote, useRevokeSessions } from "@/features/admin/hooks/useAdminUserDetail";
+import { useDemote, useForceReset, useLiftSuspension, usePromote, useRevokeSessions, useSetUserSecretTheme } from "@/features/admin/hooks/useAdminUserDetail";
 import type { AdminUserDetail } from "@/features/admin/user-detail-api";
 import { isApiError } from "@/lib/api-client";
 
@@ -58,6 +58,7 @@ export const AdminUserActions = ({ user }: { user: AdminUserDetail["user"] }) =>
   const forceReset = useForceReset();
   const promote = usePromote();
   const demote = useDemote();
+  const secretTheme = useSetUserSecretTheme();
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -71,6 +72,14 @@ export const AdminUserActions = ({ user }: { user: AdminUserDetail["user"] }) =>
         </Button>
       )}
       <PasswordAction username={user.username} label="Revoke sessions" description="Signs them out on every device. Their account stays as it is." mutation={revoke} />
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={secretTheme.isPending}
+        onClick={() => secretTheme.mutate({ username: user.username, enabled: !user.secretThemeUnlocked })}
+      >
+        {user.secretThemeUnlocked ? "Turn off secret theme" : "Turn on secret theme"}
+      </Button>
       <PasswordAction
         username={user.username}
         label="Force reset"

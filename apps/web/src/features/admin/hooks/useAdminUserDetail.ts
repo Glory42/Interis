@@ -7,6 +7,7 @@ import {
   getAdminUserDetail,
   promoteToAdmin,
   revokeUserSessions,
+  setUserSecretTheme,
   suspendUserFor,
 } from "@/features/admin/user-detail-api";
 
@@ -36,3 +37,4 @@ export const useRevokeSessions = () => useAccountAction(revokeUserSessions);
 export const useForceReset = () => useAccountAction(forcePasswordReset);
 export const usePromote = () => useAccountAction(promoteToAdmin);
 export const useDemote = () => useAccountAction(demoteFromAdmin);
+export const useSetUserSecretTheme = () => useAccountAction(setUserSecretTheme);

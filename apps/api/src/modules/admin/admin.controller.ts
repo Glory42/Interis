@@ -4,6 +4,7 @@ import { AdminService } from "./admin.service";
 import {
   AdminPasswordConfirmSchema,
   AdminResetPasswordSchema,
+  AdminSecretThemeSchema,
   AdminSuspendUserSchema,
   ListUsersQuerySchema,
   type ListUsersQuery,
@@ -94,6 +95,21 @@ export class AdminController {
       req.params.username,
       parsed.data.newPassword,
     );
+    res.status(200).json({ success: true });
+  }
+
+  // POST /api/admin/users/:username/secret-theme
+  static async setSecretTheme(
+    req: Request<{ username: string }>,
+    res: Response,
+  ): Promise<void> {
+    const parsed = AdminSecretThemeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      sendValidationError(res, parsed.error);
+      return;
+    }
+
+    await AdminService.setUserSecretTheme(req.user, req.params.username, parsed.data.enabled);
     res.status(200).json({ success: true });
   }
 

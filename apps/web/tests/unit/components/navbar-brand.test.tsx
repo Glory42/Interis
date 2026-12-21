@@ -25,7 +25,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const profile = (themeId: string) => ({
+const profile = (themeId: string, secretThemeUnlocked = themeId === "red-room") => ({
   id: "user_1",
   name: null,
   email: "me@example.com",
@@ -35,6 +35,7 @@ const profile = (themeId: string) => ({
   avatarUrl: null,
   favoriteGenres: [],
   themeId,
+  secretThemeUnlocked,
   isAdmin: false,
   createdAt: "2026-01-01T00:00:00.000Z",
   hasSecurityQuestion: true,

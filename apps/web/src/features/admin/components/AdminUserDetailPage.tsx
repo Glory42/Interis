@@ -75,6 +75,7 @@ export const AdminUserDetailPage = ({ username }: { username: string }) => {
             <p className="body-s text-muted-foreground">In good standing.</p>
           )}
           {user.mustChangePassword ? <p className="body-s mt-1 text-muted-foreground">Must set a new password at next sign-in.</p> : null}
+          <Credit label="Secret theme">{user.secretThemeUnlocked ? "On" : "Off"}</Credit>
 
           <h2 className="kicker mt-5 mb-1 text-muted-foreground">Sessions</h2>
           {sessions.length === 0 ? (

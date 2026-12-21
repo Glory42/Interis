@@ -41,6 +41,7 @@ export class AdminRepository {
     const [row] = await db
       .select({
         ...userColumns,
+        secretThemeUnlocked: profiles.secretThemeUnlocked,
         suspendedAt: profiles.suspendedAt,
         suspendedReason: profiles.suspendedReason,
         suspendedUntil: profiles.suspendedUntil,
