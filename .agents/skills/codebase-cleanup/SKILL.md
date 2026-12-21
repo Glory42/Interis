@@ -67,7 +67,7 @@ Flag clusters of 3+ consecutive commented lines. Distinguish between:
 
 ### 6. Unused route files (frontend)
 
-In `apps/web/src/routes/`, find any `.tsx` file that is not referenced in `apps/web/src/routeTree.gen.ts`. These are route files that were created but never connected (possibly someone added a route file without running `bun run routes:generate`).
+In `apps/web/src/routes/`, find any `.tsx` file that is not referenced in `apps/web/src/routeTree.gen.ts`. These are route files that were created but never connected (possibly someone added a route file without running `pnpm --filter @interis/web routes:generate`).
 
 ```bash
 # List route files
@@ -108,13 +108,13 @@ Before removing anything:
 After cleanup, run:
 ```bash
 # Backend
-bun run typecheck    # from apps/api/
-bun run lint
-bun run lint:arch
+pnpm --filter @interis/api typecheck
+pnpm --filter @interis/api lint
+pnpm --filter @interis/api lint:arch
 
 # Frontend
-bun run typecheck    # from apps/web/
-bun run lint
+pnpm --filter @interis/web typecheck
+pnpm --filter @interis/web lint
 ```
 
 Zero new type errors and zero lint errors confirm the removals were safe.

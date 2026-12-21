@@ -19,11 +19,12 @@ Closes #
 ## Database
 
 - [ ] No schema change
-- [ ] Schema change — migration generated with `bunx drizzle-kit generate` and included
+- [ ] Schema change — migration generated with `pnpm --filter @interis/api exec drizzle-kit generate` and included
 
 ## Checklist
 
-- [ ] `bun run typecheck && bun run lint && bun run lint:arch && bun run test && bun run build` passes from the repo root
+- [ ] `pnpm typecheck && pnpm lint && pnpm lint:types && pnpm lint:arch && pnpm test && pnpm build` passes from the repo root
+- [ ] No `bun.lock` introduced — workspace dependencies stay on pnpm (`pnpm-lock.yaml`)
 - [ ] New or changed API contracts are validated with Zod on both sides
 - [ ] New routes have the right auth guard (`requireAuth` / `requireAdmin` / public)
 - [ ] New list endpoints are paginated, and mutations invalidate only the queries that changed

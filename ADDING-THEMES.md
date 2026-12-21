@@ -159,15 +159,13 @@ Run the full quality check suite:
 
 ```bash
 # Backend
-cd apps/api
-bun run typecheck
+pnpm --filter @interis/api typecheck
 
 # Frontend
-cd apps/web
-bun run typecheck
-bun run lint
-bun run test
-bun run build
+pnpm --filter @interis/web typecheck
+pnpm --filter @interis/web lint
+pnpm --filter @interis/web test
+pnpm --filter @interis/web build
 ```
 
 Then test manually:

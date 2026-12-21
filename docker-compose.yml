@@ -33,7 +33,8 @@ services:
 
   api:
     build:
-      context: ./apps/api
+      context: .
+      dockerfile: apps/api/Dockerfile
       target: dev
     restart: unless-stopped
     depends_on:
@@ -54,12 +55,14 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./apps/api:/app
+      - ./apps/api:/app/apps/api
       - /app/node_modules
+      - /app/apps/api/node_modules
 
   web:
     build:
-      context: ./apps/web
+      context: .
+      dockerfile: apps/web/Dockerfile
       target: dev
     restart: unless-stopped
     depends_on:
@@ -70,8 +73,9 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      - ./apps/web:/app
+      - ./apps/web:/app/apps/web
       - /app/node_modules
+      - /app/apps/web/node_modules
 
 volumes:
   interis-postgres-data:

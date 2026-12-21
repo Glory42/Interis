@@ -75,18 +75,16 @@ The settings picker (`SettingsThemeSection.tsx`) needs no edit — it renders ev
 After all 6 steps are done, run:
 
 ```bash
-# From apps/api/
-bun run typecheck
-
-# From apps/web/
-bun run typecheck
-bun run lint
-bun run test
+# from the repo root
+pnpm --filter @interis/api typecheck
+pnpm --filter @interis/web typecheck
+pnpm --filter @interis/web lint
+pnpm --filter @interis/web test
 ```
 
 Fix any type errors before reporting done.
 
-Then manually verify by running both servers (`bun run dev` in `apps/api/` and `apps/web/`) and:
+Then manually verify by running both servers (`pnpm dev` from the repo root) and:
 1. Log in
 2. Go to Settings → Theme (`/settings/theme`)
 3. Select the new theme — it should appear in the picker

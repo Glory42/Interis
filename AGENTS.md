@@ -6,55 +6,66 @@ Shared guidance for AI coding agents working in this repository. Codex reads thi
 
 Interis is a social movie journal app (Letterboxd-inspired). Users log watches, write reviews, follow each other, browse a movie/serial archive, and maintain public profiles with lists, likes, and watchlists. External widgets are served via a public API (`/api/public/*`).
 
+## Workspace and package management
+
+This is a **pnpm workspace monorepo** with one root `pnpm-lock.yaml`; the npm scripts/tools are invoked from the repo root or with `pnpm --filter <package>`.
+
+- **Never run `bun install`, `bun add`, or `bunx`** — they create a competing `bun.lock`/`node_modules` layout. Use `pnpm install`, `pnpm add --filter <package>`, and `pnpm exec <tool>`.
+- **Bun is the runtime/test runner, not the package manager**: API scripts (`bun test`, `bun run --watch`), hooks, and repo tools in `tools/` execute with Bun; pnpm owns workspace linking and dependencies.
+- Workspace packages: `apps/api` (`@interis/api`), `apps/web` (`@interis/web`), `apps/e2e` (`@interis/e2e`), `apps/docs` (`@interis/docs`); `packages/*` is reserved for shared workspace packages.
+- `pnpm-workspace.yaml` sets `nodeLinker: hoisted` (flat `node_modules`) for Expo/React Native compatibility, catalogs shared dependency versions, and allowlists native build scripts/permissions. Shared Node/pnpm versions are pinned by `.nvmrc` and root `packageManager`.
+- Dependency rules: apps can depend on `packages/*` via `workspace:*`, but **apps must never import another app**; `packages/*` must stay platform-neutral (no DOM, Node, or Bun APIs). Do not add a shared web+mobile UI component package — share contracts/theme/pure logic instead; the future `apps/mobile` is Expo/React Native and owns its UI layer.
+
 ## Commands
 
-### Backend (run from `apps/api/`)
+### Backend (run from repo root; or `cd apps/api` and use `pnpm run <script>`)
 ```bash
-# from repo root: docker compose up postgres db-proxy   — local DB for dev + tests (never use Neon)
-bun run dev          # watch mode dev server (port 5000)
-bun run typecheck    # tsc --noEmit
-bun run lint         # fast ESLint pass (incl. anti-slop rules, 380-line max per file)
-bun run lint:types   # type-aware anti-slop pass (CI; builds the TS program)
-bun test             # all tests (needs DIRECT_DATABASE_URL → local Postgres)
-bun run test:coverage # all tests + src line-coverage floor (same as CI)
-bun run test:integration   # integration tests only (also test:contract, test:unit)
-bun run lint:arch    # architecture layer check (see constraints below)
-bunx drizzle-kit generate  # generate migration after schema change
-bun run scripts/docker-migrate.ts   # apply migrations to local Postgres
-bunx drizzle-kit migrate   # apply migrations to Neon (prod / Render pre-deploy only)
-bun run test:db:reset      # reset test DB (TEST_DB_ALLOW_RESET=1 for a non-"test"-named local DB)
+pnpm install         # from repo root once; installs all workspace projects
+# docker compose up postgres db-proxy   — local DB for dev + tests (never use Neon)
+pnpm --filter @interis/api dev          # watch mode dev server (port 5000)
+pnpm --filter @interis/api typecheck    # tsc --noEmit
+pnpm --filter @interis/api lint         # fast ESLint pass (incl. anti-slop rules, 380-line max per file)
+pnpm --filter @interis/api lint:types   # type-aware anti-slop pass (CI; builds the TS program)
+pnpm --filter @interis/api test         # all tests (needs DIRECT_DATABASE_URL → local Postgres)
+pnpm --filter @interis/api test:coverage # all tests + src line-coverage floor (same as CI)
+pnpm --filter @interis/api test:integration   # integration tests only (also test:contract, test:unit)
+pnpm --filter @interis/api lint:arch    # architecture layer check (see constraints below)
+pnpm --filter @interis/api exec drizzle-kit generate  # generate migration after schema change
+pnpm --filter @interis/api db:migrate:local # apply migrations to local Postgres
+pnpm --filter @interis/api exec drizzle-kit migrate   # apply migrations to Neon (prod / Render pre-deploy only)
+pnpm --filter @interis/api test:db:reset      # reset test DB (TEST_DB_ALLOW_RESET=1 for a non-"test"-named local DB)
 ```
 
-### Frontend (run from `apps/web/`)
+### Frontend (run from repo root)
 ```bash
-bun run dev          # Vite dev server (port 5173, proxies /api to :5000)
-bun run typecheck    # tsr generate + tsc -b
-bun run lint         # fast ESLint pass (incl. anti-slop rules)
-bun run lint:types   # type-aware anti-slop pass (CI; builds the TS program)
-bun run test         # Vitest run
-bun run build        # tsr generate + tsc -b + vite build
-bun run routes:generate  # regenerate TanStack Router route tree (required after adding/renaming routes)
+pnpm --filter @interis/web dev          # Vite dev server (port 5173, proxies /api to :5000)
+pnpm --filter @interis/web typecheck    # tsr generate + tsc -b
+pnpm --filter @interis/web lint         # fast ESLint pass (incl. anti-slop rules)
+pnpm --filter @interis/web lint:types   # type-aware anti-slop pass (CI; builds the TS program)
+pnpm --filter @interis/web test         # Vitest run
+pnpm --filter @interis/web build        # tsr generate + tsc -b + vite build
+pnpm --filter @interis/web routes:generate  # regenerate TanStack Router route tree (required after adding/renaming routes)
 ```
 
-### E2E (run from `apps/e2e/`)
+### E2E (run from repo root)
 ```bash
-bun run test:smoke   # Playwright smoke tests
-bun run typecheck    # tsc --noEmit
-bun run lint         # fast ESLint pass (incl. anti-slop rules)
-bun run lint:types   # type-aware anti-slop pass
+pnpm --filter @interis/e2e test:smoke   # Playwright smoke tests
+pnpm --filter @interis/e2e typecheck    # tsc --noEmit
+pnpm --filter @interis/e2e lint         # fast ESLint pass (incl. anti-slop rules)
+pnpm --filter @interis/e2e lint:types   # type-aware anti-slop pass
 ```
 
 ### Repo tooling (run from the repo root)
 ```bash
-bun run skills:sync    # mirror .claude/skills -> .agents/skills
-bun run skills:check   # verify both skill trees match byte-for-byte
-bun run audit:themes   # theme ids/tokens across backend, web, registry and CSS
-bun run audit:queries  # React Query invalidation keys
-bun run audit:routes   # every *.routes.ts is mounted in register-routes.ts
-bun run audit:env      # env schema vs apps/api/.env.example
-bun run audit:repo     # all of the above
+pnpm skills:sync    # mirror .claude/skills -> .agents/skills
+pnpm skills:check   # verify both skill trees match byte-for-byte
+pnpm audit:themes   # theme ids/tokens across backend, web, registry and CSS
+pnpm audit:queries  # React Query invalidation keys
+pnpm audit:routes   # every *.routes.ts is mounted in register-routes.ts
+pnpm audit:env      # env schema vs apps/api/.env.example
+pnpm audit:repo     # all of the above
 ```
-The tools live in `tools/` and are read-only except `skills:sync`. See
+The tools live in `tools/` (run via Bun) and are read-only except `skills:sync`. See
 [`tools/README.md`](tools/README.md).
 
 ## Environment
@@ -78,7 +89,7 @@ running them against Neon drains the Free plan's 5 GB/month network-transfer
 quota (2026-09-08 incident). Bring the DB up with `docker compose up postgres
 db-proxy`. `db.ts` throws in `NODE_ENV=test` if `DIRECT_DATABASE_URL` is unset
 or points at a `*.neon.tech` host. Neon is production-only, configured in
-Render's env vars. Apply schema locally with `bun run scripts/docker-migrate.ts`
+Render's env vars. Apply schema locally with `pnpm --filter @interis/api db:migrate:local`
 (plain `drizzle-kit migrate` forces the Neon driver and won't hit local PG).
 
 `apps/web/.env`:
@@ -121,19 +132,19 @@ types/                  # Local TypeScript types
 constants/              # Magic values / enums
 ```
 
-**Layer rules enforced by `bun run lint:arch`:**
+**Layer rules enforced by `pnpm lint:arch`:**
 - Controllers must not import repositories directly (must go through service)
 - Repositories must not import services or controllers
 - Services must not import controllers
 - DTOs must not import services, repositories, or controllers
 
-**Enforced by `bun run lint` (ESLint):**
+**Enforced by `pnpm lint` (ESLint):**
 - No single backend file over 380 lines (applies repo-wide under `src/`, the frontend's `max-lines` rule caps files at 330)
 - Repo-local anti-slop rules from `tools/eslint-plugin-interis/`: no chained type assertions (`as unknown as Foo`), no `as any`, no conditional empty-object spreads (`...(cond ? {} : {key})`), no `refetchInterval` polling, no focused/skipped tests, no new module mocks outside the per-app `allowFiles` list, no raw `fetch()` outside the api client's allowlist, and no route handler that isn't wrapped in `asyncHandler()`. These run on every commit via lint-staged and in CI.
 - `@typescript-eslint/no-non-null-assertion` for `src` (tests and `drizzle.config.ts` are exempt).
 - A chained assertion that is genuinely safe needs a `// SAFETY: <why>` comment immediately above the statement (see `db.ts` and `render-share-card.ts`). The comment is an audit trail, not an escape hatch for guesses.
 
-**Enforced by `bun run lint:types` (type-aware, CI only):**
+**Enforced by `pnpm lint:types` (type-aware, CI only):**
 - No floating promises, misused promises, unnecessary type assertions, or awaited non-promises.
 - No object-literal type assertions (`{ ... } as Foo`; use a typed const or `satisfies`).
 - This pass builds the TypeScript program, so it takes minutes — keep it in CI, not the pre-commit hook.
@@ -167,7 +178,7 @@ src/
 └── types/api.ts                # Shared Zod schemas + inferred TS types
 ```
 
-**Routing:** file-based with TanStack Router. Always run `bun run routes:generate` after adding/renaming route files. Use `beforeLoad` for auth guards, `loader` for prefetch, `validateSearch` for query params.
+**Routing:** file-based with TanStack Router. Always run `pnpm --filter @interis/web routes:generate` after adding/renaming route files. Use `beforeLoad` for auth guards, `loader` for prefetch, `validateSearch` for query params.
 
 **API calls:** use `apiRequest<TResponse>()` from `@/lib/api-client`, not raw `fetch`. Validate responses with Zod. Credentials (cookies) are included automatically.
 
@@ -207,20 +218,20 @@ Apply these to every new feature, not just when something is already slow — th
 
 1. Create `src/modules/<module>/` with entity, routes, controller, service, repository, dto files. `<module>.routes.ts` creates an `express.Router()`, wrapping each handler in `asyncHandler()`.
 2. Export the entity from `src/infrastructure/database/entities.ts` in FK order.
-3. Run `bunx drizzle-kit generate && bun run scripts/docker-migrate.ts` (local Postgres; `drizzle-kit migrate` is Neon/prod only).
+3. Run `pnpm --filter @interis/api exec drizzle-kit generate && pnpm --filter @interis/api db:migrate:local` (local Postgres; `drizzle-kit migrate` is Neon/prod only).
 4. Mount the module's router in `src/infrastructure/routing/register-routes.ts`.
-5. Run `bun run lint:arch` to verify layer boundaries.
+5. Run `pnpm lint:arch` to verify layer boundaries.
 
 ## Adding a new frontend feature
 
 1. Create `src/features/<feature>/` with `api.ts` and `hooks/`.
 2. Add route file(s) under `src/routes/`.
-3. Run `bun run routes:generate`.
+3. Run `pnpm --filter @interis/web routes:generate`.
 4. Add Zod schemas to `src/types/api.ts` if the type is shared across features.
 
 ## Agent skills
 
-Repo skills live in two mirrored locations: `.claude/skills/` (read by Claude Code and OpenCode) and `.agents/skills/` (read by Codex). Codex does not read `.claude/skills`, and Claude Code does not read `.agents/skills`, so **the two copies must stay byte-identical**. Edit `.claude/skills/`, run `bun run skills:sync`, and let `bun run skills:check` (also in CI) verify the result.
+Repo skills live in two mirrored locations: `.claude/skills/` (read by Claude Code and OpenCode) and `.agents/skills/` (read by Codex). Codex does not read `.claude/skills`, and Claude Code does not read `.agents/skills`, so **the two copies must stay byte-identical**. Edit `.claude/skills/`, run `pnpm skills:sync`, and let `pnpm skills:check` (also in CI) verify the result.
 
 Available skills: `add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`. Invoke them by name (Claude Code: `/commit`; Codex: `/skills` or `$commit`), or let the agent pick one implicitly from its description.
 

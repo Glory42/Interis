@@ -13,16 +13,16 @@ Intended deployment target:
 ## Local development
 
 ```bash
-cd apps/docs
-bun install
-bun run dev
+pnpm install                      # from the repo root (installs all workspaces)
+pnpm --filter @interis/docs dev   # or: cd apps/docs && pnpm run dev
 ```
+
+Use pnpm for workspace commands/dependencies; never run `bun install`/`bunx`.
 
 ## Build
 
 ```bash
-cd apps/docs
-bun run build
+pnpm --filter @interis/docs build
 ```
 
 ## Content structure

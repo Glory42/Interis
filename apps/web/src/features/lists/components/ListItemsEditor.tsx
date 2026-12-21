@@ -166,7 +166,7 @@ export const ListItemsEditor = ({
               <button
                 type="button"
                 disabled={isAnyRemovePending}
-                onClick={() => onRemove(mode === "edit" ? (itemId as string) : idx)}
+                onClick={() => onRemove(mode === "edit" ? itemId : idx)}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/50 text-muted-foreground/60 transition-colors hover:border-destructive/50 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30"
               >
                 {isThisItemRemoving ? (

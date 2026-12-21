@@ -1,5 +1,5 @@
 {
-  "name": "e2e",
+  "name": "@interis/e2e",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,12 +11,12 @@
     "lint:types": "eslint . --config eslint.typecheck.config.js"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
-    "@playwright/test": "^1.55.0",
+    "@eslint/js": "catalog:",
+    "@playwright/test": "1.59.1",
     "@types/node": "^26.1.1",
-    "eslint": "^9.39.1",
-    "globals": "^16.5.0",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.48.0"
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
   }
 }

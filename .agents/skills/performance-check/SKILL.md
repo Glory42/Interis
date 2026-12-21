@@ -48,7 +48,7 @@ On the frontend, check the corresponding hook uses `useInfiniteQuery` (or otherw
 ### 6. Missing DB indexes
 For any new or changed `*.entity.ts`: does every column used in a `.where(eq(...))`/`inArray(...)` filter or `JOIN` elsewhere in the codebase have an `index()` in that table's definition? The primary key alone does not help lookups by other columns.
 - Reference: `diary.entity.ts`, `social.entity.ts` (`activity_user_id_created_at_idx`).
-- After adding an index, run `bunx drizzle-kit generate` and confirm a migration file was created; flag if the schema changed without one.
+- After adding an index, run `pnpm --filter @interis/api exec drizzle-kit generate` and confirm a migration file was created; flag if the schema changed without one.
 
 ### 7. useEffect state-sync anti-pattern (frontend)
 Grep changed `.tsx` files for `useEffect` bodies that just call `setXxx(...)` to copy a prop or query result into local state. This costs an extra render/commit and is a common source of stale-state bugs. Legitimate `useEffect` uses (DOM/window event listeners, timers, scroll locks, non-React APIs) are fine — only flag the "sync into state" shape.

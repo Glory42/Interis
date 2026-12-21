@@ -37,7 +37,7 @@ const createNoopViewTransition = (
     finished: settled,
     updateCallbackDone,
     skipTransition: () => undefined,
-    types: new Set<string>() as ViewTransitionTypeSet,
+    types: new Set<string>(),
   };
 };
 

@@ -11,6 +11,15 @@
 
 **Never run `bun run start` against production from your own machine.** Push to GitHub and let Render's Git integration pick it up.
 
+### Cloudflare Pages build settings
+
+Both Pages projects build from the workspace root lockfile even though each app is its own Pages project. Set the Root directory to the app directory and use the workspace commands below (with Node matching `.nvmrc`, i.e. `NODE_VERSION=26` if Pages does not read `.nvmrc`, and pnpm 12.16.1):
+
+| Project | Root directory | Build command | Output directory |
+|---|---|---|---|
+| `interis` (web) | `apps/web` | `cd ../.. && HUSKY=0 pnpm install --frozen-lockfile && pnpm --filter @interis/web build` | `dist` |
+| `interis-docs` (docs) | `apps/docs` | `cd ../.. && HUSKY=0 pnpm install --frozen-lockfile && pnpm --filter @interis/docs build` | `dist` |
+
 ## History
 
 `apps/api` briefly ran on Hono + Cloudflare Workers, then moved to Hono on Render, then reverted to this Express version — all in the same evening. The short version: Workers' isolate sandboxing (no native crypto, a hard PBKDF2 iteration cap, a 128MB memory ceiling, a DB driver forced from pooled TCP to per-request HTTP) caused a string of production-only failures that never reproduced locally, and cost more debugging time than the edge-hosting benefit was worth for this app. Reverting to the last pre-Hono Express commit (same DB schema, same migrations, zero data compatibility issues — confirmed byte-identical migration files) was faster and safer than continuing to debug Workers-specific failure modes one at a time.
@@ -26,9 +35,17 @@ Render Web Service, native runtime (not Docker — `apps/api/Dockerfile` has a `
 | Field | Value |
 |---|---|
 | Root Directory | `apps/api` |
-| Build Command | `bun install && bunx drizzle-kit migrate` |
+| Build Command | `cd ../.. && HUSKY=0 pnpm install --frozen-lockfile --filter @interis/api... && cd apps/api && pnpm exec drizzle-kit migrate` |
 | Start Command | `bun run start` |
 | Health Check Path | `/api/health` |
+
+`pnpm` (12.16.1, matching root `packageManager`) must be available on the
+Render build image; Node's version should match `.nvmrc`. The install runs from
+the repo root because the workspace has one `pnpm-lock.yaml`, and `--filter
+@interis/api...` installs only the API workspace dependencies. `HUSKY=0` skips
+the git-hook `prepare` script during the build. The runtime still starts the
+API with Bun (`bun run start` from `apps/api`, resolving hoisted dependencies
+from the repo-root `node_modules`).
 
 Migrations run in the Build Command because Render's Pre-Deploy Command is
 paid-only; on the free instance it silently never runs (0048–0059 piled up, 2026-11-01).
@@ -62,7 +79,7 @@ Everything else (`AUTH_ACCESS_COOKIE_NAME`, `AUTH_REFRESH_COOKIE_NAME`, `JWT_ACC
 Push notifications are signed with a VAPID key pair. Generate one once, from `apps/api/`:
 
 ```bash
-bunx web-push generate-vapid-keys
+pnpm --filter @interis/api exec web-push generate-vapid-keys
 ```
 
 Set the printed **Public Key** as `VAPID_PUBLIC_KEY` and the **Private Key** as
@@ -81,7 +98,7 @@ deleted as push services answer 404/410.
 `DATABASE_URL` / `DIRECT_DATABASE_URL` at a local Postgres and sets
 `USE_LOCAL_DB_PROXY=true`. Dev and the test suite must never hit Neon (it
 drains the Free plan's monthly network-transfer quota). Bring the DB up with
-`docker compose up postgres db-proxy`, then `bun run dev`. See
+`docker compose up postgres db-proxy`, then `pnpm dev`. See
 [`apps/api/.env.example`](apps/api/.env.example).
 
 ---
@@ -135,7 +152,10 @@ tabs), lists, films, series, seasons, actors and directors.
 
 - Pages builds `functions/` itself (esbuild, TypeScript) and only routes `/reviews/*`,
   `/profile/*`, `/movies/*`, `/serials/*`, `/actor/*` and `/director/*` through it. This needs
-  the Pages project's **Root directory** to be `apps/web` (build `bun run build`, output `dist`).
+  the Pages project's **Root directory** to be `apps/web`, build command
+  `cd ../.. && HUSKY=0 pnpm install --frozen-lockfile && pnpm --filter @interis/web build`
+  (output `dist`), and the Pages build image Node/pnpm versions matching `.nvmrc` /
+  root `packageManager` (`NODE_VERSION=26` if Pages does not read `.nvmrc`).
 - That route list is pinned in `apps/web/public/_routes.json`, and
   `tests/unit/link-preview/routes-json.test.ts` keeps it in sync with `functions/`. Every
   Function run, **including a human's page load that only calls `context.next()`**, counts
@@ -244,8 +264,7 @@ Several of the Workers-era bugs (a PBKDF2 iteration cap, a WASM codegen restrict
 
 ```bash
 docker compose up postgres db-proxy   # from the repo root
-cd apps/api
-bun install
-bun run scripts/docker-migrate.ts      # apply migrations to local Postgres
-bun run dev         # Express on Bun, http://localhost:5000
+pnpm install
+pnpm --filter @interis/api db:migrate:local   # apply migrations to local Postgres
+pnpm --filter @interis/api dev                # Express on Bun, http://localhost:5000
 ```

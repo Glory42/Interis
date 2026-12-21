@@ -28,8 +28,8 @@ Every item below is sized as **one pull request** (PR-xx). Phases are the order 
 ## 1. Ground rules for every PR
 
 **Backend (from `CLAUDE.md`):**
-- **Module layout:** controller → service → repository. Every handler is wrapped in `asyncHandler`. `bun run lint:arch` must pass.
-- **Migrations:** run `bunx drizzle-kit generate` then `bun run scripts/docker-migrate.ts`. Use the local Postgres only, never Neon. Every new table or column used in a WHERE or JOIN gets an `index()`.
+- **Module layout:** controller → service → repository. Every handler is wrapped in `asyncHandler`. `pnpm lint:arch` must pass.
+- **Migrations:** run `pnpm --filter @interis/api exec drizzle-kit generate` then `pnpm --filter @interis/api db:migrate:local`. Use the local Postgres only, never Neon. Every new table or column used in a WHERE or JOIN gets an `index()`.
 - **Performance:**
   - no polling
   - no database writes from GET handlers
@@ -37,10 +37,10 @@ Every item below is sized as **one pull request** (PR-xx). Phases are the order 
   - independent queries via `Promise.all`
   - no N+1 queries (collect the ids, then one `inArray` query)
   - TMDB reads go through `createCachedTmdbFetcher`
-- **Tests:** add or extend integration tests (`bun test`), with `DIRECT_DATABASE_URL` pointing at local Postgres.
+- **Tests:** add or extend integration tests (`pnpm --filter @interis/api test`), with `DIRECT_DATABASE_URL` pointing at local Postgres.
 
 **Frontend:**
-- Run `bun run typecheck`, `bun run lint` and `bun run test`. Run `bun run routes:generate` after adding or renaming routes.
+- Run `pnpm --filter @interis/web typecheck`, `pnpm --filter @interis/web lint` and `pnpm --filter @interis/web test`. Run `pnpm --filter @interis/web routes:generate` after adding or renaming routes.
 - Mutations invalidate only the query keys they change. Don't copy props into state with `useEffect` + `setState`. Wrap list items in `React.memo` where a page also has unrelated state.
 
 **Every PR:**
