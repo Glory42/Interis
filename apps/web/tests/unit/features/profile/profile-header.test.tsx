@@ -56,6 +56,7 @@ describe("ProfileHeaderCompact", () => {
             website: "https://glory42.dev",
             instagram: "https://www.instagram.com/glory42",
             letterboxd: "https://letterboxd.com/glory42/",
+            linkedin: "https://www.linkedin.com/in/glory42",
             github: "https://github.com/glory42",
           },
         })}
@@ -78,6 +79,10 @@ describe("ProfileHeaderCompact", () => {
     expect(screen.getByRole("link", { name: "GitHub: @glory42" })).toHaveAttribute(
       "href",
       "https://github.com/glory42",
+    );
+    expect(screen.getByRole("link", { name: "LinkedIn: @glory42" })).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/glory42",
     );
   });
 });

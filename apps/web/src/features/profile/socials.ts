@@ -121,9 +121,18 @@ const HOST_DISPLAY_PLATFORMS = new Set<ProfileSocialPlatform>([
 
 const PATH_SEGMENT_INDEX: Partial<Record<ProfileSocialPlatform, number>> = {
   bluesky: 1,
-  imdb: 1,
+  discord: 1,
   goodreads: 2,
+  imdb: 1,
+  lastfm: 1,
+  linkedin: 1,
+  reddit: 1,
+  snapchat: 1,
+  spotify: 1,
   stackoverflow: 1,
+  steam: 1,
+  storygraph: 1,
+  trakt: 1,
 };
 
 const NO_AT_PREFIX_PLATFORMS = new Set<ProfileSocialPlatform>([
