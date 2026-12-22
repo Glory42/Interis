@@ -105,13 +105,13 @@ drains the Free plan's monthly network-transfer quota). Bring the DB up with
 
 ## Cloudflare edge cache for the API (set up by hand)
 
-Cloudflare doesn't cache JSON by default. Without the rule below, every API request reaches Render and usually Neon. The origin already sends correct headers (`apps/api/src/commons/http/cache-control.helper.ts`):
+Cloudflare doesn't cache JSON by default. Without the optional rule below, every API request reaches Render and usually Neon. The origin already sends correct headers (`apps/api/src/commons/http/cache-control.helper.ts`):
 
 - `public, max-age=…, s-maxage=…` on reads that are the same for everyone: trending/recent lists, search, the cached title row, people pages.
 - `public, max-age=0, s-maxage=…` plus `Vary: Cookie, Authorization` on signed-out Film/Series detail, reviews, archive, season and log reads. The edge may keep these, browsers never do.
 - `private, no-store` on the same reads whenever an auth cookie or an `Authorization` header is present, and on everything viewer-specific.
 
-So the rule only needs to make these paths eligible and defer to the origin. In the dashboard, open the zone, then **Caching → Cache Rules → Create rule**:
+**Check first:** if Caching → Cache Rules has no `API public reads` rule, stop here — JSON is not edge-cached and there is nothing to update. Create the rule only if you want Cloudflare to cache anonymous public reads. In the dashboard, open the zone, then **Caching → Cache Rules → Create rule**:
 
 - **Rule name:** `API public reads`
 - **When incoming requests match** (custom filter expression; Free plan, so `starts_with`, not regex `matches`):
