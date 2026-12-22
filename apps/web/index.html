@@ -32,12 +32,9 @@
         var storageKey = "tic-theme-id";
         var registry = window.__THIS_IS_CINEMA_THEME_REGISTRY__ || {};
         var configuredDefault = window.__THIS_IS_CINEMA_DEFAULT_THEME_ID__;
-        var fallbackThemeId =
-          typeof configuredDefault === "string"
-            ? configuredDefault.toLowerCase()
-            : "rose-pine";
-
-        var renamedThemeIds = { "tokyo-night": "nitrate" };
+        var defaultThemeId =
+          typeof configuredDefault === "string" ? configuredDefault.toLowerCase() : "";
+        var renamedThemeIds = window.__THIS_IS_CINEMA_RENAMED_THEME_IDS__ || {};
 
         var resolveThemeId = function (rawThemeId) {
           if (typeof rawThemeId === "string") {
@@ -48,16 +45,12 @@
             }
           }
 
-          if (registry["rose-pine"]) {
-            return "rose-pine";
-          }
-
-          if (fallbackThemeId && registry[fallbackThemeId]) {
-            return fallbackThemeId;
+          if (defaultThemeId && registry[defaultThemeId]) {
+            return defaultThemeId;
           }
 
           var firstThemeId = Object.keys(registry)[0];
-          return firstThemeId || "rose-pine";
+          return firstThemeId || defaultThemeId;
         };
 
         var rawStoredThemeId = null;
@@ -72,8 +65,11 @@
         document.documentElement.dataset.themeId = themeId;
 
         var faviconLink = document.querySelector('link[rel="icon"]');
+        var defaultTheme = defaultThemeId ? registry[defaultThemeId] : null;
         var faviconHref =
-          (registry[themeId] && registry[themeId].favicon) || "/favicons/rose-pine.svg";
+          (registry[themeId] && registry[themeId].favicon) ||
+          (defaultTheme && defaultTheme.favicon) ||
+          "";
         if (faviconLink) {
           faviconLink.setAttribute("href", faviconHref);
         }

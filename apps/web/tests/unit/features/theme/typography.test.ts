@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(resolve(__dirname, "../../../../src/index.css"), "utf8");
+const themeCss = readFileSync(resolve(__dirname, "../../../../src/theme-tokens.css"), "utf8");
 const main = readFileSync(resolve(__dirname, "../../../../src/main.tsx"), "utf8");
 
 const ruleBody = (selector: string): string => {
@@ -16,7 +17,7 @@ const pxValue = (body: string, property: string): number =>
 
 describe("typography and radius", () => {
   it("loads every font family a theme names first", () => {
-    const families = [...css.matchAll(/--theme-(?:body|display|kicker)-font:\s*"([^"]+)"/g)].map(
+    const families = [...`${css}\n${themeCss}`.matchAll(/--theme-(?:body|display|kicker)-font:\s*"([^"]+)"/g)].map(
       (match) => match[1]!,
     );
     const imported = [...main.matchAll(/import "@fontsource(?:-variable)?\/([a-z-]+)/g)].map(

@@ -1,23 +1,10 @@
-type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "this-is-cinema" | "red-room";
-
-type ThemeRegistryPreview = {
-  mode: "light" | "dark";
-  swatches: string[];
-};
-
-type ThemeRegistryEntry = {
-  id: ThemeRegistryId;
-  label: string;
-  description?: string;
-  favicon?: string;
-  preview?: ThemeRegistryPreview;
-  secret?: boolean;
-};
+import type { ThemeDefinition, ThemeId } from "@interis/theme";
 
 declare global {
   interface Window {
-    __THIS_IS_CINEMA_THEME_REGISTRY__?: Record<string, ThemeRegistryEntry>;
-    __THIS_IS_CINEMA_DEFAULT_THEME_ID__?: ThemeRegistryId;
+    __THIS_IS_CINEMA_THEME_REGISTRY__?: Record<string, ThemeDefinition>;
+    __THIS_IS_CINEMA_DEFAULT_THEME_ID__?: ThemeId;
+    __THIS_IS_CINEMA_RENAMED_THEME_IDS__?: Record<string, ThemeId>;
   }
 }
 

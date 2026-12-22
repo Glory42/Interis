@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { DEFAULT_THEME_ID } from "@interis/theme";
 import { SECRET_THEME_ID } from "@/features/theme/secret-theme";
-
-const DEFAULT_THEME_ID = "rose-pine";
 
 const listeners = new Set<() => void>();
 let observer: MutationObserver | null = null;

@@ -71,7 +71,7 @@ describe("theme tiles", () => {
 
 describe("theme tokens", () => {
   it("lets a preview tile take any theme's colours, not only the page root", () => {
-    const css = readFileSync(resolve(__dirname, "../../../../src/index.css"), "utf8");
+    const css = readFileSync(resolve(__dirname, "../../../../src/theme-tokens.css"), "utf8");
     for (const id of ALL_THEME_IDS) {
       expect(css, id).toMatch(new RegExp(`\\[data-theme-preview="${id}"\\][^{]*\\{`));
     }

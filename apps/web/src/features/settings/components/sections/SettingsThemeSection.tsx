@@ -91,7 +91,7 @@ type ThemeTileProps = {
   onSelect: () => void;
 };
 
-// The preview carries the theme's own tokens (see index.css), so it shows the real thing.
+// The preview carries the theme's own tokens (see theme-tokens.css), so it shows the real thing.
 const ThemeTile = ({ theme, isActive, isDefault, disabled, onSelect }: ThemeTileProps) => (
   <button
     type="button"

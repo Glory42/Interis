@@ -59,7 +59,8 @@ pnpm --filter @interis/e2e lint:types   # type-aware anti-slop pass
 ```bash
 pnpm skills:sync    # mirror .claude/skills -> .agents/skills
 pnpm skills:check   # verify both skill trees match byte-for-byte
-pnpm audit:themes   # theme ids/tokens across backend, web, registry and CSS
+pnpm themes:sync    # regenerate web theme CSS + public registry from @interis/theme
+pnpm audit:themes   # theme package data + generated CSS/registry parity
 pnpm audit:queries  # React Query invalidation keys
 pnpm audit:routes   # every *.routes.ts is mounted in register-routes.ts
 pnpm audit:env      # env schema vs apps/api/.env.example
@@ -195,7 +196,7 @@ src/
 - **Films and TV:** code says Film/Series/Tv (`modules/films`, `modules/tv`, `features/films`, `features/tv`); URLs, API paths, tables and JSON keep `movies`/`serials`/`movie`/`tv` (see ADR 0003). TV series are `tvSeries` in the DB (`tv_series` table). Anything both use goes in `media`.
 - **Interactions** (liked, watchlisted, watched, rating) are one row per user+title, updated in place: `movie_interaction` for Films, `serial_interaction` for Series (plus `serial_season_interaction` / `serial_episode_interaction`). Shared logic lives in `modules/media-interactions`.
 - **Ratings** are 0.5–10 in half steps (the 10-rocket scale), validated in each DTO.
-- **Theme system:** themes are full-stack — backend validates `themeId`, frontend loads from `public/theme-registry.js` before React hydrates. See `ADDING-THEMES.md` for the complete guide.
+- **Theme system:** themes are full-stack — `@interis/theme` (`packages/theme/src/`) is the single source of truth for IDs, metadata and token values. Backend and web registry consume it; `pnpm themes:sync` generates `apps/web/src/theme-tokens.css` and `apps/web/public/theme-registry.js` (never edit generated files by hand); `pnpm audit:themes` catches drift. See `ADDING-THEMES.md` for the complete guide.
 - **Public API** (`/api/public/*`) uses open CORS and is intended for external widgets — keep these routes read-only and unauthenticated.
 
 ## Performance guidelines
