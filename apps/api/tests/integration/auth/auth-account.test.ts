@@ -49,6 +49,20 @@ describe("auth account management", () => {
       expect(getSetCookies(response).length).toBeGreaterThanOrEqual(2);
     });
 
+    it("rejects sign-up without the 16+ and Terms acceptance", async () => {
+      const credentials = buildAuthCredentials("aacnoterms");
+      const response = await apiRequest(getServer().baseUrl, "/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          username: credentials.username,
+          email: credentials.email,
+          password: credentials.password,
+        }),
+      });
+      expect(response.status).toBe(400);
+    });
+
     it("sign-in returns the user and sets auth cookies", async () => {
       const credentials = buildAuthCredentials("aacsi");
       await apiRequest(getServer().baseUrl, "/api/auth/sign-up/email", {
@@ -260,7 +274,12 @@ describe("auth account management", () => {
       const reSignUpResponse = await apiRequest(getServer().baseUrl, "/api/auth/sign-up/email", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ username, email, password: "AnotherPassword123!" }),
+        body: JSON.stringify({
+          username,
+          email,
+          password: "AnotherPassword123!",
+          acceptedTerms: true,
+        }),
       });
       expect(reSignUpResponse.status).toBe(201);
     });

@@ -90,6 +90,7 @@ export const registerWithEmail = async (
     username: normalizedUsername,
     email: payload.email,
     password: payload.password,
+    acceptedTerms: payload.acceptedTerms,
   };
 
   const response = await apiRequest<unknown, typeof authPayload>(

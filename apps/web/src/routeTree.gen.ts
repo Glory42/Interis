@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as SetupSecurityQuestionRouteImport } from './routes/setup-security-question'
 import { Route as ProjectionBoothRouteImport } from './routes/projection-booth'
+import { Route as LegalRouteImport } from './routes/legal'
 import { Route as DeveloperRouteImport } from './routes/developer'
 import { Route as AuthLayoutRouteImport } from './routes/_authLayout'
 import { Route as SettingsRouteRouteImport } from './routes/settings/route'
@@ -20,6 +21,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SerialsIndexRouteImport } from './routes/serials/index'
 import { Route as MoviesIndexRouteImport } from './routes/movies/index'
+import { Route as LegalIndexRouteImport } from './routes/legal/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as SettingsThemeRouteImport } from './routes/settings/theme'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
@@ -33,6 +35,10 @@ import { Route as SettingsAuthRouteImport } from './routes/settings/auth'
 import { Route as SerialsUpNextRouteImport } from './routes/serials/up-next'
 import { Route as SerialsTmdbIdRouteImport } from './routes/serials/$tmdbId'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies/$tmdbId'
+import { Route as LegalTermsRouteImport } from './routes/legal/terms'
+import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
+import { Route as LegalKvkkRouteImport } from './routes/legal/kvkk'
+import { Route as LegalCookiesRouteImport } from './routes/legal/cookies'
 import { Route as DirectorSlugRouteImport } from './routes/director/$slug'
 import { Route as AdminReportsRouteImport } from './routes/admin/reports'
 import { Route as AdminContentRouteImport } from './routes/admin/content'
@@ -78,6 +84,11 @@ const ProjectionBoothRoute = ProjectionBoothRouteImport.update({
   path: '/projection-booth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DeveloperRoute = DeveloperRouteImport.update({
   id: '/developer',
   path: '/developer',
@@ -116,6 +127,11 @@ const MoviesIndexRoute = MoviesIndexRouteImport.update({
   id: '/movies/',
   path: '/movies/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LegalIndexRoute = LegalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LegalRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -181,6 +197,26 @@ const MoviesTmdbIdRoute = MoviesTmdbIdRouteImport.update({
   id: '/movies/$tmdbId',
   path: '/movies/$tmdbId',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LegalTermsRoute = LegalTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => LegalRoute,
+} as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => LegalRoute,
+} as any)
+const LegalKvkkRoute = LegalKvkkRouteImport.update({
+  id: '/kvkk',
+  path: '/kvkk',
+  getParentRoute: () => LegalRoute,
+} as any)
+const LegalCookiesRoute = LegalCookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => LegalRoute,
 } as any)
 const DirectorSlugRoute = DirectorSlugRouteImport.update({
   id: '/director/$slug',
@@ -339,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteRouteWithChildren
   '/settings': typeof SettingsRouteRouteWithChildren
   '/developer': typeof DeveloperRoute
+  '/legal': typeof LegalRouteWithChildren
   '/projection-booth': typeof ProjectionBoothRoute
   '/setup-security-question': typeof SetupSecurityQuestionRoute
   '/welcome': typeof WelcomeRoute
@@ -352,6 +389,10 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/reports': typeof AdminReportsRoute
   '/director/$slug': typeof DirectorSlugRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/kvkk': typeof LegalKvkkRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/movies/$tmdbId': typeof MoviesTmdbIdRoute
   '/serials/$tmdbId': typeof SerialsTmdbIdRoute
   '/serials/up-next': typeof SerialsUpNextRoute
@@ -365,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
   '/admin/': typeof AdminIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/movies/': typeof MoviesIndexRoute
   '/serials/': typeof SerialsIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -403,6 +445,10 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/reports': typeof AdminReportsRoute
   '/director/$slug': typeof DirectorSlugRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/kvkk': typeof LegalKvkkRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/movies/$tmdbId': typeof MoviesTmdbIdRoute
   '/serials/$tmdbId': typeof SerialsTmdbIdRoute
   '/serials/up-next': typeof SerialsUpNextRoute
@@ -416,6 +462,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
   '/admin': typeof AdminIndexRoute
+  '/legal': typeof LegalIndexRoute
   '/movies': typeof MoviesIndexRoute
   '/serials': typeof SerialsIndexRoute
   '/settings': typeof SettingsIndexRoute
@@ -446,6 +493,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRouteRouteWithChildren
   '/_authLayout': typeof AuthLayoutRouteWithChildren
   '/developer': typeof DeveloperRoute
+  '/legal': typeof LegalRouteWithChildren
   '/projection-booth': typeof ProjectionBoothRoute
   '/setup-security-question': typeof SetupSecurityQuestionRoute
   '/welcome': typeof WelcomeRoute
@@ -459,6 +507,10 @@ export interface FileRoutesById {
   '/admin/content': typeof AdminContentRoute
   '/admin/reports': typeof AdminReportsRoute
   '/director/$slug': typeof DirectorSlugRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/kvkk': typeof LegalKvkkRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/terms': typeof LegalTermsRoute
   '/movies/$tmdbId': typeof MoviesTmdbIdRoute
   '/serials/$tmdbId': typeof SerialsTmdbIdRoute
   '/serials/up-next': typeof SerialsUpNextRoute
@@ -472,6 +524,7 @@ export interface FileRoutesById {
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
   '/admin/': typeof AdminIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/movies/': typeof MoviesIndexRoute
   '/serials/': typeof SerialsIndexRoute
   '/settings/': typeof SettingsIndexRoute
@@ -502,6 +555,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/settings'
     | '/developer'
+    | '/legal'
     | '/projection-booth'
     | '/setup-security-question'
     | '/welcome'
@@ -515,6 +569,10 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/reports'
     | '/director/$slug'
+    | '/legal/cookies'
+    | '/legal/kvkk'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/movies/$tmdbId'
     | '/serials/$tmdbId'
     | '/serials/up-next'
@@ -528,6 +586,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/theme'
     | '/admin/'
+    | '/legal/'
     | '/movies/'
     | '/serials/'
     | '/settings/'
@@ -566,6 +625,10 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/reports'
     | '/director/$slug'
+    | '/legal/cookies'
+    | '/legal/kvkk'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/movies/$tmdbId'
     | '/serials/$tmdbId'
     | '/serials/up-next'
@@ -579,6 +642,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/theme'
     | '/admin'
+    | '/legal'
     | '/movies'
     | '/serials'
     | '/settings'
@@ -608,6 +672,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/_authLayout'
     | '/developer'
+    | '/legal'
     | '/projection-booth'
     | '/setup-security-question'
     | '/welcome'
@@ -621,6 +686,10 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/reports'
     | '/director/$slug'
+    | '/legal/cookies'
+    | '/legal/kvkk'
+    | '/legal/privacy'
+    | '/legal/terms'
     | '/movies/$tmdbId'
     | '/serials/$tmdbId'
     | '/serials/up-next'
@@ -634,6 +703,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/theme'
     | '/admin/'
+    | '/legal/'
     | '/movies/'
     | '/serials/'
     | '/settings/'
@@ -664,6 +734,7 @@ export interface RootRouteChildren {
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
   DeveloperRoute: typeof DeveloperRoute
+  LegalRoute: typeof LegalRouteWithChildren
   ProjectionBoothRoute: typeof ProjectionBoothRoute
   SetupSecurityQuestionRoute: typeof SetupSecurityQuestionRoute
   WelcomeRoute: typeof WelcomeRoute
@@ -701,6 +772,13 @@ declare module '@tanstack/react-router' {
       path: '/projection-booth'
       fullPath: '/projection-booth'
       preLoaderRoute: typeof ProjectionBoothRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/developer': {
@@ -758,6 +836,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/movies/'
       preLoaderRoute: typeof MoviesIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/legal/': {
+      id: '/legal/'
+      path: '/'
+      fullPath: '/legal/'
+      preLoaderRoute: typeof LegalIndexRouteImport
+      parentRoute: typeof LegalRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -849,6 +934,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/movies/$tmdbId'
       preLoaderRoute: typeof MoviesTmdbIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/legal/terms': {
+      id: '/legal/terms'
+      path: '/terms'
+      fullPath: '/legal/terms'
+      preLoaderRoute: typeof LegalTermsRouteImport
+      parentRoute: typeof LegalRoute
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof LegalRoute
+    }
+    '/legal/kvkk': {
+      id: '/legal/kvkk'
+      path: '/kvkk'
+      fullPath: '/legal/kvkk'
+      preLoaderRoute: typeof LegalKvkkRouteImport
+      parentRoute: typeof LegalRoute
+    }
+    '/legal/cookies': {
+      id: '/legal/cookies'
+      path: '/cookies'
+      fullPath: '/legal/cookies'
+      preLoaderRoute: typeof LegalCookiesRouteImport
+      parentRoute: typeof LegalRoute
     }
     '/director/$slug': {
       id: '/director/$slug'
@@ -1126,6 +1239,24 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
   AuthLayoutRouteChildren,
 )
 
+interface LegalRouteChildren {
+  LegalCookiesRoute: typeof LegalCookiesRoute
+  LegalKvkkRoute: typeof LegalKvkkRoute
+  LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalTermsRoute: typeof LegalTermsRoute
+  LegalIndexRoute: typeof LegalIndexRoute
+}
+
+const LegalRouteChildren: LegalRouteChildren = {
+  LegalCookiesRoute: LegalCookiesRoute,
+  LegalKvkkRoute: LegalKvkkRoute,
+  LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalTermsRoute: LegalTermsRoute,
+  LegalIndexRoute: LegalIndexRoute,
+}
+
+const LegalRouteWithChildren = LegalRoute._addFileChildren(LegalRouteChildren)
+
 interface ProfileUsernameRouteRouteChildren {
   ProfileUsernameCinemaRoute: typeof ProfileUsernameCinemaRoute
   ProfileUsernameDiaryRoute: typeof ProfileUsernameDiaryRoute
@@ -1169,6 +1300,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
   DeveloperRoute: DeveloperRoute,
+  LegalRoute: LegalRouteWithChildren,
   ProjectionBoothRoute: ProjectionBoothRoute,
   SetupSecurityQuestionRoute: SetupSecurityQuestionRoute,
   WelcomeRoute: WelcomeRoute,

@@ -8,6 +8,7 @@ export type AuthCredentials = {
   password: string;
   username: string;
   displayUsername: string;
+  acceptedTerms: boolean;
 };
 
 const normalizePrefix = (value: string): string => {
@@ -25,5 +26,6 @@ export const buildAuthCredentials = (prefix = "u"): AuthCredentials => {
     password: TEST_PASSWORD,
     username,
     displayUsername: username,
+    acceptedTerms: true,
   };
 };

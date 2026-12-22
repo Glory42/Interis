@@ -530,6 +530,12 @@
     text-transform: uppercase;
   }
 
+  /* The footer owns its inner padding so its two rows can align with the navbar. */
+  .slate-footer {
+    display: block;
+    padding: 0;
+  }
+
   /* Duotone backdrops (archive-hero-v2.html): grayscale, tinted, grained. */
   .duotone-media {
     filter: grayscale(1) contrast(1.2) brightness(0.95);

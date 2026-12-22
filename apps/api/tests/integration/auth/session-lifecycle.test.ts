@@ -44,6 +44,7 @@ describe("auth session lifecycle", () => {
         username: "anonymous",
         email: `reserved-${Date.now()}@example.com`,
         password: "password1234",
+        acceptedTerms: true,
       }),
     });
 
