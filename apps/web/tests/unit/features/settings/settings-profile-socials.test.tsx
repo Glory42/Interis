@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
@@ -62,11 +62,17 @@ describe("Profile socials settings", () => {
     });
 
     expect(await screen.findByRole("button", { name: "Edit X" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Social links" })).getByText("@cinefan"),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit Instagram" })).not.toBeInTheDocument();
 
     await user.click(screen.getByLabelText("Add social"));
     await user.paste("https://instagram.com/cine.fan");
     expect(await screen.findByRole("button", { name: "Edit Instagram" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Social links" })).getByText("@cine.fan"),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await screen.findByText("Profile settings saved.");
@@ -153,6 +159,27 @@ describe("Profile socials settings", () => {
     await screen.findByText("Profile settings saved.");
     expect(saved).toEqual([{ bio: "", location: "", socials: { x: "" } }]);
     expect(screen.getByText("No link set")).toBeInTheDocument();
+  });
+
+  it("updates the live profile preview as fields and socials change", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfileSection />, {
+      queryClient: signedIn({ github: "https://github.com/cinefan" }),
+    });
+
+    const preview = await screen.findByRole("complementary", { name: "Profile preview" });
+    expect(within(preview).getByText("cinefan")).toBeInTheDocument();
+    expect(within(preview).getAllByText("@cinefan").length).toBeGreaterThan(0);
+    expect(within(preview).getByText("No bio yet.")).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Location"), "Testville");
+    await user.type(screen.getByLabelText("Bio"), "Cinephile at heart.");
+    await user.click(screen.getByLabelText("Add social"));
+    await user.paste("https://letterboxd.com/cinefan");
+
+    expect(within(preview).getByText("Testville")).toBeInTheDocument();
+    expect(within(preview).getByText("Cinephile at heart.")).toBeInTheDocument();
+    expect(within(preview).getByTitle("Letterboxd")).toBeInTheDocument();
   });
 
   it("removes a social row and clears its saved link", async () => {
