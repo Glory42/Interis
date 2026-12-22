@@ -175,6 +175,9 @@ jobs:
       - name: Run backend architecture check
         run: pnpm --filter @interis/api lint:arch
 
+      - name: Run @interis/core checks
+        run: pnpm --filter @interis/core typecheck && pnpm --filter @interis/core lint && pnpm --filter @interis/core lint:types
+
       # A schema edit without its generated migration must not reach master -
       # Render applies drizzle-kit migrate on every deploy.
       - name: Check generated migrations are committed

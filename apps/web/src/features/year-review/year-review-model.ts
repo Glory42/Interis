@@ -1,4 +1,8 @@
-import { YEAR_REVIEW_MIN_YEAR } from "@interis/core";
+import {
+  YEAR_REVIEW_MIN_YEAR,
+  currentYearReviewYear,
+  isValidYearReviewYear,
+} from "@interis/core";
 import type { MonthBar } from "@/features/profile/components/stats/stats-model";
 import type { YearReview } from "@/features/year-review/api";
 
@@ -45,8 +49,8 @@ export const heatmapEnd = (review: Pick<YearReview, "year" | "isPartialYear">, n
 
 // Years for the selector: those with logs, the current year and the one on screen, newest first.
 export const selectableYears = (review: Pick<YearReview, "year" | "availableYears">, now: Date) =>
-  [...new Set([now.getFullYear(), review.year, ...review.availableYears])]
-    .filter((year) => year >= YEAR_REVIEW_MIN_YEAR && year <= now.getFullYear())
+  [...new Set([currentYearReviewYear(now), review.year, ...review.availableYears])]
+    .filter((year) => isValidYearReviewYear(year, now))
     .sort((a, b) => b - a);
 
 // Recap season: Dec 1 to Jan 15 (the viewer's local dates). January still celebrates last year.

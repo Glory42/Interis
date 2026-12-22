@@ -59,7 +59,6 @@ export const renderProfileCard = async (input: ProfileCardInput): Promise<ShareC
       columnGap: 14,
       rowGap: 12,
       label: "Favorites",
-      labelColor: CARD_COLORS.primary,
     }),
   );
 

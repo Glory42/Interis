@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { yearReviewSectionAvailability } from "@interis/core";
 import { cn } from "@/lib/utils";
 import { GoalBar } from "@/features/profile/components/goal/GoalBar";
 import { goalProgressLabel } from "@/features/profile/components/goal/goal-model";
@@ -9,7 +10,7 @@ import { BigStat, RecapSection } from "./RecapBlocks";
 // Reviews written, the most-liked one, Lists created and new followers.
 export const RecapPeople = ({ review }: { review: YearReview }) => {
   const { count, mostLiked } = review.reviews;
-  if (count === 0 && review.listsCreated === 0 && review.newFollowers === 0) return null;
+  if (!yearReviewSectionAvailability(review).words) return null;
 
   const title = count > 0 ? `${plural(count, "review")} written.` : "Out there with the community.";
 

@@ -70,7 +70,6 @@ export const posterMosaic = (input: {
   columnGap?: number;
   rowGap?: number;
   label?: string;
-  labelColor?: string;
 }): CardNode | null => {
   const images = input.images.slice(0, 4);
   if (images.length === 0) return null;
@@ -78,7 +77,7 @@ export const posterMosaic = (input: {
   const rowGap = input.rowGap ?? 14;
   return box(
     { flexDirection: "column", gap: rowGap, flexShrink: 0 },
-    input.label && kicker(input.label, input.labelColor),
+    input.label && kicker(input.label),
     ...[0, 2]
       .filter((start) => images.length > start)
       .map((start) =>

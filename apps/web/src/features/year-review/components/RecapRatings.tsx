@@ -1,3 +1,4 @@
+import { yearReviewSectionAvailability } from "@interis/core";
 import { PosterCard } from "@/components/film/PosterCard";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import type { YearReview } from "@/features/year-review/api";
@@ -8,7 +9,7 @@ import { Fact, RecapSection, RecapTitleLink } from "./RecapBlocks";
 // against the Community Rating of the same titles.
 export const RecapRatings = ({ review }: { review: YearReview }) => {
   const { average, communityAverage, ratedLogs } = review.ratings;
-  if (ratedLogs === 0 && !review.mostRewatched) return null;
+  if (!yearReviewSectionAvailability(review).taste) return null;
 
   const title =
     average === null

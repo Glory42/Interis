@@ -30,7 +30,7 @@ pnpm --filter @interis/mobile <script>
 ```
 
 - Shared packages are source-first TypeScript (`exports` point at `src/index.ts`), platform-neutral, and have no DOM/Node/Bun APIs. Import them by package name; never reach into another app with relative paths (`apps/web`/`apps/api` internals are off-limits).
-- No shared UI component package is planned: web and React Native render different primitives. Share `@interis/contracts` (wire shapes), `@interis/theme` (theme metadata/tokens), and later `@interis/core` (pure logic); build mobile UI in `apps/mobile`.
+- No shared UI component package is planned: web and React Native render different primitives. Share `@interis/contracts` (wire shapes), `@interis/theme` (theme metadata/tokens), and `@interis/core` (pure logic); build mobile UI in `apps/mobile`.
 - `nodeLinker: hoisted` is set in root `pnpm-workspace.yaml` for Metro/RN compatibility. Confirm it with the Expo SDK you pick (Expo monorepo docs); if Metro resolution needs extra hoisting, document the change here rather than switching the whole repo silently.
 
 ## Expo/React Native setup
@@ -132,3 +132,4 @@ pnpm dev                                      # API :5000 + web :5173
 - [apps/api/README.md](../apps/api/README.md) — API surface, auth and mobile client notes
 - `packages/contracts/README.md` and `packages/contracts/openapi.json` — wire schemas/client artifact
 - `packages/theme/README.md` — shared theme tokens/palettes
+- `packages/core/README.md` — shared pure rules

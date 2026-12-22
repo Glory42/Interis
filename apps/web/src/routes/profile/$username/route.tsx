@@ -4,7 +4,7 @@ import type { ProfileTab } from "@/features/profile/components/ProfileTabs";
 import { ProfileLayout } from "@/features/profile/layout/ProfileLayout";
 import { profileKeys } from "@/features/profile/hooks/useProfile";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { profileShareText } from "@interis/core";
+import { displayNameOf, profileShareText } from "@interis/core";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/profile/$username")({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/profile/$username")({
 
     const text = profileShareText({
       username: loaderData.username,
-      displayName: loaderData.displayUsername ?? loaderData.username,
+      displayName: displayNameOf(loaderData),
       bio: loaderData.bio ?? null,
     });
 

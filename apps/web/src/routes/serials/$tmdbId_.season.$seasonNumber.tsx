@@ -4,7 +4,7 @@ import { SeriesSeasonPage } from "@/features/tv/components/SeriesSeasonPage";
 import { seriesKeys } from "@/features/tv/hooks/tv/query-keys";
 import { parsePositiveIntParam } from "@/lib/router/params";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { mediaShareText, seasonLabel } from "@interis/core";
+import { seasonShareText } from "@interis/core";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 // Season 0 is Specials, so zero is a valid season number.
@@ -32,8 +32,10 @@ export const Route = createFileRoute("/serials/$tmdbId_/season/$seasonNumber")({
     const seasonNumber = parseSeasonNumber(params.seasonNumber);
     if (!loaderData || seasonNumber === null) return {};
     const { series } = loaderData;
-    const { description } = mediaShareText({ title: series.title, year: series.firstAirYear, overview: series.overview });
-    const text = { title: `${series.title} · ${seasonLabel(seasonNumber)}`, description };
+    const text = seasonShareText(
+      { title: series.title, year: series.firstAirYear, overview: series.overview },
+      seasonNumber,
+    );
     return { meta: shareHeadMeta(text, { image: shareCardUrl("serial", series.tmdbId), ogType: "video.tv_show" }) };
   },
   component: SeriesSeasonRoute,

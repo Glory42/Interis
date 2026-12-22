@@ -5,7 +5,7 @@ import {
   profileShareText,
   recapShareText,
   reviewShareText,
-  seasonLabel,
+  seasonShareText,
   shareCardPath,
 } from "@interis/core";
 import { tmdbImageUrl } from "../../../infrastructure/tmdb/tmdb-images.helper";
@@ -89,8 +89,7 @@ export class PublicMetaService {
     return {
       kind: "season",
       ogType: "video.tv_show",
-      title: `${series.title} · ${seasonLabel(seasonNumber)}`,
-      description: text.description,
+      ...seasonShareText(series, seasonNumber),
       image: shareCardPath("serial", tmdbId),
       path: `/serials/${tmdbId}/season/${seasonNumber}`,
     };

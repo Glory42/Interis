@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { YEAR_REVIEW_MIN_YEAR, currentYearReviewYear } from "@interis/core";
+import {
+  YEAR_REVIEW_MIN_YEAR,
+  currentYearReviewYear,
+  isValidYearReviewYear,
+} from "@interis/core";
 
 export { YEAR_REVIEW_MIN_YEAR, currentYearReviewYear };
 
@@ -11,5 +15,5 @@ export const YearReviewParamsSchema = z.object({
     .number()
     .int()
     .min(YEAR_REVIEW_MIN_YEAR)
-    .refine((year) => year <= currentYearReviewYear(), { message: "Year is in the future" }),
+    .refine((year) => isValidYearReviewYear(year), { message: "Year is in the future" }),
 });

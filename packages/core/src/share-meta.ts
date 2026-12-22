@@ -8,7 +8,7 @@ export type ShareText = { title: string; description: string };
 
 export const displayNameOf = (person: {
   username: string;
-  displayUsername: string | null | undefined;
+  displayUsername?: string | null;
 }): string => person.displayUsername ?? person.username;
 
 // Whitespace collapsed and cut at a word boundary, with an ellipsis when cut.
@@ -68,6 +68,14 @@ export const mediaShareText = (input: {
 }): ShareText => ({
   title: titleWithYear(input.title, input.year),
   description: input.overview?.trim() ? shareExcerpt(input.overview) : `${input.title} on Interis.`,
+});
+
+export const seasonShareText = (
+  input: { title: string; year: number | null; overview: string | null },
+  seasonNumber: number,
+): ShareText => ({
+  title: `${input.title} · ${seasonLabel(seasonNumber)}`,
+  description: mediaShareText(input).description,
 });
 
 export const personShareText = (input: {
