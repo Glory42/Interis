@@ -4,6 +4,7 @@ import { TokenService } from "../../modules/auth/services/token.service";
 import { SessionService } from "../../modules/auth/services/session.service";
 import { toAuthUser } from "../../modules/auth/helpers/auth-user-mapper.helper";
 import { parseCookie } from "../../modules/auth/helpers/auth-cookies.helper";
+import { getBearerTokenFromHeaders } from "./authorization.helper";
 import type { AuthUser } from "../../modules/auth/types/auth.types";
 
 export type ResolvedAuthSession = {
@@ -44,14 +45,19 @@ export const resolveSessionFromAccessToken = async (
 };
 
 export const getAccessTokenFromHeaders = (headers: IncomingHttpHeaders): string | null => {
-  return parseCookie(headers.cookie, env.AUTH_ACCESS_COOKIE_NAME);
+  return (
+    getBearerTokenFromHeaders(headers) ??
+    parseCookie(headers.cookie, env.AUTH_ACCESS_COOKIE_NAME)
+  );
 };
 
+// Cookie transport only. Native clients send their refresh token to
+// POST /api/auth/token/refresh instead of using cookies.
 export const getRefreshTokenFromHeaders = (headers: IncomingHttpHeaders): string | null => {
   return parseCookie(headers.cookie, env.AUTH_REFRESH_COOKIE_NAME);
 };
 
-// Signature-checked user id from the access cookie, skipping the session
+// Signature-checked user id from the access token (Bearer or cookie), skipping the session
 // lookup (no DB query). Only for non-security decisions like bypassing a
 // cache - never for authorization; use resolveViewerUserIdFromHeaders there.
 export const peekViewerUserIdFromHeaders = async (

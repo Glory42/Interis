@@ -58,3 +58,7 @@ export const SessionIdParamSchema = z.object({
 export const RevokeOtherSessionsSchema = z.object({
   currentPassword: currentPasswordSchema,
 });
+
+export const RefreshTokenSchema = z.object({
+  refreshToken: z.string().min(1).max(512),
+});

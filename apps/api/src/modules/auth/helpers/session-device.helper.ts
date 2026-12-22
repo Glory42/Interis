@@ -1,5 +1,12 @@
-// Small hand-rolled user-agent parsing: only the browser and OS families we
+// Small hand-rolled user-agent parsing: only the browser/OS families we
 // want to name in Settings, checked most specific first (Edge says "Chrome" too).
+const APPS: Array<[RegExp, string]> = [
+  [/\bExponent\//i, "Expo Go"],
+  [/\bExpo\//i, "Expo app"],
+  [/\bReactNative\b/i, "React Native app"],
+  [/\bokhttp\//i, "Mobile app"],
+];
+
 const BROWSERS: Array<[RegExp, string]> = [
   [/\bEdg(?:e|A|iOS)?\//, "Edge"],
   [/\b(?:OPR|Opera)\//, "Opera"],
@@ -13,6 +20,7 @@ const BROWSERS: Array<[RegExp, string]> = [
 const OPERATING_SYSTEMS: Array<[RegExp, string]> = [
   [/\biPhone\b/, "iPhone"],
   [/\biPad\b/, "iPad"],
+  [/\b(?:CFNetwork\/\S+\s+)?Darwin\/\d/, "iOS"],
   [/\bAndroid\b/, "Android"],
   [/\bWindows\b/, "Windows"],
   [/\bCrOS\b/, "ChromeOS"],
@@ -26,8 +34,12 @@ const firstMatch = (value: string, patterns: Array<[RegExp, string]>): string | 
 export const describeUserAgent = (userAgent: string | null | undefined): string => {
   if (!userAgent) return "Unknown device";
 
-  const browser = firstMatch(userAgent, BROWSERS);
+  const app = firstMatch(userAgent, APPS);
   const os = firstMatch(userAgent, OPERATING_SYSTEMS);
+  if (app && os) return `${app} on ${os}`;
+  if (app) return app;
+
+  const browser = firstMatch(userAgent, BROWSERS);
   if (browser && os) return `${browser} on ${os}`;
   return browser ?? (os ? `Browser on ${os}` : "Unknown device");
 };

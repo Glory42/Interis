@@ -2,6 +2,7 @@ import type { IncomingHttpHeaders } from "node:http";
 import type { Response } from "express";
 import { env } from "../../infrastructure/config/env";
 import { parseCookie } from "../../modules/auth/helpers/auth-cookies.helper";
+import { hasAuthorizationHeader } from "../auth/authorization.helper";
 
 export type PublicCacheOptions = {
   // Browser cache lifetime, in seconds.
@@ -31,10 +32,14 @@ export const hasAuthCookie = (req: WithHeaders): boolean =>
   parseCookie(req.headers.cookie, env.AUTH_ACCESS_COOKIE_NAME) !== null ||
   parseCookie(req.headers.cookie, env.AUTH_REFRESH_COOKIE_NAME) !== null;
 
+export const hasAuthCredentials = (req: WithHeaders): boolean =>
+  hasAuthCookie(req) || hasAuthorizationHeader(req.headers);
+
 /**
  * For responses that embed viewer state when someone is signed in. A request
- * carrying no auth cookie gets the anonymous body, which only shared caches
- * may keep (browser max-age 0, so signing in never shows a stale copy).
+ * carrying no auth cookie or Authorization header gets the anonymous body,
+ * which only shared caches may keep (browser max-age 0, so signing in never
+ * shows a stale copy).
  */
 export const anonymousPublicCache = (
   req: WithHeaders,
@@ -42,7 +47,8 @@ export const anonymousPublicCache = (
   options: { sMaxAge: number },
 ): void => {
   res.vary("Cookie");
-  if (hasAuthCookie(req)) {
+  res.vary("Authorization");
+  if (hasAuthCredentials(req)) {
     privateNoStore(res);
     return;
   }

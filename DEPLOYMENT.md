@@ -108,8 +108,8 @@ drains the Free plan's monthly network-transfer quota). Bring the DB up with
 Cloudflare doesn't cache JSON by default. Without the rule below, every API request reaches Render and usually Neon. The origin already sends correct headers (`apps/api/src/commons/http/cache-control.helper.ts`):
 
 - `public, max-age=…, s-maxage=…` on reads that are the same for everyone: trending/recent lists, search, the cached title row, people pages.
-- `public, max-age=0, s-maxage=…` plus `Vary: Cookie` on signed-out Film/Series detail, reviews, archive, season and log reads. The edge may keep these, browsers never do.
-- `private, no-store` on the same reads whenever an auth cookie is present, and on everything viewer-specific.
+- `public, max-age=0, s-maxage=…` plus `Vary: Cookie, Authorization` on signed-out Film/Series detail, reviews, archive, season and log reads. The edge may keep these, browsers never do.
+- `private, no-store` on the same reads whenever an auth cookie or an `Authorization` header is present, and on everything viewer-specific.
 
 So the rule only needs to make these paths eligible and defer to the origin. In the dashboard, open the zone, then **Caching → Cache Rules → Create rule**:
 
@@ -124,16 +124,17 @@ So the rule only needs to make these paths eligible and defer to the origin. In 
         or starts_with(http.request.uri.path, "/api/people/")
         or http.request.uri.path eq "/api/search")
    and not http.cookie contains "interis_access_token"
-   and not http.cookie contains "interis_refresh_token")
+   and not http.cookie contains "interis_refresh_token"
+   and not any(http.request.headers["authorization"][*] ne ""))
   ```
 
-  The cookie names are `AUTH_ACCESS_COOKIE_NAME` / `AUTH_REFRESH_COOKIE_NAME` from `env.ts`. Change them here if those env vars are ever set.
+  The cookie names are `AUTH_ACCESS_COOKIE_NAME` / `AUTH_REFRESH_COOKIE_NAME` from `env.ts`. Change them here if those env vars are ever set. The Authorization condition bypasses native Bearer requests so the edge never serves an anonymous cached response (or stores a viewer-specific one); verify the header expression in the dashboard if the zone's rule syntax differs.
 - **Cache eligibility:** Eligible for cache
 - **Edge TTL:** *Use cache-control header if present, bypass cache if not*. Responses with `private`/`no-store` or no header (errors, 401s) are then never stored.
 - **Browser TTL:** Respect origin
 - **Cache key:** leave the defaults. They include the full query string (archive filters, search terms) and the `Origin` header, so a cached CORS header is never replayed to another origin.
 
-To check it: request a signed-out detail URL twice with `curl -sI -H "Origin: https://<web origin>" https://api.interis.gorkemkaryol.dev/api/movies/603/detail`. The second response should show `cf-cache-status: HIT`. A request with `-H "Cookie: interis_access_token=x"` should show `BYPASS` or `DYNAMIC`.
+To check it: request a signed-out detail URL twice with `curl -sI -H "Origin: https://<web origin>" https://api.interis.gorkemkaryol.dev/api/movies/603/detail`. The second response should show `cf-cache-status: HIT`. A request with `-H "Cookie: interis_access_token=x"` or `-H "Authorization: Bearer x"` should show `BYPASS` or `DYNAMIC`.
 
 ---
 

@@ -39,7 +39,12 @@ describe("rate limiting", () => {
     for (let i = 0; i < 31; i += 1) {
       const response = await apiRequest(
         getServer().baseUrl,
-        "/api/auth/get-session",
+        "/api/auth/token/refresh",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({}),
+        },
       );
       statuses.push(response.status);
     }

@@ -25,6 +25,7 @@ describe("Cache-Control on Film/Series reads", () => {
     expect(anonymous.status).toBe(200);
     expect(anonymous.headers.get("cache-control")).toBe("public, max-age=0, s-maxage=60");
     expect(anonymous.headers.get("vary")).toContain("Cookie");
+    expect(anonymous.headers.get("vary")).toContain("Authorization");
 
     const { jar } = await signUpTestUser(baseUrl, "cachehdr");
     const signedIn = await apiRequest(baseUrl, `/api/movies/${movie.tmdbId}/detail`, {}, jar);
@@ -37,6 +38,15 @@ describe("Cache-Control on Film/Series reads", () => {
     const response = await fetch(`${testServer!.baseUrl}/api/serials/${series.tmdbId}/reviews`, {
       headers: { cookie: "interis_refresh_token=stale" },
     });
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("marks responses private whenever an Authorization header is present", async () => {
+    const movie = await seedTestFilm("Cache Header Bearer Movie");
+    const response = await fetch(
+      `${testServer!.baseUrl}/api/movies/${movie.tmdbId}/detail`,
+      { headers: { authorization: "Bearer anything" } },
+    );
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 

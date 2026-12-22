@@ -157,7 +157,7 @@ apps/api/
 | Prefix | Auth | Purpose |
 | --- | --- | --- |
 | `/api/health` | public | Health check |
-| `/api/auth/*` | mixed | In-house auth: sign-up/in/out, password reset, change password/email, delete account, security question |
+| `/api/auth/*` | mixed | In-house auth: sign-up/in/out, password reset, change password/email, delete account, security question. Native clients use the token variants under `/api/auth/token/*` (sign-up/sign-in/refresh/sign-out) returning Bearer token pairs |
 | `/api/movies/*` | public | Film search, detail, archive, logs, reviews, trending |
 | `/api/serials/*` | mixed | TV search, detail, archive, trending; logs, interactions, season/episode tracking and reviews (auth) |
 | `/api/people/*` | public | Director/actor pages + credits |
@@ -224,7 +224,7 @@ Tests use `bun:test`. Integration suites (`tests/integration/<module>/`) spin up
 ## Notes
 
 - Film and TV data is fetched from TMDB on demand and cached locally.
-- Auth relies on access + refresh cookies (`requireAuth` transparently rotates an expired access token); frontend requests must use `credentials: include`.
+- Auth supports two transports over one session core: web httpOnly access + refresh cookies (`requireAuth` transparently rotates an expired access token; frontend requests use `credentials: include`), and native Bearer tokens (`/api/auth/token/sign-up/email`, `/sign-in/email`, `/refresh`, `/sign-out`; send `Authorization: Bearer <accessToken>`; refresh explicitly against `/api/auth/token/refresh`).
 - Ratings are on a 10-"rocket" scale: 0.5–10 in half steps.
 - Public endpoints are intentionally rate-limited to protect backend resources.
 - Username policy enforces 3-20 chars, lowercase alphanumeric + underscore, with a reserved list.
