@@ -15,6 +15,7 @@ How the engineering skills should consume this repo's domain documentation when 
   - `0007-shared-packages-contracts-theme-core.md` — apps depend on platform-neutral `packages/*` (contracts/theme/core); no shared web+mobile UI components
   - `0008-api-contract-versioning-and-mobile-stability.md` — app API evolves additively; contract tests + OpenAPI/JSON Schema; `/api/public/*` stays separate
   - `0009-auth-transports-cookies-web-bearer-native.md` — cookie sessions for web, Bearer tokens for native, one shared auth/session core
+  - `0010-rate-limit-strategy-for-native-clients.md` — IP-keyed limits stay for now; explicit 429 envelope + `Retry-After` contract and client backoff/polling rules
 
 The `/domain-modeling` skill updates these as terms or decisions get resolved. Record decisions as ADRs when they are made; don't create speculative context files or ADRs upfront.
 
@@ -32,7 +33,8 @@ The `/domain-modeling` skill updates these as terms or decisions get resolved. R
 │   ├── 0006-pnpm-workspace-bun-runtime.md
 │   ├── 0007-shared-packages-contracts-theme-core.md
 │   ├── 0008-api-contract-versioning-and-mobile-stability.md
-│   └── 0009-auth-transports-cookies-web-bearer-native.md
+│   ├── 0009-auth-transports-cookies-web-bearer-native.md
+│   └── 0010-rate-limit-strategy-for-native-clients.md
 ├── apps/
 │   ├── api/
 │   ├── web/

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { apiRequest } from "../../support/app/http-client";
+import { signUpTestUser } from "../../support/app/auth-flow";
 import {
   startTestServer,
   type RunningTestServer,
@@ -91,6 +92,28 @@ describe("CORS + CSRF origin enforcement", () => {
     const body = (await response.json()) as { error: { message: string; code: string } };
     expect(body.error.message).toBe("Invalid origin");
     expect(body.error.code).toBe("FORBIDDEN");
+  });
+
+  it("rejects a cookie-authenticated mutation with an untrusted Origin", async () => {
+    const { jar } = await signUpTestUser(getServer().baseUrl, "csrfc");
+    const response = await apiRequest(
+      getServer().baseUrl,
+      "/api/auth/update-user",
+      {
+        method: "POST",
+        headers: {
+          origin: "https://evil.example.com",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ username: "should_not_apply" }),
+      },
+      jar,
+    );
+
+    expect(response.status).toBe(403);
+    const body = (await response.json()) as { error: { message: string; code: string } };
+    expect(body.error.message).toBe("Origin is not allowed");
+    expect(body.error.code).toBe("CORS_NOT_ALLOWED");
   });
 
   it("allows a mutation from a trusted Origin to reach routing", async () => {
