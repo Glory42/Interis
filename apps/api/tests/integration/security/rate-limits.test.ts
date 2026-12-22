@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { errorEnvelopeSchema } from "@interis/contracts";
 import { apiRequest } from "../../support/app/http-client";
 import {
   startTestServer,
@@ -33,8 +34,9 @@ describe("rate limiting", () => {
     testServer = null;
   });
 
-  it("returns 429 once the auth limiter's ceiling (30/min) is exceeded", async () => {
+  it("returns the shared 429 envelope with Retry-After once the auth limiter ceiling (30/min) is exceeded", async () => {
     const statuses: number[] = [];
+    let limitedResponse: Response | null = null;
 
     for (let i = 0; i < 31; i += 1) {
       const response = await apiRequest(
@@ -47,13 +49,21 @@ describe("rate limiting", () => {
         },
       );
       statuses.push(response.status);
+      if (response.status === 429) limitedResponse = response;
     }
 
     expect(statuses.at(-1)).toBe(429);
+    if (!limitedResponse) throw new Error("Expected a 429 response");
+    const body = await limitedResponse.json();
+    expect(errorEnvelopeSchema.safeParse(body).success).toBe(true);
+    expect((body as { error: { code: string } }).error.code).toBe("TOO_MANY_REQUESTS");
+    expect(limitedResponse.headers.get("ratelimit-limit")).toBe("30");
+    expect(Number(limitedResponse.headers.get("retry-after"))).toBeGreaterThan(0);
   });
 
-  it("returns 429 once the mutation limiter's ceiling (60/min) is exceeded", async () => {
+  it("returns 429 with the shared envelope once the mutation limiter ceiling (60/min) is exceeded", async () => {
     const statuses: number[] = [];
+    let limitedResponse: Response | null = null;
 
     for (let i = 0; i < 61; i += 1) {
       const response = await apiRequest(
@@ -62,8 +72,14 @@ describe("rate limiting", () => {
         { method: "POST" },
       );
       statuses.push(response.status);
+      if (response.status === 429) limitedResponse = response;
     }
 
     expect(statuses.at(-1)).toBe(429);
+    if (!limitedResponse) throw new Error("Expected a 429 response");
+    const body = await limitedResponse.json();
+    expect(errorEnvelopeSchema.safeParse(body).success).toBe(true);
+    expect((body as { error: { code: string } }).error.code).toBe("TOO_MANY_REQUESTS");
+    expect(Number(limitedResponse.headers.get("retry-after"))).toBeGreaterThan(0);
   });
 });

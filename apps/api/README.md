@@ -49,7 +49,7 @@ from the repo root brings it up. Neon is production-only (Render env vars).
 | `USE_LOCAL_DB_PROXY` | dev | `true` routes the neon-http driver through the local proxy on `:4444` |
 | `JWT_ACCESS_SECRET` | yes | 32+ chars, signs/verifies access tokens |
 | `TMDB_ACCESS_TOKEN` | yes | TMDB Bearer token |
-| `CORS_ORIGIN` | prod | Trusted frontend origin(s), comma-separated; defaults to `http://localhost:5173` + `http://127.0.0.1:5173` |
+| `CORS_ORIGIN` | prod | Trusted frontend origin(s), comma-separated; defaults to `http://localhost:5173` + `http://127.0.0.1:5173`. Add `http://localhost:8081` for Expo Web dev origin testing; native apps send no Origin. |
 | `PORT` | no | Express port (default `5000`) |
 | `NODE_ENV` | no | `development` / `production` / `test` (default `development`) |
 | `TZ` | dev | `UTC` — the driver reads naive timestamps back in the process TZ |
@@ -181,6 +181,12 @@ apps/api/
 Public API base (production): `https://api.interis.gorkemkaryol.dev/api/public`
 
 App wire contract: `@interis/contracts` (`packages/contracts/src/`); the generated OpenAPI 3.1 document for mobile/other clients is `packages/contracts/openapi.json` (`pnpm contracts:sync` to regenerate, `pnpm contracts:check` in CI).
+
+## Native/mobile client notes
+
+- **CORS/origins:** native Expo/React Native requests have no browser `Origin`; Bearer-authenticated mutations pass `requireTrustedOriginForMutations` and CORS. Expo Web/dev-server browser testing (`http://localhost:8081`) needs that origin added to `CORS_ORIGIN` in dev (comma-separated); untrusted cookie-authenticated browser mutations stay rejected.
+- **Rate limits:** IP-keyed today (ADR 0010): 300 API requests/min, 60 mutation requests/min, 30 auth requests/min. A 429 returns the shared error envelope with code `TOO_MANY_REQUESTS` and `Retry-After` (plus `RateLimit-*` headers); mobile clients should honor `Retry-After`, avoid tight loops, and single-flight token refresh.
+- **Refresh/polling:** native clients refresh access tokens explicitly via `POST /api/auth/token/refresh`; use push notifications and refetch on app foreground/focus instead of interval polling.
 
 ## Architecture patterns
 

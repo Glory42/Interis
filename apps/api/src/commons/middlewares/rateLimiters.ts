@@ -1,4 +1,9 @@
-import rateLimit, { type RateLimitRequestHandler } from "express-rate-limit";
+import {
+  rateLimit,
+  type Options,
+  type RateLimitRequestHandler,
+} from "express-rate-limit";
+import type { NextFunction, Request, Response } from "express";
 import { env } from "../../infrastructure/config/env";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -36,6 +41,28 @@ const RATE_LIMIT_MESSAGE = {
   error: { message: "Too many requests, please try again later.", code: "TOO_MANY_REQUESTS" },
 };
 
+type RateLimitedRequest = Request & { rateLimit?: { resetTime?: Date } };
+
+const isRateLimitedRequest = (req: Request): req is RateLimitedRequest =>
+  "rateLimit" in req;
+
+const sendRateLimited = (
+  req: Request,
+  res: Response,
+  _next: NextFunction,
+  options: Options,
+): void => {
+  const resetTime = isRateLimitedRequest(req) ? req.rateLimit?.resetTime : undefined;
+  if (resetTime) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((resetTime.getTime() - Date.now()) / 1000),
+    );
+    res.setHeader("Retry-After", String(retryAfterSeconds));
+  }
+  res.status(options.statusCode ?? 429).json(options.message);
+};
+
 export const createAuthLimiter = (max?: number): RateLimitRequestHandler =>
   rateLimit({
     windowMs: 60 * 1000,
@@ -43,6 +70,7 @@ export const createAuthLimiter = (max?: number): RateLimitRequestHandler =>
     standardHeaders: true,
     legacyHeaders: false,
     message: RATE_LIMIT_MESSAGE,
+    handler: sendRateLimited,
   });
 
 export const createApiLimiter = (max?: number): RateLimitRequestHandler =>
@@ -52,6 +80,7 @@ export const createApiLimiter = (max?: number): RateLimitRequestHandler =>
     standardHeaders: true,
     legacyHeaders: false,
     message: RATE_LIMIT_MESSAGE,
+    handler: sendRateLimited,
     // public.routes.ts already applies its own dedicated limiter.
     skip: (req) => req.path.startsWith("/public/"),
   });
@@ -68,6 +97,7 @@ export const createMutationLimiter = (max?: number): RateLimitRequestHandler =>
     standardHeaders: true,
     legacyHeaders: false,
     message: RATE_LIMIT_MESSAGE,
+    handler: sendRateLimited,
     skip: (req) => SAFE_METHODS.has(req.method),
   });
 
@@ -80,6 +110,7 @@ export const createAdminReauthLimiter = (max?: number): RateLimitRequestHandler 
     standardHeaders: true,
     legacyHeaders: false,
     message: RATE_LIMIT_MESSAGE,
+    handler: sendRateLimited,
     skip: (req) => SAFE_METHODS.has(req.method),
     skipSuccessfulRequests: true,
   });

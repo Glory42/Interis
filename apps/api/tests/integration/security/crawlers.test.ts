@@ -73,4 +73,11 @@ describe("crawler blocking", () => {
     const response = await get("/api/users/no-such-user-crawler-test", {});
     expect(response.status).toBe(404);
   });
+
+  it("lets Expo/React Native and mobile app user agents through", async () => {
+    const expoUa = "Exponent/2.9.0 CFNetwork/1494.0.7 Darwin/23.4.0";
+    expect((await get("/api/users/no-such-user-crawler-test", { "user-agent": expoUa })).status).toBe(404);
+    expect((await get("/api/users/me", { "user-agent": expoUa })).status).toBe(401);
+    expect((await get("/api/users/me", { "user-agent": "okhttp/4.12.0" })).status).toBe(401);
+  });
 });
