@@ -1,15 +1,13 @@
 import { z } from "zod";
+import {
+  refreshTokenInputSchema,
+  signInEmailInputSchema,
+  signUpEmailInputSchema,
+} from "@interis/contracts";
 
-export const SignUpSchema = z.object({
-  username: z.string().min(1).max(64),
-  email: z.string().email(),
-  password: z.string().min(1).max(256),
-});
-
-export const SignInSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1).max(256),
-});
+export const SignUpSchema = signUpEmailInputSchema;
+export const SignInSchema = signInEmailInputSchema;
+export const RefreshTokenSchema = refreshTokenInputSchema;
 
 export const UpdateUserSchema = z.object({
   username: z.string().min(1).max(64),
@@ -59,6 +57,4 @@ export const RevokeOtherSessionsSchema = z.object({
   currentPassword: currentPasswordSchema,
 });
 
-export const RefreshTokenSchema = z.object({
-  refreshToken: z.string().min(1).max(512),
-});
+
