@@ -39,8 +39,9 @@ The `/domain-modeling` skill updates these as terms or decisions get resolved. R
 │   ├── api/
 │   ├── web/
 │   ├── docs/
-│   └── e2e/
-└── packages/          # shared platform-neutral workspace packages (reserved)
+│   ├── e2e/
+│   └── mobile/        # future Expo/React Native app (see docs/adding-an-app.md)
+├── packages/          # shared platform-neutral workspace packages
 ```
 
 ## Use the glossary's vocabulary

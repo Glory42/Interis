@@ -252,3 +252,10 @@ Default canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `read
 ### Domain docs
 
 Single-context layout — root `CONTEXT.md` + `docs/adr/`. See `docs/agents/domain.md`.
+
+### Mobile app (future Expo/React Native)
+
+- Lives at `apps/mobile` as `@interis/mobile`; consume `@interis/contracts` and `@interis/theme` via `workspace:*`; never import from web/api internals; own React Native UI (no shared UI component package).
+- Auth: native Bearer token endpoints (`/api/auth/token/*`), SecureStore storage, single-flight explicit refresh; never move web cookies/tokens to browser storage or duplicate auth core (ADR 0009).
+- Native requests have no `Origin`; Expo Web dev (`http://localhost:8081`) needs `CORS_ORIGIN` in dev. Handle 429 `{ error: { message, code: "TOO_MANY_REQUESTS" } }` + `Retry-After`; no background interval polling (push + foreground/focus refetch).
+- Use root pnpm workspace only — never `bun install`/`bunx`; see [`docs/adding-an-app.md`](docs/adding-an-app.md) for Metro/EAS/local-dev/CI notes.

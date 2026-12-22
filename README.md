@@ -110,6 +110,7 @@ packages/   Reserved for shared platform-neutral workspace packages
 | [apps/docs/README.md](apps/docs/README.md) | Working on the API docs site |
 | [ADDING-THEMES.md](ADDING-THEMES.md) | Adding a theme |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Deploying to Render and Cloudflare Pages |
+| [docs/adding-an-app.md](docs/adding-an-app.md) | Adding the future Expo/React Native app in this workspace |
 | [CONTEXT.md](CONTEXT.md) and [docs/adr](docs/adr) | Domain language and architecture decisions |
 
 ## Contributing
