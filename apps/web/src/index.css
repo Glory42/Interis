@@ -247,26 +247,6 @@
   }
 }
 
-@keyframes nitrate-flicker {
-  0%,
-  91%,
-  100% {
-    opacity: 0;
-  }
-  91.5% {
-    opacity: 0.05;
-  }
-  92% {
-    opacity: 0;
-  }
-  94% {
-    opacity: 0.035;
-  }
-  94.5% {
-    opacity: 0;
-  }
-}
-
 @keyframes red-room-snow {
   from {
     background-position: 10px 30px, 60px 110px, 130px 40px, 30px 90px;
@@ -725,18 +705,6 @@
     animation: brand-spin 700ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  /* Nitrate: an old print — the lamp occasionally catches. */
-  :root[data-theme-id="nitrate"] body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    background: #ffe2b0;
-    opacity: 0;
-    animation: nitrate-flicker 13s steps(1, end) infinite;
-  }
-
   /* Red Room: the holiday print — snow, fairy lights, and a Santa hat on the ghost. */
   :root[data-theme-id="red-room"] .app-shell::before {
     content: "";
@@ -878,10 +846,6 @@
 
   .rocket-burst-label {
     animation: none;
-  }
-
-  :root[data-theme-id="nitrate"] body::after {
-    display: none;
   }
 
   :root[data-theme-id="red-room"] .app-shell::before {
