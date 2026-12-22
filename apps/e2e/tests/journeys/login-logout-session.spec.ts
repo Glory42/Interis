@@ -1,14 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buildTestUser, deleteTestUser, registerUser } from "../support/register-user";
-
-// ProfileMenu opens on hover (onMouseEnter) as well as toggling on click -
-// a plain .click() hovers first (opening it) then the click's own toggle
-// immediately closes it again. Hovering alone opens it without that
-// double-toggle.
-const signOut = async (page: Page) => {
-  await page.getByRole("button", { name: "Open profile menu" }).hover();
-  await page.getByRole("button", { name: "Sign out" }).click();
-};
+import { signOutUser } from "../support/session";
 
 // exact: true throughout - TanStack Router Devtools (dev-mode only) renders
 // per-route buttons like "Open match details for /_authLayout/forgot-
@@ -30,7 +22,7 @@ test("logs out, signs back in, and stays authenticated across a reload", async (
     });
 
     await test.step("sign out", async () => {
-      await signOut(page);
+      await signOutUser(page);
       // Signed-out "/" is the guest landing page (no navbar) - its hero
       // has a "Log in" link instead of the navbar's "LOGIN" link.
       await expect(page.getByRole("link", { name: "Log in" })).toBeVisible({ timeout: 10_000 });
@@ -56,7 +48,7 @@ test("logs out, signs back in, and stays authenticated across a reload", async (
     });
 
     await test.step("rejects the wrong password", async () => {
-      await signOut(page);
+      await signOutUser(page);
       await expect(page.getByRole("link", { name: "Log in" })).toBeVisible({ timeout: 10_000 });
 
       await page.goto("/login");

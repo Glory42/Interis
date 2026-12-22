@@ -41,12 +41,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("SettingsLayout on desktop", () => {
   it("numbers the sections down the side, with delete account set apart", async () => {
-    renderWithProviders(<SettingsLayout>Profile form</SettingsLayout>, {
+    const { container } = renderWithProviders(<SettingsLayout>Profile form</SettingsLayout>, {
       routePath: "/settings/profile",
       queryClient: signedIn(),
     });
 
     const nav = await screen.findByRole("navigation", { name: "Settings sections" });
+    expect(container.querySelector(".max-w-400")).not.toBeNull();
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
       "01Profile",
       "02Top 4",

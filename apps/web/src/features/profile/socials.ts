@@ -120,10 +120,27 @@ const HOST_DISPLAY_PLATFORMS = new Set<ProfileSocialPlatform>([
 ]);
 
 const PATH_SEGMENT_INDEX: Partial<Record<ProfileSocialPlatform, number>> = {
-  bluesky: 1,
-  imdb: 1,
   goodreads: 2,
-  stackoverflow: 1,
+};
+
+// URLs with a fixed path prefix before the handle (e.g. LinkedIn /in/<id>).
+const PREFIXED_PROFILE_PATHS: Partial<
+  Record<ProfileSocialPlatform, readonly string[]>
+> = {
+  bluesky: ["profile"],
+  discord: ["users"],
+  facebook: ["people"],
+  imdb: ["user"],
+  lastfm: ["user"],
+  linkedin: ["in", "company", "school"],
+  reddit: ["user", "u"],
+  snapchat: ["add"],
+  spotify: ["user"],
+  stackoverflow: ["users"],
+  steam: ["id", "profiles"],
+  storygraph: ["profile"],
+  trakt: ["users"],
+  youtube: ["channel", "c", "user"],
 };
 
 const NO_AT_PREFIX_PLATFORMS = new Set<ProfileSocialPlatform>([
@@ -157,7 +174,14 @@ const socialDisplay = (platform: ProfileSocialPlatform, url: URL): string => {
   }
 
   const segments = url.pathname.split("/").filter(Boolean);
-  const segment = segments[PATH_SEGMENT_INDEX[platform] ?? 0];
+  const prefixes = PREFIXED_PROFILE_PATHS[platform];
+  const prefixIndex = prefixes
+    ? segments.findIndex((item) => prefixes.includes(item.toLowerCase()))
+    : -1;
+  const segment =
+    prefixIndex >= 0
+      ? segments[prefixIndex + 1]
+      : segments[PATH_SEGMENT_INDEX[platform] ?? 0];
   if (!segment) {
     return hostname;
   }
