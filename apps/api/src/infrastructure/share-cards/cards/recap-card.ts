@@ -1,5 +1,5 @@
 import { loadCardImageList, loadCardImages } from "../share-card-image.helper";
-import { avatar, box, cardFrame, clampChars, kicker, poster, text } from "../share-card-elements";
+import { avatar, box, cardFrame, clampChars, kicker, posterMosaic, statBlock, text } from "../share-card-elements";
 import { CARD_COLORS, CARD_FONTS } from "../share-card-theme";
 import { renderShareImage } from "../render-share-card";
 import type { ShareCard } from "../share-card.types";
@@ -19,13 +19,6 @@ export type RecapCardInput = {
 };
 
 const POSTER = { width: 150, height: 225 };
-
-const stat = (label: string, value: number) =>
-  box(
-    { flexDirection: "column", gap: 4 },
-    text({ fontFamily: CARD_FONTS.display, fontSize: 76, lineHeight: 1, letterSpacing: -2, color: CARD_COLORS.fg }, value.toLocaleString("en-US")),
-    text({ fontFamily: CARD_FONTS.mono, fontSize: 17, letterSpacing: 2.5, color: CARD_COLORS.muted, textTransform: "uppercase" }, label),
-  );
 
 export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard> => {
   const posterUrls = input.posterUrls.slice(0, 4);
@@ -50,7 +43,21 @@ export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard>
         heading,
       ),
       input.stats.length > 0
-        ? box({ gap: 48, marginTop: "auto" }, ...input.stats.map((entry) => stat(entry.label, entry.value)))
+        ? box(
+            { gap: 48, marginTop: "auto" },
+            ...input.stats.map((entry) =>
+              statBlock({
+                label: entry.label,
+                value: entry.value.toLocaleString("en-US"),
+                valueSize: 76,
+                valueLineHeight: 1,
+                valueLetterSpacing: -2,
+                labelSize: 17,
+                labelLetterSpacing: 2.5,
+                gap: 4,
+              }),
+            ),
+          )
         : text({ fontSize: 26, lineHeight: 1.4, color: CARD_COLORS.muted, marginTop: "auto" }, "Nothing logged yet — the reel is still loading."),
       input.highlight &&
         box(
@@ -59,19 +66,13 @@ export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard>
           text({ fontFamily: CARD_FONTS.display, fontSize: 28, lineClamp: 1 }, clampChars(input.highlight.value, 40)),
         ),
     ),
-    posterUrls.length > 0 &&
-      box(
-        { flexDirection: "column", gap: 14, flexShrink: 0 },
-        ...[0, 2].map((start) =>
-          posterUrls.length > start &&
-          box(
-            { gap: 14 },
-            ...posterUrls
-              .slice(start, start + 2)
-              .map((_, offset) => poster(posters.images[start + offset] ?? null, POSTER.width, POSTER.height)),
-          ),
-        ),
-      ),
+    posterMosaic({
+      images: posters.images,
+      width: POSTER.width,
+      height: POSTER.height,
+      columnGap: 14,
+      rowGap: 14,
+    }),
   );
 
   const image = await renderShareImage(cardFrame({ kind: "Year in review", accent: CARD_COLORS.primary, body }));

@@ -11,7 +11,9 @@ import {
   type ShareMeta,
 } from "./dto/public-share.dto";
 import { PublicMetaService } from "./services/public-meta.service";
-import { PublicCardService, type ShareCardKind } from "./services/public-card.service";
+import { PublicCardService } from "./services/public-card.service";
+import { getShareCardDefinition } from "./services/share-card.registry";
+import type { ShareCardKind } from "@interis/core";
 
 // Cloudflare (s-maxage) holds meta for an hour; bots and browsers re-check after 5 min.
 const META_CACHE_CONTROL = "public, max-age=300, s-maxage=3600";
@@ -37,21 +39,6 @@ const parseOrNull = <T>(schema: { safeParse: (value: unknown) => { success: bool
 
 // Old .png card URLs (already in shared links and caches) point at the JPEG ones for good.
 const LEGACY_CARD_CACHE_CONTROL = "public, max-age=86400";
-
-// A recap card is keyed "<username>/<year>"; every other card by its single :id.
-const cardIdOf = (kind: ShareCardKind, params: Record<string, string>) =>
-  kind === "recap" || kind === "recap-story"
-    ? `${params.username}/${params.year}`
-    : (params.id ?? "");
-
-const isValidCardId = (kind: ShareCardKind, id: string) => {
-  if (kind === "movie" || kind === "serial") return parseOrNull<number>(shareTmdbIdSchema, id) !== null;
-  if (kind === "recap" || kind === "recap-story") {
-    const [username, year] = id.split("/");
-    return shareRecapParamsSchema.safeParse({ username, year }).success;
-  }
-  return id.length > 0 && id.length <= 64;
-};
 
 export class PublicShareController {
   // GET /api/public/meta/review/:username/:reviewId
@@ -109,8 +96,9 @@ export class PublicShareController {
   // GET /api/public/og/:kind/:id.jpg — falls back to the static /og-image.png when rendering fails.
   static card(kind: ShareCardKind) {
     return async (req: Request<Record<string, string>>, res: Response): Promise<void> => {
-      const id = cardIdOf(kind, req.params);
-      if (!isValidCardId(kind, id)) {
+      const definition = getShareCardDefinition(kind);
+      const id = definition.idFromParams(req.params);
+      if (!definition.isValidId(id)) {
         res.setHeader("Cache-Control", NOT_FOUND_CACHE_CONTROL);
         sendNotFound(res, "Not found");
         return;

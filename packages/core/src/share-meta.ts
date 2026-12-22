@@ -141,19 +141,23 @@ export const recapShareText = (recap: RecapShareSummary): ShareText => {
   };
 };
 
-export type ShareCardPathKind =
-  | "review"
-  | "list"
-  | "profile"
-  | "movie"
-  | "serial"
-  | "recap"
-  | "recap-story";
+export const SHARE_CARD_KINDS = [
+  "review",
+  "list",
+  "profile",
+  "movie",
+  "serial",
+  "recap",
+  "recap-story",
+] as const;
+
+export type ShareCardKind = (typeof SHARE_CARD_KINDS)[number];
+export type ShareCardPathKind = ShareCardKind;
 
 // The card path on the API's origin; each id segment is encoded separately
 // (a recap's id is "<username>/<year>").
 export const shareCardPath = (
-  kind: ShareCardPathKind,
+  kind: ShareCardKind,
   id: string | number,
   version?: string,
 ): string => {

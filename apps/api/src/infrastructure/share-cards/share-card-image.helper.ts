@@ -46,15 +46,23 @@ export const loadCardImage = async (url: string | null | undefined): Promise<str
 
 // Loads a card's images in parallel; `complete` is false when any requested one failed,
 // so callers can avoid caching a card that is missing artwork for long.
-export const loadCardImages = async <K extends string>(urls: Record<K, string | null | undefined>) => {
-  const keys = Object.keys(urls) as K[];
-  const loaded = await Promise.all(keys.map((key) => loadCardImage(urls[key])));
-  const images = Object.fromEntries(keys.map((key, index) => [key, loaded[index] ?? null])) as Record<K, string | null>;
-  const complete = keys.every((key, index) => !urls[key] || loaded[index] !== null);
+const loadCardImageEntries = async (urls: readonly (string | null | undefined)[]) => {
+  const images = await Promise.all(urls.map((url) => loadCardImage(url)));
+  const complete = urls.every((url, index) => !url || images[index] !== null);
   return { images, complete };
 };
 
-export const loadCardImageList = async (urls: (string | null)[]) => {
-  const images = await Promise.all(urls.map((url) => loadCardImage(url)));
-  return { images, complete: images.every((image, index) => !urls[index] || image !== null) };
+export const loadCardImages = async <K extends string>(
+  urls: Record<K, string | null | undefined>,
+) => {
+  const keys = Object.keys(urls) as K[];
+  const { images, complete } = await loadCardImageEntries(keys.map((key) => urls[key]));
+  return {
+    images: Object.fromEntries(
+      keys.map((key, index) => [key, images[index] ?? null]),
+    ) as Record<K, string | null>,
+    complete,
+  };
 };
+
+export const loadCardImageList = (urls: (string | null)[]) => loadCardImageEntries(urls);
