@@ -644,7 +644,7 @@ pnpm --filter @interis/web test
 
 ### E2E
 
-Playwright suites live in `apps/e2e/tests/` (`smoke/`, `journeys/`). Playwright starts both dev servers itself, so it needs the backend env (local Postgres, `JWT_ACCESS_SECRET`, a real `TMDB_ACCESS_TOKEN`).
+Playwright suites live in `apps/e2e/tests/` (`smoke/`, `journeys/`). Playwright starts the API entrypoint and builds/serves the web app through `vite preview` (mode `preview`) itself, so it needs the backend env (local Postgres, `JWT_ACCESS_SECRET`, a real `TMDB_ACCESS_TOKEN`). The `chromium` project runs the desktop suite; `mobile-chromium` runs the smoke suite and `*.mobile.spec.ts` journeys at a 390px viewport. Smoke also includes axe accessibility checks on the public pages.
 
 ```bash
 pnpm --filter @interis/e2e typecheck      # tsc --noEmit
@@ -695,17 +695,17 @@ is path-aware on PRs:
 - **Classify Changes** runs on every PR/push and classifies changed files via `tools/ci-changes.ts` (also checked by `bun test tools`). Outputs: `api`, `web`, `e2e`, `docs`, `tooling`, `mobile`.
   - `apps/api/**`, `packages/contracts/**`/`packages/core/**` (and root/lockfile/config/workflow changes) → backend + e2e (+ tooling for code changes).
   - `apps/web/**` → frontend + e2e (+ tooling); `apps/e2e/**` → e2e (+ tooling).
-  - `packages/theme/**` → frontend + e2e + mobile (+ tooling); `packages/contracts/**`/`packages/core/**` → api + web + e2e + mobile + tooling.
-  - `apps/docs/**`, `docs/**`, root/other `*.md` → docs build job only (link-check runs separately).
+  - `packages/theme/**` → backend + frontend + e2e + mobile (+ tooling); `packages/contracts/**`/`packages/core/**` → api + web + e2e + mobile + tooling.
+  - `apps/docs/**`, `docs/**`, root/other `*.md` → docs build job only (link-check runs separately); `docs/legal/**` and `docs/runbooks/**` also trigger Repo Tooling.
   - `apps/mobile/**` → mobile (+ tooling) when a mobile job exists.
-  - `tools/**`, `.claude/**`, `.agents/**`, `docs/agents/**` → Repo Tooling.
+  - `tools/eslint-plugin-interis/**` → backend + frontend + e2e (+ tooling, since all three apps load it); other `tools/**`, `.claude/**`, `.agents/**`, `docs/agents/**` → Repo Tooling.
   - Root config/lockfile/workflow, unknown root files, empty changed-file lists, or git-diff failure → **all scopes** (fail-safe).
   - Pushes to `master` always run the full suite.
-- **Gated jobs** use job-level `if` (skipped jobs report as skipped/success, not pending): Frontend Tests (tests/typecheck/lint/type-aware lint/build), Docs Build (`astro check` + build), Backend Tests (Postgres container + typecheck/lint/type-aware lint/arch/migration/contracts OpenAPI drift/coverage), E2E Tests (`a` environment + real TMDB secret + Chromium), Repo Tooling (`bun test tools` + `pnpm audit:repo`). The `bun.lock` guard lives in Classify Changes so it runs even on docs-only PRs.
+- **Gated jobs** use job-level `if` (skipped jobs report as skipped/success, not pending): Frontend Tests (tests/typecheck/lint/type-aware lint/build), Docs Build (`astro check` + build), Backend Static Checks (typecheck/lint/type-aware lint/arch/migration drift/contracts OpenAPI drift), Backend Tests (Postgres container + migrations + coverage), E2E Tests (`a` environment + real TMDB secret + Chromium; runs the built preview web app), Repo Tooling (`bun test tools` + `pnpm audit:repo`). The `bun.lock` guard lives in Classify Changes so it runs even on docs-only PRs.
 - **CI Required** is an always-running aggregator (`needs` all jobs) that fails only on failure/cancelled and passes when inapplicable jobs are skipped; branch protection can require this single check (existing per-job checks also remain green/skipped). Do not switch the workflow to workflow-level `paths-ignore`, which leaves required checks pending; CodeQL stays always-on for the same reason.
 - Backend tests run against a throwaway `postgres:16-alpine` service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is involved. The e2e job needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
-for the real `TMDB_ACCESS_TOKEN` secret. Repo Tooling's `pnpm audit:repo` verifies skills sync, `@interis/theme` data + generated CSS/registry parity, narrow query invalidation, mounted routes, and env docs; `pnpm contracts:check` verifies the generated OpenAPI artifact in the backend job.
+for the real `TMDB_ACCESS_TOKEN` secret. Repo Tooling's `pnpm audit:repo` verifies skills sync and agent docs/lessons, `@interis/theme` data + generated CSS/registry parity, narrow query invalidation, mounted routes, env docs, and legal docs/register/inventories; `pnpm contracts:check` verifies the generated OpenAPI artifact in the Backend Static Checks job.
 
 Two more workflows run alongside it: [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)
 scans JavaScript/TypeScript on PRs, `master` pushes and a weekly schedule (kept always-on as it is cheap and may be a required check), and
@@ -718,9 +718,13 @@ The repo ships instructions for AI coding agents, checked in so every tool start
 
 - [`AGENTS.md`](./AGENTS.md) — the shared project guide: commands, architecture, domain notes, layer rules and performance guidelines. Codex reads it directly.
 - [`CLAUDE.md`](./CLAUDE.md) — imports `AGENTS.md` via `@AGENTS.md` and adds only Claude Code-specific notes.
-- `.claude/skills/` and `.agents/skills/` — the same six workflow skills (`add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`), mirrored for Claude Code/OpenCode and Codex respectively.
+- `.claude/skills/` and `.agents/skills/` — the same workflow skills, mirrored for Claude Code/OpenCode and Codex respectively:
+  - **Delivery workflow:** `work-ticket` (issue → tests → implementation → verification → fresh-context `pre-pr-review` → PR evidence), `pre-pr-review` (fresh-context Standards + Spec review with head-bound PASS marker), `spec-to-tickets` (settled PRD → GitHub epic + child issues with binary acceptance criteria and blocking edges), `retro-lesson` (turn a repeated failure into a durable check/test in `docs/agents/lessons.json`).
+  - **Specialists:** `add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`.
+  - **Legal/privacy:** `legal-audit`, `legal-review`, `legal-draft` (see [`docs/legal/README.md`](docs/legal/README.md)).
+- [`docs/agents/README.md`](docs/agents/README.md) — workflow overview, `docs/agents/templates/` (issue, epic/PRD, PR body, research brief), lessons registry, runbook index.
 
-When a project convention changes, update `AGENTS.md` (and this file if the rule is contributor-facing). When you add or edit a skill, edit `.claude/skills/` and run `pnpm skills:sync`; `pnpm skills:check` (also the Repo Tooling CI job) verifies both trees stay byte-identical.
+When a project convention changes, update `AGENTS.md` (and this file if the rule is contributor-facing). When you add or edit a skill, edit `.claude/skills/`, update the skill list in `AGENTS.md`/`CLAUDE.md` and run `pnpm skills:sync`; `pnpm skills:check` and `pnpm audit:agents` (also the Repo Tooling CI job via `pnpm audit:repo`) verify both trees and the agent docs/lessons stay in sync. Never paste `.env` values, tokens or real user PII into prompts, issues or PRs.
 
 ## Submitting changes
 
@@ -729,9 +733,11 @@ When a project convention changes, update `AGENTS.md` (and this file if the rule
 3. Run quality checks (type check, lint, tests, build, `pnpm audit:repo`).
 4. Commit with a clear message describing what changed and why.
 5. Open a pull request — the [PR template](.github/pull_request_template.md) prompts for:
-   - A summary of the changes.
-   - Any relevant screenshots or screen recordings for UI changes.
-   - Notes on database migrations if applicable.
+   - A summary of the changes and the issue link (`Fixes #N` / `Refs #N`).
+   - Evidence and the verification commands actually run (`pnpm audit:repo` included).
+   - Any relevant screenshots or screen recordings for UI changes (390px and 1280px).
+   - Notes on database migrations, risk, legal/privacy impact and runbook impact.
+   - When an agent prepared the PR: a fresh-context `pre-pr-review` PASS section with a head-bound marker (`<!-- pre-pr-review: PASS sha=<head> -->`). Any new commit invalidates it.
 
 ### Commit message format
 
