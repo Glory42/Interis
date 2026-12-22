@@ -19,6 +19,7 @@
     "lint:types": "pnpm --filter @interis/api lint:types && pnpm --filter @interis/web lint:types && pnpm --filter @interis/e2e lint:types",
     "lint:arch": "pnpm --filter @interis/api lint:arch",
     "skills:sync": "bun run tools/skills-sync.ts",
+    "test:tools": "bun test tools",
     "themes:sync": "bun run tools/theme-sync.ts",
     "contracts:sync": "pnpm --filter @interis/contracts generate",
     "contracts:check": "pnpm --filter @interis/contracts check",

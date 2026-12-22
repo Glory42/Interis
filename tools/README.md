@@ -11,6 +11,7 @@ TypeScript run by Bun; none of these add a dependency.
 | `query-audit.ts` | `pnpm audit:queries` | React Query invalidation calls use a query key, and don't inline a literal key |
 | `route-mount-audit.ts` | `pnpm audit:routes` | Every `*.routes.ts` is imported by `register-routes.ts`, and every import is used |
 | `env-audit.ts` | `pnpm audit:env` | Every key the API reads is documented in `apps/api/.env.example`, with no stale keys |
+| `ci-changes.ts` | `bun test tools` / `bun run tools/ci-changes.ts --base … --head …` | Classifies changed paths into API/web/e2e/docs/tooling/mobile scopes for the PR test workflow (fail-safe to all scopes on root/unknown changes) |
 | `eslint-plugin-interis/` | `pnpm lint` in each app | Repo-local syntax rules; see its [README](./eslint-plugin-interis/README.md) |
 
 Run everything with:

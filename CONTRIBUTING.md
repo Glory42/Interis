@@ -690,24 +690,25 @@ at the repo root (`prepare` script), so no separate setup step is needed.
 ### CI
 
 GitHub Actions ([`.github/workflows/test-suite.yml`](.github/workflows/test-suite.yml))
-runs frontend tests/typecheck/lint/type-aware lint/build, and backend
-typecheck/lint/type-aware lint/architecture checks plus the full integration,
-contract and unit suites with a line-coverage floor, on every PR and
-push to `master`. It also fails when a schema edit has no committed Drizzle
-migration (`pnpm --filter @interis/api exec drizzle-kit generate` leaves a clean `apps/api/drizzle`).
-The backend runs against a throwaway `postgres:16-alpine`
-service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is
-involved. The e2e job runs the e2e typecheck, fast and type-aware lint, and
-Playwright suite against an identical container and only needs the `a`
+is path-aware on PRs:
+
+- **Classify Changes** runs on every PR/push and classifies changed files via `tools/ci-changes.ts` (also checked by `bun test tools`). Outputs: `api`, `web`, `e2e`, `docs`, `tooling`, `mobile`.
+  - `apps/api/**`, `packages/contracts/**`/`packages/core/**` (and root/lockfile/config/workflow changes) → backend + e2e (+ tooling for code changes).
+  - `apps/web/**` → frontend + e2e (+ tooling); `apps/e2e/**` → e2e (+ tooling).
+  - `packages/theme/**` → frontend + e2e + mobile (+ tooling); `packages/contracts/**`/`packages/core/**` → api + web + e2e + mobile + tooling.
+  - `apps/docs/**`, `docs/**`, root/other `*.md` → docs build job only (link-check runs separately).
+  - `apps/mobile/**` → mobile (+ tooling) when a mobile job exists.
+  - `tools/**`, `.claude/**`, `.agents/**`, `docs/agents/**` → Repo Tooling.
+  - Root config/lockfile/workflow, unknown root files, empty changed-file lists, or git-diff failure → **all scopes** (fail-safe).
+  - Pushes to `master` always run the full suite.
+- **Gated jobs** use job-level `if` (skipped jobs report as skipped/success, not pending): Frontend Tests (tests/typecheck/lint/type-aware lint/build), Docs Build (`astro check` + build), Backend Tests (Postgres container + typecheck/lint/type-aware lint/arch/migration/contracts OpenAPI drift/coverage), E2E Tests (`a` environment + real TMDB secret + Chromium), Repo Tooling (`bun test tools` + `pnpm audit:repo`). The `bun.lock` guard lives in Classify Changes so it runs even on docs-only PRs.
+- **CI Required** is an always-running aggregator (`needs` all jobs) that fails only on failure/cancelled and passes when inapplicable jobs are skipped; branch protection can require this single check (existing per-job checks also remain green/skipped). Do not switch the workflow to workflow-level `paths-ignore`, which leaves required checks pending; CodeQL stays always-on for the same reason.
+- Backend tests run against a throwaway `postgres:16-alpine` service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is involved. The e2e job needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
-for the real `TMDB_ACCESS_TOKEN` secret. A **Repo Tooling** job runs
-`pnpm audit:repo`: the skill trees must match, theme ids/tokens must agree
-across backend, web, registry and CSS, invalidation keys must be narrow, every
-route file must be mounted, and `apps/api/.env.example` must document every
-key the API reads.
+for the real `TMDB_ACCESS_TOKEN` secret. Repo Tooling's `pnpm audit:repo` verifies skills sync, `@interis/theme` data + generated CSS/registry parity, narrow query invalidation, mounted routes, and env docs; `pnpm contracts:check` verifies the generated OpenAPI artifact in the backend job.
 
 Two more workflows run alongside it: [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)
-scans JavaScript/TypeScript on PRs, `master` pushes and a weekly schedule, and
+scans JavaScript/TypeScript on PRs, `master` pushes and a weekly schedule (kept always-on as it is cheap and may be a required check), and
 [`.github/workflows/link-check.yml`](.github/workflows/link-check.yml) runs
 lychee over the Markdown docs when they change.
 
