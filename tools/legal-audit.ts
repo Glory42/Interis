@@ -2,7 +2,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LEGAL_CONTROLLER } from "../apps/web/src/features/legal/controller";
-import { LEGAL_DOCUMENTS, getLegalDocument } from "../apps/web/src/features/legal/registry";
+import {
+  LEGAL_DOCUMENTS,
+  LEGAL_FOOTER_LINKS,
+  getLegalDocument,
+} from "../apps/web/src/features/legal/registry";
 import type { LegalDocument, LegalDocumentId } from "../apps/web/src/features/legal/types";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -371,8 +375,8 @@ const validateRoutes = (rootDir: string): string[] => {
       if (!source.includes(`createFileRoute("${document.path}")`)) {
         errors.push(`${routeFile} must call createFileRoute("${document.path}")`);
       }
-      if (!source.includes("LegalDocumentPage")) {
-        errors.push(`${routeFile} must render LegalDocumentPage`);
+      if (!source.includes(`legalRouteOptions("${document.id}")`)) {
+        errors.push(`${routeFile} must use legalRouteOptions("${document.id}")`);
       }
     }
     if (!routeTree) {
@@ -387,9 +391,12 @@ const validateRoutes = (rootDir: string): string[] => {
 const validateFooterAndSignup = (rootDir: string): string[] => {
   const errors: string[] = [];
   const footer = read(rootDir, "apps/web/src/components/layout/AppFooter.tsx");
+  if (!footer.includes("LEGAL_FOOTER_LINKS")) {
+    errors.push("AppFooter.tsx must render legal links from LEGAL_FOOTER_LINKS");
+  }
   for (const document of LEGAL_DOCUMENTS) {
-    if (!footer.includes(document.path)) {
-      errors.push(`AppFooter.tsx does not link to ${document.path}`);
+    if (!LEGAL_FOOTER_LINKS.some((link) => link.path === document.path)) {
+      errors.push(`LEGAL_FOOTER_LINKS is missing ${document.path}`);
     }
   }
 
@@ -403,8 +410,10 @@ const validateFooterAndSignup = (rootDir: string): string[] => {
     errors.push(`${noticePath} is missing`);
   } else {
     const notice = read(rootDir, noticePath);
-    for (const path of ["/legal/terms", "/legal/privacy", "/legal/kvkk"]) {
-      if (!notice.includes(path)) errors.push(`${noticePath} does not link to ${path}`);
+    for (const id of ["terms", "privacy", "kvkk"]) {
+      if (!notice.includes(`getLegalDocument("${id}")`)) {
+        errors.push(`${noticePath} does not link to ${id} through the legal catalog`);
+      }
     }
     if (!notice.includes('type="checkbox"') || !/at least 16/i.test(notice)) {
       errors.push(`${noticePath} must include the required 16+ / Terms checkbox`);
@@ -435,9 +444,6 @@ const validateController = (): string[] => {
   const errors: string[] = [];
   if (!LEGAL_CONTROLLER.name.trim()) errors.push("LEGAL_CONTROLLER.name is empty");
   if (!LEGAL_CONTROLLER.email.includes("@")) errors.push("LEGAL_CONTROLLER.email is not an email");
-  if (!LEGAL_CONTROLLER.updated || !isValidDate(LEGAL_CONTROLLER.updated)) {
-    errors.push("LEGAL_CONTROLLER.updated must be a valid YYYY-MM-DD date");
-  }
   return errors;
 };
 

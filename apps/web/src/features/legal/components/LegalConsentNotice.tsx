@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { getLegalDocument } from "../registry";
 
 type LegalConsentNoticeProps = {
   accepted: boolean;
@@ -6,6 +7,10 @@ type LegalConsentNoticeProps = {
 };
 
 export const LegalConsentNotice = ({ accepted, onAcceptedChange }: LegalConsentNoticeProps) => {
+  const terms = getLegalDocument("terms");
+  const privacy = getLegalDocument("privacy");
+  const kvkk = getLegalDocument("kvkk");
+
   return (
     <div className="space-y-1.5">
       <label className="body-s flex items-start gap-2 text-foreground">
@@ -20,16 +25,16 @@ export const LegalConsentNotice = ({ accepted, onAcceptedChange }: LegalConsentN
       </label>
       <p className="body-s text-muted-foreground">
         {"Read our "}
-        <Link to="/legal/terms" className="text-primary hover:underline">
-          Terms of Service
+        <Link to={terms.path} className="text-primary hover:underline">
+          {terms.title}
         </Link>
         {", "}
-        <Link to="/legal/privacy" className="text-primary hover:underline">
-          Privacy Policy
+        <Link to={privacy.path} className="text-primary hover:underline">
+          {privacy.title}
         </Link>
         {" and "}
-        <Link to="/legal/kvkk" className="text-primary hover:underline">
-          KVKK Aydınlatma Metni
+        <Link to={kvkk.path} className="text-primary hover:underline">
+          {kvkk.title}
         </Link>
         {"."}
       </p>

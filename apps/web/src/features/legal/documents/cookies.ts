@@ -1,18 +1,16 @@
 import { LEGAL_CONTROLLER } from "../controller";
-import type { LegalDocument } from "../types";
+import type { LegalDocumentContent } from "../types";
 
 const email = LEGAL_CONTROLLER.email;
 
-export const cookiesDocument: LegalDocument = {
-  id: "cookies",
-  path: "/legal/cookies",
+export const cookiesDocument: LegalDocumentContent = {
   language: "en",
   label: "Cookies",
   title: "Cookie Policy",
   description:
     "Which cookies and browser storage Interis uses, why we use them, how long they last and how you can control them.",
   version: "1.1",
-  effectiveDate: LEGAL_CONTROLLER.updated,
+  effectiveDate: "2026-12-22",
   intro: [
     "This policy explains how Interis uses cookies and similar browser storage. It complements our Privacy Policy (/legal/privacy) and KVKK Aydınlatma Metni (/legal/kvkk).",
     "Short version: we use only strictly necessary authentication cookies and browser-local preferences. We do not use advertising cookies, third-party trackers or analytics, so there is no tracking to opt out of and no consent banner is needed today. If we ever add optional cookies or analytics, we will ask for consent first and update this policy.",

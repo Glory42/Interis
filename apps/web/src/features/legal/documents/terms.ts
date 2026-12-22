@@ -1,18 +1,16 @@
 import { LEGAL_CONTROLLER } from "../controller";
-import type { LegalDocument } from "../types";
+import type { LegalDocumentContent } from "../types";
 
 const email = LEGAL_CONTROLLER.email;
 const site = LEGAL_CONTROLLER.site;
 
-export const termsDocument: LegalDocument = {
-  id: "terms",
-  path: "/legal/terms",
+export const termsDocument: LegalDocumentContent = {
   language: "en",
   label: "Terms",
   title: "Terms of Service",
   description: "The agreement between you and Interis for using the site, apps and public API.",
   version: "1.0",
-  effectiveDate: LEGAL_CONTROLLER.updated,
+  effectiveDate: "2026-12-22",
   intro: [
     `These Terms of Service ("Terms") govern your access to and use of Interis (${site}) and its API, operated by ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, in the ${LEGAL_CONTROLLER.jurisdiction}.`,
     `By creating an account or using Interis, you agree to these Terms and acknowledge our Privacy Policy (/legal/privacy) and KVKK Aydınlatma Metni (/legal/kvkk). If you do not agree, do not use the service. Questions can be sent to ${email}.`,
