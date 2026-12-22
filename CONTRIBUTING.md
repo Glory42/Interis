@@ -31,6 +31,7 @@ Interis is a social film and TV diary. It is a pnpm workspace monorepo with four
 | `apps/web/` | React 19 SPA with TanStack Router + Query, Tailwind CSS v4 |
 | `apps/docs/` | Astro (Starlight) documentation site |
 | `apps/e2e/` | Playwright end-to-end tests |
+| `apps/mobile/` | React Native app (Expo + Expo Router) |
 
 pnpm manages dependencies and workspaces with a single root `pnpm-lock.yaml`; Bun remains the runtime for the API and Bun scripts/tools. Never run `bun install`, `bun add`, or `bunx` — use `pnpm install`, `pnpm add --filter <package>`, and `pnpm exec <tool>`.
 

@@ -12,9 +12,9 @@ This is a **pnpm workspace monorepo** with one root `pnpm-lock.yaml`; the npm sc
 
 - **Never run `bun install`, `bun add`, or `bunx`** — they create a competing `bun.lock`/`node_modules` layout. Use `pnpm install`, `pnpm add --filter <package>`, and `pnpm exec <tool>`.
 - **Bun is the runtime/test runner, not the package manager**: API scripts (`bun test`, `bun run --watch`), hooks, and repo tools in `tools/` execute with Bun; pnpm owns workspace linking and dependencies.
-- Workspace packages: `apps/api` (`@interis/api`), `apps/web` (`@interis/web`), `apps/e2e` (`@interis/e2e`), `apps/docs` (`@interis/docs`); `packages/*` is reserved for shared workspace packages.
+- Workspace packages: `apps/api` (`@interis/api`), `apps/web` (`@interis/web`), `apps/e2e` (`@interis/e2e`), `apps/docs` (`@interis/docs`), `apps/mobile` (`@interis/mobile`); `packages/*` is reserved for shared workspace packages.
 - `pnpm-workspace.yaml` sets `nodeLinker: hoisted` (flat `node_modules`) for Expo/React Native compatibility, catalogs shared dependency versions, and allowlists native build scripts/permissions. Shared Node/pnpm versions are pinned by `.nvmrc` and root `packageManager`.
-- Dependency rules: apps can depend on `packages/*` via `workspace:*`, but **apps must never import another app**; `packages/*` must stay platform-neutral (no DOM, Node, or Bun APIs). Do not add a shared web+mobile UI component package — share contracts/theme/pure logic instead; the future `apps/mobile` is Expo/React Native and owns its UI layer.
+- Dependency rules: apps can depend on `packages/*` via `workspace:*`, but **apps must never import another app**; `packages/*` must stay platform-neutral (no DOM, Node, or Bun APIs). Do not add a shared web+mobile UI component package — share contracts/theme/pure logic instead; `apps/mobile` is Expo/React Native and owns its UI layer.
 
 ## Commands
 
@@ -46,6 +46,15 @@ pnpm --filter @interis/web test         # Vitest run
 pnpm --filter @interis/web build        # tsr generate + tsc -b + vite build
 pnpm --filter @interis/web routes:generate  # regenerate TanStack Router route tree (required after adding/renaming routes)
 ```
+
+### Mobile (run from repo root)
+```bash
+pnpm --filter @interis/mobile start        # Expo dev server (React Native, Expo SDK 58 + Expo Router)
+pnpm --filter @interis/mobile typecheck    # tsc --noEmit
+pnpm --filter @interis/mobile lint         # ESLint (eslint-config-expo)
+pnpm --filter @interis/mobile exec expo install <pkg>  # add native deps with SDK-compatible versions
+```
+The mobile app calls the deployed API (`https://api.interis.gorkemkaryol.dev`) by default; override with `EXPO_PUBLIC_API_BASE_URL` in `apps/mobile/.env.local`. See `apps/mobile/README.md`.
 
 ### E2E (run from repo root)
 ```bash
