@@ -69,10 +69,13 @@ describe("detectSocialPlatformFromLink", () => {
     });
   });
 
-  it("rejects non-links and non-http schemes", () => {
+  it("rejects non-links, embedded credentials and non-http schemes", () => {
     expect(detectSocialPlatformFromLink("")).toMatchObject({ ok: false });
     expect(detectSocialPlatformFromLink("@cinefan")).toMatchObject({ ok: false });
     expect(detectSocialPlatformFromLink("mailto:cine@example.com")).toMatchObject({ ok: false });
     expect(detectSocialPlatformFromLink("javascript:alert(1)")).toMatchObject({ ok: false });
+    expect(
+      detectSocialPlatformFromLink("https://user:pass@instagram.com/cine.fan"),
+    ).toMatchObject({ ok: false });
   });
 });

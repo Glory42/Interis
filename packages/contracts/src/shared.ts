@@ -274,6 +274,58 @@ export const PROFILE_SOCIAL_PLATFORMS = [
 export const profileSocialPlatformSchema = z.enum(PROFILE_SOCIAL_PLATFORMS);
 export type ProfileSocialPlatform = z.infer<typeof profileSocialPlatformSchema>;
 
+// Hosts accepted for each platform by API validation and web link detection.
+// website/mastodon accept any host; empty lists mean "no fixed host".
+export const PROFILE_SOCIAL_PLATFORM_HOSTS: Record<
+  ProfileSocialPlatform,
+  readonly string[]
+> = {
+  website: [],
+  instagram: ["instagram.com"],
+  x: ["x.com", "twitter.com"],
+  threads: ["threads.com", "threads.net"],
+  bluesky: ["bsky.app"],
+  mastodon: [],
+  facebook: ["facebook.com", "fb.com"],
+  linkedin: ["linkedin.com"],
+  tiktok: ["tiktok.com"],
+  youtube: ["youtube.com"],
+  twitch: ["twitch.tv"],
+  reddit: ["reddit.com"],
+  snapchat: ["snapchat.com"],
+  pinterest: ["pinterest.com"],
+  tumblr: ["tumblr.com"],
+  discord: ["discord.com", "discord.gg", "discordapp.com"],
+  telegram: ["t.me", "telegram.me"],
+  whatsapp: ["wa.me", "whatsapp.com"],
+  letterboxd: ["letterboxd.com"],
+  imdb: ["imdb.com"],
+  trakt: ["trakt.tv"],
+  goodreads: ["goodreads.com"],
+  storygraph: ["thestorygraph.com"],
+  lastfm: ["last.fm"],
+  spotify: ["spotify.com"],
+  soundcloud: ["soundcloud.com"],
+  bandcamp: ["bandcamp.com"],
+  vimeo: ["vimeo.com"],
+  github: ["github.com"],
+  gitlab: ["gitlab.com"],
+  stackoverflow: ["stackoverflow.com"],
+  devto: ["dev.to"],
+  medium: ["medium.com"],
+  substack: ["substack.com"],
+  codepen: ["codepen.io"],
+  behance: ["behance.net"],
+  dribbble: ["dribbble.com"],
+  figma: ["figma.com"],
+  itch: ["itch.io"],
+  steam: ["steamcommunity.com"],
+  patreon: ["patreon.com"],
+  kofi: ["ko-fi.com"],
+  buymeacoffee: ["buymeacoffee.com"],
+  linktree: ["linktr.ee"],
+};
+
 const profileSocialUrlSchema = z.url({ protocol: /^https?$/ });
 
 export const profileSocialsSchema = z.partialRecord(

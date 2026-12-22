@@ -1,57 +1,12 @@
-import type { ProfileSocialPlatform } from "@/types/api";
+import {
+  PROFILE_SOCIAL_PLATFORMS,
+  PROFILE_SOCIAL_PLATFORM_HOSTS,
+  type ProfileSocialPlatform,
+} from "@/types/api";
 
-type HostMappedPlatform = Exclude<ProfileSocialPlatform, "website" | "mastodon">;
-
-// Kept in sync with the API's SOCIAL_PLATFORM_CONFIG hosts so every detected
-// platform passes backend validation.
-const PLATFORM_HOSTS: Record<HostMappedPlatform, readonly string[]> = {
-  instagram: ["instagram.com"],
-  x: ["x.com", "twitter.com"],
-  threads: ["threads.com", "threads.net"],
-  bluesky: ["bsky.app"],
-  facebook: ["facebook.com", "fb.com"],
-  linkedin: ["linkedin.com"],
-  tiktok: ["tiktok.com"],
-  youtube: ["youtube.com"],
-  twitch: ["twitch.tv"],
-  reddit: ["reddit.com"],
-  snapchat: ["snapchat.com"],
-  pinterest: ["pinterest.com"],
-  tumblr: ["tumblr.com"],
-  discord: ["discord.com", "discord.gg", "discordapp.com"],
-  telegram: ["t.me", "telegram.me"],
-  whatsapp: ["wa.me", "whatsapp.com"],
-  letterboxd: ["letterboxd.com"],
-  imdb: ["imdb.com"],
-  trakt: ["trakt.tv"],
-  goodreads: ["goodreads.com"],
-  storygraph: ["thestorygraph.com"],
-  lastfm: ["last.fm"],
-  spotify: ["spotify.com"],
-  soundcloud: ["soundcloud.com"],
-  bandcamp: ["bandcamp.com"],
-  vimeo: ["vimeo.com"],
-  github: ["github.com"],
-  gitlab: ["gitlab.com"],
-  stackoverflow: ["stackoverflow.com"],
-  devto: ["dev.to"],
-  medium: ["medium.com"],
-  substack: ["substack.com"],
-  codepen: ["codepen.io"],
-  behance: ["behance.net"],
-  dribbble: ["dribbble.com"],
-  figma: ["figma.com"],
-  itch: ["itch.io"],
-  steam: ["steamcommunity.com"],
-  patreon: ["patreon.com"],
-  kofi: ["ko-fi.com"],
-  buymeacoffee: ["buymeacoffee.com"],
-  linktree: ["linktr.ee"],
-};
-
-const HOST_ENTRIES = Object.entries(PLATFORM_HOSTS).flatMap(
-  ([platform, hosts]) =>
-    hosts.map((host) => ({ platform: platform as HostMappedPlatform, host })),
+// Fixed hosts come from the shared contracts map used by API validation.
+const HOST_ENTRIES = PROFILE_SOCIAL_PLATFORMS.flatMap((platform) =>
+  PROFILE_SOCIAL_PLATFORM_HOSTS[platform].map((host) => ({ platform, host })),
 );
 
 const MAX_SOCIAL_LENGTH = 200;
@@ -66,7 +21,7 @@ const invalid = (message: string): SocialLinkDetection => ({
   message,
 });
 
-const platformForHost = (host: string): HostMappedPlatform | null => {
+const platformForHost = (host: string): ProfileSocialPlatform | null => {
   const match = HOST_ENTRIES.find(
     ({ host: candidate }) =>
       host === candidate || host.endsWith(`.${candidate}`),
@@ -92,6 +47,10 @@ export const detectSocialPlatformFromLink = (
   try {
     parsed = new URL(candidate);
   } catch {
+    return invalid("That doesn't look like a link. Paste your full profile URL.");
+  }
+
+  if (parsed.username || parsed.password) {
     return invalid("That doesn't look like a link. Paste your full profile URL.");
   }
 
