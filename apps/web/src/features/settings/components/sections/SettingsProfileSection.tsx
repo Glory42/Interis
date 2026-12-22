@@ -1,6 +1,7 @@
+import { Button } from "@/components/ui/button";
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 import { useState, type FormEvent } from "react";
-import { Camera, Globe } from "lucide-react";
+import { AtSign, Camera, Globe } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import {
   USERNAME_MAX_LENGTH,
@@ -10,6 +11,7 @@ import {
 } from "@/features/auth/username";
 import { useUpdateMyProfile } from "@/features/profile/hooks/useProfile";
 import { socialInputsFromProfile } from "@/features/profile/socials";
+import { ProfilePreviewCard } from "@/features/settings/components/profile/ProfilePreviewCard";
 import { ProfileSocialLinksFields } from "@/features/settings/components/profile/ProfileSocialLinksFields";
 import { useProfileImageUpload } from "@/features/settings/hooks/useProfileImageUpload";
 import { isApiError } from "@/lib/api-client";
@@ -20,6 +22,9 @@ import {
   type ProfileSocialsInput,
   type UpdateProfileInput,
 } from "@/types/api";
+
+const FIELD_CLASS =
+  "w-full rounded-[3px] border bg-transparent px-3 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground/50 hover:border-[color:var(--line-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--shell-accent)] shell-border shell-input";
 
 export const SettingsProfileSection = () => {
   const { user, isUserLoading, updateIdentity, isUpdateIdentityPending } = useAuth();
@@ -126,56 +131,132 @@ export const SettingsProfileSection = () => {
   const avatarInitial = user.username.slice(0, 1).toUpperCase() || "U";
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={(event) => void handleSaveChanges(event)} className="border p-6 shell-border surface">
-        <p className="mb-6 text-lg font-bold text-foreground">Profile Info</p>
+    <form onSubmit={(event) => void handleSaveChanges(event)} className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4 shell-row-border">
+        <div>
+          <h2 className="display-4 text-foreground">Profile Info</h2>
+          <p className="body-s mt-1 text-muted-foreground">Update how you appear on your profile.</p>
+        </div>
+        <Button type="submit" size="lg" disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save changes"}
+        </Button>
+      </div>
 
-        <div className="flex flex-col gap-8 sm:flex-row">
-          <div className="shrink-0 sm:w-40">
-            <button
-              type="button"
-              onClick={openAvatarPicker}
-              disabled={isAvatarUploading}
-              className="group relative h-20 w-20 overflow-hidden rounded-full border-2 shell-border"
-              aria-label="Change avatar"
-            >
-              {avatarImage ? (
-                <img
-                  src={avatarImage}
-                  alt={`${user.username} avatar`}
-                  className="h-full w-full object-cover"
-                  style={{
-                    backgroundColor: "color-mix(in srgb, var(--primary) 8%, transparent)",
-                  }}
-                />
-              ) : (
-                <div
-                  className="flex h-full w-full items-center justify-center font-mono text-3xl font-bold shell-accent"
-                  style={{
-                    backgroundColor: "color-mix(in srgb, var(--primary) 8%, transparent)",
-                  }}
+      {saveError ? (
+        <p role="alert" className="rounded-[3px] border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {saveError}
+        </p>
+      ) : null}
+
+      {saveSuccess ? (
+        <p role="status" className="body-s border px-3 py-2 shell-border shell-accent shell-active-pill">
+          {saveSuccess}
+        </p>
+      ) : null}
+
+      <div className="grid items-start gap-8 2xl:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0 space-y-7">
+          <section className="space-y-4">
+            <div>
+              <h3 className="kicker text-muted-foreground">Identity</h3>
+              <p className="body-s mt-1 text-muted-foreground">Your photo, username and location.</p>
+            </div>
+
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
+              <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-start">
+                <button
+                  type="button"
+                  onClick={openAvatarPicker}
+                  disabled={isAvatarUploading}
+                  className="group relative h-20 w-20 overflow-hidden rounded-full border-2 shell-border"
+                  aria-label="Change avatar"
                 >
-                  <span>{avatarInitial}</span>
+                  {avatarImage ? (
+                    <img
+                      src={avatarImage}
+                      alt={`${user.username} avatar`}
+                      className="h-full w-full object-cover"
+                      style={{
+                        backgroundColor: "color-mix(in srgb, var(--primary) 8%, transparent)",
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full w-full items-center justify-center font-mono text-3xl font-bold shell-accent"
+                      style={{
+                        backgroundColor: "color-mix(in srgb, var(--primary) 8%, transparent)",
+                      }}
+                    >
+                      <span>{avatarInitial}</span>
+                    </div>
+                  )}
+
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    <Camera className="h-5 w-5 text-white" aria-hidden="true" />
+                    <span className="text-[11px] font-medium text-white">
+                      {isAvatarUploading ? "Uploading..." : "Change"}
+                    </span>
+                  </div>
+                </button>
+
+                <div className="sm:max-w-28">
+                  <button
+                    type="button"
+                    onClick={openAvatarPicker}
+                    disabled={isAvatarUploading}
+                    className="text-xs font-semibold shell-accent hover:underline disabled:opacity-50"
+                  >
+                    Change photo
+                  </button>
+                  <p className="mt-1 text-[11px] leading-snug shell-muted">JPEG, PNG or WebP · max 10MB</p>
                 </div>
-              )}
-
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera className="h-5 w-5 text-white" aria-hidden="true" />
-                <span className="text-[11px] font-medium text-white">
-                  {isAvatarUploading ? "Uploading..." : "Change"}
-                </span>
               </div>
-            </button>
 
-            <p className="mt-3 text-sm font-semibold text-foreground">{user.username}</p>
-            <p className="mt-1 text-xs shell-muted">JPEG, PNG or WebP · max 10MB</p>
+              <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium shell-muted" htmlFor="settings-username">
+                    Username
+                  </label>
+                  <div className="relative">
+                    <AtSign className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 shell-muted" aria-hidden="true" />
+                    <input
+                      id="settings-username"
+                      className={`${FIELD_CLASS} pl-8`}
+                      placeholder="username"
+                      value={username}
+                      onChange={(event) => setUsername(event.target.value)}
+                      minLength={USERNAME_MIN_LENGTH}
+                      maxLength={USERNAME_MAX_LENGTH}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium shell-muted" htmlFor="settings-location">
+                    Location
+                  </label>
+                  <div className="relative">
+                    <Globe className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 shell-muted" aria-hidden="true" />
+                    <input
+                      id="settings-location"
+                      className={`${FIELD_CLASS} pl-8`}
+                      placeholder="City, Country"
+                      value={location}
+                      onChange={(event) => setLocation(event.target.value)}
+                      maxLength={100}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {avatarUploadError ? (
-              <p className="mt-2 text-xs text-destructive">{avatarUploadError}</p>
+              <p className="text-xs text-destructive">{avatarUploadError}</p>
             ) : null}
 
             {avatarUploadSuccess ? (
-              <p className="mt-2 text-xs shell-accent">{avatarUploadSuccess}</p>
+              <p className="text-xs shell-accent">{avatarUploadSuccess}</p>
             ) : null}
 
             <input
@@ -185,86 +266,37 @@ export const SettingsProfileSection = () => {
               className="hidden"
               onChange={handleAvatarFileChange}
             />
-          </div>
+          </section>
 
-          <div className="min-w-0 flex-1 space-y-3 border-t pt-6 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0 shell-row-border">
+          <section className="space-y-3 border-t pt-6 shell-row-border">
             <div>
-              <label className="mb-1 block text-xs font-medium shell-muted" htmlFor="settings-username">
-                Username
-              </label>
-              <input
-                id="settings-username"
-                className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-[color:var(--shell-accent)] shell-border shell-input"
-                placeholder="username"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                minLength={USERNAME_MIN_LENGTH}
-                maxLength={USERNAME_MAX_LENGTH}
-                required
-              />
+              <h3 className="kicker text-muted-foreground">Bio</h3>
             </div>
+            <textarea
+              id="settings-bio"
+              aria-label="Bio"
+              rows={4}
+              className={`${FIELD_CLASS} resize-none shell-bio`}
+              placeholder="Write something about yourself..."
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              maxLength={300}
+            />
+          </section>
 
-            <div>
-              <label className="mb-1 block text-xs font-medium shell-muted" htmlFor="settings-bio">
-                Bio
-              </label>
-              <textarea
-                id="settings-bio"
-                rows={3}
-                className="w-full resize-none rounded-lg border bg-transparent px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-[color:var(--shell-accent)] shell-border shell-input shell-bio"
-                placeholder="Write something about yourself..."
-                value={bio}
-                onChange={(event) => setBio(event.target.value)}
-                maxLength={300}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium shell-muted" htmlFor="settings-location">
-                Location
-              </label>
-
-              <div className="relative">
-                <Globe
-                  className="absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 shell-muted"
-                  aria-hidden="true"
-                />
-                <input
-                  id="settings-location"
-                  className="w-full rounded-lg border bg-transparent py-2 pl-8 pr-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-[color:var(--shell-accent)] shell-border shell-input"
-                  placeholder="City, Country"
-                  value={location}
-                  onChange={(event) => setLocation(event.target.value)}
-                  maxLength={100}
-                />
-              </div>
-            </div>
-
+          <div className="border-t pt-6 shell-row-border">
             <ProfileSocialLinksFields values={socials} onChange={handleSocialChange} />
-
-            {saveError ? (
-              <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                {saveError}
-              </p>
-            ) : null}
-
-            {saveSuccess ? (
-              <p role="status" className="border px-3 py-2 text-sm shell-border shell-accent shell-active-pill">
-                {saveSuccess}
-              </p>
-            ) : null}
-
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="rounded-full px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-              style={{ background: "var(--shell-accent)", color: "var(--primary-foreground)" }}
-            >
-              {isSaving ? "Saving..." : "Save changes"}
-            </button>
           </div>
         </div>
-      </form>
-    </div>
+
+        <ProfilePreviewCard
+          username={username}
+          location={location}
+          bio={bio}
+          avatarUrl={avatarImage}
+          socials={socials}
+        />
+      </div>
+    </form>
   );
 };

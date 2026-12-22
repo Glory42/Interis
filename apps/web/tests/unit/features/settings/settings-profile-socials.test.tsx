@@ -54,40 +54,105 @@ const captureSaves = () => {
 };
 
 describe("Profile socials settings", () => {
-  it("shows saved socials and sends only the changed platform", async () => {
+  it("shows saved socials as handles and sends only the changed platform", async () => {
     const user = userEvent.setup();
     const saved = captureSaves();
     renderWithProviders(<SettingsProfileSection />, {
       queryClient: signedIn({ x: "https://x.com/cinefan" }),
     });
 
-    expect(await screen.findByLabelText("X")).toHaveValue("https://x.com/cinefan");
-    expect(screen.queryByLabelText("Instagram")).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Edit X" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit Instagram" })).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText("Add social"), "Instagram");
-    const instagram = await screen.findByLabelText("Instagram");
-    await user.type(instagram, "@cine.fan");
+    await user.click(screen.getByLabelText("Add social"));
+    await user.paste("https://instagram.com/cine.fan");
+    expect(await screen.findByRole("button", { name: "Edit Instagram" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await screen.findByText("Profile settings saved.");
-    expect(saved).toEqual([{ bio: "", location: "", socials: { instagram: "@cine.fan" } }]);
-    expect(instagram).toHaveValue("https://www.instagram.com/cine.fan");
+    expect(saved).toEqual([
+      { bio: "", location: "", socials: { instagram: "https://instagram.com/cine.fan" } },
+    ]);
+    expect(screen.getByRole("button", { name: "Edit Instagram" })).toBeInTheDocument();
   });
 
-  it("clears a social when its field is emptied", async () => {
+  it("detects the platform from a pasted link without a scheme", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfileSection />, {
+      queryClient: signedIn(),
+    });
+
+    const addInput = await screen.findByLabelText("Add social");
+    await user.click(addInput);
+    await user.paste("x.com/cinefan");
+
+    expect(await screen.findByRole("button", { name: "Edit X" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Add social")).toHaveValue("");
+  });
+
+  it("saves an unrecognized link as the website", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfileSection />, {
+      queryClient: signedIn(),
+    });
+
+    const addInput = await screen.findByLabelText("Add social");
+    await user.click(addInput);
+    await user.paste("my-site.dev");
+
+    expect(await screen.findByRole("button", { name: "Edit Website" })).toBeInTheDocument();
+  });
+
+  it("shows an error instead of adding an invalid link", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfileSection />, {
+      queryClient: signedIn(),
+    });
+
+    const addInput = await screen.findByLabelText("Add social");
+    await user.click(addInput);
+    await user.paste("not a link");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("doesn't look like a link");
+    expect(addInput).toHaveValue("not a link");
+    expect(screen.queryByRole("button", { name: /Remove / })).not.toBeInTheDocument();
+  });
+
+  it("adds a typed link when Enter or Add link is used", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfileSection />, {
+      queryClient: signedIn(),
+    });
+
+    const addInput = await screen.findByLabelText("Add social");
+    await user.type(addInput, "github.com/cinefan");
+    await user.click(screen.getByRole("button", { name: "Add link" }));
+
+    expect(await screen.findByRole("button", { name: "Edit GitHub" })).toBeInTheDocument();
+
+    await user.type(addInput, "letterboxd.com/cinefan{Enter}");
+    expect(await screen.findByRole("button", { name: "Edit Letterboxd" })).toBeInTheDocument();
+  });
+
+  it("lets a social link be edited and cleared", async () => {
     const user = userEvent.setup();
     const saved = captureSaves();
     renderWithProviders(<SettingsProfileSection />, {
       queryClient: signedIn({ x: "https://x.com/cinefan" }),
     });
 
-    const xInput = await screen.findByLabelText("X");
+    await screen.findByRole("button", { name: "Edit X" });
+    await user.click(screen.getByRole("button", { name: "Edit X" }));
+    const xInput = screen.getByLabelText("X");
+    expect(xInput).toHaveValue("https://x.com/cinefan");
+
     await user.clear(xInput);
+    await user.click(screen.getByRole("button", { name: "Done editing X" }));
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await screen.findByText("Profile settings saved.");
     expect(saved).toEqual([{ bio: "", location: "", socials: { x: "" } }]);
-    expect(xInput).toHaveValue("");
+    expect(screen.getByText("No link set")).toBeInTheDocument();
   });
 
   it("removes a social row and clears its saved link", async () => {
@@ -97,9 +162,9 @@ describe("Profile socials settings", () => {
       queryClient: signedIn({ github: "https://github.com/cinefan" }),
     });
 
-    await screen.findByLabelText("GitHub");
+    await screen.findByRole("button", { name: "Edit GitHub" });
     await user.click(screen.getByRole("button", { name: "Remove GitHub" }));
-    expect(screen.queryByLabelText("GitHub")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit GitHub" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await screen.findByText("Profile settings saved.");

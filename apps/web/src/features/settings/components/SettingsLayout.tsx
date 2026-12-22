@@ -41,14 +41,14 @@ export const SettingsLayout = ({ children }: SettingsLayoutProps) => {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8">
+    <div className="mx-auto w-full max-w-400 px-4 py-8">
       <div className="rounded-[3px] border border-[color:var(--line)]">
         <div className="slate mono-meta rounded-t-[3px] uppercase">
           <span>{`Interis · Settings · @${user?.username ?? ""}`}</span>
           <span>{`Theme ${getThemeById(user?.themeId).label}`}</span>
         </div>
-        <div className="grid gap-6 p-4 sm:grid-cols-[13rem_1fr] sm:p-6">
-          <aside>
+        <div className="grid gap-6 p-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:p-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 lg:p-8">
+          <aside className="sm:sticky sm:top-20 sm:self-start">
             <h1 className="display-3 mb-3 text-foreground">Settings</h1>
             <nav aria-label="Settings sections" className="flex flex-col">
               {settingsSections.map((section) => {
