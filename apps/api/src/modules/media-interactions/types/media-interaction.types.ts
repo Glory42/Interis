@@ -3,7 +3,7 @@ import type { MediaType } from "../../media/constants/media-type.constant";
 import type {
   InteractionStateInput,
   InteractionStateRow,
-} from "../helpers/interaction-state-rules.helper";
+} from "@interis/core";
 import type { SeriesInteractionStateRow } from "../media-interactions.repository";
 
 export type InteractionRowFor<TKind extends MediaType> = TKind extends "tv"

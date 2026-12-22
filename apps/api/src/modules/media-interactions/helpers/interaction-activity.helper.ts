@@ -1,4 +1,4 @@
-import type { InteractionStateInput } from "./interaction-state-rules.helper";
+import type { InteractionStateInput } from "@interis/core";
 
 export type ActivityFlag = "liked" | "watchlisted";
 

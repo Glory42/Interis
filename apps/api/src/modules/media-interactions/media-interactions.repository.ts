@@ -8,7 +8,7 @@ import {
   resolveInteractionUpdate,
   type InteractionStateInput,
   type InteractionStateRow,
-} from "./helpers/interaction-state-rules.helper";
+} from "@interis/core";
 
 type InteractionAdapterConfig = {
   table: AnyPgTable;

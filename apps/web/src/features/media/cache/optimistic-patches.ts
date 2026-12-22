@@ -3,7 +3,11 @@ import { interactionKeys } from "@/features/interactions/hooks/interaction-keys"
 import type { SeriesSeasonDetailResponse } from "@/features/tv/api";
 import { seriesKeys } from "@/features/tv/hooks/tv/query-keys";
 import type { QuerySnapshot } from "@/lib/query-optimistic";
-import { isImplicitlyWatched, resolveInteraction, type InteractionState } from "./interaction-rules";
+import {
+  resolveEpisodeWatchedUpdate,
+  resolveInteractionState,
+  type InteractionState,
+} from "@interis/core";
 import type { MediaEvent, MediaKind } from "./media-events";
 import {
   patchEpisodesInSeasonDetailCache,
@@ -31,7 +35,7 @@ const patchTitleInteraction = (queryClient: QueryClient, event: EventOf<"interac
   const { kind, tmdbId, input } = event;
   const queryKey = interactionKey(kind, tmdbId);
   const taken: QuerySnapshot[] = [queryClient.getQueriesData({ queryKey, exact: true })];
-  queryClient.setQueryData<InteractionState>(queryKey, (previous) => previous && resolveInteraction(kind, previous, input));
+  queryClient.setQueryData<InteractionState>(queryKey, (previous) => previous && resolveInteractionState(kind, previous, input));
 
   // Only an explicit Series watched toggle cascades to its seasons and episodes, so they flip
   // before the TMDB-backed cascade (potentially multi-second) answers.
@@ -61,9 +65,22 @@ const patchSeason = (queryClient: QueryClient, event: EventOf<"season-interactio
 const patchEpisode = (queryClient: QueryClient, event: EventOf<"episode-interaction-changed">): QuerySnapshot[] => {
   const { tmdbId, seasonNumber, episodeNumber, input } = event;
   const episodes = cachedEpisodes(queryClient, tmdbId, seasonNumber);
-  const wasWatched = episodes?.find((episode) => episode.episodeNumber === episodeNumber)?.viewerInteraction?.watched;
-  // Liking or rating an unwatched episode marks it watched (API resolveEpisodeWatchedUpdate).
-  const watched = input.watched ?? (wasWatched === false && isImplicitlyWatched(input) ? true : undefined);
+  const previousInteraction = episodes?.find((episode) => episode.episodeNumber === episodeNumber)?.viewerInteraction;
+  const wasWatched = previousInteraction?.watched;
+  // Liking or rating an unwatched episode marks it watched (shared episode rule).
+  const watched =
+    input.watched ??
+    (previousInteraction
+      ? resolveEpisodeWatchedUpdate(
+          {
+            watched: previousInteraction.watched,
+            watchedImplicitly: false,
+            liked: previousInteraction.liked,
+            rating: previousInteraction.rating,
+          },
+          input,
+        )?.watched
+      : undefined);
   const taken: QuerySnapshot[] = [];
 
   if (watched !== undefined && wasWatched !== watched) {

@@ -1,5 +1,5 @@
 import { FilmsService } from "../../films/films.service";
-import type { InteractionStateRow } from "../../media-interactions/helpers/interaction-state-rules.helper";
+import type { InteractionStateRow } from "@interis/core";
 import type { MediaInteractionAdapter } from "../../media-interactions/types/media-interaction.types";
 import type { UpdateInteractionDto } from "../dto/interactions.dto";
 

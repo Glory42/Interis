@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { resolveEpisodeWatchedUpdate } from "../../../src/modules/tv/helpers/tv-implicit-watched.helper";
+import { resolveEpisodeWatchedUpdate } from "@interis/core";
 
 const row = (overrides: Partial<Parameters<typeof resolveEpisodeWatchedUpdate>[0] & object> = {}) => ({
   watched: false,

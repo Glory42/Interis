@@ -11,7 +11,7 @@ import { buildReviewExtraMetadata } from "../helpers/tv-activity.helper";
 import { isNonSpecialSeasonNumber } from "../constants/tv-season.constants";
 import { TvWatchStatusService } from "./tv-watch-status.service";
 import { TvLevelActivityService } from "./tv-level-activity.service";
-import { resolveEpisodeWatchedUpdate } from "../helpers/tv-implicit-watched.helper";
+import { resolveEpisodeWatchedUpdate } from "@interis/core";
 import { ServiceUnavailableError } from "../../../commons/errors/app-error";
 
 export class TvTrackingService {

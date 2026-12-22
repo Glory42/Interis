@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { diffInteractionActivity } from "../../../src/modules/media-interactions/helpers/interaction-activity.helper";
-import { isSeriesWatched } from "../../../src/modules/media-interactions/helpers/interaction-state-rules.helper";
+import { isSeriesWatched } from "@interis/core";
 
 const unset = { liked: false, watchlisted: false };
 const liked = { liked: true, watchlisted: false };
