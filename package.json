@@ -28,7 +28,9 @@
     "audit:queries": "bun run tools/query-audit.ts",
     "audit:routes": "bun run tools/route-mount-audit.ts",
     "audit:env": "bun run tools/env-audit.ts",
-    "audit:repo": "pnpm run skills:check && pnpm run audit:themes && pnpm run audit:queries && pnpm run audit:routes && pnpm run audit:env",
+    "audit:legal": "bun run tools/legal-audit.ts",
+    "audit:agents": "bun run tools/agent-audit.ts",
+    "audit:repo": "pnpm run skills:check && pnpm run audit:agents && pnpm run audit:themes && pnpm run audit:queries && pnpm run audit:routes && pnpm run audit:env && pnpm run audit:legal",
     "test": "pnpm --filter @interis/api test && pnpm --filter @interis/web test",
     "test:e2e": "pnpm --filter @interis/e2e test:smoke",
     "prepare": "husky"

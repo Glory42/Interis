@@ -11,6 +11,7 @@
     "lint:types": "eslint . --config eslint.typecheck.config.js"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "catalog:",
     "@playwright/test": "1.66.1",
     "@types/node": "^26.1.1",

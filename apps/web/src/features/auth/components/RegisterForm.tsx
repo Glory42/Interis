@@ -5,6 +5,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { RESERVED_USERNAMES, USERNAME_MAX_LENGTH, normalizeUsername, validateUsernameInput } from "@/features/auth/username";
 import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/features/auth/password";
 import { AccountField, PasswordLengthHint } from "@/features/settings/components/account/AccountField";
+import { LegalConsentNotice } from "@/features/legal/components/LegalConsentNotice";
 import { isApiError } from "@/lib/api-client";
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,6 +26,7 @@ export const RegisterForm = () => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [touched, setTouched] = useState({ username: false, email: false });
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -32,7 +34,11 @@ export const RegisterForm = () => {
     username: touched.username && username ? usernameError(username) : null,
     email: touched.email && email ? emailError(email) : null,
   };
-  const canSubmit = !usernameError(username) && !emailError(email) && password.length >= PASSWORD_MIN;
+  const canSubmit =
+    !usernameError(username) &&
+    !emailError(email) &&
+    password.length >= PASSWORD_MIN &&
+    acceptedTerms;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,7 +47,12 @@ export const RegisterForm = () => {
     if (!canSubmit) return;
 
     try {
-      await register({ username: normalizeUsername(username), email: email.trim(), password });
+      await register({
+        username: normalizeUsername(username),
+        email: email.trim(),
+        password,
+        acceptedTerms: true,
+      });
       // Every new account sets up its recovery question next.
       await navigate({ to: "/setup-security-question" });
     } catch (error) {
@@ -101,6 +112,7 @@ export const RegisterForm = () => {
       <Button className="w-full" size="md" type="submit" disabled={!canSubmit || isRegisterPending}>
         {isRegisterPending ? "Creating account…" : "Create account"}
       </Button>
+      <LegalConsentNotice accepted={acceptedTerms} onAcceptedChange={setAcceptedTerms} />
     </form>
   );
 };

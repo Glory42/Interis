@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import { postKeys, useAddPostComment, useLikePost } from "@/features/posts/hooks/usePosts";
 import { feedKeys } from "@/features/feed/hooks/useFeed";
 import type { PostDetail } from "@/features/posts/api";
@@ -50,9 +51,10 @@ const makePostDetail = (postId: string, likeCount = 0): PostDetail =>
 
 describe("useLikePost", () => {
   it("optimistically patches both the feed item and the post detail cache", async () => {
+    const request = createDeferred();
     server.use(
       http.post("*/api/posts/post-1/like", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         return HttpResponse.json({ liked: true, wasNew: true });
       }),
     );
@@ -81,6 +83,7 @@ describe("useLikePost", () => {
       expect(detail?.likeCount).toBe(1);
     });
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 

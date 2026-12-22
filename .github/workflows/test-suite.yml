@@ -9,10 +9,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   changes:
     name: Classify Changes
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     outputs:
       api: ${{ steps.classify.outputs.api }}
       web: ${{ steps.classify.outputs.web }}
@@ -50,6 +55,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -73,6 +79,15 @@ jobs:
       - name: Run frontend tests with coverage
         run: pnpm --filter @interis/web test:coverage
 
+      - name: Upload frontend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-coverage
+          path: apps/web/coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Run frontend typecheck
         run: pnpm --filter @interis/web typecheck
 
@@ -90,6 +105,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -113,11 +129,72 @@ jobs:
       - name: Run docs build (includes astro check)
         run: pnpm --filter @interis/docs build
 
+  backend-static:
+    name: Backend Static Checks
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    env:
+      DATABASE_URL: postgres://interis:interis@localhost:5432/interis
+      DIRECT_DATABASE_URL: postgres://interis:interis@localhost:5432/interis
+      JWT_ACCESS_SECRET: ci-test-secret-not-for-production-needs-32-chars
+      TMDB_ACCESS_TOKEN: "Bearer ci-test-placeholder"
+      CORS_ORIGIN: http://localhost:5173
+      PORT: "5000"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run backend typecheck
+        run: pnpm --filter @interis/api typecheck
+
+      - name: Run backend lint
+        run: pnpm --filter @interis/api lint
+
+      - name: Run backend type-aware lint
+        run: pnpm --filter @interis/api lint:types
+
+      - name: Run backend architecture check
+        run: pnpm --filter @interis/api lint:arch
+
+      # A schema edit without its generated migration must not reach master -
+      # Render applies drizzle-kit migrate on every deploy.
+      - name: Check generated migrations are committed
+        run: |
+          pnpm --filter @interis/api exec drizzle-kit generate
+          if [ -n "$(git status --porcelain -- apps/api/drizzle)" ]; then
+            git status --porcelain -- apps/api/drizzle
+            echo "Schema changed but apps/api/drizzle is stale. Run 'pnpm --filter @interis/api exec drizzle-kit generate' from the repo root and commit the result."
+            exit 1
+          fi
+
+      - name: Check contracts OpenAPI artifact is current
+        run: pnpm contracts:check
+
   backend:
     name: Backend Tests
     needs: changes
     if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     services:
       postgres:
@@ -168,37 +245,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run backend typecheck
-        run: pnpm --filter @interis/api typecheck
-
-      - name: Run backend lint
-        run: pnpm --filter @interis/api lint
-
-      - name: Run backend type-aware lint
-        run: pnpm --filter @interis/api lint:types
-
-      - name: Run backend architecture check
-        run: pnpm --filter @interis/api lint:arch
-
-      # A schema edit without its generated migration must not reach master -
-      # Render applies drizzle-kit migrate on every deploy.
-      - name: Check generated migrations are committed
-        run: |
-          pnpm --filter @interis/api exec drizzle-kit generate
-          if [ -n "$(git status --porcelain -- apps/api/drizzle)" ]; then
-            git status --porcelain -- apps/api/drizzle
-            echo "Schema changed but apps/api/drizzle is stale. Run 'pnpm --filter @interis/api exec drizzle-kit generate' from the repo root and commit the result."
-            exit 1
-          fi
-
-      - name: Check contracts OpenAPI artifact is current
-        run: pnpm contracts:check
-
       - name: Run backend migrations
         run: pnpm --filter @interis/api db:migrate:local
 
       - name: Run backend tests with coverage
         run: pnpm --filter @interis/api test:coverage
+
+      - name: Upload backend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-coverage
+          path: apps/api/coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 7
 
   e2e:
     name: E2E Tests
@@ -206,6 +266,7 @@ jobs:
     if: needs.changes.outputs.e2e == 'true'
     # ubuntu-latest is 26.04 now, which Playwright 1.59 has no chromium build for.
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     # Needed to access secrets.TMDB_ACCESS_TOKEN, which is scoped to this
     # GitHub environment (the old backend job declared this for the same
     # reason before it dropped its secret dependencies entirely).
@@ -287,6 +348,17 @@ jobs:
       - name: Run e2e tests
         run: pnpm --filter @interis/e2e test
 
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/e2e/playwright-report
+            apps/e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
   tooling:
     name: Repo Tooling
     needs: changes
@@ -321,7 +393,7 @@ jobs:
   ci-required:
     name: CI Required
     if: always()
-    needs: [changes, frontend, docs, backend, e2e, tooling]
+    needs: [changes, frontend, docs, backend-static, backend, e2e, tooling]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -331,6 +403,7 @@ jobs:
             "${{ needs.changes.result }}" \
             "${{ needs.frontend.result }}" \
             "${{ needs.docs.result }}" \
+            "${{ needs['backend-static'].result }}" \
             "${{ needs.backend.result }}" \
             "${{ needs.e2e.result }}" \
             "${{ needs.tooling.result }}"; do

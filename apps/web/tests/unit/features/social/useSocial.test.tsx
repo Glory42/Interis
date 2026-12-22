@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import {
   socialKeys,
   useFollowToggle,
@@ -30,9 +31,10 @@ const wrapperFor = (queryClient: QueryClient) => {
 
 describe("useFollowUser", () => {
   it("optimistically sets isFollowing before the request resolves", async () => {
+    const request = createDeferred();
     server.use(
       http.post("*/api/social/follow/target", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         return HttpResponse.json({ success: true });
       }),
     );
@@ -53,6 +55,7 @@ describe("useFollowUser", () => {
       expect(cached?.isFollowing).toBe(true);
     });
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 
@@ -120,9 +123,10 @@ describe("useFollowToggle", () => {
   };
 
   it("flips the row at once in every batch that asked about the user, keeping the following list", async () => {
+    const request = createDeferred();
     server.use(
       http.delete("*/api/social/follow/bob", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         return HttpResponse.json({ success: true });
       }),
     );
@@ -148,6 +152,7 @@ describe("useFollowToggle", () => {
     });
     expect(queryClient.getQueryData(socialKeys.followState("bob"))).toEqual({ isFollowing: false });
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(queryClient.getQueryData(socialKeys.viewerFollows("u1,u3"))).toEqual(["u3"]);

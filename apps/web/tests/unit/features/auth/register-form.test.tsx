@@ -53,9 +53,30 @@ describe("RegisterForm", () => {
     await user.type(await screen.findByLabelText("Username"), "Cinefan");
     await user.type(screen.getByLabelText("Email"), "me@example.com");
     await user.type(screen.getByLabelText("Password"), "long-enough-1");
-    await user.click(screen.getByRole("button", { name: "Create account" }));
+    const submit = screen.getByRole("button", { name: "Create account" });
+    expect(submit).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /at least 16/i }));
+    expect(submit).toBeEnabled();
+    await user.click(submit);
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/setup-security-question"));
-    expect(body).toMatchObject({ username: "cinefan", email: "me@example.com", password: "long-enough-1" });
+    expect(body).toMatchObject({
+      username: "cinefan",
+      email: "me@example.com",
+      password: "long-enough-1",
+      acceptedTerms: true,
+    });
+  });
+
+  it("requires the 16+ and Terms confirmation even with valid fields", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<RegisterForm />, { routePath: "/register" });
+
+    await user.type(await screen.findByLabelText("Username"), "Cinefan");
+    await user.type(screen.getByLabelText("Email"), "me@example.com");
+    await user.type(screen.getByLabelText("Password"), "long-enough-1");
+
+    expect(screen.getByRole("checkbox", { name: /at least 16/i })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Create account" })).toBeDisabled();
   });
 });

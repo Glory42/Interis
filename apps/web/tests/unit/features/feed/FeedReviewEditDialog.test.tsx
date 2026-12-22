@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
 import { FeedReviewEditDialog } from "@/features/feed/components/FeedReviewEditDialog";
@@ -45,8 +45,7 @@ describe("FeedReviewEditDialog", () => {
     await user.type(textarea, "updated content");
     await user.click(screen.getByRole("button", { name: "save" }));
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(closed).toBe(true);
+    await waitFor(() => expect(closed).toBe(true));
   });
 
   it("saves a flipped spoiler flag on its own", async () => {
@@ -70,8 +69,9 @@ describe("FeedReviewEditDialog", () => {
     await user.click(screen.getByRole("switch", { name: "Contains spoilers" }));
     await user.click(screen.getByRole("button", { name: "save" }));
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(sent).toEqual({ content: "original content", containsSpoilers: true });
+    await waitFor(() =>
+      expect(sent).toEqual({ content: "original content", containsSpoilers: true }),
+    );
   });
 
   it("does not close and does not throw an unhandled rejection when the save fails", async () => {
@@ -92,10 +92,9 @@ describe("FeedReviewEditDialog", () => {
     await user.type(textarea, "updated content");
     await user.click(screen.getByRole("button", { name: "save" }));
 
-    // Let the rejected mutateAsync settle - runDialogSubmit must swallow
-    // it, and the dialog must stay open.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // Wait for the rejected mutateAsync to settle - runDialogSubmit must
+    // swallow it, and the dialog must stay open.
+    expect(await screen.findByText("nope")).toBeInTheDocument();
     expect(closed).toBe(false);
-    expect(screen.getByText("nope")).toBeInTheDocument();
   });
 });

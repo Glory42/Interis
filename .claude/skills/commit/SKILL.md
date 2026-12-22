@@ -65,6 +65,7 @@ Create git commits following Conventional Commits with project-specific domain s
 | `api` | Cross-cutting backend changes — `src/index.ts`, middleware, commons, routing |
 | `web` | Cross-cutting frontend changes — routing, query client, api-client |
 | `docs` | Public API documentation site — `apps/docs/` |
+| `legal` | Legal pages, compliance register/inventories, legal skills/tools — `apps/web/src/features/legal/`, `apps/web/src/routes/legal/`, `docs/legal/`, `tools/legal-audit.ts` |
 | `config` | Build config, tsconfig, drizzle.config, vite.config |
 | `e2e` | Playwright smoke tests — `apps/e2e/` |
 

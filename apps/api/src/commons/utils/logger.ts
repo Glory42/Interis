@@ -2,9 +2,12 @@ import pino, { type LoggerOptions } from "pino";
 import { env } from "../../infrastructure/config/env";
 
 const isProduction = env.NODE_ENV === "production";
+const isTest = env.NODE_ENV === "test";
 
 const loggerOptions: LoggerOptions = {
-  level: isProduction ? "info" : "debug",
+  // Integration suites spin up the full app hundreds of times; request logs
+  // drown out test results in CI and locally.
+  level: isTest ? "silent" : isProduction ? "info" : "debug",
   redact: {
     paths: [
       "req.headers.authorization",
@@ -16,7 +19,7 @@ const loggerOptions: LoggerOptions = {
   },
 };
 
-if (!isProduction) {
+if (!isProduction && !isTest) {
   loggerOptions.transport = {
     target: "pino-pretty",
     options: {

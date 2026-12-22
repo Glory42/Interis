@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import { ReportContentDialog } from "@/features/reports/components/ReportContentDialog";
 
 const renderDialog = () => {
@@ -128,9 +129,10 @@ describe("ReportContentDialog", () => {
   });
 
   it("disables the submit button while the request is pending", async () => {
+    const request = createDeferred();
     server.use(
       http.post("*/api/reports", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 30));
+        await request.promise;
         return HttpResponse.json({ success: true });
       }),
     );
@@ -142,5 +144,12 @@ describe("ReportContentDialog", () => {
     await user.click(submitButton);
 
     expect(screen.getByRole("button", { name: /submitting/i })).toBeDisabled();
+
+    request.resolve();
+    await waitFor(() =>
+      expect(
+        screen.getByText("Thanks — this has been reported for review."),
+      ).toBeInTheDocument(),
+    );
   });
 });

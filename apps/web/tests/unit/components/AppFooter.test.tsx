@@ -1,18 +1,45 @@
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { renderWithProviders } from "../../support/render/render-with-providers";
 import { AppFooter } from "@/components/layout/AppFooter";
 
 describe("AppFooter", () => {
-  it("lines up with the navbar: Interis left, the motto centred, links right; no TMDB credit", async () => {
+  it("shows brand, motto and product links on top with legal links on their own row; no TMDB credit", async () => {
     renderWithProviders(<AppFooter now={new Date(2026, 0, 1, 14, 0)} />);
 
     const footer = await screen.findByRole("contentinfo");
-    const [left, middle, right] = Array.from(footer.firstElementChild!.children);
-    expect(left).toHaveTextContent("Interis");
-    expect(middle).toHaveTextContent("Logged, not filtered");
-    expect(right).toHaveTextContent("Developer·Docs");
-    expect(screen.getByRole("link", { name: "Developer" })).toHaveAttribute("href", "/developer");
+    expect(footer).toHaveTextContent("Interis");
+    expect(footer).toHaveTextContent("Logged, not filtered");
+
+    const product = screen.getByRole("navigation", { name: "Footer" });
+    expect(product).toHaveTextContent("Developer·Docs");
+    expect(within(product).getByRole("link", { name: "Developer" })).toHaveAttribute(
+      "href",
+      "/developer",
+    );
+    expect(within(product).getByRole("link", { name: "Docs" })).toHaveAttribute(
+      "href",
+      "https://docs.interis.gorkemkaryol.dev",
+    );
+
+    const legal = screen.getByRole("navigation", { name: "Legal" });
+    expect(within(legal).getByRole("link", { name: "Privacy" })).toHaveAttribute(
+      "href",
+      "/legal/privacy",
+    );
+    expect(within(legal).getByRole("link", { name: "Terms" })).toHaveAttribute(
+      "href",
+      "/legal/terms",
+    );
+    expect(within(legal).getByRole("link", { name: "Cookies" })).toHaveAttribute(
+      "href",
+      "/legal/cookies",
+    );
+    expect(within(legal).getByRole("link", { name: "KVKK" })).toHaveAttribute(
+      "href",
+      "/legal/kvkk",
+    );
+
     expect(screen.queryByText(/not endorsed or certified by TMDB/)).not.toBeInTheDocument();
   });
 

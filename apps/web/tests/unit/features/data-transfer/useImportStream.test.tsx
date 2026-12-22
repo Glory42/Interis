@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { createDeferred } from "../../../support/async/deferred";
 import type { ImportStreamEvent } from "@/features/data-transfer/api";
 
 // importDiaryStream drives its own fetch + ReadableStream parsing
@@ -140,18 +141,16 @@ describe("useImportStream", () => {
   });
 
   it("invalidates diaryKeys.all only once the stream reports done", async () => {
-    let resolveRowsProcessed: () => void;
-    const rowsProcessed = new Promise<void>((resolve) => {
-      resolveRowsProcessed = resolve;
-    });
+    const rowsProcessed = createDeferred();
+    const releaseDone = createDeferred();
 
     async function* controlledStream(): AsyncGenerator<ImportStreamEvent> {
       yield { type: "start", total: 1, format: "Letterboxd diary" };
       yield { type: "row", title: "Film", year: null, status: "imported" };
-      resolveRowsProcessed();
-      // Yield control back to the microtask queue so the assertion below
-      // can observe the "no invalidation yet" state before done fires.
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      rowsProcessed.resolve();
+      // Hold the stream open so the assertion below observes the "no
+      // invalidation yet" state before done fires.
+      await releaseDone.promise;
       yield { type: "done", total: 1, imported: 1, skipped: 0, failed: 0 };
     }
     importDiaryStreamMock.mockReturnValueOnce(controlledStream());
@@ -164,9 +163,10 @@ describe("useImportStream", () => {
       void result.current.startImport(fakeFile());
     });
 
-    await act(() => rowsProcessed);
+    await act(() => rowsProcessed.promise);
     expect(invalidateSpy).not.toHaveBeenCalled();
 
+    releaseDone.resolve();
     await waitFor(() => expect(result.current.state.phase).toBe("done"));
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: diaryKeys.all });
     expect(invalidateSpy).toHaveBeenCalledTimes(1);

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import {
   activity,
   makeFeedItem,
@@ -82,15 +83,17 @@ const group = (rows: FeedRow[]): FeedTitleGroup => {
 const item = (rows: FeedRow[], id: string): FeedItem | undefined =>
   rows.flatMap((row) => (row.kind === "activity" ? [row.item] : [])).find((it) => it.id === id);
 
-const slow = (body: unknown) => async () => {
-  await new Promise((resolve) => setTimeout(resolve, 150));
-  return HttpResponse.json(body);
-};
 const fail = () => HttpResponse.json({ error: "nope" }, { status: 500 });
 
 describe("feed cache: Review changes", () => {
   it("likes the review everywhere it shows, in every filter, before the request settles", async () => {
-    server.use(http.post("*/api/reviews/review-1/like", slow({ liked: true })));
+    const request = createDeferred();
+    server.use(
+      http.post("*/api/reviews/review-1/like", async () => {
+        await request.promise;
+        return HttpResponse.json({ liked: true });
+      }),
+    );
     const { queryClient, wrapper } = setup();
     seedGroupedFeed(queryClient, reviewFeed(), "all");
     seedGroupedFeed(queryClient, reviewFeed(), "movie");
@@ -107,6 +110,7 @@ describe("feed cache: Review changes", () => {
       expect(item(entries, "unrelated")?.engagement).toEqual(engagement);
     }
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const state = queryClient.getQueryState(feedKeys.grouped("all"));
     expect(state?.isInvalidated).toBe(true);
@@ -125,8 +129,9 @@ describe("feed cache: Review changes", () => {
   });
 
   it("unlikes, and rolls back on failure", async () => {
+    const request = createDeferred();
     server.use(http.delete("*/api/reviews/review-1/like", async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await request.promise;
       return fail();
     }));
     const { queryClient, wrapper } = setup();
@@ -139,6 +144,7 @@ describe("feed cache: Review changes", () => {
     await waitFor(() =>
       expect(group(readGroupedFeed(queryClient)).engagement).toEqual({ ...liked, likeCount: 2, viewerHasLiked: false }),
     );
+    request.resolve();
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(group(readGroupedFeed(queryClient)).engagement).toEqual(liked);
   });
@@ -273,8 +279,9 @@ describe("feed cache: Post changes", () => {
   });
 
   it("counts a comment optimistically and rolls it back on failure", async () => {
+    const request = createDeferred();
     server.use(http.post("*/api/posts/post-1/comments", async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      await request.promise;
       return fail();
     }));
     const { queryClient, wrapper } = setup();
@@ -284,6 +291,7 @@ describe("feed cache: Post changes", () => {
     result.current.mutate({ content: "Hi" });
 
     await waitFor(() => expect(item(readGroupedFeed(queryClient), "post")?.engagement.commentCount).toBe(2));
+    request.resolve();
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(item(readGroupedFeed(queryClient), "post")?.engagement.commentCount).toBe(1);
   });

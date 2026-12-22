@@ -1,0 +1,99 @@
+{
+  "lastReviewed": "2026-12-22",
+  "cookies": [
+    {
+      "name": "interis_access_token",
+      "category": "essential",
+      "setBy": "Interis API",
+      "purpose": "Short-lived signed access token used to authenticate requests",
+      "duration": "15 minutes by default (JWT_ACCESS_TTL_SECONDS)",
+      "source": "apps/api/src/modules/auth/helpers/auth-cookies.helper.ts"
+    },
+    {
+      "name": "interis_refresh_token",
+      "category": "essential",
+      "setBy": "Interis API",
+      "purpose": "Opaque refresh token used to renew the session; only its hash is stored server-side",
+      "duration": "30 days by default (REFRESH_TOKEN_TTL_SECONDS)",
+      "source": "apps/api/src/modules/auth/helpers/auth-cookies.helper.ts"
+    },
+    {
+      "name": "__cf_bm",
+      "category": "essential",
+      "setBy": "Cloudflare edge",
+      "purpose": "Bot management and abuse protection when Cloudflare issues a security challenge",
+      "duration": "Controlled by Cloudflare (typically 30 minutes)",
+      "source": "Cloudflare edge (configured outside this repository)"
+    },
+    {
+      "name": "cf_clearance",
+      "category": "essential",
+      "setBy": "Cloudflare edge",
+      "purpose": "Remembers that a browser passed a Cloudflare security challenge",
+      "duration": "Controlled by Cloudflare (up to 1 year)",
+      "source": "Cloudflare edge (configured outside this repository)"
+    }
+  ],
+  "webStorageFiles": [
+    {
+      "path": "apps/web/index.html",
+      "types": ["localStorage"],
+      "keys": ["tic-theme-id"],
+      "purpose": "Applies the saved theme before first paint in the inline bootstrap script"
+    },
+    {
+      "path": "apps/web/src/features/theme/theme-runtime.ts",
+      "types": ["localStorage"],
+      "keys": ["tic-theme-id"],
+      "purpose": "Reads and saves the selected visual theme"
+    },
+    {
+      "path": "apps/web/src/features/theme/secret-theme.ts",
+      "types": ["localStorage"],
+      "keys": ["tic-secret-theme-unlocked", "tic-secret-theme-pending-save"],
+      "purpose": "Remembers secret theme unlock state in this browser"
+    },
+    {
+      "path": "apps/web/src/features/feed/components/FeedGoalReached.tsx",
+      "types": ["localStorage"],
+      "keys": ["interis:goal-reached:<userId>:<year>"],
+      "purpose": "Shows the one-time goal-reached feed note only once per browser and year"
+    },
+    {
+      "path": "apps/web/src/features/media/log-editor/review-draft.ts",
+      "types": ["localStorage"],
+      "keys": ["interis:review-draft:<key>"],
+      "purpose": "Preserves an unsaved review or note draft across refreshes"
+    },
+    {
+      "path": "apps/web/src/features/media/watch-providers/watch-region.ts",
+      "types": ["localStorage"],
+      "keys": ["interis:watch-region"],
+      "purpose": "Remembers the chosen where-to-watch region"
+    },
+    {
+      "path": "apps/web/src/features/search/recent-searches.ts",
+      "types": ["localStorage"],
+      "keys": ["interis:recent-searches"],
+      "purpose": "Stores up to eight recent search queries on this browser"
+    },
+    {
+      "path": "apps/web/src/features/onboarding/taste-draft.ts",
+      "types": ["sessionStorage"],
+      "keys": ["interis:onboarding-taste:<userId>"],
+      "purpose": "Keeps onboarding taste picks across page refreshes for the session"
+    },
+    {
+      "path": "apps/web/src/features/year-review/components/RecapBanner.tsx",
+      "types": ["localStorage"],
+      "keys": ["interis:recap-banner:<userId>:<year>"],
+      "purpose": "Remembers dismissal of the yearly recap banner"
+    },
+    {
+      "path": "apps/web/src/features/year-review/story/use-story-audio.ts",
+      "types": ["localStorage"],
+      "keys": ["interis:recap-sound"],
+      "purpose": "Remembers whether recap story audio is muted"
+    }
+  ]
+}

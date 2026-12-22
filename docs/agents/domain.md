@@ -16,6 +16,8 @@ How the engineering skills should consume this repo's domain documentation when 
   - `0008-api-contract-versioning-and-mobile-stability.md` — app API evolves additively; contract tests + OpenAPI/JSON Schema; `/api/public/*` stays separate
   - `0009-auth-transports-cookies-web-bearer-native.md` — cookie sessions for web, Bearer tokens for native, one shared auth/session core
   - `0010-rate-limit-strategy-for-native-clients.md` — IP-keyed limits stay for now; explicit 429 envelope + `Retry-After` contract and client backoff/polling rules
+  - `0011-legal-compliance-agent-system.md` — legal docs as typed data, compliance register/processors/storage inventories, legal skills and `audit:legal`
+  - `0012-agentic-development-system.md` — issue→PR workflow skills, templates, lessons registry and `audit:agents`
 
 The `/domain-modeling` skill updates these as terms or decisions get resolved. Record decisions as ADRs when they are made; don't create speculative context files or ADRs upfront.
 

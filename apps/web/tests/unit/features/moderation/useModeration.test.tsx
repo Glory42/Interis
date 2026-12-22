@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import {
   moderationKeys,
   useBlockUser,
@@ -27,9 +28,10 @@ const wrapperFor = (queryClient: QueryClient) => {
 
 describe("useBlockUser", () => {
   it("optimistically marks the target as blocked (and not muted) before the request resolves", async () => {
+    const request = createDeferred();
     server.use(
       http.post("*/api/moderation/block/target", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         return HttpResponse.json({ success: true });
       }),
     );
@@ -53,6 +55,7 @@ describe("useBlockUser", () => {
       expect(cached).toEqual({ isBlocked: true, isMuted: false });
     });
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 

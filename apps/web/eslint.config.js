@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import interis, { createRecommendedRules } from '../../tools/eslint-plugin-interis/index.js'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'coverage']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

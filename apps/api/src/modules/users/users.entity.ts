@@ -1,3 +1,4 @@
+import type { ProfileSocials } from "@interis/contracts";
 import {
   pgTable,
   text,
@@ -20,6 +21,8 @@ export const profiles = pgTable("profile", {
   location: text("location"),
   avatarUrl: text("avatar_url"),
   favoriteGenres: jsonb("favorite_genres").$type<string[]>().default([]).notNull(),
+  // Canonical URLs keyed by platform; empty object when the user has no socials.
+  socials: jsonb("socials").$type<ProfileSocials>().default({}).notNull(),
   themeId: text("theme").default(DEFAULT_THEME_ID).notNull(),
   // Whether the account may use secret themes; admins can toggle it per user.
   secretThemeUnlocked: boolean("secret_theme_unlocked").default(false).notNull(),

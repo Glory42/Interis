@@ -1,6 +1,7 @@
 import type { SuspensionOptions } from "./repositories/users-profile.repository";
 import { normalizeThemeId, type ThemeId } from "./constants/theme.constants";
 import type { UpdateProfileDto } from "./dto/users.dto";
+import { buildUpdatedSocials } from "./helpers/social-links.helper";
 import { dedupeRecentPosters } from "./helpers/users-summary.helper";
 import { UsersProfileRepository } from "./repositories/users-profile.repository";
 import { UsersReviewsRepository } from "./repositories/users-reviews.repository";
@@ -58,7 +59,13 @@ export class UsersService {
   }
 
   static async updateProfile(userId: string, input: UpdateProfileDto) {
-    return UsersProfileRepository.updateProfile(userId, input);
+    if (input.socials === undefined) {
+      return UsersProfileRepository.updateProfile(userId, input);
+    }
+
+    const existing = await UsersProfileRepository.findSocialsByUserId(userId);
+    const socials = buildUpdatedSocials(existing ?? {}, input.socials);
+    return UsersProfileRepository.updateProfile(userId, { ...input, socials });
   }
 
   static async updateTheme(userId: string, themeId: ThemeId) {

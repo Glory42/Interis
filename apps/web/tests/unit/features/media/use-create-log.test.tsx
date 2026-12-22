@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import { useCreateLog } from "@/features/media/log-editor/use-log-mutations";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import { filmKeys } from "@/features/films/hooks/useFilms";
@@ -92,7 +93,15 @@ describe("useCreateLog for a Film", () => {
   });
 
   it("skips the optimistic update entirely when the current user isn't cached yet", async () => {
-    server.use(http.post("*/api/diary", async () => successResponse()));
+    const request = createDeferred();
+    const requestStarted = createDeferred();
+    server.use(
+      http.post("*/api/diary", async () => {
+        requestStarted.resolve();
+        await request.promise;
+        return successResponse();
+      }),
+    );
 
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(filmKeys.logs(550), [] as FilmLog[]);
@@ -103,11 +112,13 @@ describe("useCreateLog for a Film", () => {
 
     result.current.mutate({ title: film, input: { watchedDate: "2026-01-15", rewatch: false } });
 
-    // Give onMutate a tick to run - the logs array must stay empty since
-    // there's no `me` in cache to build an optimistic entry from.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    // Wait until onMutate has run and the request is in flight - the logs
+    // array must stay empty since there's no `me` in cache to build an
+    // optimistic entry from.
+    await requestStarted.promise;
     expect(queryClient.getQueryData<FilmLog[]>(filmKeys.logs(550))).toEqual([]);
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 

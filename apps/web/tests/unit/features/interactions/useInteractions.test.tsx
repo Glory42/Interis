@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import {
   interactionKeys,
   useUpdateFilmInteraction,
@@ -31,9 +32,10 @@ const baseInteraction: FilmInteraction = {
 
 describe("useUpdateFilmInteraction", () => {
   it("optimistically merges only the fields sent, without clobbering the rest", async () => {
+    const request = createDeferred();
     server.use(
       http.put("*/api/interactions/550", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         return HttpResponse.json({ ...baseInteraction, watchlisted: true });
       }),
     );
@@ -60,6 +62,7 @@ describe("useUpdateFilmInteraction", () => {
       });
     });
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 

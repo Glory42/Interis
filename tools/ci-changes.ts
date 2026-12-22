@@ -65,11 +65,17 @@ export const classifyChangedFiles = (files: readonly string[]): CiScopeMap => {
       continue;
     }
     if (file.startsWith("packages/theme/")) {
-      add(scopes, "web", "e2e", "mobile", "tooling");
+      // The API also consumes @interis/theme (theme id whitelist).
+      add(scopes, "api", "web", "e2e", "mobile", "tooling");
       continue;
     }
     if (file.startsWith("packages/")) {
       add(scopes, "api", "web", "e2e", "mobile", "tooling");
+      continue;
+    }
+    if (file.startsWith("tools/eslint-plugin-interis/")) {
+      // All three apps load this plugin in their ESLint configs.
+      add(scopes, "api", "web", "e2e", "tooling");
       continue;
     }
     if (file.startsWith("tools/")) {
@@ -82,6 +88,14 @@ export const classifyChangedFiles = (files: readonly string[]): CiScopeMap => {
       file.startsWith("docs/agents/")
     ) {
       add(scopes, "tooling");
+      continue;
+    }
+    if (file.startsWith("docs/legal/")) {
+      add(scopes, "docs", "tooling");
+      continue;
+    }
+    if (file.startsWith("docs/runbooks/")) {
+      add(scopes, "docs", "tooling");
       continue;
     }
     if (file.startsWith("docs/")) {

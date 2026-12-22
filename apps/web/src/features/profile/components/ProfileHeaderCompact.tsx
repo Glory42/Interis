@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { getProfileDisplayName } from "@/features/profile/utils/profile.utils";
+import { getProfileSocialLinks } from "@/features/profile/socials";
 import type { PublicProfile } from "@/types/api";
 
 type ProfileHeaderCompactProps = {
@@ -49,6 +50,7 @@ export const ProfileHeaderCompact = ({
   const bio = profile.bio?.trim();
   const location = profile.location?.trim();
   const genres = profile.favoriteGenres ?? [];
+  const socials = getProfileSocialLinks(profile.socials);
 
   return (
     <div className="rounded-[3px] border border-[color:var(--line)]">
@@ -95,6 +97,24 @@ export const ProfileHeaderCompact = ({
                 </>
               ) : null}
             </p>
+          ) : null}
+          {socials.length > 0 ? (
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              {socials.map(({ platform, label, icon: Icon, url, display }) => (
+                <a
+                  key={platform}
+                  href={url}
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  aria-label={`${label}: ${display}`}
+                  title={label}
+                  className="user-text body-s inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{display}</span>
+                </a>
+              ))}
+            </div>
           ) : null}
           {actionError ? (
             <p className="body-s mt-3 rounded-[3px] border border-[color:var(--danger)]/40 bg-[color:var(--danger)]/10 px-3 py-2 text-[color:var(--danger)]">

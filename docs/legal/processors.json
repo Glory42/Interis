@@ -1,0 +1,64 @@
+{
+  "lastReviewed": "2026-12-22",
+  "processors": [
+    {
+      "id": "neon",
+      "name": "Neon",
+      "role": "Managed PostgreSQL database hosting",
+      "data": "All stored application data: account, profile, content, social, moderation, session and push records",
+      "location": "United States (region configured in the Neon project)",
+      "envKeys": ["DATABASE_URL", "DIRECT_DATABASE_URL"]
+    },
+    {
+      "id": "render",
+      "name": "Render",
+      "role": "API hosting",
+      "data": "API request and response data in transit; request logs may contain IP address, request metadata and error details",
+      "location": "United States (region configured for the Render service)",
+      "envKeys": []
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "role": "Web and docs hosting, CDN and edge security, R2 storage for uploaded avatars",
+      "data": "HTTP request metadata (including IP address, user agent and cookies), edge logs, uploaded avatar images",
+      "location": "Global edge network; R2 bucket location per bucket settings",
+      "envKeys": [
+        "R2_ACCOUNT_ID",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "R2_BUCKET_NAME",
+        "R2_PUBLIC_URL"
+      ]
+    },
+    {
+      "id": "tmdb",
+      "name": "TMDB",
+      "role": "Film and TV metadata and images",
+      "data": "Catalog search queries, title and person identifiers and watch-region code; no Interis account identifiers are sent",
+      "location": "United States",
+      "envKeys": ["TMDB_ACCESS_TOKEN"]
+    },
+    {
+      "id": "web-push",
+      "name": "Web Push",
+      "role": "Delivery of browser push notifications",
+      "data": "Push subscription endpoint and encryption keys, and the encrypted notification payload (title, body and link) delivered to the user's browser push service",
+      "location": "Depends on the browser vendor (for example Google, Mozilla, Apple or Microsoft)",
+      "envKeys": ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"]
+    }
+  ],
+  "internalEnvKeys": [
+    "AUTH_ACCESS_COOKIE_NAME",
+    "AUTH_REFRESH_COOKIE_NAME",
+    "CORS_ORIGIN",
+    "JWT_ACCESS_SECRET",
+    "JWT_ACCESS_TTL_SECONDS",
+    "NODE_ENV",
+    "PORT",
+    "REFRESH_TOKEN_TTL_SECONDS",
+    "TRUST_PROXY",
+    "TZ",
+    "USE_LOCAL_DB_PROXY"
+  ]
+}

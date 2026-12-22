@@ -1,0 +1,86 @@
+[
+  {
+    "id": "L-001",
+    "title": "No background polling of DB-backed endpoints",
+    "context": "A 60s unread-count poll kept Neon compute awake 24/7 and exhausted Free plan compute hours (2026-10-21).",
+    "lesson": "Refetch on focus, mount, mutation or push; never add refetchInterval polling against DB-backed endpoints.",
+    "application": "All React Query hooks under apps/web/src.",
+    "proof": "interis/no-refetch-interval is an ESLint error in apps/web.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/eslint-plugin-interis/rules/no-refetch-interval.js"
+    }
+  },
+  {
+    "id": "L-002",
+    "title": "Query invalidation stays narrow",
+    "context": "Invalidating a whole top-level key silently refetched unrelated search, archive and detail queries.",
+    "lesson": "Invalidate only the specific query keys that change; use feature key factories and never bare top-level keys or inline literals.",
+    "application": "React Query mutations and hooks in apps/web/src/features.",
+    "proof": "tools/query-audit.ts checks invalidation calls use a query key and do not inline literal keys.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/query-audit.ts"
+    }
+  },
+  {
+    "id": "L-003",
+    "title": "Every foreign key needs a leading index",
+    "context": "New tables grow; FK/WHERE/JOIN columns without an index degrade to sequential scans, and the PK does not cover userId/movieId.",
+    "lesson": "Add an explicit index() in the Drizzle entity for every FK and WHERE/JOIN column; only the schema test exemption list may excuse one.",
+    "application": "Drizzle entities under apps/api/src/modules and infrastructure/database.",
+    "proof": "foreign-key-indexes integration test fails on a new FK without a leading index.",
+    "detection": {
+      "type": "test",
+      "ref": "apps/api/tests/integration/schema/foreign-key-indexes.test.ts"
+    }
+  },
+  {
+    "id": "L-004",
+    "title": "New route files must be mounted with asyncHandler",
+    "context": "An unmounted *.routes.ts silently never serves, and an async Express handler without asyncHandler can crash the process on rejection.",
+    "lesson": "Mount every module router in register-routes.ts and wrap every route handler in asyncHandler().",
+    "application": "apps/api/src/modules/**/*.routes.ts and infrastructure/routing/register-routes.ts.",
+    "proof": "route-mount-audit verifies imports/usages; interis/require-async-handler is an ESLint error.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/route-mount-audit.ts"
+    }
+  },
+  {
+    "id": "L-005",
+    "title": "New environment keys must be documented and classified",
+    "context": "An undocumented env key fails deploy or silently defaults; stale keys and unclassified external keys mislead operators and legal docs.",
+    "lesson": "Add every API env key to apps/api/.env.example and the env schema; classify external keys as processors in docs/legal/processors.json.",
+    "application": "apps/api/src/infrastructure/config/env.ts, apps/api/.env.example, docs/legal/processors.json.",
+    "proof": "env-audit fails on missing/stale .env.example keys; legal-audit fails on unclassified external keys.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/env-audit.ts"
+    }
+  },
+  {
+    "id": "L-006",
+    "title": "Personal-data, processor, cookie and legal-copy changes ship together",
+    "context": "Legal pages and compliance records did not exist and would drift from the schema, cookies and third-party processors.",
+    "lesson": "Any change to personal data, processors/env keys, cookies/browser storage, user rights or legal copy updates the compliance register, inventories and published documents in the same change.",
+    "application": "API entities/auth/uploads/push/moderation, web storage, apps/web/src/features/legal, docs/legal.",
+    "proof": "pnpm audit:legal checks docs/routes/footer/consent, processor env-key parity, processor mentions, storage inventory vs scanned usage and register headings; legal-review skill provides the checklist.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/legal-audit.ts"
+    }
+  },
+  {
+    "id": "L-007",
+    "title": "Repo skills stay mirrored and documented",
+    "context": "Codex reads .agents/skills while Claude Code/OpenCode read .claude/skills; drift makes one tool miss shared workflow rules.",
+    "lesson": "Edit .claude/skills, run pnpm skills:sync, and keep every skill listed in AGENTS.md and CLAUDE.md.",
+    "application": ".claude/skills, .agents/skills, AGENTS.md, CLAUDE.md.",
+    "proof": "skills:check compares skill trees byte-for-byte; agent-audit checks SKILL.md frontmatter and documented skill lists.",
+    "detection": {
+      "type": "check",
+      "ref": "tools/skills-sync.ts"
+    }
+  }
+]

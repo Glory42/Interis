@@ -73,7 +73,7 @@ describe("classifyChangedFiles", () => {
       mobile: true,
     });
     expect(classifyChangedFiles(["packages/theme/src/tokens.ts"])).toEqual({
-      api: false,
+      api: true,
       web: true,
       e2e: true,
       docs: false,
@@ -98,6 +98,37 @@ describe("classifyChangedFiles", () => {
     expect(classifyChangedFiles(["docs/agents/domain.md"]).tooling).toBe(true);
   });
 
+  it("runs every linting app when the shared ESLint plugin changes", () => {
+    expect(classifyChangedFiles(["tools/eslint-plugin-interis/index.js"])).toEqual({
+      api: true,
+      web: true,
+      e2e: true,
+      docs: false,
+      tooling: true,
+      mobile: false,
+    });
+  });
+
+  it("runs docs and tooling for legal policy changes", () => {
+    expect(classifyChangedFiles(["docs/legal/compliance-register.md"])).toEqual({
+      api: false,
+      web: false,
+      e2e: false,
+      docs: true,
+      tooling: true,
+      mobile: false,
+    });
+    expect(classifyChangedFiles(["docs/legal/processors.json"]).tooling).toBe(true);
+    expect(classifyChangedFiles(["docs/runbooks/README.md"])).toEqual({
+      api: false,
+      web: false,
+      e2e: false,
+      docs: true,
+      tooling: true,
+      mobile: false,
+    });
+  });
+
   it("runs everything for root config, workflow, unknown or empty changes", () => {
     for (const files of [
       ["package.json"],
@@ -117,5 +148,15 @@ describe("classifyChangedFiles", () => {
     expect(scopes.e2e).toBe(true);
     expect(scopes.docs).toBe(true);
     expect(scopes.web).toBe(false);
+  });
+
+  it("classifies the combined PR diff, not just the latest commit", () => {
+    // A PR whose earlier commit touched the API and whose latest commit only
+    // touched the web app still has both scopes in the full base...head diff.
+    const scopes = classifyChangedFiles(["apps/api/src/index.ts", "apps/web/src/main.tsx"]);
+    expect(scopes.api).toBe(true);
+    expect(scopes.web).toBe(true);
+    expect(scopes.e2e).toBe(true);
+    expect(scopes.tooling).toBe(true);
   });
 });

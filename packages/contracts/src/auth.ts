@@ -14,6 +14,8 @@ export const signUpEmailInputSchema = z.object({
   username: z.string().min(1).max(64),
   email: z.string().email(),
   password: z.string().min(1).max(256),
+  // Self-attested at signup, Letterboxd-style: at least 16 and accepts the Terms.
+  acceptedTerms: z.literal(true),
 });
 
 export const signInEmailInputSchema = z.object({

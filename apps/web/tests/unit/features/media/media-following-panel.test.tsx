@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 import { authKeys } from "@/features/auth/hooks/useAuth";
+import { mediaFollowingKeys } from "@/features/media/following/hooks/useMediaFollowing";
 import type { MediaFollowingResponse } from "@/features/media/following/api";
 import { MediaFollowingPanel } from "@/features/media/following/components/MediaFollowingPanel";
 
@@ -107,11 +108,15 @@ describe("MediaFollowingPanel", () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     queryClient.setQueryData(authKeys.me, null);
 
-    const { container } = renderWithProviders(<MediaFollowingPanel kind="film" tmdbId={TMDB_ID} />, {
-      queryClient,
-    });
+    const { container, queryClient: renderedClient } = renderWithProviders(
+      <MediaFollowingPanel kind="film" tmdbId={TMDB_ID} />,
+      { queryClient },
+    );
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // A disabled query never creates a cache entry or fires its fetch.
+    expect(
+      renderedClient.getQueryState(mediaFollowingKeys.title("film", TMDB_ID)),
+    ).toBeUndefined();
     expect(calls()).toBe(0);
     expect(container.querySelector("section")).toBeNull();
   });

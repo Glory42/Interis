@@ -7,6 +7,7 @@
     "dev": "vite",
     "routes:generate": "tsr generate",
     "build": "tsr generate && tsc -b && vite build",
+    "build:preview": "tsr generate && tsc -b && vite build --mode preview",
     "typecheck": "tsr generate && tsc -b",
     "lint": "eslint .",
     "lint:types": "eslint src --config eslint.typecheck.config.js",

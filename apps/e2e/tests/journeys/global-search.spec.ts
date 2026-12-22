@@ -15,7 +15,7 @@ test("searches for a movie and a series and navigates to each from the results",
     });
 
     const openSearch = async () => {
-      await page.getByRole("textbox", { name: "Open global search" }).click();
+      await page.getByRole("button", { name: "Open global search" }).click();
       await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10_000 });
     };
 

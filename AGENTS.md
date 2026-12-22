@@ -66,6 +66,8 @@ pnpm audit:themes   # theme package data + generated CSS/registry parity
 pnpm audit:queries  # React Query invalidation keys
 pnpm audit:routes   # every *.routes.ts is mounted in register-routes.ts
 pnpm audit:env      # env schema vs apps/api/.env.example
+pnpm audit:legal    # legal docs/routes/footer, processors, storage inventory, register
+pnpm audit:agents   # agent skills/docs/templates/lessons registry + index links
 pnpm audit:repo     # all of the above
 ```
 The tools live in `tools/` (run via Bun) and are read-only except `skills:sync`. See
@@ -203,6 +205,7 @@ src/
 - **API wire contract**: `@interis/contracts` (`packages/contracts/src/`) is the single Zod source of truth for the app-facing HTTP wire contract (request/response schemas, errors, pagination, auth token pair, profiles/media/diary/reviews/lists/feed/interactions/notifications/uploads) consumed by API, web and future mobile. On any wire-shape change, update the contract schema, contract tests (`apps/api/tests/contract/`), and run `pnpm contracts:sync` to regenerate `packages/contracts/openapi.json` (for non-TS clients); `pnpm contracts:check` verifies it is current. Follow the additive evolution policy in ADR 0008 and never put Drizzle entities or server-only code in the package.
 - **Theme system:** themes are full-stack — `@interis/theme` (`packages/theme/src/`) is the single source of truth for IDs, metadata and token values. Backend and web registry consume it; `pnpm themes:sync` generates `apps/web/src/theme-tokens.css` and `apps/web/public/theme-registry.js` (never edit generated files by hand); `pnpm audit:themes` catches drift. See `ADDING-THEMES.md` for the complete guide.
 - **Public API** (`/api/public/*`) uses open CORS and is intended for external widgets — keep these routes read-only and unauthenticated.
+- **Legal & privacy system:** published legal docs live as typed data in `apps/web/src/features/legal/documents/` (controller in `controller.ts`, registry/routes in `registry.ts` + `routes/legal/`), linked from the footer and shown at signup via `LegalConsentNotice`. The source of truth for data flows, legal bases, processors, retention and gaps is `docs/legal/compliance-register.md`, with `processors.json` (processor ↔ env keys) and `storage-inventory.json` (cookies/browser storage) checked by `pnpm audit:legal`. Any change that adds personal data, a third-party service/env key, a cookie/storage key, upload/push/auth/moderation data or a user-rights flow must update the register + affected legal docs/inventories in the same change; use the `legal-review` skill (and `legal-audit` / `legal-draft`) and record unresolved legal decisions in `docs/legal/open-questions.md`. See [`docs/legal/README.md`](docs/legal/README.md). These are engineering-maintained drafts, not legal advice.
 
 ## Performance guidelines
 
@@ -239,7 +242,11 @@ Apply these to every new feature, not just when something is already slow — th
 
 Repo skills live in two mirrored locations: `.claude/skills/` (read by Claude Code and OpenCode) and `.agents/skills/` (read by Codex). Codex does not read `.claude/skills`, and Claude Code does not read `.agents/skills`, so **the two copies must stay byte-identical**. Edit `.claude/skills/`, run `pnpm skills:sync`, and let `pnpm skills:check` (also in CI) verify the result.
 
-Available skills: `add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `performance-check`, `refactor-hunt`. Invoke them by name (Claude Code: `/commit`; Codex: `/skills` or `$commit`), or let the agent pick one implicitly from its description.
+Available skills: `add-theme`, `codebase-audit`, `codebase-cleanup`, `commit`, `legal-audit`, `legal-draft`, `legal-review`, `performance-check`, `pre-pr-review`, `refactor-hunt`, `retro-lesson`, `spec-to-tickets`, `work-ticket`. Invoke them by name (Claude Code: `/commit`; Codex: `/skills` or `$commit`), or let the agent pick one implicitly from its description.
+
+### Agent workflow
+
+The shared issue-to-PR workflow and templates live in [`docs/agents/README.md`](docs/agents/README.md): `work-ticket` drives a GitHub issue end-to-end, `pre-pr-review` runs a fresh-context Standards/Spec review and writes a head-bound PASS marker, `spec-to-tickets` splits a settled PRD into GitHub epic/child issues, and `retro-lesson` records durable lessons with a check/test in `docs/agents/lessons.json`. Never read `.env`/secrets or paste real user PII into prompts, issues or PRs; no bot/agent comments on issues/PRs (put evidence in the PR body). `pnpm audit:agents` verifies skill frontmatter/lists, agent docs/templates/runbooks and lessons detection refs; run `pnpm audit:repo` before a PR.
 
 ### Issue tracker
 
