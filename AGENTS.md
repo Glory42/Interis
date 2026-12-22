@@ -60,6 +60,8 @@ pnpm --filter @interis/e2e lint:types   # type-aware anti-slop pass
 pnpm skills:sync    # mirror .claude/skills -> .agents/skills
 pnpm skills:check   # verify both skill trees match byte-for-byte
 pnpm themes:sync    # regenerate web theme CSS + public registry from @interis/theme
+pnpm contracts:sync # regenerate packages/contracts/openapi.json
+pnpm contracts:check # verify generated OpenAPI artifact is current
 pnpm audit:themes   # theme package data + generated CSS/registry parity
 pnpm audit:queries  # React Query invalidation keys
 pnpm audit:routes   # every *.routes.ts is mounted in register-routes.ts
@@ -196,6 +198,7 @@ src/
 - **Films and TV:** code says Film/Series/Tv (`modules/films`, `modules/tv`, `features/films`, `features/tv`); URLs, API paths, tables and JSON keep `movies`/`serials`/`movie`/`tv` (see ADR 0003). TV series are `tvSeries` in the DB (`tv_series` table). Anything both use goes in `media`.
 - **Interactions** (liked, watchlisted, watched, rating) are one row per user+title, updated in place: `movie_interaction` for Films, `serial_interaction` for Series (plus `serial_season_interaction` / `serial_episode_interaction`). Shared logic lives in `modules/media-interactions`.
 - **Ratings** are 0.5–10 in half steps (the 10-rocket scale), validated in each DTO.
+- **API wire contract**: `@interis/contracts` (`packages/contracts/src/`) is the single Zod source of truth for the app-facing HTTP wire contract (request/response schemas, errors, pagination, auth token pair, profiles/media/diary/reviews/lists/feed/interactions/notifications/uploads) consumed by API, web and future mobile. On any wire-shape change, update the contract schema, contract tests (`apps/api/tests/contract/`), and run `pnpm contracts:sync` to regenerate `packages/contracts/openapi.json` (for non-TS clients); `pnpm contracts:check` verifies it is current. Follow the additive evolution policy in ADR 0008 and never put Drizzle entities or server-only code in the package.
 - **Theme system:** themes are full-stack — `@interis/theme` (`packages/theme/src/`) is the single source of truth for IDs, metadata and token values. Backend and web registry consume it; `pnpm themes:sync` generates `apps/web/src/theme-tokens.css` and `apps/web/public/theme-registry.js` (never edit generated files by hand); `pnpm audit:themes` catches drift. See `ADDING-THEMES.md` for the complete guide.
 - **Public API** (`/api/public/*`) uses open CORS and is intended for external widgets — keep these routes read-only and unauthenticated.
 

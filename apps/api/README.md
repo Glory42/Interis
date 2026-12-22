@@ -180,6 +180,8 @@ apps/api/
 
 Public API base (production): `https://api.interis.gorkemkaryol.dev/api/public`
 
+App wire contract: `@interis/contracts` (`packages/contracts/src/`); the generated OpenAPI 3.1 document for mobile/other clients is `packages/contracts/openapi.json` (`pnpm contracts:sync` to regenerate, `pnpm contracts:check` in CI).
+
 ## Architecture patterns
 
 ### Layered module structure

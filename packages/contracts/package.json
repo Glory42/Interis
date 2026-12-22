@@ -1,0 +1,17 @@
+{
+  "name": "@interis/contracts",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "generate": "bun run scripts/generate-openapi.ts",
+    "check": "bun run scripts/generate-openapi.ts --check"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  }
+}

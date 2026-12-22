@@ -124,6 +124,9 @@ jobs:
             exit 1
           fi
 
+      - name: Check contracts OpenAPI artifact is current
+        run: pnpm contracts:check
+
       - name: Run backend migrations
         run: pnpm --filter @interis/api db:migrate:local
 

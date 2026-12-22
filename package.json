@@ -20,6 +20,8 @@
     "lint:arch": "pnpm --filter @interis/api lint:arch",
     "skills:sync": "bun run tools/skills-sync.ts",
     "themes:sync": "bun run tools/theme-sync.ts",
+    "contracts:sync": "pnpm --filter @interis/contracts generate",
+    "contracts:check": "pnpm --filter @interis/contracts check",
     "skills:check": "bun run tools/skills-sync.ts --check",
     "audit:themes": "bun run tools/theme-audit.ts",
     "audit:queries": "bun run tools/query-audit.ts",

@@ -25,7 +25,7 @@ Closes #
 
 - [ ] `pnpm typecheck && pnpm lint && pnpm lint:types && pnpm lint:arch && pnpm test && pnpm build` passes from the repo root
 - [ ] No `bun.lock` introduced — workspace dependencies stay on pnpm (`pnpm-lock.yaml`)
-- [ ] New or changed API contracts are validated with Zod on both sides
+- [ ] New or changed API wire shapes update `@interis/contracts`, contract tests (`apps/api/tests/contract/`), and `pnpm contracts:sync` has been run
 - [ ] New routes have the right auth guard (`requireAuth` / `requireAdmin` / public)
 - [ ] New list endpoints are paginated, and mutations invalidate only the queries that changed
 - [ ] GET handlers don't write to the DB; no new polling (`refetchInterval`) against DB-backed endpoints
