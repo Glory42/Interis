@@ -4,7 +4,8 @@ import { FilmDetailPage } from "@/features/films/components/FilmDetailPage";
 import { filmKeys } from "@/features/films/hooks/useFilms";
 import { parsePositiveIntParam } from "@/lib/router/params";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { mediaShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { mediaShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/movies/$tmdbId")({
   beforeLoad: ({ params }) => {

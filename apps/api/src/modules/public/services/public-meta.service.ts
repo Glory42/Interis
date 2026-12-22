@@ -1,22 +1,17 @@
-import { SHARE_CARD_EXTENSION } from "../../../infrastructure/share-cards";
-import { tmdbImageUrl } from "../../../infrastructure/tmdb/tmdb-images.helper";
-import { recapShareText, recapVersion } from "../helpers/recap-share.helper";
 import {
   listShareText,
   mediaShareText,
   personShareText,
   profileShareText,
+  recapShareText,
   reviewShareText,
   seasonLabel,
-} from "../helpers/share-meta-format.helper";
+  shareCardPath,
+} from "@interis/core";
+import { tmdbImageUrl } from "../../../infrastructure/tmdb/tmdb-images.helper";
+import { recapVersion } from "../helpers/recap-share.helper";
 import type { ShareMeta } from "../dto/public-share.dto";
 import { PublicShareReadService } from "./public-share-read.service";
-
-// `id` may span segments (a recap's "<username>/<year>"); each one is encoded.
-const cardPath = (kind: string, id: string | number, version?: string) => {
-  const encodedId = String(id).split("/").map(encodeURIComponent).join("/");
-  return `/api/public/og/${kind}/${encodedId}.${SHARE_CARD_EXTENSION}${version ? `?v=${version}` : ""}`;
-};
 
 // Link-preview meta per shareable page. `path` is relative to the web app's origin and a
 // relative `image` to the API's, so neither depends on which host served the request.
@@ -28,7 +23,7 @@ export class PublicMetaService {
       kind: "review",
       ogType: "article",
       ...reviewShareText(review),
-      image: cardPath("review", review.id, review.version),
+      image: shareCardPath("review", review.id, review.version),
       path: `/reviews/${encodeURIComponent(username)}/${review.id}`,
     };
   }
@@ -40,7 +35,7 @@ export class PublicMetaService {
       kind: "profile",
       ogType: "profile",
       ...profileShareText(profile),
-      image: cardPath("profile", profile.username),
+      image: shareCardPath("profile", profile.username),
       path: `/profile/${encodeURIComponent(profile.username)}`,
     };
   }
@@ -53,7 +48,7 @@ export class PublicMetaService {
       ogType: "website",
       // By username, as the in-app List page (and its <head>) names the owner.
       ...listShareText({ ...list, ownerName: list.ownerUsername }),
-      image: cardPath("list", list.id, list.version),
+      image: shareCardPath("list", list.id, list.version),
       path: `/profile/${encodeURIComponent(list.ownerUsername)}/lists/${list.id}`,
     };
   }
@@ -65,7 +60,7 @@ export class PublicMetaService {
       kind: "recap",
       ogType: "website",
       ...recapShareText(recap),
-      image: cardPath("recap", `${recap.user.username}/${year}`, recapVersion(recap)),
+      image: shareCardPath("recap", `${recap.user.username}/${year}`, recapVersion(recap)),
       path: `/recap/${encodeURIComponent(recap.user.username)}/${year}`,
     };
   }
@@ -77,7 +72,7 @@ export class PublicMetaService {
       kind: "film",
       ogType: "video.movie",
       ...mediaShareText(film),
-      image: cardPath("movie", tmdbId),
+      image: shareCardPath("movie", tmdbId),
       path: `/movies/${tmdbId}`,
     };
   }
@@ -87,7 +82,7 @@ export class PublicMetaService {
     if (!series) return null;
     const text = mediaShareText(series);
     if (seasonNumber === undefined) {
-      return { kind: "series", ogType: "video.tv_show", ...text, image: cardPath("serial", tmdbId), path: `/serials/${tmdbId}` };
+      return { kind: "series", ogType: "video.tv_show", ...text, image: shareCardPath("serial", tmdbId), path: `/serials/${tmdbId}` };
     }
 
     if (series.numberOfSeasons !== null && seasonNumber > series.numberOfSeasons) return null;
@@ -96,7 +91,7 @@ export class PublicMetaService {
       ogType: "video.tv_show",
       title: `${series.title} · ${seasonLabel(seasonNumber)}`,
       description: text.description,
-      image: cardPath("serial", tmdbId),
+      image: shareCardPath("serial", tmdbId),
       path: `/serials/${tmdbId}/season/${seasonNumber}`,
     };
   }

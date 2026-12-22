@@ -8,7 +8,8 @@ import {
   type ShareCard,
 } from "../../../infrastructure/share-cards";
 import { tmdbImageUrl } from "../../../infrastructure/tmdb/tmdb-images.helper";
-import { recapCardStats, recapHighlight, recapVersion } from "../helpers/recap-share.helper";
+import { recapCardStats, recapHighlight } from "@interis/core";
+import { recapVersion } from "../helpers/recap-share.helper";
 import { PublicShareReadService } from "./public-share-read.service";
 
 export type ShareCardKind = "review" | "list" | "profile" | "movie" | "serial" | "recap" | "recap-story";

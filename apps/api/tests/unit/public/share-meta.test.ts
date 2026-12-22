@@ -5,7 +5,7 @@ import {
   reviewShareText,
   seasonLabel,
   shareExcerpt,
-} from "../../../src/modules/public/helpers/share-meta-format.helper";
+} from "@interis/core";
 
 describe("share meta formatting", () => {
   it("collapses whitespace and leaves short text alone", () => {

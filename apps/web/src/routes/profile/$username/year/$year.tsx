@@ -3,7 +3,8 @@ import { getYearReview } from "@/features/year-review/api";
 import { yearReviewKeys } from "@/features/year-review/hooks/useYearReview";
 import { YearReviewPage } from "@/features/year-review/pages/YearReviewPage";
 import { YEAR_REVIEW_MIN_YEAR } from "@/features/year-review/year-review-model";
-import { recapShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { recapShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 const parseYear = (value: string): number | null => {
   const year = Number(value);

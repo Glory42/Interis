@@ -3,13 +3,10 @@ import {
   listShareText,
   recapShareText,
   reviewShareText,
-  shareCardUrl,
   shareExcerpt,
-  shareHeadMeta,
-} from "@/lib/share-meta";
+} from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
-// The same cases as apps/api/tests/unit/public/share-meta-format.test.ts: bots and browsers
-// must read the same titles and descriptions.
 describe("share meta", () => {
   it("collapses whitespace and cuts long text at a word boundary", () => {
     expect(shareExcerpt("  one\n\ntwo   three ")).toBe("one two three");

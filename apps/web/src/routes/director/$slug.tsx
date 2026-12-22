@@ -4,7 +4,8 @@ import { PersonDetailPage } from "@/features/people/components/PersonDetailPage"
 import { peopleKeys } from "@/features/people/hooks/usePeople";
 import { getPersonShareImageUrl } from "@/features/media/tmdb-images";
 import { parseSlugParam } from "@/lib/router/params";
-import { personShareText, shareHeadMeta } from "@/lib/share-meta";
+import { personShareText } from "@interis/core";
+import { shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/director/$slug")({
   beforeLoad: ({ params }) => {

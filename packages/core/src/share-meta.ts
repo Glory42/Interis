@@ -1,0 +1,163 @@
+// Pure link-preview copy and card-path rules shared by the web app, the API
+// and the Pages Function, so a shared link reads and points at the same card
+// wherever it is rendered.
+
+export const SHARE_DESCRIPTION_MAX_LENGTH = 160;
+
+export type ShareText = { title: string; description: string };
+
+export const displayNameOf = (person: {
+  username: string;
+  displayUsername: string | null | undefined;
+}): string => person.displayUsername ?? person.username;
+
+// Whitespace collapsed and cut at a word boundary, with an ellipsis when cut.
+export const shareExcerpt = (text: string, maxLength = SHARE_DESCRIPTION_MAX_LENGTH): string => {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= maxLength) return flat;
+  const cut = flat.slice(0, maxLength - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+};
+
+export const titleWithYear = (title: string, year: number | null | undefined) =>
+  year ? `${title} (${year})` : title;
+
+export const seasonLabel = (seasonNumber: number) =>
+  seasonNumber === 0 ? "Specials" : `Season ${seasonNumber}`;
+
+export const reviewShareText = (input: {
+  authorName: string;
+  mediaTitle: string;
+  content: string;
+  containsSpoilers: boolean;
+}): ShareText => ({
+  title: `${input.authorName}'s review of ${input.mediaTitle}`,
+  description: input.containsSpoilers
+    ? `Contains spoilers for ${input.mediaTitle}. Read on Interis.`
+    : shareExcerpt(input.content),
+});
+
+export const profileShareText = (input: {
+  username: string;
+  displayName: string;
+  bio: string | null;
+}): ShareText => ({
+  title: `${input.displayName} (@${input.username})`,
+  description: input.bio?.trim()
+    ? shareExcerpt(input.bio)
+    : `${input.displayName}'s movie and TV journal on Interis.`,
+});
+
+export const listShareText = (input: {
+  title: string;
+  ownerName: string;
+  description: string | null;
+  entryCount: number;
+}): ShareText => ({
+  title: `${input.title} · a list by ${input.ownerName}`,
+  description: input.description?.trim()
+    ? shareExcerpt(input.description)
+    : `${input.entryCount} ${input.entryCount === 1 ? "title" : "titles"} curated by ${input.ownerName} on Interis.`,
+});
+
+export const mediaShareText = (input: {
+  title: string;
+  year: number | null;
+  overview: string | null;
+}): ShareText => ({
+  title: titleWithYear(input.title, input.year),
+  description: input.overview?.trim() ? shareExcerpt(input.overview) : `${input.title} on Interis.`,
+});
+
+export const personShareText = (input: {
+  name: string;
+  role: "actor" | "director";
+}): ShareText => ({
+  title: input.name,
+  description:
+    input.role === "actor"
+      ? `Films and TV featuring ${input.name} on Interis.`
+      : `Films and TV directed by ${input.name} on Interis.`,
+});
+
+export type RecapShareSummary = {
+  year: number;
+  isPartialYear: boolean;
+  depth: "empty" | "thin" | "full";
+  user: { displayName: string };
+  totals: { films: number; series: number; hoursWatched: number };
+  topDirectors: readonly { director: string }[];
+  topGenres: readonly { genre: string }[];
+};
+
+export type RecapCardSummary = Pick<
+  RecapShareSummary,
+  "depth" | "totals" | "topDirectors" | "topGenres" | "isPartialYear"
+> & {
+  posterPaths: readonly string[];
+};
+
+const countOf = (count: number, one: string, many: string) =>
+  `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
+
+// Films always, Series and hours only when there are any; nothing for an empty year.
+export const recapCardStats = (recap: Pick<RecapCardSummary, "depth" | "totals">) => {
+  if (recap.depth === "empty") return [];
+  const { films, series, hoursWatched } = recap.totals;
+  return [
+    { label: films === 1 ? "Film" : "Films", value: films },
+    ...(series > 0 ? [{ label: "Series", value: series }] : []),
+    ...(hoursWatched > 0 ? [{ label: hoursWatched === 1 ? "Hour" : "Hours", value: hoursWatched }] : []),
+  ];
+};
+
+// The top director when there is one, else the top genre.
+export const recapHighlight = (
+  recap: Pick<RecapCardSummary, "topDirectors" | "topGenres">,
+): { label: string; value: string } | null => {
+  const director = recap.topDirectors[0];
+  if (director) return { label: "Top director", value: director.director };
+  const genre = recap.topGenres[0];
+  return genre ? { label: "Top genre", value: genre.genre } : null;
+};
+
+export const recapShareText = (recap: RecapShareSummary): ShareText => {
+  const name = recap.user.displayName;
+  const title = recap.isPartialYear ? `${name}'s ${recap.year} so far` : `${name}'s ${recap.year} in review`;
+  if (recap.depth === "empty") {
+    return { title, description: `${name}'s year in film and TV on Interis.` };
+  }
+
+  const { films, series, hoursWatched } = recap.totals;
+  const parts = [countOf(films, "film", "films")];
+  if (series > 0) parts.push(countOf(series, "series", "series"));
+  if (hoursWatched > 0) parts.push(countOf(hoursWatched, "hour", "hours"));
+  const counts = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
+  const highlight = recapHighlight(recap);
+  return {
+    title,
+    description: `${counts} on Interis.${highlight ? ` ${highlight.label}: ${highlight.value}.` : ""}`,
+  };
+};
+
+export type ShareCardPathKind =
+  | "review"
+  | "list"
+  | "profile"
+  | "movie"
+  | "serial"
+  | "recap"
+  | "recap-story";
+
+// The card path on the API's origin; each id segment is encoded separately
+// (a recap's id is "<username>/<year>").
+export const shareCardPath = (
+  kind: ShareCardPathKind,
+  id: string | number,
+  version?: string,
+): string => {
+  const encodedId = String(id).split("/").map(encodeURIComponent).join("/");
+  const query = version ? `?v=${encodeURIComponent(version)}` : "";
+  return `/api/public/og/${kind}/${encodedId}.jpg${query}`;
+};

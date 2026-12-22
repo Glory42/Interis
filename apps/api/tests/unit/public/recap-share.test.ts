@@ -1,10 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import {
-  recapCardStats,
-  recapHighlight,
-  recapShareText,
-  recapVersion,
-} from "../../../src/modules/public/helpers/recap-share.helper";
+import { recapCardStats, recapHighlight, recapShareText } from "@interis/core";
+import { recapVersion } from "../../../src/modules/public/helpers/recap-share.helper";
 import type { YearReview } from "../../../src/modules/year-review/types/year-review.types";
 
 const recap = (overrides: Partial<YearReview> = {}) =>
@@ -20,8 +16,7 @@ const recap = (overrides: Partial<YearReview> = {}) =>
     ...overrides,
   }) as YearReview;
 
-// The same cases as apps/web/tests/unit/lib/share-meta.test.ts (recapShareText).
-describe("recap share text and card input", () => {
+describe("recap card version and share text", () => {
   it("sums up a recap by its headline numbers and top director or genre", () => {
     expect(recapShareText(recap())).toEqual({
       title: "Ana's 2025 in review",

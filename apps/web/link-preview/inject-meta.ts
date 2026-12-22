@@ -1,11 +1,6 @@
-// The compact meta the API returns from /api/public/meta/* (see public-share.dto.ts).
-export type ShareMeta = {
-  ogType: string;
-  title: string;
-  description: string;
-  image: string | null;
-  path: string;
-};
+import { shareMetaSchema, type ShareMeta } from "@interis/contracts";
+
+export type { ShareMeta };
 
 // The slice of the HTMLRewriter API used here, so the Workers runtime and the wasm build in
 // tests can both drive it.
@@ -36,18 +31,7 @@ const escapeHtml = (value: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-export const isShareMeta = (value: unknown): value is ShareMeta => {
-  if (!value || typeof value !== "object") return false;
-  const meta = value as Record<string, unknown>;
-  return (
-    typeof meta.title === "string" &&
-    typeof meta.description === "string" &&
-    typeof meta.ogType === "string" &&
-    typeof meta.path === "string" &&
-    meta.path.startsWith("/") &&
-    (meta.image === null || typeof meta.image === "string")
-  );
-};
+export const isShareMeta = (value: unknown): value is ShareMeta => shareMetaSchema.safeParse(value).success;
 
 // The head tags for one page. `siteOrigin` is the web app's, `apiOrigin` resolves card paths.
 export const buildHeadTags = (meta: ShareMeta, origins: { siteOrigin: string; apiOrigin: string }): string => {

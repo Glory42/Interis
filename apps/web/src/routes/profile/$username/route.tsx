@@ -4,7 +4,8 @@ import type { ProfileTab } from "@/features/profile/components/ProfileTabs";
 import { ProfileLayout } from "@/features/profile/layout/ProfileLayout";
 import { profileKeys } from "@/features/profile/hooks/useProfile";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { profileShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { profileShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/profile/$username")({
   loader: async ({ context, params }) => {

@@ -4,7 +4,8 @@ import { SeriesSeasonPage } from "@/features/tv/components/SeriesSeasonPage";
 import { seriesKeys } from "@/features/tv/hooks/tv/query-keys";
 import { parsePositiveIntParam } from "@/lib/router/params";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { mediaShareText, seasonLabel, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { mediaShareText, seasonLabel } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 // Season 0 is Specials, so zero is a valid season number.
 const parseSeasonNumber = (value: string): number | null => {

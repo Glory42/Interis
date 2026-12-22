@@ -10,7 +10,8 @@ import { StoryPlayer } from "@/features/year-review/story/story-player";
 import { StorySlideRenderer } from "@/features/year-review/story/story-slide-renderer";
 import { shareStoryCard } from "@/features/year-review/story/story-share";
 import type { StoryActions, StorySlide } from "@/features/year-review/story/story.types";
-import { recapShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { recapShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
 
 const parseYear = (value: string): number | null => {
