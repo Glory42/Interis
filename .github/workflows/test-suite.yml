@@ -10,8 +10,45 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Classify Changes
+    runs-on: ubuntu-24.04
+    outputs:
+      api: ${{ steps.classify.outputs.api }}
+      web: ${{ steps.classify.outputs.web }}
+      e2e: ${{ steps.classify.outputs.e2e }}
+      docs: ${{ steps.classify.outputs.docs }}
+      tooling: ${{ steps.classify.outputs.tooling }}
+      mobile: ${{ steps.classify.outputs.mobile }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Ensure no bun.lock files exist
+        run: |
+          if git ls-files | grep -E '(^|/)bun\.lock$'; then
+            echo "bun.lock found — this repo uses pnpm (pnpm-lock.yaml). Remove bun.lock."
+            exit 1
+          fi
+
+      - name: Classify changed paths
+        id: classify
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            bun run tools/ci-changes.ts --base "${{ github.event.pull_request.base.sha }}" --head "${{ github.sha }}"
+          else
+            bun run tools/ci-changes.ts --all
+          fi
+
   frontend:
     name: Frontend Tests
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
 
     steps:
@@ -48,8 +85,38 @@ jobs:
       - name: Run frontend build
         run: pnpm --filter @interis/web build
 
+  docs:
+    name: Docs Build
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run docs build (includes astro check)
+        run: pnpm --filter @interis/docs build
+
   backend:
     name: Backend Tests
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-24.04
 
     services:
@@ -135,6 +202,8 @@ jobs:
 
   e2e:
     name: E2E Tests
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     # ubuntu-latest is 26.04 now, which Playwright 1.59 has no chromium build for.
     runs-on: ubuntu-24.04
     # Needed to access secrets.TMDB_ACCESS_TOKEN, which is scoped to this
@@ -220,6 +289,8 @@ jobs:
 
   tooling:
     name: Repo Tooling
+    needs: changes
+    if: needs.changes.outputs.tooling == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -241,12 +312,31 @@ jobs:
       # Codex reads .agents/skills; Claude Code and OpenCode read .claude/skills.
       # The audits are read-only and dependency-free, so no install step is
       # needed — see tools/README.md.
-      - name: Ensure no bun.lock files exist
-        run: |
-          if git ls-files | grep -E '(^|/)bun\.lock$'; then
-            echo "bun.lock found — this repo uses pnpm (pnpm-lock.yaml). Remove bun.lock."
-            exit 1
-          fi
+      - name: Run repo tools tests
+        run: bun test tools
 
       - name: Run repo audits
         run: pnpm audit:repo
+
+  ci-required:
+    name: CI Required
+    if: always()
+    needs: [changes, frontend, docs, backend, e2e, tooling]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check applicable job results
+        run: |
+          for result in \
+            "${{ needs.changes.result }}" \
+            "${{ needs.frontend.result }}" \
+            "${{ needs.docs.result }}" \
+            "${{ needs.backend.result }}" \
+            "${{ needs.e2e.result }}" \
+            "${{ needs.tooling.result }}"; do
+            if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              echo "A CI job failed or was cancelled: $result"
+              exit 1
+            fi
+          done
+          echo "All applicable CI jobs passed (skipped jobs are not applicable)."
