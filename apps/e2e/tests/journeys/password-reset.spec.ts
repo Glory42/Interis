@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { buildTestUser, deleteTestUser, registerUser } from "../support/register-user";
+import { signOutUser } from "../support/session";
 
 // registerUser always sets up this exact security question/answer pair
 // (see register-user.ts) - reusing it here means this journey needs no
@@ -9,11 +10,6 @@ const SECURITY_QUESTION = "What is this test account's favorite film?";
 const SECURITY_ANSWER = "e2e-test-answer";
 const NEW_PASSWORD = "a-different-password-9999";
 
-const signOut = async (page: Page) => {
-  await page.getByRole("button", { name: "Open profile menu" }).hover();
-  await page.getByRole("button", { name: "Sign out" }).click();
-};
-
 test("resets a forgotten password via the security question and signs in with it", async ({
   page,
 }) => {
@@ -22,7 +18,7 @@ test("resets a forgotten password via the security question and signs in with it
   try {
     await test.step("sign up, then sign out", async () => {
       await registerUser(page, user);
-      await signOut(page);
+      await signOutUser(page);
       // Signed-out "/" is the guest landing page (no navbar) - its hero
       // has a "Log in" link instead of the navbar's "LOGIN" link.
       await expect(page.getByRole("link", { name: "Log in" })).toBeVisible({ timeout: 10_000 });
@@ -57,7 +53,7 @@ test("resets a forgotten password via the security question and signs in with it
     });
 
     await test.step("the old password no longer works", async () => {
-      await signOut(page);
+      await signOutUser(page);
       await page.goto("/login");
       await page.getByLabel("Email", { exact: true }).fill(user.email);
       await page.getByLabel("Password", { exact: true }).fill(user.password);
