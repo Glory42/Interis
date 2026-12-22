@@ -54,6 +54,18 @@ describe("describeUserAgent", () => {
     expect(describeUserAgent("")).toBe("Unknown device");
     expect(describeUserAgent(null)).toBe("Unknown device");
   });
+
+  it("names Expo/React Native and mobile app sessions", () => {
+    expect(
+      describeUserAgent("Exponent/2.9.0 CFNetwork/1494.0.7 Darwin/23.4.0"),
+    ).toBe("Expo Go on iOS");
+    expect(describeUserAgent("Expo/54.0.0 Android")).toBe("Expo app on Android");
+    expect(describeUserAgent("Expo/54.0.0")).toBe("Expo app");
+    expect(describeUserAgent("okhttp/4.12.0")).toBe("Mobile app");
+    expect(
+      describeUserAgent("Mozilla/5.0 (Linux; Android 14; Pixel 8) okhttp/4.12.0"),
+    ).toBe("Mobile app on Android");
+  });
 });
 
 describe("maskIpAddress", () => {

@@ -5,6 +5,7 @@ import {
   getRefreshTokenFromHeaders,
   resolveSessionFromAccessToken,
 } from "../auth/session-resolver.helper";
+import { getBearerTokenFromHeaders } from "../auth/authorization.helper";
 import { SessionService } from "../../modules/auth/services/session.service";
 import { AuthUsersRepository } from "../../modules/auth/repositories/auth-users.repository";
 import { toAuthUser } from "../../modules/auth/helpers/auth-user-mapper.helper";
@@ -54,9 +55,16 @@ export const requireAuth = async (
     return;
   }
 
-  // Access token missing/expired/revoked — try a transparent refresh so an
-  // active user isn't logged out just because the 15-minute access token
-  // lapsed while the tab was idle.
+  // Access token missing/expired/revoked — native Bearer requests get 401
+  // so the client can refresh explicitly; only cookie requests try the
+  // transparent cookie refresh.
+  if (getBearerTokenFromHeaders(req.headers) !== null) {
+    sendUnauthorized(res);
+    return;
+  }
+
+  // Web cookie refresh: rotate so an active user isn't logged out just
+  // because the 15-minute access token lapsed while the tab was idle.
   const refreshToken = getRefreshTokenFromHeaders(req.headers);
   if (!refreshToken) {
     sendUnauthorized(res);

@@ -1,14 +1,8 @@
 import type { Request, Response } from "express";
-import {
-  sendBadRequest,
-  sendAppError,
-  sendConflict,
-  sendUnauthorized,
-  sendValidationError,
-} from "../../commons/http/validation-response.helper";
-import { AppError } from "../../commons/errors/app-error";
+import { sendValidationError } from "../../commons/http/validation-response.helper";
 import { env } from "../../infrastructure/config/env";
 import { AuthService } from "./auth.service";
+import { handleAuthError } from "./helpers/auth-error.helper";
 import { AccountSessionsService } from "./services/account-sessions.service";
 import {
   ChangeEmailSchema,
@@ -29,27 +23,6 @@ import {
   parseCookie,
   setAuthCookies,
 } from "./helpers/auth-cookies.helper";
-
-const handleAuthError = (res: Response, error: unknown): void => {
-  if (error instanceof AppError) {
-    if (error.code === "UNAUTHORIZED") {
-      sendUnauthorized(res, error.message);
-      return;
-    }
-    if (error.code === "CONFLICT") {
-      sendConflict(res, error.message);
-      return;
-    }
-    if (error.code === "PASSWORD_RESET_REQUIRED" || error.code === "NOT_FOUND") {
-      sendAppError(res, error);
-      return;
-    }
-    sendBadRequest(res, error.message);
-    return;
-  }
-
-  throw error;
-};
 
 const getRefreshTokenFromRequest = (req: Request): string | undefined => {
   return parseCookie(req.headers.cookie, env.AUTH_REFRESH_COOKIE_NAME) ?? undefined;

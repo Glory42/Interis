@@ -6,6 +6,7 @@ import {
 import {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   PasswordResetRequiredError,
   UnauthorizedError,
 } from "../../commons/errors/app-error";
@@ -141,6 +142,31 @@ export class AuthService {
     }
 
     await SessionService.revokeSessionByRefreshToken(refreshToken);
+  }
+
+  // Native transport refresh: rotate the refresh token and return the user so
+  // the app can restore its session on cold start. Suspension is checked here
+  // just like requireAuth checks it on cookie-authenticated requests.
+  static async refreshNativeSession(
+    refreshToken: string,
+  ): Promise<{ user: AuthUser; session: IssuedSession }> {
+    const rotated = await SessionService.rotateRefreshToken(refreshToken);
+    if (!rotated) {
+      throw new UnauthorizedError("Invalid or expired refresh token");
+    }
+
+    const context = await SessionService.findActiveSessionContext(
+      rotated.sessionId,
+      rotated.userId,
+    );
+    if (!context) {
+      throw new UnauthorizedError("Invalid or expired refresh token");
+    }
+    if (context.profileFlags?.isSuspended) {
+      throw new ForbiddenError("Account suspended");
+    }
+
+    return { user: toAuthUser(context.user), session: rotated };
   }
 
   // Password reset relies on the question, so replacing one takes the

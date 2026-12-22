@@ -2,9 +2,17 @@ import { Router } from "express";
 import { asyncHandler } from "../../commons/utils/asyncHandler";
 import { requireAuth } from "../../commons/middlewares/requireAuth";
 import { AuthController } from "./auth.controller";
+import { AuthTokenController } from "./auth-token.controller";
 
 const router = Router();
 
+// Native token transport (JSON token pairs, Authorization: Bearer on requests).
+router.post("/token/sign-up/email", asyncHandler(AuthTokenController.signUp));
+router.post("/token/sign-in/email", asyncHandler(AuthTokenController.signIn));
+router.post("/token/refresh", asyncHandler(AuthTokenController.refresh));
+router.post("/token/sign-out", asyncHandler(AuthTokenController.signOut));
+
+// Web cookie transport.
 router.post("/sign-up/email", asyncHandler(AuthController.signUp));
 router.post("/sign-in/email", asyncHandler(AuthController.signIn));
 router.post("/sign-out", asyncHandler(AuthController.signOut));
