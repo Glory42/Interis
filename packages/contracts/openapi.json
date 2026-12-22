@@ -3670,31 +3670,1243 @@
           "rows": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "title"
+                    },
+                    "group": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "title"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "actor": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "displayUsername": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "username",
+                            "displayUsername",
+                            "avatarUrl"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        "movie": {
+                          "type": "object",
+                          "properties": {
+                            "tmdbId": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "posterPath": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "releaseYear": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "mediaType": {
+                              "default": "movie",
+                              "type": "string",
+                              "enum": [
+                                "movie",
+                                "tv"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tmdbId",
+                            "title",
+                            "posterPath",
+                            "releaseYear",
+                            "mediaType"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        "seasonNumber": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "episodeNumber": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "watched": {
+                          "type": "boolean"
+                        },
+                        "rewatch": {
+                          "type": "boolean"
+                        },
+                        "rating": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "liked": {
+                          "type": "boolean"
+                        },
+                        "watchlisted": {
+                          "type": "boolean"
+                        },
+                        "review": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "content": {
+                                  "type": "string"
+                                },
+                                "containsSpoilers": {
+                                  "type": "boolean"
+                                },
+                                "rating": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "content",
+                                "containsSpoilers",
+                                "rating"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "log": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "watchedDate": {
+                                  "type": "string"
+                                },
+                                "rating": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                },
+                                "rewatch": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "watchedDate",
+                                "rating",
+                                "rewatch"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "engagement": {
+                          "type": "object",
+                          "properties": {
+                            "likeCount": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "commentCount": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "viewerHasLiked": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "likeCount",
+                            "commentCount",
+                            "viewerHasLiked"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "itemIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "id",
+                        "createdAt",
+                        "actor",
+                        "movie",
+                        "seasonNumber",
+                        "episodeNumber",
+                        "watched",
+                        "rewatch",
+                        "rating",
+                        "liked",
+                        "watchlisted",
+                        "review",
+                        "log",
+                        "engagement",
+                        "itemIds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "day",
+                    "kind",
+                    "group"
+                  ],
+                  "additionalProperties": false
                 },
-                "day": {
-                  "type": "string"
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "activity"
+                    },
+                    "item": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "diary_entry",
+                            "review",
+                            "liked_movie",
+                            "watchlisted_movie",
+                            "followed_user",
+                            "created_list",
+                            "liked_review",
+                            "commented",
+                            "post"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "diary_entry",
+                            "review",
+                            "liked_movie",
+                            "watchlisted_movie",
+                            "followed_user",
+                            "created_list",
+                            "liked_review",
+                            "commented",
+                            "post",
+                            "liked_comment",
+                            "liked_post",
+                            "commented_post"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "actor": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "displayUsername": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "username",
+                            "displayUsername",
+                            "avatarUrl"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        "movie": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tmdbId": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "posterPath": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "releaseYear": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "mediaType": {
+                                  "default": "movie",
+                                  "type": "string",
+                                  "enum": [
+                                    "movie",
+                                    "tv"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "tmdbId",
+                                "title",
+                                "posterPath",
+                                "releaseYear",
+                                "mediaType"
+                              ],
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "post": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "content": {
+                                  "type": "string"
+                                },
+                                "mediaId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "mediaType": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "movie",
+                                        "tv"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "content",
+                                "mediaId",
+                                "mediaType"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "review": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "content": {
+                                  "type": "string"
+                                },
+                                "containsSpoilers": {
+                                  "type": "boolean"
+                                },
+                                "rating": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "content",
+                                "containsSpoilers",
+                                "rating"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "metadata": {
+                          "type": "object",
+                          "properties": {
+                            "action": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "excerpt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "targetUsername": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "rating": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "rewatch": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "hasReview": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "mediaType": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "movie",
+                                    "tv"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "containsSpoilers": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "reviewId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "commentId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "movieId": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "postId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "postMediaId": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "postMediaType": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "movie",
+                                    "tv"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "seasonNumber": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "episodeNumber": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "listId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "listTitle": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "logId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "watchedDate": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "excerpt",
+                            "targetUsername",
+                            "rating",
+                            "rewatch",
+                            "containsSpoilers",
+                            "reviewId",
+                            "commentId",
+                            "movieId",
+                            "postId",
+                            "postMediaId",
+                            "postMediaType"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "engagement": {
+                          "type": "object",
+                          "properties": {
+                            "likeCount": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "commentCount": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "viewerHasLiked": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "likeCount",
+                            "commentCount",
+                            "viewerHasLiked"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "kind",
+                        "createdAt",
+                        "actor",
+                        "movie",
+                        "post",
+                        "review",
+                        "metadata",
+                        "engagement"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "day",
+                    "kind",
+                    "item"
+                  ],
+                  "additionalProperties": false
                 },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "title",
-                    "activity",
-                    "titles",
-                    "follows",
-                    "episodes"
-                  ]
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "titles"
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "liked",
+                        "watchlisted"
+                      ]
+                    },
+                    "actor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "displayUsername": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "avatarUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "username",
+                        "displayUsername",
+                        "avatarUrl"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "titles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tmdbId": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "posterPath": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "releaseYear": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mediaType": {
+                            "default": "movie",
+                            "type": "string",
+                            "enum": [
+                              "movie",
+                              "tv"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "tmdbId",
+                          "title",
+                          "posterPath",
+                          "releaseYear",
+                          "mediaType"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "day",
+                    "kind",
+                    "action",
+                    "actor",
+                    "titles"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "follows"
+                    },
+                    "actor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "displayUsername": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "avatarUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "username",
+                        "displayUsername",
+                        "avatarUrl"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "usernames": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "day",
+                    "kind",
+                    "actor",
+                    "usernames"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "episodes"
+                    },
+                    "actor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "displayUsername": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "avatarUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "username",
+                        "displayUsername",
+                        "avatarUrl"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "movie": {
+                      "type": "object",
+                      "properties": {
+                        "tmdbId": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "posterPath": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "releaseYear": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mediaType": {
+                          "default": "movie",
+                          "type": "string",
+                          "enum": [
+                            "movie",
+                            "tv"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tmdbId",
+                        "title",
+                        "posterPath",
+                        "releaseYear",
+                        "mediaType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "title"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "username": {
+                                "type": "string"
+                              },
+                              "displayUsername": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "avatarUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "username",
+                              "displayUsername",
+                              "avatarUrl"
+                            ],
+                            "additionalProperties": {}
+                          },
+                          "movie": {
+                            "type": "object",
+                            "properties": {
+                              "tmdbId": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "posterPath": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "releaseYear": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "mediaType": {
+                                "default": "movie",
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "tv"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "tmdbId",
+                              "title",
+                              "posterPath",
+                              "releaseYear",
+                              "mediaType"
+                            ],
+                            "additionalProperties": {}
+                          },
+                          "seasonNumber": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "episodeNumber": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "watched": {
+                            "type": "boolean"
+                          },
+                          "rewatch": {
+                            "type": "boolean"
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "liked": {
+                            "type": "boolean"
+                          },
+                          "watchlisted": {
+                            "type": "boolean"
+                          },
+                          "review": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "content": {
+                                    "type": "string"
+                                  },
+                                  "containsSpoilers": {
+                                    "type": "boolean"
+                                  },
+                                  "rating": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "content",
+                                  "containsSpoilers",
+                                  "rating"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "log": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "watchedDate": {
+                                    "type": "string"
+                                  },
+                                  "rating": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "rewatch": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "watchedDate",
+                                  "rating",
+                                  "rewatch"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "engagement": {
+                            "type": "object",
+                            "properties": {
+                              "likeCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "commentCount": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "viewerHasLiked": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "likeCount",
+                              "commentCount",
+                              "viewerHasLiked"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "itemIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "createdAt",
+                          "actor",
+                          "movie",
+                          "seasonNumber",
+                          "episodeNumber",
+                          "watched",
+                          "rewatch",
+                          "rating",
+                          "liked",
+                          "watchlisted",
+                          "review",
+                          "log",
+                          "engagement",
+                          "itemIds"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "day",
+                    "kind",
+                    "actor",
+                    "movie",
+                    "groups"
+                  ],
+                  "additionalProperties": false
                 }
-              },
-              "required": [
-                "key",
-                "day",
-                "kind"
-              ],
-              "additionalProperties": {}
+              ]
             }
           },
           "nextCursor": {
@@ -3708,34 +4920,2398 @@
           "rows",
           "nextCursor"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "FeedRow": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "const": "title"
+              },
+              "group": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "title"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "actor": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "username": {
+                        "type": "string"
+                      },
+                      "displayUsername": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "avatarUrl": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "username",
+                      "displayUsername",
+                      "avatarUrl"
+                    ],
+                    "additionalProperties": {}
+                  },
+                  "movie": {
+                    "type": "object",
+                    "properties": {
+                      "tmdbId": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "posterPath": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "releaseYear": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "mediaType": {
+                        "default": "movie",
+                        "type": "string",
+                        "enum": [
+                          "movie",
+                          "tv"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tmdbId",
+                      "title",
+                      "posterPath",
+                      "releaseYear",
+                      "mediaType"
+                    ],
+                    "additionalProperties": {}
+                  },
+                  "seasonNumber": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "episodeNumber": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "watched": {
+                    "type": "boolean"
+                  },
+                  "rewatch": {
+                    "type": "boolean"
+                  },
+                  "rating": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "liked": {
+                    "type": "boolean"
+                  },
+                  "watchlisted": {
+                    "type": "boolean"
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "containsSpoilers": {
+                            "type": "boolean"
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "content",
+                          "containsSpoilers",
+                          "rating"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "log": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "watchedDate": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "rewatch": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "watchedDate",
+                          "rating",
+                          "rewatch"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "engagement": {
+                    "type": "object",
+                    "properties": {
+                      "likeCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "commentCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "viewerHasLiked": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "likeCount",
+                      "commentCount",
+                      "viewerHasLiked"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "itemIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "createdAt",
+                  "actor",
+                  "movie",
+                  "seasonNumber",
+                  "episodeNumber",
+                  "watched",
+                  "rewatch",
+                  "rating",
+                  "liked",
+                  "watchlisted",
+                  "review",
+                  "log",
+                  "engagement",
+                  "itemIds"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "day",
+              "kind",
+              "group"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "const": "activity"
+              },
+              "item": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "diary_entry",
+                      "review",
+                      "liked_movie",
+                      "watchlisted_movie",
+                      "followed_user",
+                      "created_list",
+                      "liked_review",
+                      "commented",
+                      "post"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "diary_entry",
+                      "review",
+                      "liked_movie",
+                      "watchlisted_movie",
+                      "followed_user",
+                      "created_list",
+                      "liked_review",
+                      "commented",
+                      "post",
+                      "liked_comment",
+                      "liked_post",
+                      "commented_post"
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "actor": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "username": {
+                        "type": "string"
+                      },
+                      "displayUsername": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "avatarUrl": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "username",
+                      "displayUsername",
+                      "avatarUrl"
+                    ],
+                    "additionalProperties": {}
+                  },
+                  "movie": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tmdbId": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "posterPath": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "releaseYear": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mediaType": {
+                            "default": "movie",
+                            "type": "string",
+                            "enum": [
+                              "movie",
+                              "tv"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "tmdbId",
+                          "title",
+                          "posterPath",
+                          "releaseYear",
+                          "mediaType"
+                        ],
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "post": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "mediaId": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mediaType": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "tv"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "content",
+                          "mediaId",
+                          "mediaType"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "containsSpoilers": {
+                            "type": "boolean"
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "content",
+                          "containsSpoilers",
+                          "rating"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "excerpt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "targetUsername": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "rating": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "rewatch": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "hasReview": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "mediaType": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "movie",
+                              "tv"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "containsSpoilers": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "reviewId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "commentId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "movieId": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "postId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "postMediaId": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "postMediaType": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "movie",
+                              "tv"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "seasonNumber": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "episodeNumber": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "listId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "listTitle": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "logId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "watchedDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "excerpt",
+                      "targetUsername",
+                      "rating",
+                      "rewatch",
+                      "containsSpoilers",
+                      "reviewId",
+                      "commentId",
+                      "movieId",
+                      "postId",
+                      "postMediaId",
+                      "postMediaType"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "engagement": {
+                    "type": "object",
+                    "properties": {
+                      "likeCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "commentCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "viewerHasLiked": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "likeCount",
+                      "commentCount",
+                      "viewerHasLiked"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "kind",
+                  "createdAt",
+                  "actor",
+                  "movie",
+                  "post",
+                  "review",
+                  "metadata",
+                  "engagement"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "day",
+              "kind",
+              "item"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "const": "titles"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "liked",
+                  "watchlisted"
+                ]
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "displayUsername": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "avatarUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "username",
+                  "displayUsername",
+                  "avatarUrl"
+                ],
+                "additionalProperties": {}
+              },
+              "titles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tmdbId": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "posterPath": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "releaseYear": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mediaType": {
+                      "default": "movie",
+                      "type": "string",
+                      "enum": [
+                        "movie",
+                        "tv"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "tmdbId",
+                    "title",
+                    "posterPath",
+                    "releaseYear",
+                    "mediaType"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "key",
+              "day",
+              "kind",
+              "action",
+              "actor",
+              "titles"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "const": "follows"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "displayUsername": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "avatarUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "username",
+                  "displayUsername",
+                  "avatarUrl"
+                ],
+                "additionalProperties": {}
+              },
+              "usernames": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "key",
+              "day",
+              "kind",
+              "actor",
+              "usernames"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "const": "episodes"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "displayUsername": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "avatarUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "username",
+                  "displayUsername",
+                  "avatarUrl"
+                ],
+                "additionalProperties": {}
+              },
+              "movie": {
+                "type": "object",
+                "properties": {
+                  "tmdbId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "posterPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "releaseYear": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mediaType": {
+                    "default": "movie",
+                    "type": "string",
+                    "enum": [
+                      "movie",
+                      "tv"
+                    ]
+                  }
+                },
+                "required": [
+                  "tmdbId",
+                  "title",
+                  "posterPath",
+                  "releaseYear",
+                  "mediaType"
+                ],
+                "additionalProperties": {}
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "title"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "actor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "displayUsername": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "avatarUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "username",
+                        "displayUsername",
+                        "avatarUrl"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "movie": {
+                      "type": "object",
+                      "properties": {
+                        "tmdbId": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "posterPath": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "releaseYear": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "mediaType": {
+                          "default": "movie",
+                          "type": "string",
+                          "enum": [
+                            "movie",
+                            "tv"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tmdbId",
+                        "title",
+                        "posterPath",
+                        "releaseYear",
+                        "mediaType"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "seasonNumber": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "episodeNumber": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "watched": {
+                      "type": "boolean"
+                    },
+                    "rewatch": {
+                      "type": "boolean"
+                    },
+                    "rating": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "liked": {
+                      "type": "boolean"
+                    },
+                    "watchlisted": {
+                      "type": "boolean"
+                    },
+                    "review": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "content": {
+                              "type": "string"
+                            },
+                            "containsSpoilers": {
+                              "type": "boolean"
+                            },
+                            "rating": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "content",
+                            "containsSpoilers",
+                            "rating"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "log": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "watchedDate": {
+                              "type": "string"
+                            },
+                            "rating": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "rewatch": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "watchedDate",
+                            "rating",
+                            "rewatch"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "engagement": {
+                      "type": "object",
+                      "properties": {
+                        "likeCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "commentCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "viewerHasLiked": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "likeCount",
+                        "commentCount",
+                        "viewerHasLiked"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "itemIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "createdAt",
+                    "actor",
+                    "movie",
+                    "seasonNumber",
+                    "episodeNumber",
+                    "watched",
+                    "rewatch",
+                    "rating",
+                    "liked",
+                    "watchlisted",
+                    "review",
+                    "log",
+                    "engagement",
+                    "itemIds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "key",
+              "day",
+              "kind",
+              "actor",
+              "movie",
+              "groups"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "YearReview": {
         "type": "object",
         "properties": {
-          "key": {
-            "type": "string"
+          "year": {
+            "type": "number"
           },
-          "day": {
-            "type": "string"
+          "isPartialYear": {
+            "type": "boolean"
           },
-          "kind": {
+          "depth": {
             "type": "string",
             "enum": [
-              "title",
-              "activity",
-              "titles",
-              "follows",
-              "episodes"
+              "empty",
+              "thin",
+              "full"
             ]
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "avatarUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "username",
+              "displayName",
+              "avatarUrl"
+            ],
+            "additionalProperties": false
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "films": {
+                "type": "number"
+              },
+              "series": {
+                "type": "number"
+              },
+              "filmLogs": {
+                "type": "number"
+              },
+              "seriesLogs": {
+                "type": "number"
+              },
+              "rewatchLogs": {
+                "type": "number"
+              },
+              "filmMinutes": {
+                "type": "number"
+              },
+              "episodes": {
+                "type": "number"
+              },
+              "episodeMinutes": {
+                "type": "number"
+              },
+              "logs": {
+                "type": "number"
+              },
+              "hoursWatched": {
+                "type": "number"
+              },
+              "filmHours": {
+                "type": "number"
+              },
+              "seriesHours": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "films",
+              "series",
+              "filmLogs",
+              "seriesLogs",
+              "rewatchLogs",
+              "filmMinutes",
+              "episodes",
+              "episodeMinutes",
+              "logs",
+              "hoursWatched",
+              "filmHours",
+              "seriesHours"
+            ],
+            "additionalProperties": false
+          },
+          "previousYear": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "films": {
+                    "type": "number"
+                  },
+                  "series": {
+                    "type": "number"
+                  },
+                  "hoursWatched": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "films",
+                  "series",
+                  "hoursWatched"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "month",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "busiestMonth": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "number"
+                  },
+                  "count": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "month",
+                  "count"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "busiestDay": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "day": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "day",
+                  "count"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logsPerDay": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "day",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "longestStreak": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "type": "number"
+                  },
+                  "start": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "days",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstWatch": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "movie",
+                      "tv"
+                    ]
+                  },
+                  "tmdbId": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "posterPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "backdropPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "releaseYear": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "watchedDate": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mediaType",
+                  "tmdbId",
+                  "title",
+                  "posterPath",
+                  "backdropPath",
+                  "releaseYear",
+                  "watchedDate"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastWatch": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "movie",
+                      "tv"
+                    ]
+                  },
+                  "tmdbId": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "posterPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "backdropPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "releaseYear": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "watchedDate": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mediaType",
+                  "tmdbId",
+                  "title",
+                  "posterPath",
+                  "backdropPath",
+                  "releaseYear",
+                  "watchedDate"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "topGenres": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "genre": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "genre",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "distinctGenres": {
+            "type": "number"
+          },
+          "topDirectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "director": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "slug": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "director",
+                "count",
+                "slug"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "directorTitles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaType": {
+                  "type": "string",
+                  "enum": [
+                    "movie",
+                    "tv"
+                  ]
+                },
+                "tmdbId": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "posterPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "backdropPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "mediaType",
+                "tmdbId",
+                "title",
+                "posterPath",
+                "backdropPath",
+                "releaseYear"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "distinctDirectors": {
+            "type": "number"
+          },
+          "decades": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "decade": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "decade",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "viewingAge": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pre1980Share": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "topRated": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaType": {
+                  "type": "string",
+                  "enum": [
+                    "movie",
+                    "tv"
+                  ]
+                },
+                "tmdbId": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "posterPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "backdropPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "rating": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "mediaType",
+                "tmdbId",
+                "title",
+                "posterPath",
+                "backdropPath",
+                "releaseYear",
+                "rating"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "topFilms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaType": {
+                  "type": "string",
+                  "enum": [
+                    "movie",
+                    "tv"
+                  ]
+                },
+                "tmdbId": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "posterPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "backdropPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "rating": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "logCount": {
+                  "type": "number"
+                },
+                "watchedDate": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "mediaType",
+                "tmdbId",
+                "title",
+                "posterPath",
+                "backdropPath",
+                "releaseYear",
+                "rating",
+                "logCount",
+                "watchedDate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "topSeries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaType": {
+                  "type": "string",
+                  "enum": [
+                    "movie",
+                    "tv"
+                  ]
+                },
+                "tmdbId": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "posterPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "backdropPath": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "rating": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "logCount": {
+                  "type": "number"
+                },
+                "watchedDate": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "mediaType",
+                "tmdbId",
+                "title",
+                "posterPath",
+                "backdropPath",
+                "releaseYear",
+                "rating",
+                "logCount",
+                "watchedDate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "topFilm": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "movie",
+                      "tv"
+                    ]
+                  },
+                  "tmdbId": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "posterPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "backdropPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "releaseYear": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rating": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "logCount": {
+                    "type": "number"
+                  },
+                  "watchedDate": {
+                    "type": "string"
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "excerpt": {
+                            "type": "string"
+                          },
+                          "containsSpoilers": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "excerpt",
+                          "containsSpoilers"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "mediaType",
+                  "tmdbId",
+                  "title",
+                  "posterPath",
+                  "backdropPath",
+                  "releaseYear",
+                  "rating",
+                  "logCount",
+                  "watchedDate",
+                  "review"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "topSeriesSpotlight": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "movie",
+                      "tv"
+                    ]
+                  },
+                  "tmdbId": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "posterPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "backdropPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "releaseYear": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "rating": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "logCount": {
+                    "type": "number"
+                  },
+                  "watchedDate": {
+                    "type": "string"
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "excerpt": {
+                            "type": "string"
+                          },
+                          "containsSpoilers": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "excerpt",
+                          "containsSpoilers"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "mediaType",
+                  "tmdbId",
+                  "title",
+                  "posterPath",
+                  "backdropPath",
+                  "releaseYear",
+                  "rating",
+                  "logCount",
+                  "watchedDate",
+                  "review"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mostRewatched": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "movie",
+                      "tv"
+                    ]
+                  },
+                  "tmdbId": {
+                    "type": "number"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "posterPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "backdropPath": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "releaseYear": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "logCount": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "mediaType",
+                  "tmdbId",
+                  "title",
+                  "posterPath",
+                  "backdropPath",
+                  "releaseYear",
+                  "logCount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ratings": {
+            "type": "object",
+            "properties": {
+              "average": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ratedLogs": {
+                "type": "number"
+              },
+              "communityAverage": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "average",
+              "ratedLogs",
+              "communityAverage"
+            ],
+            "additionalProperties": false
+          },
+          "highRatings": {
+            "type": "number"
+          },
+          "reviews": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "number"
+              },
+              "mostLiked": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "mediaType": {
+                        "type": "string",
+                        "enum": [
+                          "movie",
+                          "tv"
+                        ]
+                      },
+                      "tmdbId": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "mediaTitle": {
+                        "type": "string"
+                      },
+                      "posterPath": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "likeCount": {
+                        "type": "number"
+                      },
+                      "containsSpoilers": {
+                        "type": "boolean"
+                      },
+                      "excerpt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "mediaType",
+                      "tmdbId",
+                      "mediaTitle",
+                      "posterPath",
+                      "likeCount",
+                      "containsSpoilers",
+                      "excerpt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "count",
+              "mostLiked"
+            ],
+            "additionalProperties": false
+          },
+          "listsCreated": {
+            "type": "number"
+          },
+          "newFollowers": {
+            "type": "number"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "targetFilms": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "targetSeries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "filmsWatched": {
+                    "type": "number"
+                  },
+                  "seriesWatched": {
+                    "type": "number"
+                  },
+                  "reached": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "targetFilms",
+                  "targetSeries",
+                  "filmsWatched",
+                  "seriesWatched",
+                  "reached"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "persona": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "time-traveller",
+                      "completionist",
+                      "rewatcher",
+                      "marathoner",
+                      "curator",
+                      "critic",
+                      "romantic",
+                      "explorer",
+                      "devotee"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "tagline": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "traits": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "score": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "tagline",
+                  "description",
+                  "traits",
+                  "score"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "posterPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availableYears": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [
-          "key",
-          "day",
-          "kind"
+          "year",
+          "isPartialYear",
+          "depth",
+          "user",
+          "totals",
+          "previousYear",
+          "months",
+          "busiestMonth",
+          "busiestDay",
+          "logsPerDay",
+          "longestStreak",
+          "firstWatch",
+          "lastWatch",
+          "topGenres",
+          "distinctGenres",
+          "topDirectors",
+          "directorTitles",
+          "distinctDirectors",
+          "decades",
+          "viewingAge",
+          "pre1980Share",
+          "topRated",
+          "topFilms",
+          "topSeries",
+          "topFilm",
+          "topSeriesSpotlight",
+          "mostRewatched",
+          "ratings",
+          "highRatings",
+          "reviews",
+          "listsCreated",
+          "newFollowers",
+          "goal",
+          "persona",
+          "posterPaths",
+          "availableYears"
         ],
-        "additionalProperties": {}
+        "additionalProperties": false
       },
       "FollowState": {
         "type": "object",

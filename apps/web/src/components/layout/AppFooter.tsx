@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
+import { LEGAL_FOOTER_LINKS } from "@/features/legal/registry";
 import { footerMotto } from "@/features/easter-eggs/late-show";
 import { useIsRedRoomTheme } from "@/features/theme/useIsRedRoomTheme";
 
@@ -42,27 +44,18 @@ export const AppFooter = ({ now = new Date() }: AppFooterProps) => {
           aria-label="Legal"
           className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border-t border-white/10 py-1.5 text-[9px] tracking-[0.09em]"
         >
-          <Link to="/legal/privacy" className={legalLinkClass} viewTransition>
-            Privacy
-          </Link>
-          <span aria-hidden className="text-white/20">
-            ·
-          </span>
-          <Link to="/legal/terms" className={legalLinkClass} viewTransition>
-            Terms
-          </Link>
-          <span aria-hidden className="text-white/20">
-            ·
-          </span>
-          <Link to="/legal/cookies" className={legalLinkClass} viewTransition>
-            Cookies
-          </Link>
-          <span aria-hidden className="text-white/20">
-            ·
-          </span>
-          <Link to="/legal/kvkk" className={legalLinkClass} viewTransition>
-            KVKK
-          </Link>
+          {LEGAL_FOOTER_LINKS.map((document, index) => (
+            <Fragment key={document.id}>
+              {index > 0 ? (
+                <span aria-hidden className="text-white/20">
+                  ·
+                </span>
+              ) : null}
+              <Link to={document.path} className={legalLinkClass} viewTransition>
+                {document.label}
+              </Link>
+            </Fragment>
+          ))}
         </nav>
       </div>
     </footer>

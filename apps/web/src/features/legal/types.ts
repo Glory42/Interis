@@ -1,6 +1,8 @@
-export type LegalDocumentId = "privacy" | "kvkk" | "terms" | "cookies";
+export const LEGAL_DOCUMENT_IDS = ["privacy", "kvkk", "terms", "cookies"] as const;
 
-export type LegalPath = "/legal/privacy" | "/legal/kvkk" | "/legal/terms" | "/legal/cookies";
+export type LegalDocumentId = (typeof LEGAL_DOCUMENT_IDS)[number];
+
+export type LegalPath = `/legal/${LegalDocumentId}`;
 
 export type LegalLanguage = "en" | "tr";
 
@@ -29,3 +31,7 @@ export type LegalDocument = {
   sections: readonly LegalSection[];
   related: readonly LegalRelatedDocument[];
 };
+
+export type LegalDocumentContent = Omit<LegalDocument, "id" | "path">;
+
+export type LegalDocumentLink = Pick<LegalDocument, "id" | "path" | "label" | "title">;

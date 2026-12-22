@@ -6,13 +6,14 @@ import {
 } from "react";
 import { Check, Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { detectSocialPlatformFromLink } from "@/features/profile/social-platform-detect";
-import { getProfileSocialLinks, SOCIAL_PLATFORM_META } from "@/features/profile/socials";
 import {
   PROFILE_SOCIAL_PLATFORMS,
+  PROFILE_SOCIAL_PLATFORM_CONFIG,
+  detectSocialPlatformFromLink,
   type ProfileSocialPlatform,
-  type ProfileSocials,
-} from "@/types/api";
+} from "@interis/core";
+import { getProfileSocialLinks, SOCIAL_PLATFORM_ICONS } from "@/features/profile/socials";
+import type { ProfileSocials } from "@/types/api";
 
 type ProfileSocialLinksFieldsProps = {
   values: ProfileSocials;
@@ -138,7 +139,8 @@ export const ProfileSocialLinksFields = ({
           {pendingDetection?.ok ? (
             <span className="hidden items-center gap-1.5 rounded-[2px] border px-1.5 py-1 text-[10px] font-medium text-muted-foreground shell-border sm:inline-flex">
               {(() => {
-                const { icon: Icon, label } = SOCIAL_PLATFORM_META[pendingDetection.platform];
+                const Icon = SOCIAL_PLATFORM_ICONS[pendingDetection.platform];
+                const { label } = PROFILE_SOCIAL_PLATFORM_CONFIG[pendingDetection.platform];
                 return (
                   <>
                     <Icon className="size-3" aria-hidden="true" />
@@ -169,7 +171,8 @@ export const ProfileSocialLinksFields = ({
       {orderedPlatforms.length > 0 ? (
         <div className="mt-3 grid gap-2 md:grid-cols-2">
           {orderedPlatforms.map((platform) => {
-            const { label, icon: Icon } = SOCIAL_PLATFORM_META[platform];
+            const Icon = SOCIAL_PLATFORM_ICONS[platform];
+            const { label } = PROFILE_SOCIAL_PLATFORM_CONFIG[platform];
             const inputId = `settings-social-${platform}`;
             const isEditing = editingPlatform === platform;
             const rawValue = values[platform] ?? "";

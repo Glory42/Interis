@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   deriveImplicitWatched,
   resolveInteractionUpdate,
-} from "../../../src/modules/media-interactions/helpers/interaction-state-rules.helper";
+} from "@interis/core";
 
 describe("deriveImplicitWatched", () => {
   it("is true when liked is true", () => {

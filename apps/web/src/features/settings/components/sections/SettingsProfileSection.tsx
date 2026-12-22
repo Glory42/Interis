@@ -1,3 +1,4 @@
+import { buildSocialsPatch } from "@interis/core";
 import { Button } from "@/components/ui/button";
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 import { useState, type FormEvent } from "react";
@@ -15,12 +16,10 @@ import { ProfilePreviewCard } from "@/features/settings/components/profile/Profi
 import { ProfileSocialLinksFields } from "@/features/settings/components/profile/ProfileSocialLinksFields";
 import { useProfileImageUpload } from "@/features/settings/hooks/useProfileImageUpload";
 import { isApiError } from "@/lib/api-client";
-import {
-  PROFILE_SOCIAL_PLATFORMS,
-  type ProfileSocialPlatform,
-  type ProfileSocials,
-  type ProfileSocialsInput,
-  type UpdateProfileInput,
+import type {
+  ProfileSocialPlatform,
+  ProfileSocials,
+  UpdateProfileInput,
 } from "@/types/api";
 
 const FIELD_CLASS =
@@ -76,14 +75,7 @@ export const SettingsProfileSection = () => {
     const hasBioChanged = normalizedBio !== (user.bio ?? "");
     const hasLocationChanged = normalizedLocation !== (user.location ?? "");
 
-    const socialsPatch: ProfileSocialsInput = {};
-    for (const platform of PROFILE_SOCIAL_PLATFORMS) {
-      const nextValue = (socials[platform] ?? "").trim();
-      const currentValue = user.socials?.[platform] ?? "";
-      if (nextValue !== currentValue) {
-        socialsPatch[platform] = nextValue;
-      }
-    }
+    const socialsPatch = buildSocialsPatch(user.socials, socials);
     const hasSocialsChanged = Object.keys(socialsPatch).length > 0;
 
     if (!hasUsernameChanged && !hasBioChanged && !hasLocationChanged && !hasSocialsChanged) {

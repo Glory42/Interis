@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Slate } from "@/components/film/Slate";
+import { currentYearReviewYear } from "@interis/core";
 import { recapYearFor } from "@/features/year-review/year-review-model";
 
 type RecapEntryCardProps = { username: string; now?: Date };
@@ -8,7 +9,7 @@ type RecapEntryCardProps = { username: string; now?: Date };
 export const RecapEntryCard = ({ username, now: nowProp }: RecapEntryCardProps) => {
   const now = nowProp ?? new Date();
   const year = recapYearFor(now);
-  const isPartialYear = year === now.getFullYear();
+  const isPartialYear = year === currentYearReviewYear(now);
 
   return (
     <Link

@@ -15,7 +15,7 @@ export type {
   SeasonInteractionInput,
 } from "./cache/media-events";
 export { reviewEditedEvent, toMediaKind } from "./cache/media-events";
-export type { InteractionState } from "./cache/interaction-rules";
+export type { InteractionState } from "@interis/core";
 
 // Patches the cache to what the server will save for this event; call the returned rollback if it fails.
 export const applyMediaEvent = async (queryClient: QueryClient, event: MediaEvent): Promise<() => void> => {

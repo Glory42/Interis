@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getListDetail } from "@/features/lists/api";
 import { listKeys } from "@/features/lists/hooks/useLists";
 import { ProfileListDetailPage } from "@/features/profile/pages/ProfileListDetailPage";
-import { listShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { listShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/profile/$username/lists/$listId/")({
   // Only feeds head(); a missing or private List is left for the page to report.

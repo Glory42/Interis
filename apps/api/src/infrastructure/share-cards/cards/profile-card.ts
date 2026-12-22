@@ -1,5 +1,5 @@
 import { loadCardImageList, loadCardImages } from "../share-card-image.helper";
-import { avatar, box, cardFrame, clampChars, kicker, poster, text } from "../share-card-elements";
+import { avatar, box, cardFrame, clampChars, kicker, posterMosaic, statBlock, text } from "../share-card-elements";
 import { CARD_COLORS, CARD_FONTS } from "../share-card-theme";
 import { renderShareImage } from "../render-share-card";
 import type { ShareCard } from "../share-card.types";
@@ -14,13 +14,6 @@ export type ProfileCardInput = {
 };
 
 const FAVORITE = { width: 132, height: 198 };
-
-const stat = (label: string, value: number) =>
-  box(
-    { flexDirection: "column", gap: 6 },
-    text({ fontFamily: CARD_FONTS.display, fontSize: 40, color: CARD_COLORS.fg }, value.toLocaleString("en-US")),
-    text({ fontFamily: CARD_FONTS.mono, fontSize: 15, letterSpacing: 2, color: CARD_COLORS.muted, textTransform: "uppercase" }, label),
-  );
 
 export const renderProfileCard = async (input: ProfileCardInput): Promise<ShareCard> => {
   const favoriteUrls = input.favoritePosterUrls.slice(0, 4);
@@ -45,22 +38,28 @@ export const renderProfileCard = async (input: ProfileCardInput): Promise<ShareC
       input.bio
         ? text({ fontSize: 24, lineHeight: 1.45, color: CARD_COLORS.fg, lineClamp: 2 }, clampChars(input.bio, 160))
         : kicker("Film & TV journal", CARD_COLORS.primary),
-      box({ gap: 44, marginTop: "auto" }, ...input.stats.map((entry) => stat(entry.label, entry.value))),
-    ),
-    favoriteUrls.length > 0 &&
       box(
-        { flexDirection: "column", gap: 12, flexShrink: 0 },
-        kicker("Favorites"),
-        ...[0, 2].map((start) =>
-          favoriteUrls.length > start &&
-          box(
-            { gap: 14 },
-            ...favoriteUrls
-              .slice(start, start + 2)
-              .map((_, offset) => poster(favorites.images[start + offset] ?? null, FAVORITE.width, FAVORITE.height)),
-          ),
+        { gap: 44, marginTop: "auto" },
+        ...input.stats.map((entry) =>
+          statBlock({
+            label: entry.label,
+            value: entry.value.toLocaleString("en-US"),
+            valueSize: 40,
+            labelSize: 15,
+            labelLetterSpacing: 2,
+            gap: 6,
+          }),
         ),
       ),
+    ),
+    posterMosaic({
+      images: favorites.images,
+      width: FAVORITE.width,
+      height: FAVORITE.height,
+      columnGap: 14,
+      rowGap: 12,
+      label: "Favorites",
+    }),
   );
 
   const image = await renderShareImage(cardFrame({ kind: "Profile", accent: CARD_COLORS.primary, body }));

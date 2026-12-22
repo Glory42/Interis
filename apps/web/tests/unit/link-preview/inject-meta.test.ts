@@ -8,6 +8,7 @@ const indexHtml = readFileSync(path.resolve(__dirname, "../../../index.html"), "
 const origins = { siteOrigin: "https://interis.example", apiOrigin: "https://api.interis.example" };
 
 const reviewMeta: ShareMeta = {
+  kind: "review",
   ogType: "article",
   title: `Ana's review of "Heat" <1995>`,
   description: "Tense & brilliant.",

@@ -2,17 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getYearReview } from "@/features/year-review/api";
 import { yearReviewKeys } from "@/features/year-review/hooks/useYearReview";
 import { YearReviewPage } from "@/features/year-review/pages/YearReviewPage";
-import { YEAR_REVIEW_MIN_YEAR } from "@/features/year-review/year-review-model";
-import { recapShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
-
-const parseYear = (value: string): number | null => {
-  const year = Number(value);
-  return /^\d{4}$/.test(value) && year >= YEAR_REVIEW_MIN_YEAR && year <= new Date().getFullYear() ? year : null;
-};
+import { parseYearReviewYearParam, recapShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/profile/$username/year/$year")({
   loader: async ({ context, params }) => {
-    const year = parseYear(params.year);
+    const year = parseYearReviewYearParam(params.year);
     if (year === null) return null;
     return context.queryClient
       .fetchQuery({
@@ -35,7 +30,7 @@ export const Route = createFileRoute("/profile/$username/year/$year")({
 
 function YearReviewRoute() {
   const params = Route.useParams();
-  const year = parseYear(params.year);
+  const year = parseYearReviewYearParam(params.year);
   if (year === null) {
     return <p className="body-s text-muted-foreground">This year in review isn't available.</p>;
   }

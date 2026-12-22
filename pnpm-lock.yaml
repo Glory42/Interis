@@ -208,6 +208,9 @@ importers:
       '@interis/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@interis/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@interis/theme':
         specifier: workspace:*
         version: link:../../packages/theme
@@ -369,6 +372,9 @@ importers:
       '@interis/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@interis/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@interis/theme':
         specifier: workspace:*
         version: link:../../packages/theme
@@ -505,9 +511,30 @@ importers:
 
   packages/contracts:
     dependencies:
+      '@interis/core':
+        specifier: workspace:*
+        version: link:../core
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+
+  packages/core:
+    devDependencies:
+      '@eslint/js':
+        specifier: 'catalog:'
+        version: 9.39.5
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
+      globals:
+        specifier: 'catalog:'
+        version: 16.5.0
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      typescript-eslint:
+        specifier: 'catalog:'
+        version: 8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
 
   packages/theme: {}
 

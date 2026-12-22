@@ -2,7 +2,7 @@ import { ActivityRecorder } from "../../social/services/activity-recorder.servic
 import type { MediaType } from "../../media/constants/media-type.constant";
 import { MediaInteractions, type MediaInteractionStore } from "../media-interactions.repository";
 import { ACTIVITY_TYPE_BY_FLAG, diffInteractionActivity } from "../helpers/interaction-activity.helper";
-import type { InteractionStateInput } from "../helpers/interaction-state-rules.helper";
+import type { InteractionStateInput } from "@interis/core";
 import type { InteractionRowFor, MediaInteractionAdapter } from "../types/media-interaction.types";
 
 type StoreByKind = {

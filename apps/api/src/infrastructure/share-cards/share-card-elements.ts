@@ -30,6 +30,65 @@ export const kicker = (label: string, color: string = CARD_COLORS.muted) =>
     label,
   );
 
+export const statBlock = (input: {
+  label: string;
+  value: string;
+  valueSize: number;
+  labelSize: number;
+  labelLetterSpacing: number;
+  gap: number;
+  valueLineHeight?: number;
+  valueLetterSpacing?: number;
+}) => {
+  const valueStyle: CardStyle = {
+    fontFamily: CARD_FONTS.display,
+    fontSize: input.valueSize,
+    color: CARD_COLORS.fg,
+  };
+  if (input.valueLineHeight !== undefined) valueStyle.lineHeight = input.valueLineHeight;
+  if (input.valueLetterSpacing !== undefined) valueStyle.letterSpacing = input.valueLetterSpacing;
+  return box(
+    { flexDirection: "column", gap: input.gap },
+    text(valueStyle, input.value),
+    text(
+      {
+        fontFamily: CARD_FONTS.mono,
+        fontSize: input.labelSize,
+        letterSpacing: input.labelLetterSpacing,
+        color: CARD_COLORS.muted,
+        textTransform: "uppercase",
+      },
+      input.label,
+    ),
+  );
+};
+
+export const posterMosaic = (input: {
+  images: readonly (string | null)[];
+  width: number;
+  height: number;
+  columnGap?: number;
+  rowGap?: number;
+  label?: string;
+}): CardNode | null => {
+  const images = input.images.slice(0, 4);
+  if (images.length === 0) return null;
+  const columnGap = input.columnGap ?? 14;
+  const rowGap = input.rowGap ?? 14;
+  return box(
+    { flexDirection: "column", gap: rowGap, flexShrink: 0 },
+    input.label && kicker(input.label),
+    ...[0, 2]
+      .filter((start) => images.length > start)
+      .map((start) =>
+        box(
+          { gap: columnGap },
+          ...images.slice(start, start + 2).map((source) => poster(source, input.width, input.height)),
+        ),
+      ),
+  );
+};
+
 // lucide's Rocket, the glyph RocketDisplay uses in the app.
 const ROCKET_PATHS = [
   "M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5",

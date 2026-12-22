@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getProfileReviewDetail } from "@/features/reviews/api";
 import { ProfileReviewDetailPage } from "@/features/reviews/components/ProfileReviewDetailPage";
 import { reviewKeys } from "@/features/reviews/hooks/review-keys";
-import { reviewShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { displayNameOf, reviewShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/reviews/$username/$reviewId")({
   loader: async ({ context, params }) => {
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/reviews/$username/$reviewId")({
     }
 
     const text = reviewShareText({
-      authorName: loaderData.author.displayUsername ?? loaderData.author.username,
+      authorName: displayNameOf(loaderData.author),
       mediaTitle: loaderData.media.title,
       content: loaderData.content,
       containsSpoilers: loaderData.containsSpoilers,

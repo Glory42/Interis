@@ -1,6 +1,6 @@
 import type { ViewerStatus, ViewerStatusItem } from "./dto/viewer-status.dto";
 import { ViewerStatusRepository } from "./repositories/viewer-status.repository";
-import { isSeriesWatched } from "../media-interactions/helpers/interaction-state-rules.helper";
+import { isSeriesWatched } from "@interis/core";
 
 const emptyStatus = (item: ViewerStatusItem): ViewerStatus => ({
   ...item,

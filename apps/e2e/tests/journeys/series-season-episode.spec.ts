@@ -128,7 +128,7 @@ test("toggles episode/season/series watch state and rating, and writes a season 
     });
 
     // Marking watched auto-clears watchlisted (see MediaInteractions /
-    // interaction-state-rules.helper.ts) - watching, liking, or rating
+    // packages/core/src/interaction-rules.ts) - watching, liking, or rating
     // something means it's no longer "to watch".
     await test.step("toggles series-level watch, like, and rating - watching clears the watchlist", async () => {
       await sidebar.getByRole("button", { name: "Watch", exact: true }).click();

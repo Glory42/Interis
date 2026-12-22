@@ -1,3 +1,4 @@
+import { displayNameOf } from "@interis/core";
 import { NotFoundError } from "../../../commons/errors/app-error";
 import { isUuid } from "../../../commons/helpers/uuid.helper";
 import { FilmsService } from "../../films/films.service";
@@ -5,7 +6,6 @@ import { TvService } from "../../tv/tv.service";
 import { PeopleRepository } from "../../people/repositories/people.repository";
 import { YearReviewService } from "../../year-review/year-review.service";
 import { PublicShareRepository } from "../repositories/public-share.repository";
-import { displayNameOf } from "../helpers/share-meta-format.helper";
 
 export type ShareMediaKind = "film" | "series";
 

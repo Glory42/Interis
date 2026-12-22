@@ -12,6 +12,7 @@
     "check": "bun run scripts/generate-openapi.ts --check"
   },
   "dependencies": {
+    "@interis/core": "workspace:*",
     "zod": "catalog:"
   }
 }

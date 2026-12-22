@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { recapShareText } from "@interis/core";
 import { Button } from "@/components/ui/button";
 import { StatsSkeleton } from "@/components/ui/PageSkeletons";
 import { useIsOwnProfile } from "@/features/profile/hooks/useProfile";
@@ -14,7 +15,6 @@ import { Fact, RecapSection, RecapTitleLink } from "@/features/year-review/compo
 import { RecapShareButton } from "@/features/year-review/components/RecapShareButton";
 import { RecapYearSelector } from "@/features/year-review/components/RecapYearSelector";
 import { isApiError } from "@/lib/api-client";
-import { recapShareText } from "@/lib/share-meta";
 
 type YearReviewPageProps = { username: string; year: number; now?: Date };
 

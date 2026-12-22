@@ -42,6 +42,7 @@ const components: ComponentSpec[] = [
   { name: "UpdateListInput", schema: contracts.updateListInputSchema, io: "input" },
   { name: "FeedPage", schema: contracts.groupedFeedPageSchema },
   { name: "FeedRow", schema: contracts.feedRowSchema },
+  { name: "YearReview", schema: contracts.yearReviewSchema },
   { name: "FollowState", schema: contracts.followStateSchema },
   { name: "FollowSuggestion", schema: contracts.followSuggestionSchema },
   { name: "UpdateInteractionInput", schema: contracts.updateInteractionInputSchema, io: "input" },

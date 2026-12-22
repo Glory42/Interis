@@ -1,9 +1,12 @@
 import { z } from "zod";
 
-export const YEAR_REVIEW_MIN_YEAR = 2000;
+import {
+  YEAR_REVIEW_MIN_YEAR,
+  currentYearReviewYear,
+  isValidYearReviewYear,
+} from "@interis/core";
 
-// The current calendar year in UTC, the latest one with a Year in Review.
-export const currentYearReviewYear = (now = new Date()): number => now.getUTCFullYear();
+export { YEAR_REVIEW_MIN_YEAR, currentYearReviewYear };
 
 // Checked at request time so the upper bound moves with the calendar.
 export const YearReviewParamsSchema = z.object({
@@ -12,5 +15,5 @@ export const YearReviewParamsSchema = z.object({
     .number()
     .int()
     .min(YEAR_REVIEW_MIN_YEAR)
-    .refine((year) => year <= currentYearReviewYear(), { message: "Year is in the future" }),
+    .refine((year) => isValidYearReviewYear(year), { message: "Year is in the future" }),
 });

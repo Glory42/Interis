@@ -3,10 +3,9 @@ import rateLimit from "express-rate-limit";
 import { asyncHandler } from "../../commons/utils/asyncHandler";
 import { env } from "../../infrastructure/config/env";
 import { createPublicResponseCache } from "./helpers/public-response-cache.helper";
+import { SHARE_CARD_KINDS } from "@interis/core";
 import { PublicShareController } from "./public-share.controller";
-import type { ShareCardKind } from "./services/public-card.service";
-
-const SINGLE_ID_CARDS: ShareCardKind[] = ["review", "list", "profile", "movie", "serial"];
+import { getShareCardDefinition } from "./services/share-card.registry";
 
 // Link-preview meta (/api/public/meta/*) and share cards (/api/public/og/*.jpg), read by
 // the web app's Pages Function and by link-preview bots. Mounted before the widget router.
@@ -29,12 +28,13 @@ export const createPublicShareRouter = (): Router => {
 
   const og = Router();
   og.use(limiter);
-  for (const kind of SINGLE_ID_CARDS) {
-    og.get(`/${kind}/:id.jpg`, asyncHandler(PublicShareController.card(kind)));
-    og.get(`/${kind}/:id.png`, asyncHandler(PublicShareController.legacyPngCard));
+  for (const kind of SHARE_CARD_KINDS) {
+    const definition = getShareCardDefinition(kind);
+    og.get(`/${definition.route}.jpg`, asyncHandler(PublicShareController.card(kind)));
+    if (definition.hasLegacyPng) {
+      og.get(`/${definition.route}.png`, asyncHandler(PublicShareController.legacyPngCard));
+    }
   }
-  og.get("/recap/:username/:year.jpg", asyncHandler(PublicShareController.card("recap")));
-  og.get("/recap-story/:username/:year.jpg", asyncHandler(PublicShareController.card("recap-story")));
 
   router.use("/meta", meta);
   router.use("/og", og);

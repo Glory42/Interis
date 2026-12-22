@@ -11,7 +11,7 @@ import {
   type ArchivePeriod,
 } from "../../../media/helpers/media-archive-period.helper";
 import { sortArchiveItemsGeneric, type ArchiveSortKind } from "../../../media/helpers/media-archive-sort.helper";
-import { isSeriesWatched } from "../../../media-interactions/helpers/interaction-state-rules.helper";
+import { isSeriesWatched } from "@interis/core";
 import { TvInteractionsRepository } from "../../repositories/tv-interactions.repository";
 import { TvEpisodeInteractionsRepository } from "../../repositories/tv-episode-interactions.repository";
 import type { SeriesArchivePeriod, SeriesArchiveSort } from "../../dto/tv.dto";

@@ -77,7 +77,7 @@ describe("Profile socials settings", () => {
 
     await screen.findByText("Profile settings saved.");
     expect(saved).toEqual([
-      { bio: "", location: "", socials: { instagram: "https://instagram.com/cine.fan" } },
+      { bio: "", location: "", socials: { instagram: "https://www.instagram.com/cine.fan" } },
     ]);
     expect(screen.getByRole("button", { name: "Edit Instagram" })).toBeInTheDocument();
   });

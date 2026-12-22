@@ -1,4 +1,4 @@
-import { isSeriesWatched } from "../../media-interactions/helpers/interaction-state-rules.helper";
+import { isSeriesWatched } from "@interis/core";
 import type { SeriesInteractionStateRow } from "../../media-interactions/media-interactions.repository";
 import type { MediaInteractionAdapter } from "../../media-interactions/types/media-interaction.types";
 import type { UpdateSeriesInteractionDto } from "../dto/tv.dto";

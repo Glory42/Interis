@@ -6,5 +6,4 @@ export const LEGAL_CONTROLLER = {
   email: "me@gorkemkaryol.dev",
   site: "interis.gorkemkaryol.dev",
   jurisdiction: "Republic of Türkiye",
-  updated: "2026-12-22",
 } as const;

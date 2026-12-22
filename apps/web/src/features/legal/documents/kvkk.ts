@@ -1,19 +1,17 @@
 import { LEGAL_CONTROLLER } from "../controller";
-import type { LegalDocument } from "../types";
+import type { LegalDocumentContent } from "../types";
 
 const email = LEGAL_CONTROLLER.email;
 const site = LEGAL_CONTROLLER.site;
 
-export const kvkkDocument: LegalDocument = {
-  id: "kvkk",
-  path: "/legal/kvkk",
+export const kvkkDocument: LegalDocumentContent = {
   language: "tr",
   label: "KVKK",
   title: "KVKK Aydınlatma Metni",
   description:
     "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu, işlenen veriler, amaçlar, hukuki sebepler, aktarım, saklama ve haklarınıza ilişkin bilgilendirme.",
   version: "1.1",
-  effectiveDate: LEGAL_CONTROLLER.updated,
+  effectiveDate: "2026-12-22",
   intro: [
     `Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi kapsamında, ${site} adresinde sunulan Interis hizmetini işleten veri sorumlusu tarafından hazırlanmıştır. İngilizce gizlilik politikamıza /legal/privacy adresinden ulaşabilirsiniz.`,
     "Interis'i kullanarak veya hesap oluşturarak bu metinde açıklanan kişisel veri işleme faaliyetlerinden haberdar olursunuz. Sorularınız ve KVKK kapsamındaki talepleriniz için bize e-posta ile ulaşabilirsiniz.",

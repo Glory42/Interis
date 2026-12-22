@@ -4,28 +4,21 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useIsOwnProfile } from "@/features/profile/hooks/useProfile";
 import { getYearReview } from "@/features/year-review/api";
 import { yearReviewKeys } from "@/features/year-review/hooks/useYearReview";
-import { YEAR_REVIEW_MIN_YEAR } from "@/features/year-review/year-review-model";
 import { buildStory } from "@/features/year-review/story/build-story";
 import { StoryPlayer } from "@/features/year-review/story/story-player";
 import { StorySlideRenderer } from "@/features/year-review/story/story-slide-renderer";
 import { shareStoryCard } from "@/features/year-review/story/story-share";
 import type { StoryActions, StorySlide } from "@/features/year-review/story/story.types";
-import { recapShareText, shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
+import { parseYearReviewYearParam, recapShareText } from "@interis/core";
+import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
-
-const parseYear = (value: string): number | null => {
-  const year = Number(value);
-  return /^\d{4}$/.test(value) && year >= YEAR_REVIEW_MIN_YEAR && year <= new Date().getFullYear()
-    ? year
-    : null;
-};
 
 export const Route = createFileRoute("/recap/$username/$year")({
   validateSearch: (search: Record<string, unknown>): { slide?: string } => ({
     slide: typeof search.slide === "string" ? search.slide : undefined,
   }),
   loader: async ({ context, params }) => {
-    const year = parseYear(params.year);
+    const year = parseYearReviewYearParam(params.year);
     if (year === null) return null;
     return context.queryClient
       .fetchQuery({

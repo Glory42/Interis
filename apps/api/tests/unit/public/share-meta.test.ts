@@ -4,8 +4,9 @@ import {
   profileShareText,
   reviewShareText,
   seasonLabel,
+  seasonShareText,
   shareExcerpt,
-} from "../../../src/modules/public/helpers/share-meta-format.helper";
+} from "@interis/core";
 
 describe("share meta formatting", () => {
   it("collapses whitespace and leaves short text alone", () => {
@@ -35,5 +36,15 @@ describe("share meta formatting", () => {
   it("names season 0 Specials", () => {
     expect(seasonLabel(0)).toBe("Specials");
     expect(seasonLabel(3)).toBe("Season 3");
+  });
+
+  it("builds a season title and keeps the media description fallback", () => {
+    expect(seasonShareText({ title: "Show", year: 2020, overview: null }, 2)).toEqual({
+      title: "Show · Season 2",
+      description: "Show on Interis.",
+    });
+    expect(seasonShareText({ title: "Show", year: 2020, overview: "A story." }, 0).title).toBe(
+      "Show · Specials",
+    );
   });
 });

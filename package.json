@@ -14,9 +14,9 @@
     "start:api": "pnpm --filter @interis/api start",
     "start:web": "pnpm --filter @interis/web exec vite build --mode preview && pnpm --filter @interis/web exec vite preview --mode preview",
     "build": "pnpm --filter @interis/web build",
-    "typecheck": "pnpm --filter @interis/api typecheck && pnpm --filter @interis/web typecheck",
-    "lint": "pnpm --filter @interis/api lint && pnpm --filter @interis/web lint && pnpm --filter @interis/e2e lint",
-    "lint:types": "pnpm --filter @interis/api lint:types && pnpm --filter @interis/web lint:types && pnpm --filter @interis/e2e lint:types",
+    "typecheck": "pnpm --filter @interis/api typecheck && pnpm --filter @interis/web typecheck && pnpm --filter @interis/core typecheck",
+    "lint": "pnpm --filter @interis/api lint && pnpm --filter @interis/web lint && pnpm --filter @interis/core lint && pnpm --filter @interis/e2e lint",
+    "lint:types": "pnpm --filter @interis/api lint:types && pnpm --filter @interis/web lint:types && pnpm --filter @interis/core lint:types && pnpm --filter @interis/e2e lint:types",
     "lint:arch": "pnpm --filter @interis/api lint:arch",
     "skills:sync": "bun run tools/skills-sync.ts",
     "test:tools": "bun test tools",
@@ -42,6 +42,7 @@
   },
   "lint-staged": {
     "apps/web/**/*.{ts,tsx}": "pnpm exec eslint --config apps/web/eslint.config.js --fix",
-    "apps/api/**/*.ts": "pnpm exec eslint --config apps/api/eslint.config.js --fix"
+    "apps/api/**/*.ts": "pnpm exec eslint --config apps/api/eslint.config.js --fix",
+    "packages/core/**/*.ts": "pnpm exec eslint --config packages/core/eslint.config.js --fix"
   }
 }

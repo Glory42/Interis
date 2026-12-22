@@ -1,19 +1,17 @@
 import { LEGAL_CONTROLLER } from "../controller";
-import type { LegalDocument } from "../types";
+import type { LegalDocumentContent } from "../types";
 
 const email = LEGAL_CONTROLLER.email;
 const site = LEGAL_CONTROLLER.site;
 
-export const privacyDocument: LegalDocument = {
-  id: "privacy",
-  path: "/legal/privacy",
+export const privacyDocument: LegalDocumentContent = {
   language: "en",
   label: "Privacy",
   title: "Privacy Policy",
   description:
     "What personal data Interis processes, why we process it, who we share it with, and the choices and rights you have.",
   version: "1.1",
-  effectiveDate: LEGAL_CONTROLLER.updated,
+  effectiveDate: "2026-12-22",
   intro: [
     `Interis (${site}) is a social film and TV journal operated by ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, based in the ${LEGAL_CONTROLLER.jurisdiction}. We are the data controller for the personal data described in this policy.`,
     `This policy explains how we handle personal data and is written to meet the transparency expectations of the EU/UK GDPR and the Turkish Personal Data Protection Law (KVKK). Turkish readers can find the KVKK aydınlatma metni at /legal/kvkk. If you have questions or want to exercise a right, email ${email}.`,

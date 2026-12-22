@@ -21,7 +21,9 @@ export const fullYear = (overrides: Partial<YearReview> = {}): YearReview => ({
     filmLogs: 150,
     seriesLogs: 21,
     rewatchLogs: 8,
+    filmMinutes: 16800,
     episodes: 210,
+    episodeMinutes: 4260,
     hoursWatched: 351,
     filmHours: 280,
     seriesHours: 71,
@@ -103,7 +105,7 @@ export const thinYear = (overrides: Partial<YearReview> = {}): YearReview =>
 export const emptyYear = (): YearReview =>
   fullYear({
     depth: "empty",
-    totals: { ...fullYear().totals, films: 0, series: 0, logs: 0, filmLogs: 0, seriesLogs: 0, rewatchLogs: 0, episodes: 0, hoursWatched: 0, filmHours: 0, seriesHours: 0 },
+    totals: { ...fullYear().totals, films: 0, series: 0, logs: 0, filmLogs: 0, seriesLogs: 0, rewatchLogs: 0, filmMinutes: 0, episodes: 0, episodeMinutes: 0, hoursWatched: 0, filmHours: 0, seriesHours: 0 },
     previousYear: null,
     months: Array.from({ length: 12 }, (_, index) => ({ month: index + 1, count: 0 })),
     busiestMonth: null,
