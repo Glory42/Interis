@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectSocialPlatformFromLink } from "@/features/profile/social-platform-detect";
+import { detectSocialPlatformFromLink } from "@interis/core";
 
 describe("detectSocialPlatformFromLink", () => {
   it("detects well-known profile links, with or without a scheme or www", () => {
@@ -16,7 +16,7 @@ describe("detectSocialPlatformFromLink", () => {
     expect(detectSocialPlatformFromLink("https://twitter.com/cinefan")).toEqual({
       ok: true,
       platform: "x",
-      url: "https://twitter.com/cinefan",
+      url: "https://x.com/cinefan",
     });
     expect(detectSocialPlatformFromLink("https://github.com/cinefan")).toEqual({
       ok: true,
@@ -61,7 +61,7 @@ describe("detectSocialPlatformFromLink", () => {
     expect(detectSocialPlatformFromLink("https://my-site.dev")).toEqual({
       ok: true,
       platform: "website",
-      url: "https://my-site.dev/",
+      url: "https://my-site.dev",
     });
     expect(detectSocialPlatformFromLink("my-site.dev/about")).toMatchObject({
       ok: true,
