@@ -12,6 +12,13 @@ catalog:
   typescript-eslint: "^8.48.0"
   zod: "^4.3.6"
 
+# React Native ships a renderer built for one exact React version, and the hoisted
+# layout must hold a single React copy for web and mobile hooks to work. Bump
+# these together with react-native (see `expo install --check`).
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0
+
 allowBuilds:
   esbuild: true
   msw: true

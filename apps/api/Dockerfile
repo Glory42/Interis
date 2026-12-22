@@ -9,6 +9,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY apps/e2e/package.json apps/e2e/package.json
 COPY apps/docs/package.json apps/docs/package.json
+COPY apps/mobile/package.json apps/mobile/package.json
 RUN HUSKY=0 pnpm install --frozen-lockfile --filter @interis/api...
 
 FROM oven/bun:1 AS base
