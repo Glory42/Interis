@@ -9,8 +9,14 @@ How the engineering skills should consume this repo's domain documentation when 
   - `0001-global-trending-on-interis.md` (superseded — the rail was removed; history only)
   - `0002-movie-as-canonical-naming-across-frontend-and-backend.md` (code-naming half superseded by 0003; the `/movies` URLs and `"movie"` values still stand)
   - `0003-films-and-tv-as-code-naming-wire-names-unchanged.md` — code says Film/Series/Tv (`modules/films`, `modules/tv`, `features/films`, `features/tv`, shared code in `media`); URLs, API paths, tables and JSON keep `movies`/`serials`
+  - `0004-recap-story-as-an-immersive-route.md` — recap story is its own full-screen route
+  - `0005-anti-slop-guardrails.md` — fast/type-aware lint gates and repo audits
+  - `0006-pnpm-workspace-bun-runtime.md` — pnpm owns the workspace/installs; Bun stays runtime; hoisted node_modules for Expo/RN
+  - `0007-shared-packages-contracts-theme-core.md` — apps depend on platform-neutral `packages/*` (contracts/theme/core); no shared web+mobile UI components
+  - `0008-api-contract-versioning-and-mobile-stability.md` — app API evolves additively; contract tests + OpenAPI/JSON Schema; `/api/public/*` stays separate
+  - `0009-auth-transports-cookies-web-bearer-native.md` — cookie sessions for web, Bearer tokens for native, one shared auth/session core
 
-The `/domain-modeling` skill updates these as terms or decisions get resolved. Don't create new context files or ADRs upfront.
+The `/domain-modeling` skill updates these as terms or decisions get resolved. Record decisions as ADRs when they are made; don't create speculative context files or ADRs upfront.
 
 ## File structure
 
@@ -22,7 +28,11 @@ The `/domain-modeling` skill updates these as terms or decisions get resolved. D
 │   ├── 0002-movie-as-canonical-naming-across-frontend-and-backend.md
 │   ├── 0003-films-and-tv-as-code-naming-wire-names-unchanged.md
 │   ├── 0004-recap-story-as-an-immersive-route.md
-│   └── 0005-anti-slop-guardrails.md
+│   ├── 0005-anti-slop-guardrails.md
+│   ├── 0006-pnpm-workspace-bun-runtime.md
+│   ├── 0007-shared-packages-contracts-theme-core.md
+│   ├── 0008-api-contract-versioning-and-mobile-stability.md
+│   └── 0009-auth-transports-cookies-web-bearer-native.md
 ├── apps/
 │   ├── api/
 │   ├── web/
