@@ -1,6 +1,6 @@
 # Adding a New Theme
 
-This guide walks through every change required to add a new theme to Interis. The theme system spans the backend (validation + storage), the frontend (registry + CSS tokens + UI), and requires coordinated updates across multiple files.
+This guide walks through every change required to add a new theme to Interis. Theme IDs, picker metadata and token values live in one workspace package, and the web artifacts are generated from it.
 
 ## How the theme system works
 
@@ -17,20 +17,31 @@ PUT /api/users/me/theme  ->  Backend validates themeId and stores profile.theme
          |
          v
 Frontend persists the id to localStorage; on the next load the startup
-script in index.html sets data-theme-id before React renders
+script in index.html reads window.__THIS_IS_CINEMA_* from public/theme-registry.js
+and sets data-theme-id before React renders
 ```
 
 ### Key concepts
 
-- **Theme ID**: A kebab-case string (e.g., `rose-pine`, `null-log`, `nitrate`) that identifies a theme.
-- **Colours live in one place**: `src/index.css`. `:root` holds Rose Pine (the default) and every other theme is a `:root[data-theme-id="…"]` block. Nothing sets colours inline.
-- **Theme registry**: `public/theme-registry.js` defines `window.__THIS_IS_CINEMA_THEME_REGISTRY__` with each theme's id, label, description and preview swatches for the picker. It holds no colour tokens.
-- **Supported themes**: A whitelist on both backend and frontend. Only themes in both lists are selectable.
-- **Legacy and renamed themes**: retired ids map to the default theme; renamed ids (`RENAMED_THEME_IDS`) map to their successor.
+- **Theme ID**: a kebab-case string (e.g. `rose-pine`, `null-log`, `nitrate`) identifying a theme.
+- **Single source of truth**: `packages/theme` (`@interis/theme`):
+  - `src/ids.ts` — `SUPPORTED_THEME_IDS`, `DEFAULT_THEME_ID`, `SECRET_THEME_IDS`, `RENAMED_THEME_IDS`, `LEGACY_THEME_IDS`, normalization.
+  - `src/registry.ts` — picker metadata: label, description, favicon, preview mode/swatches, `secret`.
+  - `src/tokens.ts` — full token values for every theme, keyed by custom-property name without the leading `--`.
+- **Generated web artifacts**: `pnpm themes:sync` (run from the repo root) writes
+  - `apps/web/src/theme-tokens.css` — the `:root` / `:root[data-theme-id="…"]` / `[data-theme-preview="…"]` token blocks, imported by `apps/web/src/index.css`;
+  - `apps/web/public/theme-registry.js` — the pre-hydration registry/default/renamed globals.
+  Never edit either generated file by hand; edit `packages/theme` and rerun the sync. `pnpm audit:themes` fails when generated files drift from the package.
+- **Backend**: `apps/api/src/modules/users/constants/theme.constants.ts` re-exports IDs/normalization from `@interis/theme` and adds the Zod `ThemeIdInputSchema`. The stored `profile.theme` still uses the same IDs.
+- **Frontend runtime**: `apps/web/src/features/theme/theme-registry.ts` consumes IDs, rename/legacy maps and fallback metadata from `@interis/theme`, while still reading the generated public registry script the browser loads before React.
+- **Native clients**: import `@interis/theme` and read `THEME_REGISTRY` / `THEME_TOKENS` directly (plain TS/JSON, no DOM/CSS APIs).
+- **Supported themes**: one whitelist in `@interis/theme`; backend and web derive from it.
+- **Legacy and renamed themes**: retired IDs map to the default theme; renamed IDs (`RENAMED_THEME_IDS`) map to their successor.
+- **Theme-specific CSS effects** (scanlines, glitch animation, snow, extra selectors such as `.duotone`/`.slate`) still live in `apps/web/src/index.css` under `@layer utilities`/`@keyframes`, keyed by `data-theme-id`.
 
 ### Colour roles
 
-Every theme block defines the same roles. Components should use these.
+Every theme block defines the same role/library tokens. Components should use these.
 
 | Role | Meaning |
 | --- | --- |
@@ -42,183 +53,125 @@ Every theme block defines the same roles. Components should use these.
 | `--like`, `--danger`, `--warning`, `--success` | states |
 | `--grain` | grain opacity for backdrops |
 
-Each block also sets the shadcn/library names (`--background`, `--card`, `--border`, `--module-movie`, …) from those roles, plus the navbar, hero, modal and typography (`--theme-body-font`, `--theme-display-font`, `--theme-kicker-font`) tokens. `--slate` (black) is set once in `:root` and shared by every theme.
+Each theme also sets the shadcn/library names (`--background`, `--card`, `--border`, `--module-movie`, …), navbar/hero/modal tokens and typography (`--theme-body-font`, `--theme-display-font`, `--theme-kicker-font`). `--slate` and `--ease-out` are defined in the default theme and inherited by the others.
 
-`apps/web/tests/unit/features/theme/theme-registry.test.ts` reads `index.css` and checks that every text role (`--fg`, `--muted-foreground`, `--primary`, `--film`, `--series`, `--like`, `--danger`, `--warning`, `--success`) is a 6-digit hex that reaches 4.5:1 on `--bg` and `--surface`, and that `--primary-foreground` reaches 4.5:1 on `--primary`, for every id in its `THEME_IDS` list.
+`apps/web/tests/unit/features/theme/theme-registry.test.ts` reads the generated `apps/web/src/theme-tokens.css` and checks contrast for every id in its `THEME_IDS` list.
 
 ---
 
 ## Step-by-step guide
 
-### Step 1: Backend — register the theme ID
+### Step 1: Add the theme ID
 
-**File:** `apps/api/src/modules/users/constants/theme.constants.ts`
+**File:** `packages/theme/src/ids.ts`
 
-Add your theme ID to `SUPPORTED_THEME_IDS`:
+Add your id to `SUPPORTED_THEME_IDS` (or change `DEFAULT_THEME_ID` if making it the new default):
 
-```typescript
+```ts
 export const SUPPORTED_THEME_IDS = [
   "rose-pine",
   "null-log",
   "nitrate",
   "this-is-cinema",
-  "your-theme-id",  // <-- add here
+  "red-room",
+  "your-theme-id",
 ] as const;
 ```
 
-**Rules for theme IDs:**
-- Must match pattern `/^[a-z0-9]+(?:-[a-z0-9]+)*$/` (lowercase alphanumeric with hyphens)
-- Max 64 characters
-- No spaces, no uppercase, no special characters except hyphens
+Theme ids must match `/^[a-z0-9]+(?:-[a-z0-9]+)*$/`, max 64 chars, lowercase with hyphens. The `ThemeId` type, backend constants, web types and Zod validation follow automatically.
 
-If you are retiring an existing theme, move it from `SUPPORTED_THEME_IDS` to the `LEGACY_THEME_IDS` set.
+### Step 2: Add picker metadata
 
----
+**File:** `packages/theme/src/registry.ts`
 
-### Step 2: Frontend — register the theme ID
+Add the entry to `THEME_REGISTRY`:
 
-**File:** `apps/web/src/features/theme/theme-registry.ts`
-
-Add your theme ID to `SUPPORTED_THEME_IDS`:
-
-```typescript
-const SUPPORTED_THEME_IDS = ["rose-pine", "null-log", "nitrate", "this-is-cinema", "your-theme-id"] as const;
-```
-
-Making your theme the new default touches more than `DEFAULT_THEME_ID` here: the backend `DEFAULT_THEME_ID`, `window.__THIS_IS_CINEMA_DEFAULT_THEME_ID__` in `theme-registry.js`, the `"rose-pine"` fallbacks in the `index.html` startup script and `fallbackTheme` in this file, and the plain `:root` block in `index.css`, which holds the default palette.
-
-If retiring an existing theme, add it to the `LEGACY_THEME_IDS` set.
-
----
-
-### Step 3: Frontend — add theme to the registry data file
-
-**File:** `apps/web/public/theme-registry.js`
-
-Add the picker metadata only:
-
-```javascript
-  "your-theme-id": {
-    id: "your-theme-id",
-    label: "Your Theme Name",
-    description: "One line on the palette and what each colour means.",
-    preview: {
-      mode: "dark", // or "light"
-      swatches: ["#bg", "#surface", "#primary", "#film"],
-    },
+```ts
+"your-theme-id": {
+  id: "your-theme-id",
+  label: "Your Theme Name",
+  description: "One line on the palette and what each colour means.",
+  favicon: "/favicons/your-theme-id.svg",
+  preview: {
+    mode: "dark", // or "light"
+    swatches: ["#bg", "#surface", "#primary", "#film"],
   },
+},
 ```
 
-Add `secret: true` to keep a theme out of the picker until the viewer unlocks it (see `red-room` and `apps/web/src/features/theme/secret-theme.ts`), and add its id to `SECRET_THEME_IDS` in `apps/api/src/modules/users/constants/theme.constants.ts` so admins can toggle access to it. Everything else — backend whitelist, CSS block, type and tests — stays the same.
+Add `secret: true` and include the id in `SECRET_THEME_IDS` in `ids.ts` to keep a theme out of the picker until the viewer unlocks it (like `red-room`).
 
----
+### Step 3: Add token values
 
-### Step 4: Frontend — add the CSS block
+**File:** `packages/theme/src/tokens.ts`
 
-**File:** `apps/web/src/index.css`
+Add a `"your-theme-id"` entry with every token key that the non-default themes define (copy an existing theme such as `nitrate` and adjust the values). Keys omit the leading `--`; values are CSS value strings (hex/rgba, gradients, font stacks, numbers). Keep the derived library names in step with the roles (`background: <bg>`, `card: <surface>`, `border: <line-strong over bg>`, `module-movie: <film>`, `module-serial: <series>`, …). The default theme also keeps the shared extras (`slate`, `ease-out`, `radius` and anything else only it defines).
 
-Copy an existing block (e.g. `nitrate`), rename both selectors, and set every role:
+Optional visual effects keyed by `data-theme-id` (brand overrides, animations, `.duotone`, `.slate`) can still be added in `apps/web/src/index.css` under `@layer utilities`/`@keyframes`. If the theme names a new font in `theme-body-font` / `theme-display-font` / `theme-kicker-font`, add the `@fontsource` package and import it in `apps/web/src/main.tsx`; `typography.test.ts` checks every named first family is loaded.
 
-```css
-:root[data-theme-id="your-theme-id"], [data-theme-preview="your-theme-id"] {
+### Step 4: Generate web CSS and the public registry
+
+From the repo root:
+
+```bash
+pnpm themes:sync     # writes apps/web/src/theme-tokens.css + apps/web/public/theme-registry.js
+pnpm audit:themes    # verifies generated files and theme data
 ```
 
-The `[data-theme-preview]` selector is what lets the settings tile render in your theme's own colours, and the contrast test only finds blocks written in exactly this form. Light themes also set `color-scheme: light;`. Keep the derived library names in step with the roles (`--background: <bg>`, `--card: <surface>`, `--border: <line-strong over bg>`, `--module-movie: <film>`, `--module-serial: <series>`, …).
+Commit both generated files. Do not edit `theme-tokens.css` or `theme-registry.js` directly.
 
-Optional signature touches go in the `@layer utilities` block as `:root[data-theme-id="your-theme-id"] .duotone` / `.slate` overrides (see null-log's scanlines and nitrate's sprocket edges).
-
-If the theme names a font that isn't loaded yet, add its `@fontsource` package and import it in `apps/web/src/main.tsx`; `typography.test.ts` fails otherwise.
-
----
-
-### Step 5: Frontend — update TypeScript type declaration
-
-**File:** `apps/web/src/types/theme-registry.d.ts`
-
-Update the `ThemeRegistryId` union type to include your theme:
-
-```typescript
-type ThemeRegistryId = "rose-pine" | "null-log" | "nitrate" | "this-is-cinema" | "your-theme-id";
-```
-
----
-
-### Step 6: Frontend — add the theme to the theme tests
+### Step 5: Update the theme lists in web tests
 
 **Files:** `apps/web/tests/unit/features/theme/theme-registry.test.ts` and `apps/web/tests/unit/features/settings/settings-theme.test.tsx`
 
-Add your theme ID to `THEME_IDS` in both. The registry test asserts that `listThemes()` returns exactly this list, and it runs the contrast check only for ids in it; the settings test checks that every theme gets a tile.
+Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check for ids in it; the settings test checks every theme gets a tile. The settings tiles (`SettingsThemeSection.tsx`), profile menu (`NavbarThemeSubmenu.tsx`) and backend/web validation read from `@interis/theme`, so no other code changes are needed.
 
-The settings tiles (`SettingsThemeSection.tsx`) and the profile menu's theme submenu (`NavbarThemeSubmenu.tsx`) render from `listThemes()`, so neither needs editing.
-
----
-
-### Step 7: Verify and test
-
-Run the full quality check suite:
+### Step 6: Verify
 
 ```bash
-# Backend
 pnpm --filter @interis/api typecheck
-
-# Frontend
 pnpm --filter @interis/web typecheck
 pnpm --filter @interis/web lint
 pnpm --filter @interis/web test
 pnpm --filter @interis/web build
+pnpm audit:repo
 ```
 
-Then test manually:
-
-1. Start both backend and frontend
-2. Log in to an account
-3. Go to Settings → Theme (`/settings/theme`)
-4. Select your new theme
-5. Verify:
-   - Theme applies immediately (no flash)
-   - All UI elements render correctly
-   - Text is readable on all backgrounds
-   - Gradients and patterns look intentional
-   - Navbar, modals, pills, and buttons use theme colors
-   - Theme persists after page reload
-   - Theme syncs correctly when logging in from a different browser
+Then test manually: start both services (`pnpm dev`), log in, open Settings → Theme, select the theme and confirm it applies immediately without flash, persists after reload, switches correctly after signing in on another browser, and renders navbar/modals/pills/buttons with readable contrast.
 
 ---
 
 ## File checklist
 
-Every file that needs modification when adding a theme:
+| File | Change |
+| --- | --- |
+| `packages/theme/src/ids.ts` | Add id to `SUPPORTED_THEME_IDS` (and secret/renamed/legacy maps as needed) |
+| `packages/theme/src/registry.ts` | Add label, description, favicon, preview swatches and optional `secret` |
+| `packages/theme/src/tokens.ts` | Add every role/library/theme token value |
+| `apps/web/src/theme-tokens.css` | **Generated** by `pnpm themes:sync` |
+| `apps/web/public/theme-registry.js` | **Generated** by `pnpm themes:sync` |
+| `apps/web/src/index.css` | Optional only: theme-specific selector/keyframe overrides |
+| `apps/web/src/main.tsx` | Only if the theme introduces a new font family |
+| `apps/web/tests/unit/features/theme/theme-registry.test.ts` | Add id to `THEME_IDS` |
+| `apps/web/tests/unit/features/settings/settings-theme.test.tsx` | Add id to `THEME_IDS` |
 
-| # | File | Change |
-| --- | --- | --- |
-| 1 | `apps/api/src/modules/users/constants/theme.constants.ts` | Add to `SUPPORTED_THEME_IDS` |
-| 2 | `apps/web/src/features/theme/theme-registry.ts` | Add to `SUPPORTED_THEME_IDS` |
-| 3 | `apps/web/public/theme-registry.js` | Add id, label, description and preview swatches |
-| 4 | `apps/web/src/index.css` | Add a `:root[data-theme-id="..."], [data-theme-preview="..."]` block with every colour role |
-| 5 | `apps/web/src/types/theme-registry.d.ts` | Add to `ThemeRegistryId` union |
-| 6 | `apps/web/tests/unit/features/theme/theme-registry.test.ts` | Add to `THEME_IDS` |
-| 6b | `apps/web/tests/unit/features/settings/settings-theme.test.tsx` | Add to `THEME_IDS` |
-| 7 | `apps/web/src/main.tsx` (only for a new font) | Import its `@fontsource` package |
+Do not edit `apps/api/src/modules/users/constants/theme.constants.ts` or `apps/web/src/features/theme/theme-registry.ts` to add a theme — they consume `@interis/theme`.
 
 ---
 
 ## Retiring a theme
 
-To retire an existing theme without breaking users who have it saved:
+To retire a theme without breaking users who have it saved:
 
-1. **Backend**: Move the theme ID from `SUPPORTED_THEME_IDS` to `LEGACY_THEME_IDS` in `theme.constants.ts`
-2. **Frontend**: Move the theme ID from `SUPPORTED_THEME_IDS` to `LEGACY_THEME_IDS` in `theme-registry.ts`
-3. **Frontend**: Remove its entry from `theme-registry.js`, its `index.css` block and its id from `ThemeRegistryId` and both tests' `THEME_IDS` (`theme-registry.js` has no legacy list; an unknown `data-theme-id` falls through to `:root`, the default palette)
-4. Users with the retired theme saved will be silently redirected to the default theme
-5. The theme will no longer appear in the settings picker
+1. Move its id from `SUPPORTED_THEME_IDS` to `LEGACY_THEME_IDS` in `packages/theme/src/ids.ts`.
+2. Remove its entry from `THEME_REGISTRY` (and `THEME_TOKENS`; keep any legacy visual overrides only if still needed).
+3. Run `pnpm themes:sync` and `pnpm audit:themes`.
+4. Remove its id from the web test `THEME_IDS` lists; users with the old theme saved silently fall back to the default (unknown ids map to default), and it disappears from the picker.
 
-To **replace** a theme instead (as Nitrate replaced Tokyo Night), map the old id to the
-new one in `RENAMED_THEME_IDS` (backend `theme.constants.ts` and frontend
-`theme-registry.ts`) and in `renamedThemeIds` in the `index.html` startup script, then add a
-data migration that rewrites `profile.theme` (see `apps/api/drizzle/0061_nitrate_theme.sql`).
+To **replace** a theme instead (as Nitrate replaced Tokyo Night), add the old→new mapping to `RENAMED_THEME_IDS` in `packages/theme/src/ids.ts`, run `pnpm themes:sync`, and add a data migration that rewrites `profile.theme` (see `apps/api/drizzle/0061_nitrate_theme.sql`).
 
 ---
 
 ## No database migration needed
 
-The `theme` column in the `profile` table is stored as `text`, not as a PostgreSQL enum. This means adding or removing themes requires **no database migration**. The backend validates theme IDs at the application layer using the `normalizeThemeId()` function and the `SUPPORTED_THEME_IDS` whitelist.
+Adding a regular theme needs no schema change: `profile.theme` is a text column and the backend normalizes unknown/legacy IDs to the default at the API boundary.

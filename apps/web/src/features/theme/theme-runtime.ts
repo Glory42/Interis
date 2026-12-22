@@ -43,7 +43,7 @@ export const applyThemeToDom = (rawThemeId: unknown): string => {
     return theme.id;
   }
 
-  // Colours come from the :root[data-theme-id] blocks in index.css.
+  // Colours come from the :root[data-theme-id] blocks in theme-tokens.css.
   const applyThemeId = (): void => {
     document.documentElement.dataset.themeId = theme.id;
   };

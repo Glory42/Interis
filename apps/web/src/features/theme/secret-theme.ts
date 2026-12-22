@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from "react";
+import { SECRET_THEME_IDS, THEME_REGISTRY } from "@interis/theme";
 
-export const SECRET_THEME_ID = "red-room";
+export const SECRET_THEME_ID = SECRET_THEME_IDS[0];
 
-export const SECRET_THEME_LABEL = "Red Room";
+export const SECRET_THEME_LABEL = THEME_REGISTRY[SECRET_THEME_ID].label;
 
 export const SECRET_THEME_STORAGE_KEY = "tic-secret-theme-unlocked";
 
