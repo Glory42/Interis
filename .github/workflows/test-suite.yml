@@ -48,6 +48,32 @@ jobs:
       - name: Run frontend build
         run: pnpm --filter @interis/web build
 
+  mobile:
+    name: Mobile Checks
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run mobile typecheck
+        run: pnpm --filter @interis/mobile typecheck
+
+      - name: Run mobile lint
+        run: pnpm --filter @interis/mobile lint
+
   backend:
     name: Backend Tests
     runs-on: ubuntu-24.04
