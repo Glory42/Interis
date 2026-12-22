@@ -201,12 +201,14 @@ describe("useSecretThemeAccountSync", () => {
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     queryClient.setQueryData(authKeys.me, profile("rose-pine"));
-    renderWithProviders(
+    const { queryClient: renderedClient } = renderWithProviders(
       <SyncProbe />,
       { queryClient },
     );
 
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 50));
+    // If the effect had fired, the mutation would already be registered
+    // before the first await; no fixed sleep needed.
+    expect(renderedClient.getMutationCache().getAll()).toHaveLength(0);
     expect(putCalls).toBe(0);
   });
 });

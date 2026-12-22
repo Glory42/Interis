@@ -4,6 +4,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import { notificationKeys } from "@/features/notifications/hooks/useNotifications";
@@ -31,15 +32,20 @@ describe("deleting notifications from the bell", () => {
   it("removes one row at once, drops its unread mark, and does not navigate", async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
+    const request = createDeferred();
     let items = [followNotification("n1", "walt", false), followNotification("n2", "jesse", true)];
+    let listFetches = 0;
     server.use(
       http.get("*/api/notifications/unread-count", () =>
         HttpResponse.json({ count: items.filter((item) => !item.isRead).length }),
       ),
-      http.get("*/api/notifications", () => HttpResponse.json({ items, nextCursor: null })),
+      http.get("*/api/notifications", () => {
+        listFetches += 1;
+        return HttpResponse.json({ items, nextCursor: null });
+      }),
       http.delete("*/api/notifications/:id", async ({ params }) => {
         onDelete(params.id);
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         items = items.filter((item) => item.id !== params.id);
         return HttpResponse.json({ success: true });
       }),
@@ -58,6 +64,9 @@ describe("deleting notifications from the bell", () => {
     // Still open: the button sits beside the row's link, not inside it.
     expect(screen.getByRole("menu", { name: "Notifications" })).toBeInTheDocument();
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith("n1"));
+
+    request.resolve();
+    await waitFor(() => expect(listFetches).toBeGreaterThan(1));
   });
 
   it("clears everything after a confirming second click", async () => {

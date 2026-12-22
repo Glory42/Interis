@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import { AddToListDialog } from "@/features/lists/components/AddToListDialog";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import type { MeProfile } from "@/types/api";
@@ -130,9 +131,13 @@ describe("AddToListDialog", () => {
   });
 
   it("does not throw an unhandled rejection when list creation fails", async () => {
+    const request = createDeferred();
     server.use(
       http.get("*/api/users/cinefan/lists", () => HttpResponse.json([])),
-      http.post("*/api/lists", () => HttpResponse.json({ error: "nope" }, { status: 400 })),
+      http.post("*/api/lists", async () => {
+        await request.promise;
+        return HttpResponse.json({ error: "nope" }, { status: 400 });
+      }),
     );
 
     const user = userEvent.setup();
@@ -145,12 +150,16 @@ describe("AddToListDialog", () => {
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     // The create form stays open (no visible error UI here, matching
-    // ListCreateEditDialog) - this just proves nothing throws unhandled.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // ListCreateEditDialog) - wait for the rejected mutation to settle and
+    // prove nothing throws unhandled.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Create" })).toBeDisabled());
+    request.resolve();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Create" })).toBeEnabled());
     expect(screen.getByPlaceholderText("List title...")).toBeInTheDocument();
   });
 
   it("toggles an existing list's containsItem state without an unhandled rejection on failure", async () => {
+    const request = createDeferred();
     server.use(
       http.get("*/api/users/cinefan/lists", () =>
         HttpResponse.json([
@@ -171,9 +180,10 @@ describe("AddToListDialog", () => {
           },
         ]),
       ),
-      http.post("*/api/lists/list-1/items", () =>
-        HttpResponse.json({ error: "nope" }, { status: 400 }),
-      ),
+      http.post("*/api/lists/list-1/items", async () => {
+        await request.promise;
+        return HttpResponse.json({ error: "nope" }, { status: 400 });
+      }),
     );
 
     const user = userEvent.setup();
@@ -186,9 +196,12 @@ describe("AddToListDialog", () => {
     // sizing classes and would otherwise close the whole dialog).
     const listItem = favoritesText.closest("li")!;
     const { getByRole } = within(listItem);
-    await user.click(getByRole("button"));
+    const toggleButton = getByRole("button");
+    await user.click(toggleButton);
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await waitFor(() => expect(toggleButton).toBeDisabled());
+    request.resolve();
+    await waitFor(() => expect(toggleButton).toBeEnabled());
     // No crash/unhandled rejection is the assertion here.
     expect(screen.getByText("Favorites")).toBeInTheDocument();
   });

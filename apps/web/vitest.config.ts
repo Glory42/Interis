@@ -38,10 +38,27 @@ export default defineConfig({
       // Floors sit a few points below the measured baseline so ordinary
       // drift doesn't block unrelated PRs, but a real regression does.
       thresholds: {
-        lines: 68,
-        statements: 68,
-        functions: 71,
-        branches: 76,
+        lines: 71,
+        statements: 71,
+        functions: 73,
+        branches: 77,
+        // Keep the large feature/component directories from hiding behind
+        // routes/boilerplate in the global average.
+        "src/components/**": {
+          lines: 75,
+          functions: 78,
+          branches: 80,
+        },
+        "src/features/**": {
+          lines: 73,
+          functions: 74,
+          branches: 77,
+        },
+        "src/lib/**": {
+          lines: 68,
+          functions: 75,
+          branches: 85,
+        },
       },
     },
     clearMocks: true,

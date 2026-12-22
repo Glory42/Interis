@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import {
   listKeys,
   useAddListItem,
@@ -52,9 +53,10 @@ const baseListDetail: ListDetail = {
 
 describe("useLikeList", () => {
   it("optimistically updates likeCount/likedByViewer before the request resolves", async () => {
+    const request = createDeferred();
     server.use(
       http.post("*/api/lists/list-1/like", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         return HttpResponse.json({ success: true, likeCount: 1 });
       }),
     );
@@ -74,6 +76,7 @@ describe("useLikeList", () => {
       expect(cached?.likeCount).toBe(1);
     });
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 

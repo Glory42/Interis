@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import { reviewKeys, useLikeReview } from "@/features/reviews/hooks/useReviews";
 import type { ReviewDetail } from "@/features/reviews/api";
 
@@ -45,9 +46,10 @@ const makeReviewDetail = (id: string, overrides: Partial<ReviewDetail> = {}): Re
 
 describe("useLikeReview", () => {
   it("optimistically patches every cached detail-query variant for this reviewId, across different usernames in the key", async () => {
+    const request = createDeferred();
     server.use(
       http.post("*/api/reviews/review-1/like", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await request.promise;
         return HttpResponse.json({ liked: true });
       }),
     );
@@ -87,6 +89,7 @@ describe("useLikeReview", () => {
     );
     expect(otherReview?.engagement.likeCount).toBe(0);
 
+    request.resolve();
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 

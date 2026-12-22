@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { SentenceSelect, type SentenceOption } from "@/components/ui/SentenceSelect";
@@ -31,8 +31,6 @@ const Scoped = ({ onChange = () => {} }: { onChange?: (value: Scope) => void }) 
     </p>
   );
 };
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe("SentenceSelect menu", () => {
   it("renders the panel outside the trigger's subtree with hints beside the labels", async () => {
@@ -110,27 +108,36 @@ describe("SentenceSelect menu", () => {
   });
 
   it("inside a modal, Escape and picks close only the menu", async () => {
-    const onClose = vi.fn();
-    const onChange = vi.fn();
-    render(
-      <ModalShell onClose={onClose}>
-        <section role="dialog" aria-label="Search" className="overflow-hidden">
-          <Scoped onChange={onChange} />
-        </section>
-      </ModalShell>,
-    );
+    vi.useFakeTimers();
+    try {
+      const onClose = vi.fn();
+      const onChange = vi.fn();
+      render(
+        <ModalShell onClose={onClose}>
+          <section role="dialog" aria-label="Search" className="overflow-hidden">
+            <Scoped onChange={onChange} />
+          </section>
+        </ModalShell>,
+      );
 
-    await userEvent.click(screen.getByRole("button", { name: /everything/ }));
-    await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /everything/ }));
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /everything/ }));
-    await userEvent.click(screen.getByRole("menuitemradio", { name: /TV/ }));
-    expect(onChange).toHaveBeenCalledWith("serials");
+      fireEvent.click(screen.getByRole("button", { name: /everything/ }));
+      fireEvent.click(screen.getByRole("menuitemradio", { name: /TV/ }));
+      expect(onChange).toHaveBeenCalledWith("serials");
 
-    await wait(300);
-    expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Search" })).toBeInTheDocument();
+      // ModalShell schedules onClose 200ms after a close request; advancing
+      // past that proves the menu pick didn't leak a close request.
+      await act(async () => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog", { name: "Search" })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

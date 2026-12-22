@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import interis, { createRecommendedRules } from "../../tools/eslint-plugin-interis/index.js";
 
 export default defineConfig([
-  globalIgnores(["dist", "drizzle"]),
+  globalIgnores(["dist", "drizzle", "coverage"]),
   {
     files: ["**/*.ts"],
     extends: [js.configs.recommended, tseslint.configs.recommended],
@@ -19,9 +19,11 @@ export default defineConfig([
         moduleMockAllowFiles: [
           "tests/integration/media/watch-providers-route.test.ts",
           "tests/integration/people/person-credits-route.test.ts",
+          "tests/integration/public/serial-progress.test.ts",
           "tests/integration/tv/season-progress.test.ts",
           "tests/integration/tv/up-next.test.ts",
           "tests/unit/auth/session.service.test.ts",
+          "tests/unit/films/films-archive-tmdb-service.test.ts",
           "tests/unit/films/films-cache-service.test.ts",
           "tests/unit/moderation/moderation-service.test.ts",
           "tests/unit/notifications/notifications-service.test.ts",

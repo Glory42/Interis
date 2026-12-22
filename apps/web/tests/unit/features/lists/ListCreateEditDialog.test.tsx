@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
+import { createDeferred } from "../../../support/async/deferred";
 import { ListCreateEditDialog } from "@/features/lists/components/ListCreateEditDialog";
 import type { ListSummary } from "@/features/lists/api";
 
@@ -116,8 +117,12 @@ describe("ListCreateEditDialog (create mode)", () => {
   });
 
   it("does not close and does not throw an unhandled rejection when the request fails", async () => {
+    const request = createDeferred();
     server.use(
-      http.post("*/api/lists", () => HttpResponse.json({ error: "nope" }, { status: 400 })),
+      http.post("*/api/lists", async () => {
+        await request.promise;
+        return HttpResponse.json({ error: "nope" }, { status: 400 });
+      }),
     );
 
     const user = userEvent.setup();
@@ -129,8 +134,10 @@ describe("ListCreateEditDialog (create mode)", () => {
     await user.type(screen.getByPlaceholderText("Give your list a name..."), "My List");
     await user.click(screen.getByRole("button", { name: "Create" }));
 
-    // Let the rejected mutateAsync settle.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await screen.findByRole("button", { name: /saving/i })).toBeDisabled();
+    request.resolve();
+    // Wait for the rejected mutateAsync to settle.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Create" })).toBeEnabled());
     expect(closed).toBe(false);
   });
 });
