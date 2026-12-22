@@ -21,6 +21,7 @@ import {
   seriesDetailResponseSchema,
   unifiedSearchResultSchema,
   unreadCountSchema,
+  yearReviewSchema,
   type ErrorEnvelope,
 } from "@interis/contracts";
 import { apiRequest } from "../support/app/http-client";
@@ -172,6 +173,14 @@ describe("app API contract", () => {
     const detail = await apiRequest(baseUrl(), `/api/lists/${list.id}`, {}, jar);
     expect(detail.status).toBe(200);
     expect(listDetailSchema.safeParse(await detail.json()).success).toBe(true);
+  });
+
+  it("matches the Year in Review schema", async () => {
+    const { username } = await signUpTestUser(baseUrl(), "ctrecap");
+
+    const recap = await apiRequest(baseUrl(), `/api/users/${username}/year/2024`);
+    expect(recap.status).toBe(200);
+    expect(yearReviewSchema.safeParse(await recap.json()).success).toBe(true);
   });
 
   it("matches feed, interaction and notification schemas", async () => {

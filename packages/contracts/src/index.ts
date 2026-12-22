@@ -10,3 +10,4 @@ export * from "./lists";
 export * from "./reviews";
 export * from "./social";
 export * from "./share";
+export * from "./year-review";

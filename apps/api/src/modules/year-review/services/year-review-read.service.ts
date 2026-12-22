@@ -1,3 +1,4 @@
+import { DIRECTOR_TITLES_MIN_WATCHES } from "@interis/core";
 import { isSuspensionInEffect } from "../../../commons/auth/suspension.helper";
 import { createTtlCache } from "../../../infrastructure/cache/ttl-cache.helper";
 import { WatchGoalsService } from "../../watch-goals/watch-goals.service";
@@ -61,8 +62,9 @@ const loadYear = async (owner: YearReviewOwner, year: number): Promise<YearRevie
     count: director.count,
     slug: director.slug,
   }));
+  const topDirector = taste.topDirectors[0];
   const directorTitles =
-    taste.topDirectors[0] && taste.topDirectors[0].count >= 2 ? taste.topDirectors[0].titles : [];
+    topDirector && topDirector.count >= DIRECTOR_TITLES_MIN_WATCHES ? topDirector.titles : [];
   const ratings = roundedRatings(taste.averageRating, taste.ratedLogs, highlights.communityAverage);
   const busiestDay = busiestDayOf(calendar.days);
   const viewingAge = viewingAgeOf(taste.releaseYearMedian);

@@ -1,5 +1,8 @@
+import { YEAR_REVIEW_MIN_YEAR } from "@interis/core";
 import type { MonthBar } from "@/features/profile/components/stats/stats-model";
 import type { YearReview } from "@/features/year-review/api";
+
+export { YEAR_REVIEW_MIN_YEAR };
 
 export const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -7,9 +10,6 @@ export const MONTH_NAMES = [
 ];
 const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const MONTH_SHORT = MONTH_NAMES.map((name) => name.slice(0, 3));
-
-// The first year with a Year in Review (the API's lower bound).
-export const YEAR_REVIEW_MIN_YEAR = 2000;
 
 export const yearHeading = (review: Pick<YearReview, "year" | "isPartialYear">) =>
   review.isPartialYear ? `${review.year} so far` : `${review.year} in review`;

@@ -1,3 +1,4 @@
+import { yearReviewSectionAvailability } from "@interis/core";
 import type { YearReview } from "../api";
 import type {
   CoverSlide,
@@ -80,35 +81,29 @@ const genreSlide = (review: YearReview): GenreSlide => {
   };
 };
 
-const hasDirector = (review: YearReview) =>
-  (review.topDirectors[0]?.count ?? 0) >= 2 && review.directorTitles.length > 0;
-
-const directorSlide = (review: YearReview): DirectorSlide => ({
-  kind: "director",
-  id: "director",
-  label: LABELS.director,
-  director: review.topDirectors[0],
-  titles: review.directorTitles,
-});
-
-type TimeMachineReview = YearReview & {
-  viewingAge: number;
-  pre1980Share: number;
+const directorSlide = (review: YearReview): DirectorSlide | null => {
+  const director = review.topDirectors[0];
+  if (!director || review.directorTitles.length === 0) return null;
+  return {
+    kind: "director",
+    id: "director",
+    label: LABELS.director,
+    director,
+    titles: review.directorTitles,
+  };
 };
 
-const hasTimeMachine = (review: YearReview): review is TimeMachineReview =>
-  review.viewingAge !== null && review.pre1980Share !== null;
-
-const timeMachineSlide = (review: TimeMachineReview): TimeMachineSlide => ({
-  kind: "time-machine",
-  id: "time-machine",
-  label: LABELS.timeMachine,
-  viewingAge: review.viewingAge,
-  pre1980Share: review.pre1980Share,
-  decades: review.decades,
-});
-
-const hasRhythm = (review: YearReview) => review.logsPerDay.length > 0;
+const timeMachineSlide = (review: YearReview): TimeMachineSlide | null => {
+  if (review.viewingAge === null || review.pre1980Share === null) return null;
+  return {
+    kind: "time-machine",
+    id: "time-machine",
+    label: LABELS.timeMachine,
+    viewingAge: review.viewingAge,
+    pre1980Share: review.pre1980Share,
+    decades: review.decades,
+  };
+};
 
 const rhythmSlide = (review: YearReview): RhythmSlide => ({
   kind: "rhythm",
@@ -120,9 +115,6 @@ const rhythmSlide = (review: YearReview): RhythmSlide => ({
   longestStreak: review.longestStreak,
 });
 
-const hasTaste = (review: YearReview) =>
-  review.ratings.average !== null || review.mostRewatched !== null;
-
 const tasteSlide = (review: YearReview): TasteSlide => ({
   kind: "taste",
   id: "taste",
@@ -133,9 +125,6 @@ const tasteSlide = (review: YearReview): TasteSlide => ({
   highRatings: review.highRatings,
   mostRewatched: review.mostRewatched,
 });
-
-const hasWords = (review: YearReview) =>
-  review.reviews.count > 0 || review.listsCreated > 0 || review.newFollowers > 0;
 
 const wordsSlide = (review: YearReview): WordsSlide => ({
   kind: "words",
@@ -188,14 +177,21 @@ const mixedTitles = (review: YearReview) =>
 // A thin year gets one strong beat after its titles; the persona wins if the
 // year was strong enough for one.
 const thinHighlight = (review: YearReview): StorySlide | null => {
+  const availability = yearReviewSectionAvailability(review);
   const persona = personaSlide(review);
   if (persona) return persona;
-  if (hasTimeMachine(review)) return timeMachineSlide(review);
-  if (hasDirector(review)) return directorSlide(review);
+  if (availability.timeMachine) {
+    const slide = timeMachineSlide(review);
+    if (slide) return slide;
+  }
+  if (availability.director) {
+    const slide = directorSlide(review);
+    if (slide) return slide;
+  }
   if (review.topGenres.length > 0) return genreSlide(review);
-  if (hasRhythm(review)) return rhythmSlide(review);
-  if (hasTaste(review)) return tasteSlide(review);
-  if (hasWords(review)) return wordsSlide(review);
+  if (availability.rhythm) return rhythmSlide(review);
+  if (availability.taste) return tasteSlide(review);
+  if (availability.words) return wordsSlide(review);
   return null;
 };
 
@@ -246,12 +242,19 @@ export const buildStory = (review: YearReview): StorySlide[] => {
       totalWatched: review.totals.series,
     });
   }
+  const availability = yearReviewSectionAvailability(review);
   if (review.topGenres.length > 0) slides.push(genreSlide(review));
-  if (hasDirector(review)) slides.push(directorSlide(review));
-  if (hasTimeMachine(review)) slides.push(timeMachineSlide(review));
-  if (hasRhythm(review)) slides.push(rhythmSlide(review));
-  if (hasTaste(review)) slides.push(tasteSlide(review));
-  if (hasWords(review)) slides.push(wordsSlide(review));
+  if (availability.director) {
+    const director = directorSlide(review);
+    if (director) slides.push(director);
+  }
+  if (availability.timeMachine) {
+    const timeMachine = timeMachineSlide(review);
+    if (timeMachine) slides.push(timeMachine);
+  }
+  if (availability.rhythm) slides.push(rhythmSlide(review));
+  if (availability.taste) slides.push(tasteSlide(review));
+  if (availability.words) slides.push(wordsSlide(review));
   const persona = personaSlide(review);
   if (persona) slides.push(persona);
   slides.push(endSlide(review));
