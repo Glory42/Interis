@@ -224,6 +224,74 @@ export const updateTopPickCategoryInputSchema = z.object({
   items: z.array(updateTopPickItemInputSchema).max(4),
 });
 
+export const PROFILE_SOCIAL_PLATFORMS = [
+  "website",
+  "instagram",
+  "x",
+  "threads",
+  "bluesky",
+  "mastodon",
+  "facebook",
+  "linkedin",
+  "tiktok",
+  "youtube",
+  "twitch",
+  "reddit",
+  "snapchat",
+  "pinterest",
+  "tumblr",
+  "discord",
+  "telegram",
+  "whatsapp",
+  "letterboxd",
+  "imdb",
+  "trakt",
+  "goodreads",
+  "storygraph",
+  "lastfm",
+  "spotify",
+  "soundcloud",
+  "bandcamp",
+  "vimeo",
+  "github",
+  "gitlab",
+  "stackoverflow",
+  "devto",
+  "medium",
+  "substack",
+  "codepen",
+  "behance",
+  "dribbble",
+  "figma",
+  "itch",
+  "steam",
+  "patreon",
+  "kofi",
+  "buymeacoffee",
+  "linktree",
+] as const;
+
+export const profileSocialPlatformSchema = z.enum(PROFILE_SOCIAL_PLATFORMS);
+export type ProfileSocialPlatform = z.infer<typeof profileSocialPlatformSchema>;
+
+const profileSocialUrlSchema = z.url({ protocol: /^https?$/ });
+
+export const profileSocialsSchema = z.partialRecord(
+  profileSocialPlatformSchema,
+  profileSocialUrlSchema,
+);
+
+export type ProfileSocials = z.infer<typeof profileSocialsSchema>;
+
+// Input accepts either a handle ("@name" / "name") or a full profile URL;
+// the API normalizes both to canonical URLs before storing them.
+export const profileSocialsInputSchema = z.partialRecord(
+  profileSocialPlatformSchema,
+  z.string().trim().max(200),
+);
+
+export type ProfileSocialsInput = z.infer<typeof profileSocialsInputSchema>;
+
 export const publicProfileSchema = z
   .object({
     id: z.string(),
@@ -234,6 +302,7 @@ export const publicProfileSchema = z
     location: z.string().nullish(),
     avatarUrl: z.string().nullish(),
     favoriteGenres: z.array(favoriteGenreSchema).nullish(),
+    socials: profileSocialsSchema.nullish(),
     themeId: z.string().optional(),
     isAdmin: z.boolean(),
     createdAt: z.string().optional(),
@@ -251,6 +320,7 @@ export const meProfileSchema = z
     location: z.string().nullish(),
     avatarUrl: z.string().nullish(),
     favoriteGenres: z.array(favoriteGenreSchema).nullish(),
+    socials: profileSocialsSchema.nullish(),
     themeId: z.string().optional(),
     secretThemeUnlocked: z.boolean().default(false),
     isAdmin: z.boolean(),
@@ -267,6 +337,7 @@ export const updateProfileInputSchema = z.object({
   avatarUrl: z.url().optional().or(z.literal("")),
   topPicks: z.array(updateTopPickCategoryInputSchema).max(2).optional(),
   favoriteGenres: z.array(favoriteGenreSchema).max(4).optional(),
+  socials: profileSocialsInputSchema.optional(),
 });
 
 export const profileUpdateResponseSchema = z
@@ -276,6 +347,7 @@ export const profileUpdateResponseSchema = z
     location: z.string().nullish(),
     avatarUrl: z.string().nullish(),
     favoriteGenres: z.array(favoriteGenreSchema).nullish(),
+    socials: profileSocialsSchema.nullish(),
     isAdmin: z.boolean(),
     createdAt: z.string(),
     updatedAt: z.string(),
@@ -291,6 +363,7 @@ export const registerInputSchema = z.object({
   username: z.string().min(3).max(20).regex(/^[a-z0-9_]+$/),
   email: z.email(),
   password: z.string().min(8).max(128),
+  acceptedTerms: z.literal(true),
 });
 
 export type TmdbSearchFilm = z.infer<typeof tmdbSearchFilmSchema>;

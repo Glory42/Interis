@@ -115,12 +115,17 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 256
+          },
+          "acceptedTerms": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
           "username",
           "email",
-          "password"
+          "password",
+          "acceptedTerms"
         ]
       },
       "SignInEmailInput": {
@@ -335,6 +340,69 @@
               }
             ]
           },
+          "socials": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "website",
+                    "instagram",
+                    "x",
+                    "threads",
+                    "bluesky",
+                    "mastodon",
+                    "facebook",
+                    "linkedin",
+                    "tiktok",
+                    "youtube",
+                    "twitch",
+                    "reddit",
+                    "snapchat",
+                    "pinterest",
+                    "tumblr",
+                    "discord",
+                    "telegram",
+                    "whatsapp",
+                    "letterboxd",
+                    "imdb",
+                    "trakt",
+                    "goodreads",
+                    "storygraph",
+                    "lastfm",
+                    "spotify",
+                    "soundcloud",
+                    "bandcamp",
+                    "vimeo",
+                    "github",
+                    "gitlab",
+                    "stackoverflow",
+                    "devto",
+                    "medium",
+                    "substack",
+                    "codepen",
+                    "behance",
+                    "dribbble",
+                    "figma",
+                    "itch",
+                    "steam",
+                    "patreon",
+                    "kofi",
+                    "buymeacoffee",
+                    "linktree"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "themeId": {
             "type": "string"
           },
@@ -433,6 +501,69 @@
                     "War",
                     "Western"
                   ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "socials": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "website",
+                    "instagram",
+                    "x",
+                    "threads",
+                    "bluesky",
+                    "mastodon",
+                    "facebook",
+                    "linkedin",
+                    "tiktok",
+                    "youtube",
+                    "twitch",
+                    "reddit",
+                    "snapchat",
+                    "pinterest",
+                    "tumblr",
+                    "discord",
+                    "telegram",
+                    "whatsapp",
+                    "letterboxd",
+                    "imdb",
+                    "trakt",
+                    "goodreads",
+                    "storygraph",
+                    "lastfm",
+                    "spotify",
+                    "soundcloud",
+                    "bandcamp",
+                    "vimeo",
+                    "github",
+                    "gitlab",
+                    "stackoverflow",
+                    "devto",
+                    "medium",
+                    "substack",
+                    "codepen",
+                    "behance",
+                    "dribbble",
+                    "figma",
+                    "itch",
+                    "steam",
+                    "patreon",
+                    "kofi",
+                    "buymeacoffee",
+                    "linktree"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "uri"
                 }
               },
               {
@@ -640,6 +771,62 @@
                 "Western"
               ]
             }
+          },
+          "socials": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "website",
+                "instagram",
+                "x",
+                "threads",
+                "bluesky",
+                "mastodon",
+                "facebook",
+                "linkedin",
+                "tiktok",
+                "youtube",
+                "twitch",
+                "reddit",
+                "snapchat",
+                "pinterest",
+                "tumblr",
+                "discord",
+                "telegram",
+                "whatsapp",
+                "letterboxd",
+                "imdb",
+                "trakt",
+                "goodreads",
+                "storygraph",
+                "lastfm",
+                "spotify",
+                "soundcloud",
+                "bandcamp",
+                "vimeo",
+                "github",
+                "gitlab",
+                "stackoverflow",
+                "devto",
+                "medium",
+                "substack",
+                "codepen",
+                "behance",
+                "dribbble",
+                "figma",
+                "itch",
+                "steam",
+                "patreon",
+                "kofi",
+                "buymeacoffee",
+                "linktree"
+              ]
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 200
+            }
           }
         }
       },
@@ -693,6 +880,69 @@
                     "War",
                     "Western"
                   ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "socials": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "website",
+                    "instagram",
+                    "x",
+                    "threads",
+                    "bluesky",
+                    "mastodon",
+                    "facebook",
+                    "linkedin",
+                    "tiktok",
+                    "youtube",
+                    "twitch",
+                    "reddit",
+                    "snapchat",
+                    "pinterest",
+                    "tumblr",
+                    "discord",
+                    "telegram",
+                    "whatsapp",
+                    "letterboxd",
+                    "imdb",
+                    "trakt",
+                    "goodreads",
+                    "storygraph",
+                    "lastfm",
+                    "spotify",
+                    "soundcloud",
+                    "bandcamp",
+                    "vimeo",
+                    "github",
+                    "gitlab",
+                    "stackoverflow",
+                    "devto",
+                    "medium",
+                    "substack",
+                    "codepen",
+                    "behance",
+                    "dribbble",
+                    "figma",
+                    "itch",
+                    "steam",
+                    "patreon",
+                    "kofi",
+                    "buymeacoffee",
+                    "linktree"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "uri"
                 }
               },
               {
@@ -3929,6 +4179,69 @@
                     "War",
                     "Western"
                   ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "socials": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "website",
+                    "instagram",
+                    "x",
+                    "threads",
+                    "bluesky",
+                    "mastodon",
+                    "facebook",
+                    "linkedin",
+                    "tiktok",
+                    "youtube",
+                    "twitch",
+                    "reddit",
+                    "snapchat",
+                    "pinterest",
+                    "tumblr",
+                    "discord",
+                    "telegram",
+                    "whatsapp",
+                    "letterboxd",
+                    "imdb",
+                    "trakt",
+                    "goodreads",
+                    "storygraph",
+                    "lastfm",
+                    "spotify",
+                    "soundcloud",
+                    "bandcamp",
+                    "vimeo",
+                    "github",
+                    "gitlab",
+                    "stackoverflow",
+                    "devto",
+                    "medium",
+                    "substack",
+                    "codepen",
+                    "behance",
+                    "dribbble",
+                    "figma",
+                    "itch",
+                    "steam",
+                    "patreon",
+                    "kofi",
+                    "buymeacoffee",
+                    "linktree"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "format": "uri"
                 }
               },
               {

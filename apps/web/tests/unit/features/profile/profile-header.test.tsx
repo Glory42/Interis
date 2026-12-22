@@ -47,6 +47,39 @@ describe("ProfileHeaderCompact", () => {
     expect(container).not.toHaveTextContent("Unknown Galaxy");
     expect(container).not.toHaveTextContent("enjoys");
   });
+
+  it("links the socials the person added", async () => {
+    renderWithProviders(
+      <ProfileHeaderCompact
+        profile={profile({
+          socials: {
+            website: "https://glory42.dev",
+            instagram: "https://www.instagram.com/glory42",
+            letterboxd: "https://letterboxd.com/glory42/",
+            github: "https://github.com/glory42",
+          },
+        })}
+        stats={stats}
+      />,
+    );
+
+    const instagram = await screen.findByRole("link", { name: "Instagram: @glory42" });
+    expect(instagram).toHaveAttribute("href", "https://www.instagram.com/glory42");
+    expect(instagram).toHaveAttribute("target", "_blank");
+    expect(instagram).toHaveAttribute("rel", "me noopener noreferrer");
+    expect(screen.getByRole("link", { name: "Letterboxd: @glory42" })).toHaveAttribute(
+      "href",
+      "https://letterboxd.com/glory42/",
+    );
+    expect(screen.getByRole("link", { name: "Website: glory42.dev" })).toHaveAttribute(
+      "href",
+      "https://glory42.dev/",
+    );
+    expect(screen.getByRole("link", { name: "GitHub: @glory42" })).toHaveAttribute(
+      "href",
+      "https://github.com/glory42",
+    );
+  });
 });
 
 const handlers = () => ({ onToggleFollow: vi.fn(), onToggleMute: vi.fn(), onToggleBlock: vi.fn() });

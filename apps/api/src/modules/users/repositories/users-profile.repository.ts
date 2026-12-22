@@ -2,6 +2,7 @@ import { asc, eq, ilike, sql } from "drizzle-orm";
 import { db } from "../../../infrastructure/database/db";
 import { securityAnswers, user } from "../../../infrastructure/database/auth.entity";
 import { profiles } from "../users.entity";
+import type { ProfileSocials } from "@interis/contracts";
 import type { UpdateProfileDto } from "../dto/users.dto";
 import {
   DEFAULT_THEME_ID,
@@ -21,6 +22,7 @@ const profileSelect = {
   location: profiles.location,
   avatarUrl: profiles.avatarUrl,
   favoriteGenres: profiles.favoriteGenres,
+  socials: profiles.socials,
   themeId: profiles.themeId,
   isAdmin: profiles.isAdmin,
   createdAt: profiles.createdAt,
@@ -53,6 +55,16 @@ export class UsersProfileRepository {
 
   // Self-view only — `hasSecurityQuestion` has no reason to be visible on
   // other users' public profiles, so it stays out of `profileSelect`.
+  static async findSocialsByUserId(userId: string): Promise<ProfileSocials | null> {
+    const [row] = await db
+      .select({ socials: profiles.socials })
+      .from(profiles)
+      .where(eq(profiles.userId, userId))
+      .limit(1);
+
+    return row?.socials ?? null;
+  }
+
   static async findProfileById(userId: string) {
     const [result] = await db
       .select({
@@ -114,6 +126,7 @@ export class UsersProfileRepository {
       location?: string;
       avatarUrl?: string;
       favoriteGenres?: string[];
+      socials?: ProfileSocials;
     } = {
       ...(input.bio !== undefined && { bio: input.bio }),
       ...(input.location !== undefined && { location: input.location }),
@@ -121,6 +134,7 @@ export class UsersProfileRepository {
       ...(input.favoriteGenres !== undefined && {
         favoriteGenres: input.favoriteGenres,
       }),
+      ...(input.socials !== undefined && { socials: input.socials }),
     };
 
     const hasProfilePatch = Object.keys(profileUpdatePayload).length > 0;

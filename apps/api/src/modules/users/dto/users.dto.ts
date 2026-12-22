@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { profileSocialsInputSchema } from "@interis/contracts";
 import {
   FAVORITE_GENRES,
   MAX_FAVORITE_GENRES,
@@ -112,6 +113,7 @@ export const UpdateProfileSchema = z.object({
       message: "Favorite genres must be unique",
     })
     .optional(),
+  socials: profileSocialsInputSchema.optional(),
 });
 
 export const UpdateThemeSchema = z

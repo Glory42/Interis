@@ -9,8 +9,17 @@ import {
   validateUsernameInput,
 } from "@/features/auth/username";
 import { useUpdateMyProfile } from "@/features/profile/hooks/useProfile";
+import { socialInputsFromProfile } from "@/features/profile/socials";
+import { ProfileSocialLinksFields } from "@/features/settings/components/profile/ProfileSocialLinksFields";
 import { useProfileImageUpload } from "@/features/settings/hooks/useProfileImageUpload";
 import { isApiError } from "@/lib/api-client";
+import {
+  PROFILE_SOCIAL_PLATFORMS,
+  type ProfileSocialPlatform,
+  type ProfileSocials,
+  type ProfileSocialsInput,
+  type UpdateProfileInput,
+} from "@/types/api";
 
 export const SettingsProfileSection = () => {
   const { user, isUserLoading, updateIdentity, isUpdateIdentityPending } = useAuth();
@@ -19,6 +28,9 @@ export const SettingsProfileSection = () => {
   const [username, setUsername] = useState(() => user?.username ?? "");
   const [bio, setBio] = useState(() => user?.bio ?? "");
   const [location, setLocation] = useState(() => user?.location ?? "");
+  const [socials, setSocials] = useState<ProfileSocials>(() =>
+    socialInputsFromProfile(user?.socials),
+  );
 
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
@@ -59,7 +71,17 @@ export const SettingsProfileSection = () => {
     const hasBioChanged = normalizedBio !== (user.bio ?? "");
     const hasLocationChanged = normalizedLocation !== (user.location ?? "");
 
-    if (!hasUsernameChanged && !hasBioChanged && !hasLocationChanged) {
+    const socialsPatch: ProfileSocialsInput = {};
+    for (const platform of PROFILE_SOCIAL_PLATFORMS) {
+      const nextValue = (socials[platform] ?? "").trim();
+      const currentValue = user.socials?.[platform] ?? "";
+      if (nextValue !== currentValue) {
+        socialsPatch[platform] = nextValue;
+      }
+    }
+    const hasSocialsChanged = Object.keys(socialsPatch).length > 0;
+
+    if (!hasUsernameChanged && !hasBioChanged && !hasLocationChanged && !hasSocialsChanged) {
       setSaveSuccess("No changes to save.");
       return;
     }
@@ -71,11 +93,19 @@ export const SettingsProfileSection = () => {
         });
       }
 
-      if (hasBioChanged || hasLocationChanged) {
-        await updateProfileMutation.mutateAsync({
+      if (hasBioChanged || hasLocationChanged || hasSocialsChanged) {
+        const updatePayload: UpdateProfileInput = {
           bio: normalizedBio,
           location: normalizedLocation,
-        });
+        };
+        if (hasSocialsChanged) {
+          updatePayload.socials = socialsPatch;
+        }
+
+        const updated = await updateProfileMutation.mutateAsync(updatePayload);
+        if (hasSocialsChanged) {
+          setSocials(socialInputsFromProfile(updated.socials));
+        }
       }
 
       setSaveSuccess("Profile settings saved.");
@@ -86,6 +116,10 @@ export const SettingsProfileSection = () => {
           : "Could not save profile settings right now.",
       );
     }
+  };
+
+  const handleSocialChange = (platform: ProfileSocialPlatform, value: string) => {
+    setSocials((current) => ({ ...current, [platform]: value }));
   };
 
   const avatarImage = user.avatarUrl ?? null;
@@ -205,6 +239,8 @@ export const SettingsProfileSection = () => {
                 />
               </div>
             </div>
+
+            <ProfileSocialLinksFields values={socials} onChange={handleSocialChange} />
 
             {saveError ? (
               <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">

@@ -37,9 +37,14 @@ describe("users /me", () => {
       const { jar, username } = await signUpTestUser(getServer().baseUrl, "umeself");
       const response = await apiRequest(getServer().baseUrl, "/api/users/me", {}, jar);
       expect(response.status).toBe(200);
-      const body = (await response.json()) as { username: string; secretThemeUnlocked: boolean };
+      const body = (await response.json()) as {
+        username: string;
+        secretThemeUnlocked: boolean;
+        socials: Record<string, string>;
+      };
       expect(body.username).toBe(username);
       expect(body.secretThemeUnlocked).toBe(false);
+      expect(body.socials).toEqual({});
     });
   });
 
@@ -153,6 +158,77 @@ describe("users /me", () => {
       expect(updated.bio).toBe("Cinephile.");
       expect(updated.location).toBe("Istanbul");
       expect(updated.favoriteGenres).toEqual(["Action", "Comedy"]);
+    });
+
+    it("normalizes socials, exposes them publicly, and merges later patches", async () => {
+      const { jar, username } = await signUpTestUser(getServer().baseUrl, "umesocial");
+      const put = (socials: Record<string, string>) =>
+        apiRequest(
+          getServer().baseUrl,
+          "/api/users/me",
+          {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ socials }),
+          },
+          jar,
+        );
+
+      const created = await put({
+        website: "example.com",
+        instagram: "@cine.fan",
+        x: "cinefan",
+        letterboxd: "https://letterboxd.com/cinefan/",
+        github: "cinefan",
+      });
+      expect(created.status).toBe(200);
+      const createdBody = (await created.json()) as { socials: Record<string, string> };
+      expect(createdBody.socials).toEqual({
+        website: "https://example.com",
+        instagram: "https://www.instagram.com/cine.fan",
+        x: "https://x.com/cinefan",
+        letterboxd: "https://letterboxd.com/cinefan",
+        github: "https://github.com/cinefan",
+      });
+
+      const publicResponse = await apiRequest(
+        getServer().baseUrl,
+        `/api/users/${username}`,
+      );
+      expect(publicResponse.status).toBe(200);
+      const publicBody = (await publicResponse.json()) as { socials: Record<string, string> };
+      expect(publicBody.socials).toEqual(createdBody.socials);
+
+      const patched = await put({ x: "", tiktok: "@cine.fan" });
+      expect(patched.status).toBe(200);
+      const patchedBody = (await patched.json()) as { socials: Record<string, string> };
+      expect(patchedBody.socials).toEqual({
+        website: "https://example.com",
+        instagram: "https://www.instagram.com/cine.fan",
+        letterboxd: "https://letterboxd.com/cinefan",
+        tiktok: "https://www.tiktok.com/@cine.fan",
+        github: "https://github.com/cinefan",
+      });
+
+      const me = await apiRequest(getServer().baseUrl, "/api/users/me", {}, jar);
+      expect(me.status).toBe(200);
+      const meBody = (await me.json()) as { socials: Record<string, string> };
+      expect(meBody.socials).toEqual(patchedBody.socials);
+    });
+
+    it("rejects invalid social links", async () => {
+      const { jar } = await signUpTestUser(getServer().baseUrl, "umebadsocial");
+      const response = await apiRequest(
+        getServer().baseUrl,
+        "/api/users/me",
+        {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ socials: { instagram: "https://example.com/cinefan" } }),
+        },
+        jar,
+      );
+      expect(response.status).toBe(400);
     });
   });
 
