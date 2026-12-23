@@ -139,7 +139,8 @@ requiring a real TMDB token:
 
 - **Accounts:** 7 profiles (`demo` is the main showcase account; `siteadmin`
   has admin access), all with completed onboarding, recovery questions,
-  favorite genres, socials, themes, top picks and watch goals.
+  favorite genres, socials, themes and top picks, plus watch goals on most
+  accounts.
 - **Catalog:** 20 films + 8 series seeded directly into `movie` /
   `tv_series` with synthetic TMDB ids (`88000001+`, `89000001+`) and poster
   paths where available.

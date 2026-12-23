@@ -320,7 +320,7 @@ straight to the app.
 | Username | Email | Use for |
 | --- | --- | --- |
 | `demo` | `demo@seed.interis.local` | Main showcase profile (fullest feed, diary, reviews, lists, goals, notifications) |
-| `elif` | `elif@seed.interis.local` | Drama/romance fan; collaborator on shared lists |
+| `elif` | `elif@seed.interis.local` | Drama/romance fan; owns a shared list with `demo` as collaborator |
 | `mert` | `mert@seed.interis.local` | Crime/classic film fan |
 | `zeynep` | `zeynep@seed.interis.local` | Animation/family fan |
 | `can` | `can@seed.interis.local` | Sci-fi/horror fan; season and episode reviews/progress |

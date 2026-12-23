@@ -121,7 +121,7 @@ with any of:
 | Username | Email | Notes |
 | --- | --- | --- |
 | `demo` | `demo@seed.interis.local` | Main showcase profile |
-| `elif` | `elif@seed.interis.local` | Shared-list collaborator |
+| `elif` | `elif@seed.interis.local` | Owns a shared list with `demo` as collaborator |
 | `mert` | `mert@seed.interis.local` | Crime/classic fan |
 | `zeynep` | `zeynep@seed.interis.local` | Animation/family fan |
 | `can` | `can@seed.interis.local` | Season/episode reviewer |
