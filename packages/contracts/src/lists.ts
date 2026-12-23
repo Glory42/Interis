@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+// Shared List limits so the wire contract, API DTOs and web inputs agree.
+export const LIST_TITLE_MAX_LENGTH = 100;
+export const LIST_DESCRIPTION_MAX_LENGTH = 500;
+export const LIST_NOTE_MAX_LENGTH = 500;
+export const MAX_LIST_ITEMS = 500;
+export const MAX_LIST_COLLABORATORS = 10;
+
 export const listCoverImageSchema = z
   .object({
     itemType: z.string(),
@@ -95,22 +102,77 @@ export const listBaseSchema = z
   .passthrough();
 
 export const createListInputSchema = z.object({
-  title: z.string(),
-  description: z.string().optional(),
+  title: z.string().trim().min(1).max(LIST_TITLE_MAX_LENGTH),
+  description: z.string().trim().max(LIST_DESCRIPTION_MAX_LENGTH).optional(),
   isPublic: z.boolean().optional(),
   isRanked: z.boolean().optional(),
 });
 
 export const updateListInputSchema = z.object({
-  title: z.string().optional(),
-  description: z.string().nullable().optional(),
+  title: z.string().trim().min(1).max(LIST_TITLE_MAX_LENGTH).optional(),
+  description: z.string().trim().max(LIST_DESCRIPTION_MAX_LENGTH).nullable().optional(),
   isPublic: z.boolean().optional(),
   isRanked: z.boolean().optional(),
 });
 
+export const addListItemInputSchema = z.object({
+  tmdbId: z.number().int().positive(),
+  itemType: z.enum(["movie", "serial"]),
+  note: z.string().max(LIST_NOTE_MAX_LENGTH).trim().optional(),
+});
+
+export const addListItemResponseSchema = z.object({
+  entry: z.object({ id: z.string() }).passthrough(),
+  derivedType: z.string().nullable(),
+});
+
+export const removeListItemResponseSchema = z.object({
+  success: z.literal(true),
+  derivedType: z.string().nullable(),
+});
+
+export const listLikeResponseSchema = z.object({
+  success: z.literal(true),
+  likeCount: z.number().int().nonnegative(),
+});
+
+export const updateListItemNoteInputSchema = z.object({
+  note: z.string().trim().max(LIST_NOTE_MAX_LENGTH).nullable(),
+});
+
+export const updateListItemNoteResponseSchema = z.object({
+  id: z.string(),
+  note: z.string().nullable(),
+});
+
+export const likedListSchema = listSummarySchema
+  .pick({
+    id: true,
+    title: true,
+    description: true,
+    isRanked: true,
+    isPublic: true,
+    derivedType: true,
+    createdAt: true,
+    updatedAt: true,
+    itemCount: true,
+    coverImages: true,
+  })
+  .extend({
+    likedAt: z.string(),
+    ownerUsername: z.string(),
+    ownerDisplayUsername: z.string().nullable().optional(),
+  })
+  .passthrough();
+
 export type ListSummary = z.infer<typeof listSummarySchema>;
+export type CreateListInput = z.infer<typeof createListInputSchema>;
+export type UpdateListInput = z.infer<typeof updateListInputSchema>;
+export type AddListItemInput = z.infer<typeof addListItemInputSchema>;
+export type UpdateListItemNoteInput = z.infer<typeof updateListItemNoteInputSchema>;
 export type ListDetail = z.infer<typeof listDetailSchema>;
 export type ListItem = z.infer<typeof listItemSchema>;
 export type ListBase = z.infer<typeof listBaseSchema>;
 export type ListRole = z.infer<typeof listRoleSchema>;
 export type ListCollaborator = z.infer<typeof listCollaboratorSchema>;
+export type LikedList = z.infer<typeof likedListSchema>;

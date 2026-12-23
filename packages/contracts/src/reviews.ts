@@ -73,6 +73,8 @@ export const reviewDetailSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   rating: z.number().nullable(),
+  // Whether the review's author liked the title (the heart toggled while logging).
+  liked: z.boolean().optional().default(false),
   log: z
     .object({
       id: z.string(),
@@ -122,5 +124,9 @@ export const likeReviewResponseSchema = z.object({
 export const unlikeReviewResponseSchema = z.object({ liked: z.literal(false) });
 
 export type ReviewComment = z.infer<typeof reviewCommentSchema>;
+export type ReviewMediaType = z.infer<typeof mediaTypeSchema>;
+export type UpdatedReview = z.infer<typeof updatedReviewSchema>;
+export type AddReviewCommentInput = z.infer<typeof addReviewCommentInputSchema>;
+export type UpdateReviewInput = z.infer<typeof updateReviewInputSchema>;
 export type ReviewDetail = z.infer<typeof reviewDetailSchema>;
 export type MyTitleReview = z.infer<typeof myTitleReviewSchema>;

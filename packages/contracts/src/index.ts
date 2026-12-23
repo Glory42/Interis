@@ -11,3 +11,5 @@ export * from "./reviews";
 export * from "./social";
 export * from "./share";
 export * from "./year-review";
+export * from "./profile";
+export * from "./up-next";

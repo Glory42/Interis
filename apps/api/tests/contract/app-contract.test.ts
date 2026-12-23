@@ -9,6 +9,8 @@ import {
   groupedFeedPageSchema,
   listBaseSchema,
   listDetailSchema,
+  listSummarySchema,
+  likedListSchema,
   mediaInteractionStateSchema,
   meProfileSchema,
   nativeTokenResponseSchema,
@@ -21,6 +23,7 @@ import {
   seriesDetailResponseSchema,
   unifiedSearchResultSchema,
   unreadCountSchema,
+  upNextResponseSchema,
   yearReviewSchema,
   type ErrorEnvelope,
 } from "@interis/contracts";
@@ -153,8 +156,9 @@ describe("app API contract", () => {
     }
   });
 
-  it("matches list schemas", async () => {
-    const { jar } = await signUpTestUser(baseUrl(), "ctlist");
+  it("matches list summary, detail and liked-list schemas", async () => {
+    const owner = await signUpTestUser(baseUrl(), "ctlist");
+    const liker = await signUpTestUser(baseUrl(), "ctlike");
     const created = await apiRequest(
       baseUrl(),
       "/api/lists",
@@ -163,16 +167,42 @@ describe("app API contract", () => {
         headers: jsonHeaders,
         body: JSON.stringify({ title: "Contract List", description: "Wire shape", isPublic: true }),
       },
-      jar,
+      owner.jar,
     );
     expect(created.status).toBe(201);
     const listBody = await created.json();
     expect(listBaseSchema.safeParse(listBody).success).toBe(true);
 
     const list = listBaseSchema.parse(listBody);
-    const detail = await apiRequest(baseUrl(), `/api/lists/${list.id}`, {}, jar);
+    const detail = await apiRequest(baseUrl(), `/api/lists/${list.id}`, {}, owner.jar);
     expect(detail.status).toBe(200);
     expect(listDetailSchema.safeParse(await detail.json()).success).toBe(true);
+
+    const summaries = await apiRequest(baseUrl(), `/api/users/${owner.username}/lists`, {}, owner.jar);
+    expect(summaries.status).toBe(200);
+    const summaryBody = await summaries.json();
+    expect(listSummarySchema.array().safeParse(summaryBody).success).toBe(true);
+    expect(listSummarySchema.array().parse(summaryBody).some((summary) => summary.id === list.id)).toBe(true);
+
+    const liked = await apiRequest(
+      baseUrl(),
+      `/api/lists/${list.id}/like`,
+      { method: "POST" },
+      liker.jar,
+    );
+    expect(liked.status).toBe(200);
+    const likedLists = await apiRequest(baseUrl(), `/api/users/${liker.username}/liked-lists`, {}, liker.jar);
+    expect(likedLists.status).toBe(200);
+    const likedBody = await likedLists.json();
+    expect(likedListSchema.array().safeParse(likedBody).success).toBe(true);
+    expect(likedListSchema.array().parse(likedBody).some((entry) => entry.id === list.id)).toBe(true);
+  });
+
+  it("matches the Up Next schema", async () => {
+    const { jar } = await signUpTestUser(baseUrl(), "ctupnext");
+    const response = await apiRequest(baseUrl(), "/api/serials/up-next?tz=Europe/Istanbul", {}, jar);
+    expect(response.status).toBe(200);
+    expect(upNextResponseSchema.safeParse(await response.json()).success).toBe(true);
   });
 
   it("matches the Year in Review schema", async () => {
@@ -195,9 +225,45 @@ describe("app API contract", () => {
     );
     expect(followed.status).toBe(200);
 
+    const filmForFeed = await seedTestFilm("Contract Feed Film");
+    const logged = await apiRequest(
+      baseUrl(),
+      "/api/diary",
+      {
+        method: "POST",
+        headers: jsonHeaders,
+        body: JSON.stringify({
+          tmdbId: filmForFeed.tmdbId,
+          watchedDate: "2026-01-02",
+          rating: 8,
+          review: "Feed title row",
+        }),
+      },
+      actor.jar,
+    );
+    expect(logged.status).toBe(201);
+    for (const title of ["Contract Feed List A", "Contract Feed List B"]) {
+      const made = await apiRequest(
+        baseUrl(),
+        "/api/lists",
+        {
+          method: "POST",
+          headers: jsonHeaders,
+          body: JSON.stringify({ title, isPublic: true }),
+        },
+        actor.jar,
+      );
+      expect(made.status).toBe(201);
+    }
+
     const feed = await apiRequest(baseUrl(), "/api/social/feed/grouped", {}, viewer.jar);
     expect(feed.status).toBe(200);
-    expect(groupedFeedPageSchema.safeParse(await feed.json()).success).toBe(true);
+    const feedBody = await feed.json();
+    expect(groupedFeedPageSchema.safeParse(feedBody).success).toBe(true);
+    const parsedFeed = groupedFeedPageSchema.parse(feedBody);
+    expect(parsedFeed.rows.length).toBeGreaterThan(0);
+    expect(parsedFeed.rows.some((row) => row.kind === "title")).toBe(true);
+    expect(parsedFeed.rows.some((row) => row.kind === "lists" && row.lists.length >= 2)).toBe(true);
 
     const film = await seedTestFilm("Contract Interaction Film");
     const updated = await apiRequest(

@@ -21,6 +21,7 @@ export const notificationItemSchema = z
     actorUsername: z.string(),
     actorDisplayUsername: z.string().nullable(),
     actorAvatarUrl: z.string().nullable(),
+    actorImage: z.string().nullable().optional(),
     type: notificationTypeSchema,
     entityId: z.string(),
     metadata: z.string().nullable(),

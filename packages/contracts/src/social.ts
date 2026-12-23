@@ -1,4 +1,6 @@
+import { FEED_ACTIVITY_KINDS } from "@interis/core";
 import { z } from "zod";
+import { listSummarySchema } from "./lists";
 import { mediaTypeSchema, successResponseSchema, userSummarySchema } from "./shared";
 
 export const followStateSchema = z.object({ isFollowing: z.boolean() }).passthrough();
@@ -39,20 +41,7 @@ export const feedActivityTypeSchema = z.enum([
   "post",
 ]);
 
-export const feedActivityKindSchema = z.enum([
-  "diary_entry",
-  "review",
-  "liked_movie",
-  "watchlisted_movie",
-  "followed_user",
-  "created_list",
-  "liked_review",
-  "commented",
-  "post",
-  "liked_comment",
-  "liked_post",
-  "commented_post",
-]);
+export const feedActivityKindSchema = z.enum(FEED_ACTIVITY_KINDS);
 
 export const feedActorSchema = z
   .object({
@@ -117,6 +106,19 @@ export const feedMetadataSchema = z.object({
   watchedDate: z.string().nullable().optional(),
 });
 
+export const feedListPreviewSchema = listSummarySchema
+  .pick({
+    id: true,
+    title: true,
+    description: true,
+    isRanked: true,
+    isPublic: true,
+    derivedType: true,
+    itemCount: true,
+    coverImages: true,
+  })
+  .passthrough();
+
 export const feedEngagementSchema = z.object({
   likeCount: z.number().int().nonnegative(),
   commentCount: z.number().int().nonnegative(),
@@ -132,6 +134,7 @@ export const feedItemSchema = z.object({
   movie: feedFilmSchema,
   post: feedPostSchema,
   review: feedReviewSchema,
+  list: feedListPreviewSchema.nullable().optional().default(null),
   metadata: feedMetadataSchema,
   engagement: feedEngagementSchema,
 });
@@ -250,6 +253,13 @@ export const feedRowSchema = z.discriminatedUnion("kind", [
     movie: feedMovieSchema,
     groups: z.array(feedTitleGroupSchema),
   }),
+  z.object({
+    ...feedRowBase,
+    kind: z.literal("lists"),
+    createdAt: z.string(),
+    actor: feedActorSchema,
+    lists: z.array(feedListPreviewSchema),
+  }),
 ]);
 
 export const groupedFeedPageSchema = z.object({
@@ -264,6 +274,14 @@ export type FollowSuggestion = z.infer<typeof followSuggestionSchema>;
 export type FeedActivityType = z.infer<typeof feedActivityTypeSchema>;
 export type FeedActivityKind = z.infer<typeof feedActivityKindSchema>;
 export type FeedActor = z.infer<typeof feedActorSchema>;
+export type FeedMovie = z.infer<typeof feedMovieSchema>;
+export type FeedFilm = z.infer<typeof feedFilmSchema>;
+export type FeedPostMediaType = z.infer<typeof feedPostMediaTypeSchema>;
+export type FeedPost = z.infer<typeof feedPostSchema>;
+export type FeedReview = z.infer<typeof feedReviewSchema>;
+export type FeedMetadata = z.infer<typeof feedMetadataSchema>;
+export type FeedListPreview = z.infer<typeof feedListPreviewSchema>;
+export type FeedEngagement = z.infer<typeof feedEngagementSchema>;
 export type FeedItem = z.infer<typeof feedItemSchema>;
 export type FeedTitleGroup = z.infer<typeof feedTitleGroupSchema>;
 export type FeedRow = z.infer<typeof feedRowSchema>;

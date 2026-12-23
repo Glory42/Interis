@@ -66,6 +66,10 @@ export const accountSessionsResponseSchema = z
   })
   .passthrough();
 
+export const revokeOtherSessionsResponseSchema = z.object({
+  revokedCount: z.number().int().nonnegative(),
+});
+
 export type AuthUser = z.infer<typeof authUserSchema>;
 export type NativeTokenPair = z.infer<typeof nativeTokenPairSchema>;
 export type NativeTokenResponse = z.infer<typeof nativeTokenResponseSchema>;
