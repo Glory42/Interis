@@ -129,7 +129,7 @@ export const FeedTitleCard = memo(function FeedTitleCard({ group, day }: { group
               <Link
                 to="/reviews/$username/$reviewId"
                 params={{ username: actor.username, reviewId: review.id }}
-                className="user-text tagline mt-2 block text-foreground hover:underline hover:decoration-[color:var(--line-strong)]"
+                className="user-text tagline mt-2 block whitespace-pre-wrap text-foreground hover:underline hover:decoration-[color:var(--line-strong)]"
                 viewTransition
               >
                 {`“${review.content}”`}

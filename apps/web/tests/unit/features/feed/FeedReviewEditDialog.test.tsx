@@ -4,13 +4,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
-import { FeedReviewEditDialog } from "@/features/feed/components/FeedReviewEditDialog";
+import { ReviewEditDialog } from "@/components/reviews/ReviewEditDialog";
 
 const renderDialog = (onClose: () => void = () => {}) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <FeedReviewEditDialog
+      <ReviewEditDialog
         isOpen
         onClose={onClose}
         reviewId="review-1"
@@ -21,7 +21,7 @@ const renderDialog = (onClose: () => void = () => {}) => {
   );
 };
 
-describe("FeedReviewEditDialog", () => {
+describe("ReviewEditDialog", () => {
   it("saves and closes on success", async () => {
     server.use(
       http.put("*/api/reviews/review-1", async () =>

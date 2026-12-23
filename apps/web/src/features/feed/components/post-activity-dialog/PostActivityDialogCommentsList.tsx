@@ -2,7 +2,7 @@ import { Flag, PenSquare, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { ReportContentDialog } from "@/features/reports/components/ReportContentDialog";
+import { ReportContentDialog } from "@/components/reports/ReportContentDialog";
 import { getRelativeTime } from "@/features/feed/components/feed-row.utils";
 import type { PostComment } from "@/features/posts/api";
 import { useDeletePostComment, useUpdatePostComment } from "@/features/posts/hooks/usePosts";

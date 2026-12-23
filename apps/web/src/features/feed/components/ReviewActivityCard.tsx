@@ -8,9 +8,9 @@ import {
   EngagementActionBar,
   LikeButton,
 } from "@/features/feed/components/EngagementActionBar";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FeedCardHeader } from "@/features/feed/components/FeedCardHeader";
-import { FeedReviewEditDialog } from "@/features/feed/components/FeedReviewEditDialog";
+import { ReviewEditDialog } from "@/components/reviews/ReviewEditDialog";
 import { ReviewActivityDialog } from "@/features/feed/components/ReviewActivityDialog";
 import { toSeasonEpisodeLabel, truncateQuote } from "@/features/feed/components/feed-row.utils";
 import type { FeedItem } from "@/features/feed/types";
@@ -112,7 +112,7 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
         className="surface-card group flex cursor-pointer gap-3 p-5"
         onClick={handleRowClick}
       >
-        <FeedActorAvatar
+        <UserAvatar
           avatarUrl={actorAvatar}
           username={item.actor.username}
           initial={actorInitial}
@@ -173,7 +173,7 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
               Contains spoilers — reveal
             </button>
           ) : (
-            <p className="user-text mt-2 line-clamp-4 text-[15px] leading-relaxed text-foreground/90 transition-colors group-hover:text-foreground">
+            <p className="user-text mt-2 line-clamp-4 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90 transition-colors group-hover:text-foreground">
               {reviewContent || getReviewBodyFallback(item)}
             </p>
           )}
@@ -241,7 +241,7 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
       </article>
 
       {isEditDialogOpen && reviewId ? (
-        <FeedReviewEditDialog
+        <ReviewEditDialog
           isOpen={isEditDialogOpen}
           onClose={() => {
             setIsEditDialogOpen(false);

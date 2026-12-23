@@ -1,7 +1,13 @@
 import { memo } from "react";
 import { FeedActivityCard } from "@/features/feed/components/FeedActivityCard";
-import { FeedCompactRow } from "@/features/feed/components/FeedCompactRow";
+import {
+  CompactActivityRow,
+  CompactEpisodesRow,
+  CompactListsRow,
+  CompactTitleRow,
+} from "@/features/feed/components/FeedCompactRows";
 import { EpisodesCard, FollowsLine, TitlesLine } from "@/features/feed/components/FeedFoldedRows";
+import { FeedListsRow } from "@/features/feed/components/FeedListsRow";
 import { FeedTitleCard } from "@/features/feed/components/FeedTitleCard";
 import type { FeedRow } from "@/features/feed/types";
 
@@ -11,20 +17,23 @@ type FeedRowViewProps = {
   variant?: "card" | "compact";
 };
 
-// One row of the Following Feed or the profile overview, as the API folded it.
+// One row of the Following Feed or the profile overview. The row kind's card
+// and compact layouts live beside each other; this is the one switch.
 export const FeedRowView = memo(function FeedRowView({ row, variant = "card" }: FeedRowViewProps) {
-  if (variant === "compact") return <FeedCompactRow row={row} />;
+  const compact = variant === "compact";
 
   switch (row.kind) {
     case "title":
-      return <FeedTitleCard group={row.group} day={row.day} />;
+      return compact ? <CompactTitleRow group={row.group} /> : <FeedTitleCard group={row.group} day={row.day} />;
     case "titles":
-      return <TitlesLine row={row} />;
+      return <TitlesLine row={row} variant={variant} />;
     case "follows":
-      return <FollowsLine row={row} />;
+      return <FollowsLine row={row} variant={variant} />;
     case "episodes":
-      return <EpisodesCard row={row} />;
-    default:
-      return <FeedActivityCard item={row.item} />;
+      return compact ? <CompactEpisodesRow row={row} /> : <EpisodesCard row={row} />;
+    case "lists":
+      return compact ? <CompactListsRow row={row} /> : <FeedListsRow row={row} />;
+    case "activity":
+      return compact ? <CompactActivityRow item={row.item} /> : <FeedActivityCard item={row.item} />;
   }
 });

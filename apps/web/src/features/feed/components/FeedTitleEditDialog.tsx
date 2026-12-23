@@ -1,4 +1,4 @@
-import { FeedReviewEditDialog } from "@/features/feed/components/FeedReviewEditDialog";
+import { ReviewEditDialog } from "@/components/reviews/ReviewEditDialog";
 import type { FeedTitleGroup } from "@/features/feed/types";
 import { LogEditor } from "@/features/media/log-editor/LogEditor";
 import { toMediaKind } from "@/features/media/media-cache";
@@ -36,7 +36,7 @@ export const FeedTitleEditDialog = ({ group, onClose }: FeedTitleEditDialogProps
   }
 
   return review ? (
-    <FeedReviewEditDialog
+    <ReviewEditDialog
       isOpen
       onClose={onClose}
       reviewId={review.id}

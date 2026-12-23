@@ -75,6 +75,51 @@ describe("ProfileOverviewActivity", () => {
     expect(screen.getByText("Series · watched")).toBeInTheDocument();
   });
 
+  it("shows folded list creations as linked list names", async () => {
+    const rows: FeedRow[] = [
+      {
+        kind: "lists",
+        key: "c1+c2",
+        day: "2026-11-02",
+        createdAt: "2026-11-02T21:40:00Z",
+        actor,
+        lists: [
+          {
+            id: "list-1",
+            title: "Certified Bangers",
+            description: "Trust me.",
+            isRanked: false,
+            isPublic: true,
+            derivedType: "movie",
+            itemCount: 4,
+            coverImages: [],
+          },
+          {
+            id: "list-2",
+            title: "Tastefully Unwell",
+            description: null,
+            isRanked: false,
+            isPublic: true,
+            derivedType: "mixed",
+            itemCount: 2,
+            coverImages: [],
+          },
+        ],
+      },
+    ];
+    renderWithProviders(<ProfileOverviewActivity rows={rows} isPending={false} isError={false} />);
+
+    expect(await screen.findByText("Created 2 lists ·")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Certified Bangers" })).toHaveAttribute(
+      "href",
+      "/profile/glory42/lists/list-1",
+    );
+    expect(screen.getByRole("link", { name: "Tastefully Unwell" })).toHaveAttribute(
+      "href",
+      "/profile/glory42/lists/list-2",
+    );
+  });
+
   it("shows a folded run of likes or follows as one line", async () => {
     const rows: FeedRow[] = [
       { kind: "titles", key: "l1+l2", day: "2026-11-02", action: "liked", actor, titles: [title().movie, { ...title().movie, tmdbId: 2, title: "Bleach" }] },

@@ -1,3 +1,5 @@
+import { resolveTimeZone, toDayKey } from "@interis/core";
+
 type RelativeTimeMaxUnit = "day" | "year";
 
 type RelativeTimeOptions = {
@@ -81,13 +83,8 @@ export const parseDateOnly = (dateOnlyValue: string): Date =>
 // UTC's current date instead, which is wrong for any viewer not on UTC -
 // e.g. for a UTC+3 viewer (Turkey) it stays on "yesterday" until 3am
 // local time, silently capping the log-date picker's max a day early.
-export const todayAsLocalDateInput = (): string => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
+export const todayAsLocalDateInput = (): string =>
+  toDayKey(new Date(), resolveTimeZone(viewerTimeZone()));
 
 export const formatDateOnlyLabel = (
   dateOnlyValue: string,
