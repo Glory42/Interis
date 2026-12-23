@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
-import { toWeekLabel } from "@/features/media/archive/week-label";
+import { toWeekLabel } from "@/lib/week-label";
 import { ArchiveSpotlight } from "@/features/media/archive/ArchiveSpotlight";
 import { ArchiveFilterControls } from "@/features/media/archive/ArchiveFilterControls";
 import { FILM_MODULE_STYLES } from "@/features/media/styles";

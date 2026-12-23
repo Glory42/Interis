@@ -1,0 +1,111 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  AtSign,
+  AudioLines,
+  BookMarked,
+  BookOpen,
+  Clapperboard,
+  Cloud,
+  Code2,
+  Codepen,
+  Coffee,
+  Disc3,
+  Dribbble,
+  Facebook,
+  Feather,
+  Figma,
+  Film,
+  Gamepad2,
+  Ghost,
+  Github,
+  Gitlab,
+  Globe,
+  Headphones,
+  Heart,
+  Instagram,
+  Layers,
+  Linkedin,
+  Link2,
+  MessageCircle,
+  MessagesSquare,
+  Music2,
+  Newspaper,
+  Palette,
+  PenLine,
+  Pin,
+  Radio,
+  Send,
+  Twitch,
+  Twitter,
+  Video,
+  Youtube,
+} from "lucide-react";
+import {
+  profileSocialLinks,
+  type ProfileSocialLinkSummary,
+  type ProfileSocialPlatform,
+} from "@interis/core";
+import type { ProfileSocials } from "@/types/api";
+
+export type ProfileSocialLink = ProfileSocialLinkSummary & { icon: LucideIcon };
+
+// Presentation-only mapping: platform IDs, labels, hosts and rules live in
+// @interis/core; web owns the icons.
+export const SOCIAL_PLATFORM_ICONS: Record<ProfileSocialPlatform, LucideIcon> = {
+  website: Globe,
+  instagram: Instagram,
+  x: Twitter,
+  threads: AtSign,
+  bluesky: Feather,
+  mastodon: MessageCircle,
+  facebook: Facebook,
+  linkedin: Linkedin,
+  tiktok: Music2,
+  youtube: Youtube,
+  twitch: Twitch,
+  reddit: MessagesSquare,
+  snapchat: Ghost,
+  pinterest: Pin,
+  tumblr: PenLine,
+  discord: MessagesSquare,
+  telegram: Send,
+  whatsapp: MessageCircle,
+  letterboxd: Film,
+  imdb: Clapperboard,
+  trakt: Radio,
+  goodreads: BookOpen,
+  storygraph: BookMarked,
+  lastfm: Headphones,
+  spotify: AudioLines,
+  soundcloud: Cloud,
+  bandcamp: Disc3,
+  vimeo: Video,
+  github: Github,
+  gitlab: Gitlab,
+  stackoverflow: Layers,
+  devto: Code2,
+  medium: PenLine,
+  substack: Newspaper,
+  codepen: Codepen,
+  behance: Palette,
+  dribbble: Dribbble,
+  figma: Figma,
+  itch: Gamepad2,
+  steam: Gamepad2,
+  patreon: Heart,
+  kofi: Coffee,
+  buymeacoffee: Coffee,
+  linktree: Link2,
+};
+
+export const socialInputsFromProfile = (
+  socials?: ProfileSocials | null,
+): ProfileSocials => ({ ...socials });
+
+export const getProfileSocialLinks = (
+  socials?: ProfileSocials | null,
+): ProfileSocialLink[] =>
+  profileSocialLinks(socials).map((link) => ({
+    ...link,
+    icon: SOCIAL_PLATFORM_ICONS[link.platform],
+  }));

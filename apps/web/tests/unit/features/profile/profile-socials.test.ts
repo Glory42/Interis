@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getProfileSocialLinks } from "@/features/profile/socials";
+import { getProfileSocialLinks } from "@/components/profile/profile-socials";
 import type { ProfileSocialPlatform } from "@/types/api";
 
 const displayOf = (platform: ProfileSocialPlatform, url: string): string | undefined =>

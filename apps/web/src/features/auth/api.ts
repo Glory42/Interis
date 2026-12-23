@@ -9,7 +9,7 @@ import {
   type RegisterInput,
 } from "@/types/api";
 import { syncThemeFromAccount } from "@/features/theme/theme-runtime";
-import { normalizeUsername, validateUsernameInput } from "@/features/auth/username";
+import { normalizeUsername, validateUsernameInput } from "@/lib/username";
 
 const unknownAuthResponseSchema = z.unknown();
 

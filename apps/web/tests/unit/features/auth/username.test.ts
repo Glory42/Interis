@@ -4,7 +4,7 @@ import {
   validateUsernameInput,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
-} from "@/features/auth/username";
+} from "@/lib/username";
 
 describe("normalizeUsername", () => {
   it("trims surrounding whitespace and lowercases", () => {

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { FollowUser } from "@/features/social/api";
 import { FollowToggleButton } from "@/features/social/components/FollowToggleButton";
 import {
@@ -51,7 +51,7 @@ const FollowListRowBase = ({
 }: FollowListRowProps) => (
   <li className="flex items-center gap-3 border-b border-border/50 px-4 py-3 last:border-0">
     <Link to="/profile/$username" params={{ username: user.username }} onClick={onClose} className="shrink-0">
-      <FeedActorAvatar
+      <UserAvatar
         avatarUrl={user.avatarUrl ?? null}
         username={user.username}
         initial={user.username.slice(0, 1).toUpperCase()}

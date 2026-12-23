@@ -2,9 +2,9 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { RESERVED_USERNAMES, USERNAME_MAX_LENGTH, normalizeUsername, validateUsernameInput } from "@/features/auth/username";
-import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/features/auth/password";
-import { AccountField, PasswordLengthHint } from "@/features/settings/components/account/AccountField";
+import { RESERVED_USERNAMES, USERNAME_MAX_LENGTH, normalizeUsername, validateUsernameInput } from "@/lib/username";
+import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/lib/password";
+import { FormField, PasswordLengthHint } from "@/components/ui/FormField";
 import { LegalConsentNotice } from "@/features/legal/components/LegalConsentNotice";
 import { isApiError } from "@/lib/api-client";
 
@@ -62,7 +62,7 @@ export const RegisterForm = () => {
 
   return (
     <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
-      <AccountField
+      <FormField
         id="register-username"
         name="username"
         label="Username"
@@ -76,7 +76,7 @@ export const RegisterForm = () => {
         onBlur={() => setTouched((current) => ({ ...current, username: true }))}
         error={errors.username}
       />
-      <AccountField
+      <FormField
         id="register-email"
         name="email"
         label="Email"
@@ -89,7 +89,7 @@ export const RegisterForm = () => {
         error={errors.email}
       />
       <div>
-        <AccountField
+        <FormField
           id="register-password"
           name="password"
           label="Password"

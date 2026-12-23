@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Link } from "@tanstack/react-router";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import { LikeMark } from "@/components/ui/LikeMark";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { MediaFollowingPerson } from "@/features/media/following/api";
 import { toFollowingStatusLabel } from "@/features/media/following/following-labels";
 
@@ -16,7 +16,7 @@ export const FollowingPersonRow = memo(function FollowingPersonRow({ person }: F
   return (
     <li className="flex items-center gap-3 py-2.5">
       <Link {...profileLink} viewTransition aria-label={`${name}'s profile`}>
-        <FeedActorAvatar
+        <UserAvatar
           avatarUrl={person.avatarUrl}
           username={person.username}
           initial={person.username.slice(0, 1).toUpperCase()}

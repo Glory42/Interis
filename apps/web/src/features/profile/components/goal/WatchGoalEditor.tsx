@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { fieldInput } from "@/features/settings/components/account/AccountField";
+import { fieldInput } from "@/components/ui/FormField";
 import { WATCH_GOAL_MAX_TARGET, type WatchGoal } from "@/features/profile/goal-api";
 import { useClearWatchGoal, useSetWatchGoal } from "@/features/profile/hooks/useWatchGoal";
 

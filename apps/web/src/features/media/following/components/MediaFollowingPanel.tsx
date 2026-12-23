@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { MediaKind } from "@/features/media/media-cache";
 import { FollowingPersonRow } from "@/features/media/following/components/FollowingPersonRow";
 import { roundAverage, toFollowingSummaryLabel } from "@/features/media/following/following-labels";
@@ -33,7 +33,7 @@ export const MediaFollowingPanel = ({ kind, tmdbId }: MediaFollowingPanelProps) 
       >
         <span aria-hidden className="flex shrink-0">
           {people.slice(0, STACKED_AVATARS).map((person, index) => (
-            <FeedActorAvatar
+            <UserAvatar
               key={person.username}
               avatarUrl={person.avatarUrl}
               username={person.username}

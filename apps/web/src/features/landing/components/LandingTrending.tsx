@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { OutlinedRank } from "@/components/film/OutlinedRank";
 import { LoadingRegion } from "@/components/ui/PageSkeletons";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { toWeekLabel } from "@/features/media/archive/week-label";
+import { toWeekLabel } from "@/lib/week-label";
 import type { TrendingFilm } from "@/features/feed/types";
 import type { TrendingSeries } from "@/features/tv/api/types";
 import { getPosterUrl } from "@/features/media/tmdb-images";
