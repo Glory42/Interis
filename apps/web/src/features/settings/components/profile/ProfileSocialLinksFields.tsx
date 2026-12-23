@@ -4,7 +4,7 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
 } from "react";
-import { Check, Pencil, Plus, X } from "lucide-react";
+import { Check, Link2, Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   PROFILE_SOCIAL_PLATFORMS,
@@ -12,7 +12,7 @@ import {
   detectSocialPlatformFromLink,
   type ProfileSocialPlatform,
 } from "@interis/core";
-import { getProfileSocialLinks, SOCIAL_PLATFORM_ICONS } from "@/features/profile/socials";
+import { getProfileSocialLinks, SOCIAL_PLATFORM_ICONS } from "@/components/profile/profile-socials";
 import type { ProfileSocials } from "@/types/api";
 
 type ProfileSocialLinksFieldsProps = {
@@ -22,6 +22,9 @@ type ProfileSocialLinksFieldsProps = {
 
 const platformsWithValues = (values: ProfileSocials): ProfileSocialPlatform[] =>
   PROFILE_SOCIAL_PLATFORMS.filter((platform) => Boolean(values[platform]?.trim()));
+
+const fieldShell =
+  "flex items-center gap-2 rounded-[3px] border border-transparent bg-[color-mix(in_srgb,var(--surface)_58%,var(--background))] px-3 py-2 transition-colors hover:bg-[color-mix(in_srgb,var(--surface)_68%,var(--background))] focus-within:border-[color:color-mix(in_srgb,var(--primary)_55%,transparent)]";
 
 export const ProfileSocialLinksFields = ({
   values,
@@ -34,8 +37,9 @@ export const ProfileSocialLinksFields = ({
   const [linkValue, setLinkValue] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
 
-  const orderedPlatforms = PROFILE_SOCIAL_PLATFORMS.filter((platform) =>
-    activePlatforms.includes(platform),
+  // Website has its own field next to Location; the other platforms live here.
+  const orderedPlatforms = PROFILE_SOCIAL_PLATFORMS.filter(
+    (platform) => platform !== "website" && activePlatforms.includes(platform),
   );
   const displayByPlatform = new Map(
     getProfileSocialLinks(values).map((link) => [link.platform, link.display]),
@@ -51,11 +55,13 @@ export const ProfileSocialLinksFields = ({
       return false;
     }
 
-    setActivePlatforms((current) =>
-      current.includes(detection.platform)
-        ? current
-        : [...current, detection.platform],
-    );
+    if (detection.platform !== "website") {
+      setActivePlatforms((current) =>
+        current.includes(detection.platform)
+          ? current
+          : [...current, detection.platform],
+      );
+    }
     onChange(detection.platform, detection.url);
     setEditingPlatform(null);
     setLinkValue("");
@@ -105,71 +111,24 @@ export const ProfileSocialLinksFields = ({
     onChange(platform, "");
   };
 
-  return (
-    <section aria-label="Social links">
-      <div className="mb-3">
-        <h3 className="kicker text-muted-foreground">Socials</h3>
-        <p className="body-s mt-1 shell-muted">
-          Paste a profile link and we&apos;ll detect the platform; other links become your website.
-        </p>
-      </div>
+  const pendingLabel =
+    pendingDetection?.ok
+      ? PROFILE_SOCIAL_PLATFORM_CONFIG[pendingDetection.platform].label
+      : null;
 
-      <div className="rounded-[3px] border border-dashed p-2 transition-colors focus-within:border-solid focus-within:border-[color:var(--shell-accent)] shell-border">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-[2px] border bg-[color:var(--shell-bg)] shell-border">
-            <Plus className="size-3.5 shell-accent" aria-hidden="true" />
-          </span>
-          <input
-            id="settings-social-add"
-            type="text"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            className="min-w-0 flex-1 border-0 bg-transparent px-1 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
-            placeholder="Paste any profile link…"
-            aria-label="Add social"
-            value={linkValue}
-            onChange={handleLinkChange}
-            onPaste={handleLinkPaste}
-            onKeyDown={handleLinkKeyDown}
-            maxLength={200}
-            aria-invalid={linkError ? true : undefined}
-            aria-describedby={linkError ? "settings-social-add-error" : undefined}
-          />
-          {pendingDetection?.ok ? (
-            <span className="hidden items-center gap-1.5 rounded-[2px] border px-1.5 py-1 text-[10px] font-medium text-muted-foreground shell-border sm:inline-flex">
-              {(() => {
-                const Icon = SOCIAL_PLATFORM_ICONS[pendingDetection.platform];
-                const { label } = PROFILE_SOCIAL_PLATFORM_CONFIG[pendingDetection.platform];
-                return (
-                  <>
-                    <Icon className="size-3" aria-hidden="true" />
-                    {label}
-                  </>
-                );
-              })()}
-            </span>
-          ) : null}
-          <Button
-            type="button"
-            size="md"
-            variant="outline"
-            onClick={handleAddLink}
-            disabled={!linkValue.trim()}
-            className="border-[color:var(--shell-accent)]/45 text-[color:var(--shell-accent)] hover:border-[color:var(--shell-accent)] hover:bg-primary/10"
-          >
-            Add link
-          </Button>
-        </div>
-      </div>
-      {linkError ? (
-        <p id="settings-social-add-error" role="alert" className="mt-1.5 text-xs text-destructive">
-          {linkError}
-        </p>
-      ) : null}
+  const finishEditing = () => {
+    setEditingPlatform(null);
+  };
+
+  return (
+    <section aria-label="Social links" className="min-w-0">
+      <span className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+        <Link2 aria-hidden className="size-3 text-[color:var(--faint)]" />
+        Social links
+      </span>
 
       {orderedPlatforms.length > 0 ? (
-        <div className="mt-3 grid gap-2 md:grid-cols-2">
+        <div className="grid gap-2.5 md:grid-cols-2">
           {orderedPlatforms.map((platform) => {
             const Icon = SOCIAL_PLATFORM_ICONS[platform];
             const { label } = PROFILE_SOCIAL_PLATFORM_CONFIG[platform];
@@ -179,26 +138,22 @@ export const ProfileSocialLinksFields = ({
             const display = displayByPlatform.get(platform) ?? (rawValue.trim() || "No link set");
 
             return (
-              <div
-                key={platform}
-                className="flex items-center gap-3 rounded-[3px] border bg-background/35 px-3 py-2 transition-colors focus-within:border-[color:var(--shell-accent)] hover:border-[color:var(--line-strong)] shell-border"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-[2px] border bg-[color:var(--shell-bg)] shell-border">
-                  <Icon className="size-4 shell-accent" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  {isEditing ? (
-                    <label
-                      htmlFor={inputId}
-                      className="block text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground"
-                    >
-                      {label}
-                    </label>
-                  ) : (
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                      {label}
-                    </p>
-                  )}
+              <div key={platform} className="min-w-0">
+                {isEditing ? (
+                  <label
+                    htmlFor={inputId}
+                    className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
+                  >
+                    <Icon aria-hidden className="size-3 text-[color:var(--faint)]" />
+                    {label}
+                  </label>
+                ) : (
+                  <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-foreground">
+                    <Icon aria-hidden className="size-3 text-[color:var(--faint)]" />
+                    {label}
+                  </p>
+                )}
+                <div className={fieldShell}>
                   {isEditing ? (
                     <input
                       id={inputId}
@@ -206,54 +161,105 @@ export const ProfileSocialLinksFields = ({
                       autoFocus
                       autoComplete="off"
                       spellCheck={false}
-                      className="mt-0.5 w-full border-0 bg-transparent p-0 text-sm text-foreground focus:outline-none"
+                      className="user-text min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-foreground focus:outline-none"
                       value={rawValue}
                       onChange={(event) => onChange(platform, event.target.value)}
                       onKeyDown={(event) => {
                         if (event.key === "Enter") {
                           event.preventDefault();
-                          setEditingPlatform(null);
+                          finishEditing();
+                        }
+                      }}
+                      onBlur={(event) => {
+                        const next = event.relatedTarget;
+                        const wrapper = event.currentTarget.parentElement?.parentElement;
+                        if (!(next instanceof Node) || !wrapper?.contains(next)) {
+                          finishEditing();
                         }
                       }}
                       maxLength={200}
                     />
                   ) : (
-                    <p className="user-text mt-0.5 truncate text-sm text-foreground">{display}</p>
+                    <p className="user-text min-w-0 flex-1 truncate text-[13px] text-foreground">
+                      {display}
+                    </p>
                   )}
-                </div>
-                <div className="flex shrink-0 items-center gap-0.5">
-                  {isEditing ? (
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    {isEditing ? (
+                      <button
+                        type="button"
+                        aria-label={`Done editing ${label}`}
+                        onClick={finishEditing}
+                        className="inline-flex size-6 items-center justify-center rounded-[2px] text-muted-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground"
+                      >
+                        <Check className="size-3.5" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Edit ${label}`}
+                        onClick={() => setEditingPlatform(platform)}
+                        className="inline-flex size-6 items-center justify-center rounded-[2px] text-muted-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground"
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                      </button>
+                    )}
                     <button
                       type="button"
-                      aria-label={`Done editing ${label}`}
-                      onClick={() => setEditingPlatform(null)}
-                      className="inline-flex size-7 items-center justify-center rounded-[3px] text-muted-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground"
+                      aria-label={`Remove ${label}`}
+                      onClick={() => handleRemove(platform)}
+                      className="inline-flex size-6 items-center justify-center rounded-[2px] text-muted-foreground/65 transition-colors hover:bg-destructive/10 hover:text-destructive"
                     >
-                      <Check className="size-3.5" aria-hidden="true" />
+                      <X className="size-3.5" aria-hidden="true" />
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label={`Edit ${label}`}
-                      onClick={() => setEditingPlatform(platform)}
-                      className="inline-flex size-7 items-center justify-center rounded-[3px] text-muted-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground"
-                    >
-                      <Pencil className="size-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${label}`}
-                    onClick={() => handleRemove(platform)}
-                    className="inline-flex size-7 items-center justify-center rounded-[3px] text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
+      ) : null}
+
+      <div className={`${fieldShell} mt-2.5`}>
+        <Plus aria-hidden className="size-3.5 shrink-0 text-primary" />
+        <input
+          id="settings-social-add"
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          spellCheck={false}
+          className="min-w-0 flex-1 border-0 bg-transparent py-1 text-[13px] text-foreground placeholder:text-[color:var(--faint)] focus:outline-none"
+          placeholder="Paste any profile link…"
+          aria-label="Add social"
+          value={linkValue}
+          onChange={handleLinkChange}
+          onPaste={handleLinkPaste}
+          onKeyDown={handleLinkKeyDown}
+          maxLength={200}
+          aria-invalid={linkError ? true : undefined}
+          aria-describedby={linkError ? "settings-social-add-error" : undefined}
+        />
+        {pendingLabel ? (
+          <span className="hidden shrink-0 font-mono text-[8.5px] tracking-[0.06em] text-muted-foreground uppercase sm:inline">
+            {pendingLabel}
+          </span>
+        ) : null}
+        <Button
+          type="button"
+          size="md"
+          variant="outline"
+          onClick={handleAddLink}
+          disabled={!linkValue.trim()}
+          className="h-7 shrink-0 border-0 bg-transparent px-2 font-mono text-[9px] font-semibold tracking-[0.08em] text-primary uppercase hover:bg-primary/10"
+        >
+          Add link
+        </Button>
+      </div>
+
+      {linkError ? (
+        <p id="settings-social-add-error" role="alert" className="mt-1.5 text-xs text-destructive">
+          {linkError}
+        </p>
       ) : null}
     </section>
   );

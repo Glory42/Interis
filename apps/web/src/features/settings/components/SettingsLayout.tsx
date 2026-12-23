@@ -1,92 +1,150 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useMatchRoute } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import {
+  Bell,
+  Download,
+  EyeOff,
+  LogOut,
+  Palette,
+  Shield,
+  Trash2,
+  User,
+} from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { settingsSections } from "@/features/settings/model/settings.constants";
 import { getThemeById } from "@/features/theme/theme-registry";
-import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
 type SettingsLayoutProps = {
   children: ReactNode;
 };
 
-const navLink = "flex gap-2 border-l-2 px-2.5 py-1.5 text-sm transition-colors";
+const tabs = [
+  { id: "profile", label: "Profile", to: "/settings/profile", icon: User },
+  { id: "theme", label: "Theme", to: "/settings/theme", icon: Palette },
+  { id: "auth", label: "Account & security", to: "/settings/auth", icon: Shield },
+  { id: "blocked", label: "Blocked & muted", to: "/settings/blocked", icon: EyeOff },
+  { id: "data", label: "Your data", to: "/settings/data", icon: Download },
+  { id: "notifications", label: "Notifications", to: "/settings/notifications", icon: Bell },
+] as const;
 
-// Desktop: a numbered list down the side. Phones: /settings is the index, and each section gets a way back.
+type SettingsTabId = (typeof tabs)[number]["id"];
+
+type IndicatorRect = { left: number; width: number };
+
+// Clean full-page settings: Account Settings header, text tabs with the profile-tab sliding
+// underline, and the active section rendered below. The same tabs scroll on phones.
 export const SettingsLayout = ({ children }: SettingsLayoutProps) => {
-  const { user } = useAuth();
+  const { user, logout, isLogoutPending } = useAuth();
   const matchRoute = useMatchRoute();
-  const isPhone = useMediaQuery(PHONE_QUERY);
-  const active = settingsSections.find((section) => Boolean(matchRoute({ to: section.to })));
-  const isDeletePage = Boolean(matchRoute({ to: "/settings/delete-account" }));
-  const phoneTitle = active?.label ?? (isDeletePage ? "Delete account" : null);
+  const tabRefs = useRef<Partial<Record<SettingsTabId, HTMLAnchorElement | null>>>({});
+  const [indicator, setIndicator] = useState<IndicatorRect | null>(null);
 
-  if (isPhone) {
-    return (
-      <div className="min-h-[80vh]">
-        {phoneTitle ? (
-          <div className="flex h-11 items-center justify-between border-b border-[color:var(--line)] px-4">
-            <Link to="/settings" className="body-s inline-flex items-center gap-1 text-foreground">
-              <ChevronLeft aria-hidden className="size-4" />
-              Settings
-            </Link>
-            <span className="mono-meta uppercase text-foreground">{phoneTitle}</span>
-            <span className="w-16" aria-hidden />
-          </div>
-        ) : null}
-        <div className="px-4 py-4">{children}</div>
-      </div>
-    );
-  }
+  const activeTab = tabs.find((tab) => Boolean(matchRoute({ to: tab.to })));
+  const isDeletePage = Boolean(matchRoute({ to: "/settings/delete-account" }));
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const activeId = activeTab?.id;
+      const activeElement = activeId ? tabRefs.current[activeId] : null;
+      setIndicator(
+        activeElement
+          ? { left: activeElement.offsetLeft, width: activeElement.offsetWidth }
+          : null,
+      );
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeTab?.id]);
+
+  const username = user?.username ?? "";
+  const themeLabel = user ? getThemeById(user.themeId).label : "";
+  const initial = username.slice(0, 1).toUpperCase() || "U";
 
   return (
-    <div className="mx-auto w-full max-w-400 px-4 py-8">
-      <div className="rounded-[3px] border border-[color:var(--line)]">
-        <div className="slate mono-meta rounded-t-[3px] uppercase">
-          <span>{`Interis · Settings · @${user?.username ?? ""}`}</span>
-          <span>{`Theme ${getThemeById(user?.themeId).label}`}</span>
+    <div className="mx-auto w-full max-w-[1120px] px-4 pt-10 pb-28 sm:px-7">
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-3.5 sm:mb-6">
+        <h1 className="font-display text-[clamp(32px,4vw,40px)] leading-none font-bold tracking-[-0.015em]">
+          Account Settings
+        </h1>
+        <div className="flex items-center gap-2.5 pb-0.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/40 bg-primary/10 font-display text-[15px] leading-none font-bold text-primary">
+            {initial}
+          </span>
+          <span className="font-mono text-[9px] tracking-[0.06em] text-muted-foreground uppercase">
+            {`@${username}${themeLabel ? ` · ${themeLabel}` : ""}`}
+          </span>
+          <button
+            type="button"
+            disabled={isLogoutPending}
+            onClick={() => void logout()}
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+          >
+            <LogOut aria-hidden className="size-3.5" />
+            Sign out
+          </button>
         </div>
-        <div className="grid gap-6 p-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:p-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8 lg:p-8">
-          <aside className="sm:sticky sm:top-20 sm:self-start">
-            <h1 className="display-3 mb-3 text-foreground">Settings</h1>
-            <nav aria-label="Settings sections" className="flex flex-col">
-              {settingsSections.map((section) => {
-                const isActive = active?.id === section.id;
-                return (
-                  <Link
-                    key={section.id}
-                    to={section.to}
-                    aria-current={isActive ? "page" : undefined}
-                    aria-label={`${section.number} ${section.label}`}
-                    className={cn(
-                      navLink,
-                      isActive
-                        ? "border-[color:var(--primary)] bg-primary/[0.07] text-foreground"
-                        : "border-transparent text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <b className="mono-meta pt-0.5 opacity-60">{section.number}</b>
-                    {section.label}
-                  </Link>
-                );
-              })}
-              <Link
-                to="/settings/delete-account"
-                aria-current={isDeletePage ? "page" : undefined}
+      </header>
+
+      <nav
+        aria-label="Settings sections"
+        className="relative mb-7 flex items-center gap-5 overflow-x-auto border-b border-[color:var(--line-strong)] [scrollbar-width:none] sm:gap-[25px] [&::-webkit-scrollbar]:hidden"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab?.id === tab.id;
+
+          return (
+            <Link
+              key={tab.id}
+              ref={(element) => {
+                tabRefs.current[tab.id] = element;
+              }}
+              to={tab.to}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "relative z-10 inline-flex shrink-0 items-center gap-1.5 pb-2.5 font-mono text-[9px] font-semibold tracking-[0.09em] uppercase whitespace-nowrap transition-colors sm:text-[10px]",
+                isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Icon
+                aria-hidden
                 className={cn(
-                  navLink,
-                  "mt-4 text-[color:var(--danger)] hover:opacity-80",
-                  isDeletePage ? "border-[color:var(--danger)] bg-[color:var(--danger)]/[0.07]" : "border-transparent",
+                  "size-3",
+                  isActive ? "text-primary" : "text-[color:var(--faint)]",
                 )}
-              >
-                Delete account
-              </Link>
-            </nav>
-          </aside>
-          <div className="min-w-0 space-y-6">{children}</div>
-        </div>
-      </div>
+              />
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+
+        <Link
+          to="/settings/delete-account"
+          aria-current={isDeletePage ? "page" : undefined}
+          className={cn(
+            "ml-auto inline-flex shrink-0 items-center gap-1.5 pb-2.5 font-mono text-[9px] font-semibold tracking-[0.09em] uppercase whitespace-nowrap transition-colors sm:text-[10px]",
+            isDeletePage ? "text-destructive" : "text-[color:var(--faint)] hover:text-destructive",
+          )}
+        >
+          <Trash2 aria-hidden className="size-3" />
+          <span>Delete account</span>
+        </Link>
+
+        {indicator ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary transition-[transform,width] duration-300 ease-in-out"
+            style={{
+              transform: `translateX(${indicator.left}px)`,
+              width: indicator.width,
+            }}
+          />
+        ) : null}
+      </nav>
+
+      <div>{children}</div>
     </div>
   );
 };

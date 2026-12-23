@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { changeCurrentUserEmail, changeCurrentUserPassword } from "@/features/auth/api";
 import { authKeys, useSetSecurityQuestion } from "@/features/auth/hooks/useAuth";
 import { isApiError } from "@/lib/api-client";
-import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/features/auth/password";
+import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/lib/password";
 import { sessionKeys } from "@/features/settings/hooks/useAccountSessions";
-import { AccountField, PasswordLengthHint } from "./AccountField";
+import { FormField, PasswordLengthHint } from "@/components/ui/FormField";
 
 type FormProps = { onClose: () => void; onDone: (message: string) => void };
 
@@ -53,8 +53,8 @@ export const EmailForm = ({ onClose, onDone }: FormProps) => {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-3">
-      <AccountField id="settings-new-email" label="New email" type="email" autoComplete="email" value={newEmail} onValueChange={setNewEmail} />
-      <AccountField id="settings-email-password" label="Current password" isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
+      <FormField id="settings-new-email" label="New email" type="email" autoComplete="email" value={newEmail} onValueChange={setNewEmail} />
+      <FormField id="settings-email-password" label="Current password" isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
       <FormError message={error} />
       <FormActions onClose={onClose} submitLabel="Save new email" disabled={!newEmail.trim() || !password} isPending={mutation.isPending} />
     </form>
@@ -86,9 +86,9 @@ export const PasswordForm = ({ onClose, onDone }: FormProps) => {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-3">
-      <AccountField id="settings-current-password" label="Current password" isPassword autoComplete="current-password" value={currentPassword} onValueChange={setCurrentPassword} />
+      <FormField id="settings-current-password" label="Current password" isPassword autoComplete="current-password" value={currentPassword} onValueChange={setCurrentPassword} />
       <div>
-        <AccountField
+        <FormField
           id="settings-new-password"
           label="New password"
           isPassword
@@ -134,10 +134,10 @@ export const RecoveryQuestionForm = ({ onClose, onDone, isReplacing }: FormProps
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-3">
-      <AccountField id="settings-question" label="Question" maxLength={200} value={question} onValueChange={setQuestion} />
-      <AccountField id="settings-answer" label="Answer" maxLength={200} autoComplete="off" value={answer} onValueChange={setAnswer} />
+      <FormField id="settings-question" label="Question" maxLength={200} value={question} onValueChange={setQuestion} />
+      <FormField id="settings-answer" label="Answer" maxLength={200} autoComplete="off" value={answer} onValueChange={setAnswer} />
       {isReplacing ? (
-        <AccountField id="settings-question-password" label="Current password" isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
+        <FormField id="settings-question-password" label="Current password" isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
       ) : null}
       <FormError message={error} />
       <FormActions

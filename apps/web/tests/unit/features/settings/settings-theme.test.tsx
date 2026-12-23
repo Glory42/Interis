@@ -43,7 +43,7 @@ describe("theme tiles", () => {
     expect(screen.queryByRole("button", { name: /Red Room/ })).not.toBeInTheDocument();
   });
 
-  it("applies a theme the moment it's tapped and saves it", async () => {
+  it("keeps the selected theme as a draft until Save changes is clicked", async () => {
     const user = userEvent.setup();
     let saved: unknown = null;
     server.use(
@@ -54,17 +54,29 @@ describe("theme tiles", () => {
     );
     renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
 
+    const saveButton = await screen.findByRole("button", { name: "Save changes" });
+    expect(saveButton).toBeDisabled();
+
     await user.click(await screen.findByRole("button", { name: /Nitrate/ }));
+    expect(saved).toBeNull();
+    expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /Rose Pine/ })).toHaveTextContent("Current");
+    expect(saveButton).toBeEnabled();
+
+    await user.click(saveButton);
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute("data-theme-id", "nitrate");
-    expect(await screen.findByText("Theme saved.")).toBeInTheDocument();
     expect(saved).toEqual({ themeId: "nitrate" });
+    expect(saveButton).toBeDisabled();
   });
 
   it("adds Red Room to the picker once the projection booth is unlocked", async () => {
     unlockSecretTheme();
     renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
 
-    expect(await screen.findByRole("button", { name: /Red Room/ })).toBeInTheDocument();
+    const redRoom = await screen.findByRole("button", { name: /Red Room/ });
+    expect(redRoom).toBeInTheDocument();
+    expect(within(redRoom).getByText("Secret")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(4);
   });
 });

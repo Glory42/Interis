@@ -1,25 +1,16 @@
-import { z } from "zod";
 import { apiRequest } from "@/lib/api-client";
+import {
+  accountSessionsResponseSchema,
+  revokeOtherSessionsResponseSchema,
+  type AccountSession,
+  type AccountSessionsResponse,
+} from "@/types/api";
 
-export const accountSessionSchema = z.object({
-  id: z.string(),
-  deviceLabel: z.string(),
-  ipAddressMasked: z.string().nullable(),
-  createdAt: z.string(),
-  lastActiveAt: z.string(),
-  isCurrent: z.boolean(),
-});
-
-const accountSessionsSchema = z.object({
-  sessions: z.array(accountSessionSchema),
-  hasMore: z.boolean(),
-});
-
-export type AccountSession = z.infer<typeof accountSessionSchema>;
-export type AccountSessions = z.infer<typeof accountSessionsSchema>;
+export type AccountSessions = AccountSessionsResponse;
+export type { AccountSession };
 
 export const getAccountSessions = async (): Promise<AccountSessions> =>
-  accountSessionsSchema.parse(await apiRequest<unknown>("/api/auth/sessions"));
+  accountSessionsResponseSchema.parse(await apiRequest<unknown>("/api/auth/sessions"));
 
 export const revokeAccountSession = async (sessionId: string): Promise<void> => {
   await apiRequest<unknown>(`/api/auth/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
@@ -31,5 +22,5 @@ export const revokeOtherAccountSessions = async (currentPassword: string): Promi
     method: "POST",
     body: { currentPassword },
   });
-  return z.object({ revokedCount: z.number() }).parse(response);
+  return revokeOtherSessionsResponseSchema.parse(response);
 };

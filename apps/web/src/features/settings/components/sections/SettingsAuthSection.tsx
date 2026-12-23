@@ -2,8 +2,9 @@ import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { EmailForm, PasswordForm, RecoveryQuestionForm } from "@/features/settings/components/account/AccountForms";
-import { maskEmail } from "@/features/settings/model/mask-email";
+import { maskEmail } from "@/lib/mask-email";
 import { SettingsSessionsSection } from "@/features/settings/components/sections/SettingsSessionsSection";
+import { SettingsSectionHeader } from "@/features/settings/components/SettingsSectionHeader";
 
 type OpenForm = "email" | "password" | "question" | null;
 
@@ -18,11 +19,19 @@ type RowProps = {
 };
 
 const AccountRow = ({ label, value, action, actionLabel, isOpen, onToggle, children }: RowProps) => (
-  <div className="border-b border-[color:var(--line)] py-3">
-    <div className="flex items-center gap-3">
-      <span className="body w-36 shrink-0 text-foreground">{label}</span>
-      <span className="body-s min-w-0 flex-1 truncate text-muted-foreground">{isOpen ? "editing ↓" : value}</span>
-      <button type="button" aria-label={actionLabel} aria-expanded={isOpen} onClick={onToggle} className="body-s text-primary hover:underline">
+  <div className="border-b border-[color:var(--line)] py-3.5">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="w-full text-xs font-medium text-foreground sm:w-40 sm:shrink-0">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
+        {isOpen ? "Editing below" : value}
+      </span>
+      <button
+        type="button"
+        aria-label={actionLabel}
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className="ml-auto text-xs font-medium text-primary hover:underline"
+      >
         {isOpen ? "Close" : action}
       </button>
     </div>
@@ -52,9 +61,12 @@ export const SettingsAuthSection = () => {
 
   return (
     <div>
+      <SettingsSectionHeader
+        title="Account & security"
+        description="Email, password, recovery question and signed-in devices."
+      />
       <section>
-        <h2 className="display-4 text-foreground">Account &amp; security</h2>
-        <div className="mt-3 border-t border-[color:var(--line)]">
+        <div className="border-t border-[color:var(--line)]">
           <AccountRow label="Email" value={maskEmail(user.email)} action="Change" actionLabel="Change email" isOpen={openForm === "email"} onToggle={toggle("email")}>
             <EmailForm onClose={close} onDone={done} />
           </AccountRow>
@@ -72,7 +84,7 @@ export const SettingsAuthSection = () => {
             <RecoveryQuestionForm onClose={close} onDone={done} isReplacing={user.hasSecurityQuestion} />
           </AccountRow>
         </div>
-        {notice ? <p className="body-s mt-3 text-primary">{notice}</p> : null}
+        {notice ? <p className="mt-3 text-xs text-primary">{notice}</p> : null}
       </section>
       <SettingsSessionsSection />
     </div>

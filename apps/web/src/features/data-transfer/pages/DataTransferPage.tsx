@@ -43,28 +43,29 @@ export const DataTransferPage = () => {
   return (
     <>
       <section>
-        <h2 className="display-4 text-foreground">Your data</h2>
-        <div className="mt-3 border-t border-[color:var(--line)]">
-          <div className="border-b border-[color:var(--line)] py-3">
+        <h2 className="font-display text-[26px] leading-[1.1] font-bold">Your data</h2>
+        <p className="mt-1.5 max-w-[560px] text-[12.5px] leading-[1.55] text-muted-foreground">Take your diary with you, or bring it in from elsewhere.</p>
+        <div className="mt-6 border-t border-[color:var(--line)]">
+          <div className="border-b border-[color:var(--line)] py-4">
             <div className="flex items-center justify-between gap-3">
-              <span className="body text-foreground">Diary export</span>
+              <span className="text-[13px] text-foreground">Diary export</span>
               <Button variant="outline" size="md" onClick={() => exportMutation.mutate()} disabled={exportMutation.isPending}>
                 {exportMutation.isPending ? <TickLoader /> : <Download aria-hidden className="size-3.5" />}
                 {exportMutation.isPending ? "Exporting…" : "Download CSV"}
               </Button>
             </div>
-            <p className="mono-meta mt-1 uppercase text-muted-foreground">
+            <p className="mt-1.5 font-mono text-[9px] tracking-[0.05em] uppercase text-muted-foreground">
               Date · Type · Title · Year · TMDB · Rating · Rewatch · Review · Spoilers
             </p>
-            {exportMutation.isError ? <p className="body-s mt-1 text-[color:var(--danger)]">Export failed. Please try again.</p> : null}
+            {exportMutation.isError ? <p className="mt-1.5 text-xs text-[color:var(--danger)]">Export failed. Please try again.</p> : null}
           </div>
 
-          <div className="border-b border-[color:var(--line)] py-3">
+          <div className="border-b border-[color:var(--line)] py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="body text-foreground">Import</span>
+              <span className="text-[13px] text-foreground">Import</span>
               <div className="flex items-center gap-2">
                 {selectedFile ? (
-                  <span className="body-s max-w-48 truncate text-muted-foreground">{`${selectedFile.name} · ${(selectedFile.size / 1024).toFixed(1)} KB`}</span>
+                  <span className="max-w-48 truncate text-xs text-muted-foreground">{`${selectedFile.name} · ${(selectedFile.size / 1024).toFixed(1)} KB`}</span>
                 ) : null}
                 <Button variant="outline" size="md" onClick={() => fileInputRef.current?.click()} disabled={isImportRunning}>
                   <Upload aria-hidden className="size-3.5" />
@@ -77,13 +78,13 @@ export const DataTransferPage = () => {
                 ) : null}
               </div>
             </div>
-            <p className="mono-meta mt-1 uppercase text-muted-foreground">
+            <p className="mt-1.5 font-mono text-[9px] tracking-[0.05em] uppercase text-muted-foreground">
               Letterboxd diary / reviews / watched / watchlist · Interis CSV · duplicates skipped
             </p>
             <input ref={fileInputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleFileChange} />
 
             {isImportRunning && !dialogOpen ? (
-              <p className="body-s mt-2 flex items-center gap-2 text-muted-foreground">
+              <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                 <TickLoader />
                 {`Import running — ${importState.processed} / ${importState.total} processed`}
                 <button type="button" onClick={handleReopen} className="text-primary hover:underline">
@@ -92,7 +93,7 @@ export const DataTransferPage = () => {
               </p>
             ) : null}
             {isImportDone && !dialogOpen ? (
-              <p className="body-s mt-2 text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {`Last import: ${importState.summary.imported} imported · ${importState.summary.skipped} skipped · ${importState.summary.failed} failed `}
                 <button type="button" onClick={handleReopen} className="text-primary hover:underline">
                   View log
