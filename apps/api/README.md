@@ -29,12 +29,39 @@ Express 5 + TypeScript API for Interis.
 
 ## Getting started
 
+Local Postgres (with the Neon HTTP proxy for dev) runs in Docker; the API can
+run either on the host with Bun or in the Compose `api` container.
+
+### Run the API on the host (recommended while developing)
+
+From the repo root:
+
 ```bash
-pnpm install                      # from the repo root (installs all workspaces)
-pnpm --filter @interis/api dev    # or: cd apps/api && pnpm run dev
+pnpm install
+cp apps/api/.env.example apps/api/.env   # set JWT_ACCESS_SECRET (32+ chars); any non-empty TMDB token is fine for seeds
+docker compose up -d postgres db-proxy
+pnpm --filter @interis/api db:migrate:local
+pnpm --filter @interis/api db:seed:local
+pnpm --filter @interis/api dev
 ```
 
-Default server port is `5000` unless `PORT` is set. Use pnpm for workspace commands/dependencies; never run `bun install`/`bunx` (Bun is the API runtime and test runner).
+Start the web app too with `pnpm --filter @interis/web dev` (or run both with
+`pnpm dev` from the repo root). Default API port is `5000` unless `PORT` is
+set. Use pnpm for workspace commands/dependencies; never run `bun install` or
+`bunx` (Bun is the API runtime and test runner).
+
+### Run the full stack in Docker
+
+```bash
+docker compose up
+# in another terminal, fill the local DB with demo data:
+docker compose exec api bun run scripts/seed-local.ts
+```
+
+The API container runs migrations automatically through its entrypoint
+(`scripts/docker-migrate.ts`). See
+[`scripts/seed-local/README.md`](scripts/seed-local/README.md) for the seed
+suite details.
 
 ## Environment variables
 
@@ -44,11 +71,11 @@ from the repo root brings it up. Neon is production-only (Render env vars).
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | Postgres connection string — local for dev (`postgres://interis:interis@localhost:5432/interis`) |
-| `DIRECT_DATABASE_URL` | tests | Direct wire-protocol URL for the test suite + migrations; `db.ts` throws in `NODE_ENV=test` if it's unset or a `*.neon.tech` host |
+| `DATABASE_URL` | yes | Postgres connection string — local for dev (`postgres://interis:interis@localhost:5432/interis`); app queries go through the local proxy in dev |
+| `DIRECT_DATABASE_URL` | yes | Direct wire-protocol URL for tests, migrations and `db:seed:local`; `db.ts` throws in `NODE_ENV=test` if it's unset or a `*.neon.tech` host, and the seed script refuses Neon/non-local hosts |
 | `USE_LOCAL_DB_PROXY` | dev | `true` routes the neon-http driver through the local proxy on `:4444` |
 | `JWT_ACCESS_SECRET` | yes | 32+ chars, signs/verifies access tokens |
-| `TMDB_ACCESS_TOKEN` | yes | TMDB Bearer token |
+| `TMDB_ACCESS_TOKEN` | yes | TMDB Bearer token. A placeholder is enough to use the seeded catalog; use a real token for search, trending, archive and uncached titles |
 | `CORS_ORIGIN` | prod | Trusted frontend origin(s), comma-separated; defaults to `http://localhost:5173` + `http://127.0.0.1:5173`. Add `http://localhost:8081` for Expo Web dev origin testing; native apps send no Origin. |
 | `PORT` | no | Express port (default `5000`) |
 | `NODE_ENV` | no | `development` / `production` / `test` (default `development`) |
@@ -72,10 +99,13 @@ pnpm --filter @interis/api test           # bun test suite
 pnpm --filter @interis/api test:integration  # integration tests (needs local Postgres)
 pnpm --filter @interis/api test:contract     # contract tests
 pnpm --filter @interis/api test:unit         # unit tests
+pnpm --filter @interis/api test:coverage     # all tests + src line-coverage floor (CI)
 pnpm --filter @interis/api db:migrate:local  # apply migrations to local Postgres (scripts/docker-migrate.ts)
+pnpm --filter @interis/api db:seed:local     # seed realistic local demo data (local Postgres only)
 pnpm --filter @interis/api test:db:reset     # truncate tables (guarded)
 pnpm --filter @interis/api typecheck     # type check
 pnpm --filter @interis/api lint          # ESLint (incl. 380-line max per file)
+pnpm --filter @interis/api lint:types    # type-aware ESLint (CI; builds TS program)
 pnpm --filter @interis/api lint:arch     # architecture guard rails
 ```
 
@@ -90,8 +120,58 @@ Common Drizzle commands:
 ```bash
 pnpm --filter @interis/api exec drizzle-kit generate   # generate migration from schema changes
 pnpm --filter @interis/api db:migrate:local            # apply migrations to local Postgres (DIRECT_DATABASE_URL)
+pnpm --filter @interis/api db:seed:local               # fill local Postgres with demo accounts and content
 pnpm --filter @interis/api exec drizzle-kit migrate    # apply migrations to Neon — prod / Render pre-deploy only
 ```
+
+`db:seed:local` refuses Neon and non-local hosts, is safe to rerun, and seeds
+the catalog plus seven accounts (`demo`, `elif`, `mert`, `zeynep`, `can`,
+`selin`, `siteadmin`; password `interis-demo`; recovery answer `interis`). See
+[`scripts/seed-local/README.md`](scripts/seed-local/README.md) for the
+module layout and how to extend it. Run it inside Docker with
+`docker compose exec api bun run scripts/seed-local.ts`, or from the repo root
+with `pnpm db:seed:local`.
+
+### Local seed data
+
+The local seed suite gives a fresh database a full, realistic dataset without
+requiring a real TMDB token:
+
+- **Accounts:** 7 profiles (`demo` is the main showcase account; `siteadmin`
+  has admin access), all with completed onboarding, recovery questions,
+  favorite genres, socials, themes, top picks and watch goals.
+- **Catalog:** 20 films + 8 series seeded directly into `movie` /
+  `tv_series` with synthetic TMDB ids (`88000001+`, `89000001+`) and poster
+  paths where available.
+- **Content & social:** film/series logs, tags/notes, attached and standalone
+  reviews, season/episode progress and reviews, likes, watchlists, lists
+  (ranked/unranked, public/private, mixed film+series, collaborators),
+  follows, posts, comments, notifications and activity-feed rows.
+- **Safe and idempotent:** it deletes and recreates only accounts under
+  `@seed.interis.local` (cascading their content/sessions), leaving other local
+  accounts alone and upserting catalog rows. Rerun it after resetting or
+  changing fixtures.
+- **Tests:** integration tests write randomized fixtures to the same local
+  Postgres and do not truncate existing data, so seeded accounts survive a
+  normal test run. `test:db:reset` truncates every table (and needs
+  `TEST_DB_ALLOW_RESET=1` unless the DB name looks like a test DB); rerun
+  `db:migrate:local` and `db:seed:local` afterwards. Never point dev, tests or
+  the seed script at Neon.
+
+### Changing the schema locally
+
+1. Edit/create the Drizzle entity and export it from
+   `src/infrastructure/database/entities.ts` in FK order.
+2. Generate the SQL migration:
+   `pnpm --filter @interis/api exec drizzle-kit generate`
+3. Apply it locally: `pnpm --filter @interis/api db:migrate:local`
+4. If the change affects seeded data, update the matching module under
+   `scripts/seed-local/` and rerun `pnpm --filter @interis/api db:seed:local`.
+5. Add/update the foreign-key index test and integration coverage; see
+   [`CONTRIBUTING.md`](../../CONTRIBUTING.md#database-workflow).
+
+`pnpm --filter @interis/api exec drizzle-kit migrate` targets Neon (production
+pre-deploy only) and must not be used against your local database.
 
 ## Project structure
 
@@ -102,6 +182,8 @@ apps/api/
 ├── scripts/
 │   ├── architecture-check.ts       # layering checks
 │   ├── docker-migrate.ts           # apply migrations to local Postgres over pg
+│   ├── seed-local.ts               # local demo-data entrypoint (env guard + DB connection)
+│   ├── seed-local/                 # modular catalog/account/content/social seed suite
 │   ├── backfill-auth-credentials.ts
 │   └── test-db-reset.ts            # guarded DB truncate helper
 ├── tests/                          # bun:test suites
@@ -228,6 +310,11 @@ pnpm --filter @interis/api test
 ```
 
 Tests use `bun:test`. Integration suites (`tests/integration/<module>/`) spin up a real Express server on a random port against the local Postgres in `DIRECT_DATABASE_URL`; `tests/contract/` and `tests/unit/` cover response shapes and pure logic. CI (`.github/workflows/test-suite.yml`) runs typecheck, lint, `lint:arch`, migrations, then the integration, contract and unit suites.
+
+Tests create randomized users/titles/content without truncating existing data,
+so they do not wipe seeded dev data. They must target a local Postgres, never
+Neon. After a destructive `test:db:reset`, rerun migrations and
+`db:seed:local`.
 
 ## Notes
 

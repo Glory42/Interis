@@ -29,21 +29,46 @@ React + Vite frontend for Interis.
 
 ## Getting started
 
+The web app needs the API (port `5000`) and local Postgres/demo data to be
+useful. From the repo root:
+
 ```bash
-pnpm install                        # from the repo root (installs all workspaces)
-pnpm --filter @interis/web dev      # or: cd apps/web && pnpm run dev
+pnpm install
+docker compose up -d postgres db-proxy
+cp apps/api/.env.example apps/api/.env   # set JWT_ACCESS_SECRET; any non-empty TMDB token works with seeds
+cp apps/web/.env.example apps/web/.env   # for local dev set VITE_API_BASE_URL= (empty)
+pnpm --filter @interis/api db:migrate:local
+pnpm db:seed:local
+pnpm dev                                 # or: pnpm --filter @interis/web dev
 ```
 
-By default, Vite runs on `http://localhost:5173` and proxies `/api` to the backend. Use pnpm for workspace commands/dependencies; never run `bun install`/`bunx`.
+With the API and database running in Docker (`docker compose up`), seed once
+with `docker compose exec api bun run scripts/seed-local.ts` and run
+`pnpm --filter @interis/web dev`.
+
+By default Vite runs on `http://localhost:5173` and proxies `/api` to the
+backend. Use pnpm for workspace commands/dependencies; never run
+`bun install`/`bunx`.
+
+### Demo data for local UI work
+
+Sign in with `demo@seed.interis.local` / `interis-demo` to see a populated home
+feed, profiles, diary, reviews, mixed film+series lists, series progress and
+notifications. All seeded accounts use the same password and recovery answer
+`interis`; `siteadmin` (`admin@seed.interis.local`) has admin access. The seed
+is safe to rerun and never touches Neon — see
+[`../api/scripts/seed-local/README.md`](../api/scripts/seed-local/README.md)
+for accounts and fixtures, and [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)
+for the full development guide.
 
 ## Environment variables
 
-Create `apps/web/.env`:
+Copy `apps/web/.env.example` to `apps/web/.env`:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `VITE_API_PROXY_TARGET` | dev only | Vite proxy target for `/api` (usually backend local URL) |
-| `VITE_API_BASE_URL` | production usually | Absolute API base URL. Keep empty in local dev to use proxy |
+| `VITE_API_PROXY_TARGET` | dev only | Vite proxy target for `/api` (usually `http://localhost:5000`) |
+| `VITE_API_BASE_URL` | production usually | Absolute API base URL. Set it to **empty** in local dev so `/api` requests go through the Vite proxy (the example file shows the production placeholder `https://api.your-domain.com`). |
 
 ## Scripts
 
@@ -162,6 +187,9 @@ feature/
 ## Data flow conventions
 
 - **API functions** are exposed from `src/features/*/api.ts` (implemented in `api/requests.ts` for films and tv) with Zod-validated schemas.
+- **Wire contracts** live in `@interis/contracts` (`packages/contracts/src/`) and are the single source of truth for app-facing request/response shapes shared by API, web and future mobile. Update the contract schema, API contract tests, and run `pnpm contracts:sync` whenever a wire shape changes.
+- **Shared pure logic** belongs in `@interis/core` when it is platform-neutral and has or will have a second consumer; don't fork domain rules between API and web.
+- **Shared web code** used by more than one feature belongs in `src/components/` (UI) or `src/lib/` (pure helpers), not nested under another feature's folder.
 - **Data fetching hooks** live under feature hooks (`src/features/*/hooks/*`) using TanStack Query.
 - **Query key factories** are exported as `*Keys` objects (e.g., `filmKeys`, `seriesKeys`, `authKeys`, `feedKeys`) for consistent cache key management.
 - **Requests include cookies** (`credentials: include`) for authenticated endpoints.
@@ -180,6 +208,7 @@ feature/
 
 ## Notes
 
-- In local dev, keep `VITE_API_BASE_URL` empty so `/api` calls go through Vite proxy.
+- In local dev, keep `VITE_API_BASE_URL` empty so `/api` calls go through the Vite proxy.
 - If routes change, run `pnpm --filter @interis/web routes:generate` (also included in build/typecheck scripts).
-- Supported themes: rose-pine, null-log, nitrate, this-is-cinema.
+- Run `pnpm --filter @interis/web typecheck`, `lint`, `lint:types`, `test` and `build` before opening a PR touching web code; `pnpm audit:repo` and `pnpm contracts:check` cover repo-wide and contract drift checks.
+- Supported themes: rose-pine, null-log, nitrate, this-is-cinema (see `ADDING-THEMES.md` at the repo root).

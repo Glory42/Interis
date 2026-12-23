@@ -32,6 +32,7 @@ pnpm --filter @interis/api test:integration   # integration tests only (also tes
 pnpm --filter @interis/api lint:arch    # architecture layer check (see constraints below)
 pnpm --filter @interis/api exec drizzle-kit generate  # generate migration after schema change
 pnpm --filter @interis/api db:migrate:local # apply migrations to local Postgres
+pnpm --filter @interis/api db:seed:local    # seed realistic local demo data (local Postgres only)
 pnpm --filter @interis/api exec drizzle-kit migrate   # apply migrations to Neon (prod / Render pre-deploy only)
 pnpm --filter @interis/api test:db:reset      # reset test DB (TEST_DB_ALLOW_RESET=1 for a non-"test"-named local DB)
 ```
@@ -102,6 +103,42 @@ Render's env vars. Apply schema locally with `pnpm --filter @interis/api db:migr
 VITE_API_PROXY_TARGET=http://localhost:5000
 VITE_API_BASE_URL=
 ```
+
+### Local development workflow
+
+Day-to-day host setup (keeps Postgres/proxy in Docker, runs API + web on host):
+
+```bash
+docker compose up -d postgres db-proxy
+pnpm --filter @interis/api db:migrate:local
+pnpm db:seed:local   # alias for pnpm --filter @interis/api db:seed:local
+pnpm dev             # API :5000 + web :5173
+```
+
+- **Seeds:** `apps/api/scripts/seed-local/` holds a modular, rerunnable local
+  seed suite (entry `scripts/seed-local.ts`, orchestrated by `run.ts`; see
+  `apps/api/scripts/seed-local/README.md`). It deletes/recreates only
+  `@seed.interis.local` accounts (preserving other local users) and upserts 20
+  films + 8 series with synthetic TMDB ids (`88000001+` / `89000001+`), so
+  most seeded flows work with Docker’s placeholder TMDB token. It refuses Neon
+  and non-local hosts.
+- **Demo login:** all seed accounts use password `interis-demo`; recovery
+  question answer is `interis`; onboarding is already complete. `demo` is the
+  fullest showcase profile, `siteadmin` (`admin@seed.interis.local`) is admin.
+  Full account list is in `apps/api/scripts/seed-local/README.md`.
+- **Docker full stack:** `docker compose up` runs everything; seed with
+  `docker compose exec api bun run scripts/seed-local.ts`.
+- **Tests and resets:** API tests write randomized fixtures to the local
+  `DIRECT_DATABASE_URL` DB and do not wipe seeds. `test:db:reset` truncates all
+  tables (guarded; requires `TEST_DB_ALLOW_RESET=1` for DBs not named like
+  `test`) — rerun `db:migrate:local` and `db:seed:local` afterwards. After any
+  schema change, generate the migration, `db:migrate:local`, and rerun the seed
+  if fixtures need to cover new tables/columns. Never point dev, seeds, or
+  tests at Neon.
+- **Extending the seed:** add data/builders under `scripts/seed-local/` and
+  wire them from `run.ts`; keep files under the 380-line lint cap and match
+  `activity-recorder.service.ts` metadata shapes. If a feature is demo-visible,
+  add a seed fixture so local dev showcases it.
 
 ## Architecture
 
@@ -231,6 +268,8 @@ Apply these to every new feature, not just when something is already slow — th
 3. Run `pnpm --filter @interis/api exec drizzle-kit generate && pnpm --filter @interis/api db:migrate:local` (local Postgres; `drizzle-kit migrate` is Neon/prod only).
 4. Mount the module's router in `src/infrastructure/routing/register-routes.ts`.
 5. Run `pnpm lint:arch` to verify layer boundaries.
+6. If the domain should appear in local dev data, add fixtures in
+   `apps/api/scripts/seed-local/` (see its README) and rerun `pnpm db:seed:local`.
 
 ## Adding a new frontend feature
 
@@ -238,6 +277,8 @@ Apply these to every new feature, not just when something is already slow — th
 2. Add route file(s) under `src/routes/`.
 3. Run `pnpm --filter @interis/web routes:generate`.
 4. Add Zod schemas to `src/types/api.ts` if the type is shared across features.
+5. If the feature is demo-visible, add local seed fixtures (see
+   `apps/api/scripts/seed-local/README.md`) so `pnpm db:seed:local` shows it.
 
 ## Agent skills
 
