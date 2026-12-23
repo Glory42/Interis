@@ -27,7 +27,7 @@ test("edits profile, theme, Top4 favorites, and manages blocked users from setti
       await page.locator("#settings-bio").fill(NEW_BIO);
       await page.locator("#settings-location").fill(NEW_LOCATION);
       await page.getByRole("button", { name: "Save changes" }).click();
-      await expect(page.getByText("Profile settings saved.")).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText("Saved.")).toBeVisible({ timeout: 10_000 });
 
       await page.reload();
       await expect(page.locator("#settings-bio")).toHaveValue(NEW_BIO, { timeout: 10_000 });
@@ -37,7 +37,8 @@ test("edits profile, theme, Top4 favorites, and manages blocked users from setti
     await test.step("switches theme and it persists across reload", async () => {
       await page.goto("/settings/theme");
       await page.getByRole("button", { name: /Nitrate/ }).click();
-      await expect(page.getByText("Theme saved.")).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(page.getByText("Saved.")).toBeVisible({ timeout: 10_000 });
       await expect(page.locator("html")).toHaveAttribute("data-theme-id", "nitrate");
 
       await page.reload();
@@ -66,8 +67,8 @@ test("edits profile, theme, Top4 favorites, and manages blocked users from setti
         timeout: 10_000,
       });
 
-      await page.getByRole("button", { name: "Save top 4" }).click();
-      await expect(page.getByText("Top 4 saved.")).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(page.getByText("Saved.")).toBeVisible({ timeout: 10_000 });
     });
 
     await test.step("blocks another user and unblocks them from settings", async () => {
