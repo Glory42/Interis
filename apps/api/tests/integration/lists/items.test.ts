@@ -151,4 +151,30 @@ describe("list items (dual-media)", () => {
     );
     expect(missingEntryRemove.status).toBe(404);
   });
+
+  it("saves an optional per-title description when adding an item", async () => {
+    const { jar } = await signUpTestUser(getServer().baseUrl, "note");
+    const list = await createList(jar);
+    const movie = await seedTestFilm();
+
+    const addResponse = await apiRequest(
+      getServer().baseUrl,
+      `/api/lists/${list.id}/items`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          tmdbId: movie.tmdbId,
+          itemType: "movie",
+          note: "  Watch this one first.  ",
+        }),
+      },
+      jar,
+    );
+    expect(addResponse.status).toBe(201);
+
+    const detail = await apiRequest(getServer().baseUrl, `/api/lists/${list.id}`, {}, jar);
+    const body = (await detail.json()) as { items: { note: string | null }[] };
+    expect(body.items[0]?.note).toBe("Watch this one first.");
+  });
 });

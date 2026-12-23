@@ -9,7 +9,7 @@ import {
   sendValidationError,
 } from "../../commons/http/validation-response.helper";
 import { UsersService } from "./users.service";
-import { resolveTimeZone } from "../social/helpers/feed-day.helper";
+import { resolveTimeZone } from "@interis/core";
 import {
   SearchUsersQuerySchema,
   UpdateProfileSchema,

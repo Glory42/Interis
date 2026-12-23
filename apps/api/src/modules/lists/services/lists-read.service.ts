@@ -34,25 +34,8 @@ export class ListsReadService {
       return [];
     }
 
-    const listIds = listRows.map((l) => l.id);
-    const coverImageRows = await ListsReadRepository.getCoverImages(listIds);
-
-    // Group cover images by listId and take first 4 per list
-    const coversByListId = new Map<
-      string,
-      Array<{ position: number; itemType: string; posterPath: string | null }>
-    >();
-    for (const row of coverImageRows) {
-      const existing = coversByListId.get(row.listId) ?? [];
-      if (existing.length < 4) {
-        existing.push({
-          position: row.position,
-          itemType: row.itemType,
-          posterPath: row.posterPath,
-        });
-        coversByListId.set(row.listId, existing);
-      }
-    }
+    const summaries = await ListsReadService.getSummariesByIds(listRows.map((l) => l.id));
+    const summaryById = new Map(summaries.map((summary) => [summary.id, summary]));
 
     // Build a map of listId → entryId if checking for a specific item
     let itemInListsMap = new Map<string, string>();
@@ -78,30 +61,28 @@ export class ListsReadService {
       }
     }
 
-    return listRows.map((list) => ({
-      id: list.id,
-      userId: list.userId,
-      title: list.title,
-      description: list.description,
-      isRanked: list.isRanked,
-      isPublic: list.isPublic,
-      derivedType: list.derivedType,
-      itemCount: list.itemCount,
-      createdAt: list.createdAt,
-      updatedAt: list.updatedAt,
-      ownerUsername: list.ownerUsername,
-      // "collaborator" marks a shared List on a collaborator's profile.
-      role: list.userId === userId ? ("owner" as const) : ("collaborator" as const),
-      coverImages: coversByListId.get(list.id) ?? [],
-      containsItem:
-        checkTmdbId !== undefined && checkItemType !== undefined
-          ? itemInListsMap.has(list.id)
-          : undefined,
-      entryId:
-        checkTmdbId !== undefined && checkItemType !== undefined
-          ? (itemInListsMap.get(list.id) ?? null)
-          : undefined,
-    }));
+    return listRows.flatMap((ref) => {
+      const summary = summaryById.get(ref.id);
+      if (!summary) return [];
+      return [{
+        ...summary,
+        ownerUsername: ref.ownerUsername,
+        // "collaborator" marks a shared List on a collaborator's profile.
+        role: ref.userId === userId ? ("owner" as const) : ("collaborator" as const),
+        containsItem:
+          checkTmdbId !== undefined && checkItemType !== undefined
+            ? itemInListsMap.has(ref.id)
+            : undefined,
+        entryId:
+          checkTmdbId !== undefined && checkItemType !== undefined
+            ? (itemInListsMap.get(ref.id) ?? null)
+            : undefined,
+      }];
+    });
+  }
+
+  static async getSummariesByIds(listIds: string[]) {
+    return ListsReadRepository.findSummariesByIds(listIds);
   }
 
   static async getListDetail(listId: string, viewerUserId: string | null) {

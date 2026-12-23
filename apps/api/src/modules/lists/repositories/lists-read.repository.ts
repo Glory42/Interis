@@ -51,21 +51,11 @@ export class ListsReadRepository {
       .select({
         id: lists.id,
         userId: lists.userId,
-        title: lists.title,
-        description: lists.description,
-        isRanked: lists.isRanked,
-        isPublic: lists.isPublic,
-        derivedType: lists.derivedType,
-        createdAt: lists.createdAt,
-        updatedAt: lists.updatedAt,
         ownerUsername: user.username,
-        itemCount: sql<number>`count(${listEntries.id})`.mapWith(Number),
       })
       .from(lists)
       .innerJoin(user, eq(user.id, lists.userId))
-      .leftJoin(listEntries, eq(listEntries.listId, lists.id))
       .where(publicOnly ? and(ownedOrSharedWith(userId), eq(lists.isPublic, true)) : ownedOrSharedWith(userId))
-      .groupBy(lists.id, user.username)
       .orderBy(desc(lists.updatedAt))
       .$dynamic();
 
@@ -102,6 +92,48 @@ export class ListsReadRepository {
       .from(ranked)
       .where(lte(ranked.rank, COVER_IMAGES_PER_LIST))
       .orderBy(asc(ranked.listId), asc(ranked.position));
+  }
+
+  // The one List summary read: list fields, item count and first four covers.
+  static async findSummariesByIds(listIds: string[]) {
+    if (listIds.length === 0) return [];
+    const [rows, coverRows] = await Promise.all([
+      db
+        .select({
+          id: lists.id,
+          userId: lists.userId,
+          title: lists.title,
+          description: lists.description,
+          isRanked: lists.isRanked,
+          isPublic: lists.isPublic,
+          derivedType: lists.derivedType,
+          createdAt: lists.createdAt,
+          updatedAt: lists.updatedAt,
+          itemCount: sql<number>`count(${listEntries.id})`.mapWith(Number),
+        })
+        .from(lists)
+        .leftJoin(listEntries, eq(listEntries.listId, lists.id))
+        .where(inArray(lists.id, listIds))
+        .groupBy(lists.id),
+      ListsReadRepository.getCoverImages(listIds),
+    ]);
+
+    const coversByListId = new Map<string, Array<{ itemType: string; posterPath: string | null }>>();
+    for (const cover of coverRows) {
+      const covers = coversByListId.get(cover.listId) ?? [];
+      if (covers.length < COVER_IMAGES_PER_LIST) {
+        covers.push({ itemType: cover.itemType, posterPath: cover.posterPath });
+        coversByListId.set(cover.listId, covers);
+      }
+    }
+
+    const byId = new Map(
+      rows.map((row) => [row.id, { ...row, coverImages: coversByListId.get(row.id) ?? [] }]),
+    );
+    return listIds.flatMap((id) => {
+      const summary = byId.get(id);
+      return summary ? [summary] : [];
+    });
   }
 
   // Owner's rating comes from their interaction rows; director/creator from the cached title.

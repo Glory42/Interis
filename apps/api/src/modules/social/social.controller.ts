@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { privateNoStore } from "../../commons/http/cache-control.helper";
 import { SocialService } from "./social.service";
 import { UsersService } from "../users/users.service";
-import { resolveTimeZone } from "./helpers/feed-day.helper";
+import { resolveTimeZone } from "@interis/core";
 import { DEFAULT_FEED_PAGE_SIZE } from "./constants/social-feed.constants";
 import { parseIntParam } from "../../commons/helpers/parse-int-param.helper";
 import {

@@ -45,8 +45,9 @@ export class ListsService {
     userId: string,
     tmdbId: number,
     itemType: "movie" | "serial",
+    note?: string | null,
   ) {
-    return ListsWriteService.addItem(listId, userId, tmdbId, itemType);
+    return ListsWriteService.addItem(listId, userId, tmdbId, itemType, note);
   }
 
   static async removeItem(listId: string, userId: string, entryId: string) {

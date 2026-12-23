@@ -1,7 +1,7 @@
 import { ModerationRepository } from "../../moderation/repositories/moderation.repository";
 import { NotificationsService } from "../../notifications/notifications.service";
 import { UsersProfileRepository } from "../../users/repositories/users-profile.repository";
-import { MAX_LIST_COLLABORATORS } from "../constants/lists.constants";
+import { MAX_LIST_COLLABORATORS } from "@interis/contracts";
 import { ListCollaboratorsRepository } from "../repositories/list-collaborators.repository";
 import type { ListServiceError } from "../types/lists-service.types";
 import { ListAccessService } from "./list-access.service";

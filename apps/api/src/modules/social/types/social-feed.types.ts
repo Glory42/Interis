@@ -1,3 +1,12 @@
+import type { FeedActivityKind as CoreFeedActivityKind } from "@interis/core";
+import type {
+  FeedActor as ContractFeedActor,
+  FeedEngagement as ContractFeedEngagement,
+  FeedListPreview as ContractFeedListPreview,
+  FeedMovie as ContractFeedMovie,
+  FeedPost as ContractFeedPost,
+  FeedReview as ContractFeedReview,
+} from "@interis/contracts";
 import { activities } from "../social.entity";
 import type { MediaType } from "../../media/constants/media-type.constant";
 
@@ -15,37 +24,17 @@ export type ActivityRow = {
 
 export type FeedRawMetadata = Record<string, unknown>;
 
-export type FeedActivityKind =
-  | ActivityType
-  | "liked_comment"
-  | "liked_post"
-  | "commented_post";
+export type FeedActivityKind = CoreFeedActivityKind;
 
 export type FeedMediaType = MediaType;
 
-export type FeedFilm = {
-  tmdbId: number;
-  title: string;
-  posterPath: string | null;
-  releaseYear: number | null;
-  mediaType: FeedMediaType;
-};
+export type FeedFilm = ContractFeedMovie;
 
 export type FeedPostMediaType = MediaType;
 
-export type FeedPost = {
-  id: string;
-  content: string;
-  mediaId: number | null;
-  mediaType: FeedPostMediaType | null;
-};
+export type FeedPost = NonNullable<ContractFeedPost>;
 
-export type FeedReview = {
-  id: string;
-  content: string;
-  containsSpoilers: boolean;
-  rating: number | null;
-};
+export type FeedReview = NonNullable<ContractFeedReview>;
 
 export type FeedMetadata = {
   action: string | null;
@@ -71,26 +60,18 @@ export type FeedMetadata = {
   watchedDate: string | null;
 };
 
-export type FeedEngagement = {
-  likeCount: number;
-  commentCount: number;
-  viewerHasLiked: boolean | null;
-};
+export type FeedEngagement = ContractFeedEngagement;
 
 export type FeedItem = {
   id: string;
   type: ActivityType;
   kind: FeedActivityKind;
   createdAt: Date;
-  actor: {
-    id: string;
-    username: string;
-    displayUsername: string | null;
-    avatarUrl: string | null;
-  };
+  actor: ContractFeedActor;
   movie: FeedFilm | null;
   post: FeedPost | null;
   review: FeedReview | null;
+  list: FeedListPreview | null;
   metadata: FeedMetadata;
   engagement: FeedEngagement;
 };
@@ -141,11 +122,14 @@ export type FeedDiaryEntryRow = {
   watchedDate: string;
 };
 
-export type FeedListRow = {
-  id: string;
-  title: string;
-  isPublic: boolean;
+export type FeedListCoverRow = {
+  itemType: string;
+  posterPath: string | null;
 };
+
+export type FeedListPreview = ContractFeedListPreview;
+
+export type FeedListRow = FeedListPreview;
 
 export type FeedUserRow = {
   id: string;
@@ -190,4 +174,10 @@ export type FeedRow = FeedRowBase &
     | { kind: "titles"; action: "liked" | "watchlisted"; actor: FeedItem["actor"]; titles: FeedFilm[] }
     | { kind: "follows"; actor: FeedItem["actor"]; usernames: string[] }
     | { kind: "episodes"; actor: FeedItem["actor"]; movie: FeedFilm; groups: FeedTitleGroup[] }
+    | {
+        kind: "lists";
+        createdAt: Date;
+        actor: FeedItem["actor"];
+        lists: FeedListPreview[];
+      }
   );

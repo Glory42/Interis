@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { truncateExcerpt } from "../../../src/commons/helpers/text.helper";
-import { ACTIVITY_EXCERPT_LENGTH } from "../../../src/commons/constants/activity.constants";
+import { ACTIVITY_EXCERPT_LENGTH, truncateExcerpt } from "@interis/core";
 
 describe("truncateExcerpt", () => {
   it("leaves content shorter than the limit untouched", () => {

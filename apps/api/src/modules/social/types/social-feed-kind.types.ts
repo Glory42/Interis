@@ -9,6 +9,7 @@ import type {
   FeedMetadata,
   FeedPostRow,
   FeedRawMetadata,
+  FeedRow,
   FeedTitleGroup,
   FeedUserRow,
   PostEngagement,
@@ -55,6 +56,12 @@ export type FeedContext = {
   activityEngagement: Map<string, FeedEngagement>;
 };
 
+export type FeedActivityFoldPolicy = {
+  // Back-to-back same-day items sharing this key fold into one row.
+  key: (item: FeedItem, day: string) => string | null;
+  buildRow: (items: FeedItem[], day: string) => FeedRow;
+};
+
 // Everything the Following Feed knows about one activity kind.
 export type FeedKind = {
   collect: (activity: ParsedActivity, ids: FeedIds) => void;
@@ -63,6 +70,8 @@ export type FeedKind = {
   project: (activity: ParsedActivity, context: FeedContext) => FeedItem;
   // Set for kinds that merge into one person's same-day card for a title.
   joinTitleGroup?: (group: FeedTitleGroup, item: FeedItem) => void;
+  // Set for plain activities that fold same-day runs into a row.
+  fold?: FeedActivityFoldPolicy;
   // A like, left out of the grouped feed when it's of the actor's own content.
   isLike?: true;
 };

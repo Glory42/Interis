@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AppError } from "../../../commons/errors/app-error";
-import { resolveTimeZone, toDayKey } from "../../social/helpers/feed-day.helper";
+import { resolveTimeZone, toDayKey } from "@interis/core";
 import { WatchGoalQuerySchema } from "../dto/watch-goals.dto";
 import { computeWatchGoalPace } from "../helpers/watch-goal-pace.helper";
 import { WatchGoalsRepository } from "../repositories/watch-goals.repository";

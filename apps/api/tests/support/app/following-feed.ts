@@ -5,12 +5,24 @@ import type { CookieJar } from "./cookie-jar";
 type Actor = { id: string; username: string };
 type Title = { tmdbId: number; title: string; mediaType: string };
 
+export type FeedListPreviewJson = {
+  id: string;
+  title: string;
+  description: string | null;
+  isRanked: boolean;
+  isPublic: boolean;
+  derivedType: string | null;
+  itemCount: number;
+  coverImages: Array<{ itemType: string; posterPath: string | null }>;
+};
+
 export type FeedItemJson = {
   id: string;
   type: string;
   kind: string;
   actor: Actor;
   movie: Title | null;
+  list?: FeedListPreviewJson | null;
   metadata: Record<string, unknown> & { targetUsername: string | null; excerpt: string | null };
 };
 
@@ -37,6 +49,7 @@ export type FeedRowJson = { key: string; day: string } & (
   | { kind: "titles"; action: "liked" | "watchlisted"; actor: Actor; titles: Title[] }
   | { kind: "follows"; actor: Actor; usernames: string[] }
   | { kind: "episodes"; actor: Actor; movie: Title; groups: TitleGroupJson[] }
+  | { kind: "lists"; createdAt: string; actor: Actor; lists: FeedListPreviewJson[] }
 );
 
 export type FeedPageJson = { rows: FeedRowJson[]; nextCursor: string | null };

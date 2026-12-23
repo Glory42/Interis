@@ -4,7 +4,7 @@ import {
   type GroupedFeedPage,
   type GroupedFeedSource,
 } from "../../../src/modules/social/services/grouped-feed.service";
-import type { ActivityRow, FeedItem, FeedMetadata, FeedRow } from "../../../src/modules/social/types/social-feed.types";
+import type { ActivityRow, FeedItem, FeedListPreview, FeedMetadata, FeedRow } from "../../../src/modules/social/types/social-feed.types";
 
 const ISTANBUL = "Europe/Istanbul";
 
@@ -23,9 +23,10 @@ type ItemInput = {
   tmdbId?: number;
   mediaType?: "movie" | "tv";
   metadata?: Partial<FeedMetadata>;
+  list?: FeedListPreview | null;
 };
 
-const item = ({ id, kind, at, actor = "ana", tmdbId, mediaType = "movie", metadata = {} }: ItemInput): FeedItem => ({
+const item = ({ id, kind, at, actor = "ana", tmdbId, mediaType = "movie", metadata = {}, list = null }: ItemInput): FeedItem => ({
   id,
   type: kind === "liked_post" || kind === "liked_comment" || kind === "commented_post" ? "post" : kind,
   kind,
@@ -34,6 +35,7 @@ const item = ({ id, kind, at, actor = "ana", tmdbId, mediaType = "movie", metada
   movie: tmdbId === undefined ? null : { tmdbId, title: `Title ${tmdbId}`, posterPath: null, releaseYear: 2020, mediaType },
   post: null,
   review: null,
+  list,
   metadata: { ...emptyMetadata, ...metadata },
   engagement: { likeCount: 0, commentCount: 0, viewerHasLiked: null },
 });
@@ -41,6 +43,24 @@ const item = ({ id, kind, at, actor = "ana", tmdbId, mediaType = "movie", metada
 const like = (id: string, tmdbId: number, at: string, actor?: string) => item({ id, kind: "liked_movie", at, tmdbId, actor });
 const watchlist = (id: string, tmdbId: number, at: string) => item({ id, kind: "watchlisted_movie", at, tmdbId });
 const follow = (id: string, target: string, at: string) => item({ id, kind: "followed_user", at, metadata: { targetUsername: target } });
+const listPreview = (id: string, title: string): FeedListPreview => ({
+  id,
+  title,
+  description: `${title} description`,
+  isRanked: false,
+  isPublic: true,
+  derivedType: "movie",
+  itemCount: 2,
+  coverImages: [{ itemType: "movie", posterPath: `/poster-${id}.jpg` }],
+});
+const createdList = (id: string, listId: string, title: string, at: string) =>
+  item({
+    id,
+    kind: "created_list",
+    at,
+    list: listPreview(listId, title),
+    metadata: { listId, listTitle: title },
+  });
 const log = (id: string, tmdbId: number, at: string, metadata: Partial<FeedMetadata> = {}) =>
   item({ id, kind: "diary_entry", at, tmdbId, metadata });
 const episode = (id: string, at: string, episodeNumber: number, rating: number | null = null) =>
@@ -97,6 +117,26 @@ describe("GroupedFeedService.readPage", () => {
       { kind: "titles", action: "liked", day: "2026-11-02", key: "l1+l2", titles: [{ tmdbId: 1 }, { tmdbId: 2 }] },
       { kind: "titles", action: "watchlisted", titles: [{ tmdbId: 3 }, { tmdbId: 4 }] },
       { kind: "follows", usernames: ["bo", "cy"] },
+    ]);
+  });
+
+  it("folds one person's same-day list creations into one lists row", async () => {
+    const { rows } = await read([
+      createdList("c2", "list-2", "Tastefully Unwell", "2026-11-02T12:04:00Z"),
+      createdList("c1", "list-1", "Certified Bangers", "2026-11-02T12:03:00Z"),
+      log("d1", 3, "2026-11-02T12:02:00Z", { rating: 8 }),
+    ]);
+
+    expect(rows).toMatchObject([
+      {
+        kind: "lists",
+        key: "c2+c1",
+        lists: [
+          { id: "list-2", title: "Tastefully Unwell", itemCount: 2, coverImages: [{ posterPath: "/poster-list-2.jpg" }] },
+          { id: "list-1", title: "Certified Bangers" },
+        ],
+      },
+      { kind: "title", key: "d1" },
     ]);
   });
 

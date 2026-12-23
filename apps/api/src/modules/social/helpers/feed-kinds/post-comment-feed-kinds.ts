@@ -1,4 +1,4 @@
-import { truncateExcerpt } from "../../../../commons/helpers/text.helper";
+import { truncateExcerpt } from "@interis/core";
 import { addUuid, contentKind, projectItem, reviewById } from "../social-feed-item.helper";
 import type { FeedCommentRow, FeedContext, FeedIds, FeedKind } from "../../types/social-feed-kind.types";
 

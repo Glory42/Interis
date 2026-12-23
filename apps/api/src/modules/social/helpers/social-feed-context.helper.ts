@@ -1,3 +1,4 @@
+import { ListsReadService } from "../../lists/services/lists-read.service";
 import { SocialFeedRepository } from "../repositories/social-feed.repository";
 import { SocialRepository } from "../repositories/social.repository";
 import type {
@@ -144,7 +145,7 @@ export const loadFeedContext = async (ids: FeedIds, viewerId?: string): Promise<
     postRows,
     filmRows,
     logRows,
-    listRows,
+    listSummaryRows,
     userRows,
     reviewCommentRows,
     postCommentRows,
@@ -155,11 +156,22 @@ export const loadFeedContext = async (ids: FeedIds, viewerId?: string): Promise<
     SocialFeedRepository.getPostsByIds(postIds),
     SocialFeedRepository.getMoviesByIds([...ids.films]),
     SocialFeedRepository.getDiaryEntriesByIds([...ids.logs]),
-    SocialFeedRepository.getListsByIds([...ids.lists]),
+    ListsReadService.getSummariesByIds([...ids.lists]),
     SocialFeedRepository.getUsersByIds([...ids.users]),
     SocialFeedRepository.getReviewCommentsByIds([...ids.reviewComments]),
     SocialFeedRepository.getPostCommentsByIds([...ids.postComments]),
   ]);
+
+  const listRows = listSummaryRows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    isRanked: row.isRanked,
+    isPublic: row.isPublic,
+    derivedType: row.derivedType,
+    itemCount: row.itemCount,
+    coverImages: row.coverImages,
+  }));
 
   return {
     reviews,

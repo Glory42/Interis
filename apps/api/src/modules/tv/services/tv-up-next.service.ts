@@ -5,12 +5,10 @@ import {
 } from "../../../infrastructure/tmdb/tv";
 import { mapWithConcurrency } from "../../../commons/utils/map-with-concurrency";
 import { logger } from "../../../commons/utils/logger";
-import { toDayKey } from "../../social/helpers/feed-day.helper";
+import { addDays, hasAired, toDayKey } from "@interis/core";
 import { TvUpNextRepository, type UpNextCandidateRow } from "../repositories/tv-up-next.repository";
 import {
-  addDays,
   countNewEpisodesSince,
-  hasAired,
   isAfterPosition,
   pickEpisodeAfter,
   planNextEpisodeLookup,

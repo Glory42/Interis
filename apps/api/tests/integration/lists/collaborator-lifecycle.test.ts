@@ -4,7 +4,7 @@ import { signUpTestUser, type SignedUpTestUser } from "../../support/app/auth-fl
 import { startTestServer, type RunningTestServer } from "../../support/app/test-server";
 import { seedTestFilm } from "../../support/factories/media.factory";
 import { createListViaApi, jsonRequest, seedCollaborator, userIdOf } from "../../support/factories/list.factory";
-import { MAX_LIST_COLLABORATORS } from "../../../src/modules/lists/constants/lists.constants";
+import { MAX_LIST_COLLABORATORS } from "@interis/contracts";
 
 type User = SignedUpTestUser & { id: string };
 type Notification = { type: string; entityId: string; actorUsername: string; metadata: string | null };

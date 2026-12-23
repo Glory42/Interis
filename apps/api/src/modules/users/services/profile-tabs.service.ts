@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AppError } from "../../../commons/errors/app-error";
 import { GetUserListsQuerySchema } from "../../lists/dto/lists.dto";
+import { ListsReadService } from "../../lists/services/lists-read.service";
 import { ListsService } from "../../lists/lists.service";
 import { DiaryTagsService } from "../../media/services/diary-tags.service";
 import { SocialFeedService } from "../../social/services/social-feed.service";
@@ -86,9 +87,25 @@ const TABS = {
   "liked-reviews": paged({ app: LIST_PAGE }, ({ userId, page }) =>
     UsersLikesRepository.getLikedReviews(userId, page.limit, page.offset),
   ),
-  "liked-lists": paged({ app: LIST_PAGE }, ({ userId, page }) =>
-    UsersLikesRepository.getLikedLists(userId, page.limit, page.offset),
-  ),
+  "liked-lists": paged({ app: LIST_PAGE }, async ({ userId, page }) => {
+    const refs = await UsersLikesRepository.getLikedListRefs(userId, page.limit, page.offset);
+    if (refs.length === 0) return [];
+    const summaries = await ListsReadService.getSummariesByIds(refs.map((ref) => ref.listId));
+    const summaryById = new Map(summaries.map((summary) => [summary.id, summary]));
+    return refs.flatMap((ref) => {
+      const summary = summaryById.get(ref.listId);
+      if (!summary) return [];
+      const { userId: _listUserId, ...rest } = summary;
+      return [{
+        ...rest,
+        createdAt: rest.createdAt.toISOString(),
+        updatedAt: rest.updatedAt.toISOString(),
+        likedAt: ref.likedAt.toISOString(),
+        ownerUsername: ref.ownerUsername,
+        ownerDisplayUsername: ref.ownerDisplayUsername,
+      }];
+    });
+  }),
   // Viewer-aware: private Lists are visible to their owner only.
   lists: paged(
     { app: LIST_PAGE },

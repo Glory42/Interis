@@ -96,6 +96,7 @@ export class ListsController {
       req.user.id,
       parsed.data.tmdbId,
       parsed.data.itemType,
+      parsed.data.note,
     );
 
     if ("error" in result) {

@@ -1,7 +1,7 @@
 import { normalizeBoundedLimit } from "../../../commons/helpers/pagination.helper";
 import { DEFAULT_FEED_PAGE_SIZE, MAX_FEED_PAGE_SIZE } from "../constants/social-feed.constants";
 import { FEED_KINDS } from "../helpers/feed-kinds/feed-kind.registry";
-import { toDayKey } from "../helpers/feed-day.helper";
+import { toDayKey } from "@interis/core";
 import { groupFeedItems } from "../helpers/social-feed-grouping.helper";
 import { foldFeedEntries } from "../helpers/social-feed-folding.helper";
 import { decodeFeedCursor, encodeFeedCursor, type FeedCursor } from "../helpers/social-feed-cursor.helper";
