@@ -155,4 +155,3 @@ export const seedUsers = async (ctx: SeedContext): Promise<void> => {
     ctx.users.set(account.key, seeded);
   }
 };
-
