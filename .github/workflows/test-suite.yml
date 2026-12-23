@@ -126,6 +126,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check generated llms-full is current
+        run: pnpm --filter @interis/docs llms:check
+
       - name: Run docs build (includes astro check)
         run: pnpm --filter @interis/docs build
 
