@@ -13,6 +13,7 @@ const detail = (overrides: Partial<ReviewDetail> = {}): ReviewDetail => ({
   createdAt: "2026-11-02T21:40:00",
   updatedAt: "2026-11-02T21:40:00",
   rating: 8,
+  liked: false,
   log: null,
   author: { id: "u1", username: "glory42", displayUsername: null, avatarUrl: null } as ReviewDetail["author"],
   media: { tmdbId: 1, title: "Clayface", posterPath: null, releaseYear: 2026, genres: [], director: "James Watkins", creator: null },
@@ -31,6 +32,34 @@ describe("ProfileReviewDetailHero", () => {
     expect(screen.getByRole("heading", { name: /Clayface/ })).toBeInTheDocument();
     expect(screen.getByText("reviewed it Mon Nov 2")).toBeInTheDocument();
     expect(screen.getByText("8/10")).toBeInTheDocument();
+  });
+
+  it("shows genre names and the author's like / rewatch flags in the rating panel", async () => {
+    renderWithProviders(
+      <ProfileReviewDetailHero
+        username="glory42"
+        detail={detail({
+          liked: true,
+          log: { id: "e1", watchedDate: "2026-11-01", rating: 8, rewatch: true },
+          media: {
+            tmdbId: 1,
+            title: "Clayface",
+            posterPath: null,
+            releaseYear: 2026,
+            genres: [{ id: 28, name: "Action" }, { id: 12, name: "Adventure" }],
+            director: "James Watkins",
+            creator: null,
+          },
+        })}
+        displayAuthorName="glory42"
+        authorAvatar={null}
+      />,
+    );
+    expect(await screen.findByText("Action · Adventure")).toBeInTheDocument();
+    expect(screen.getByText("Liked")).toBeInTheDocument();
+    expect(screen.getByText("Rewatch")).toBeInTheDocument();
+    expect(screen.getByText(/Watched/)).toBeInTheDocument();
+    expect(screen.queryByText(/\[object Object\]/)).not.toBeInTheDocument();
   });
 
   it("drops filler when credits and score are missing", async () => {

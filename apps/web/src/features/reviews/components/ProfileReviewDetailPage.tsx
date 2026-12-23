@@ -19,7 +19,7 @@ import {
   useUnlikeReview,
 } from "@/features/reviews/hooks/useReviews";
 import { useDeleteReview } from "@/features/reviews/hooks/useDeleteReview";
-import { ReportContentDialog } from "@/features/reports/components/ReportContentDialog";
+import { ReportContentDialog } from "@/components/reports/ReportContentDialog";
 import { runDialogSubmit } from "@/lib/fire-and-forget";
 
 type ProfileReviewDetailPageProps = {
@@ -187,8 +187,8 @@ export function ProfileReviewDetailPage({
         authorAvatar={authorAvatar}
       />
 
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 px-4 pb-16 pt-6 lg:grid-cols-12">
-        <div className="space-y-8 lg:col-span-8">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 justify-center gap-8 px-4 pt-7 pb-16 lg:grid-cols-[minmax(0,700px)_280px] lg:gap-12">
+        <div className="min-w-0 space-y-8">
           <ProfileReviewSection
             detail={detail}
             canReadSpoiler={canReadSpoiler}

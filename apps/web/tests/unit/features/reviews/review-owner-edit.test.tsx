@@ -17,6 +17,7 @@ const detail = (overrides: Partial<ReviewDetail> = {}): ReviewDetail => ({
   createdAt: "2026-11-02T21:40:00",
   updatedAt: "2026-11-02T21:40:00",
   rating: 8,
+  liked: false,
   log: { id: "entry-1", watchedDate: "2026-11-01", rating: 8, rewatch: false },
   author: { id: "u1", username: "cinefan", displayUsername: null, avatarUrl: null } as ReviewDetail["author"],
   media: { tmdbId: 550, title: "Fight Club", posterPath: null, releaseYear: 1999, genres: [], director: null, creator: null },
