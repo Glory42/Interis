@@ -1,22 +1,13 @@
-import { z } from "zod";
 import { apiRequest } from "@/lib/api-client";
 import type { QueryRequestOptions } from "@/features/films/api";
-import { mediaTypeSchema } from "@/types/api";
+import {
+  unifiedSearchResultSchema,
+  type UnifiedSearchResult,
+} from "@/types/api";
 
-export const unifiedSearchResultSchema = z.object({
-  mediaType: mediaTypeSchema,
-  tmdbId: z.number(),
-  title: z.string(),
-  posterPath: z.string().nullable(),
-  releaseDate: z.string().nullable(),
-  popularity: z.number(),
-  // Director (film) or creator (TV), only when the title is already cached.
-  credit: z.string().nullable().optional().default(null),
-});
+export { unifiedSearchResultSchema, type UnifiedSearchResult };
 
-export type UnifiedSearchResult = z.infer<typeof unifiedSearchResultSchema>;
-
-const unifiedSearchResponseSchema = z.array(unifiedSearchResultSchema);
+const unifiedSearchResponseSchema = unifiedSearchResultSchema.array();
 
 export const searchTitles = async (
   query: string,

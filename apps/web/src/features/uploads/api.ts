@@ -1,37 +1,17 @@
-import { z } from "zod";
 import { apiRequest } from "@/lib/api-client";
+import {
+  confirmUploadInputSchema,
+  requestUploadInputSchema,
+  uploadRequestResponseSchema,
+  type RequestUploadInput,
+} from "@/types/api";
 
-const uploadTypeSchema = z.literal("avatar");
-const uploadContentTypeSchema = z.enum([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
+export type ProfileUploadType = RequestUploadInput["uploadType"];
+export type ProfileUploadContentType = RequestUploadInput["contentType"];
 
-const requestUploadInputSchema = z.object({
-  uploadType: uploadTypeSchema,
-  contentType: uploadContentTypeSchema,
-  fileSizeBytes: z.number().int().positive(),
-});
-
-const requestUploadResponseSchema = z.object({
-  signedUrl: z.url(),
-  publicUrl: z.url(),
-});
-
-const confirmUploadInputSchema = z.object({
-  uploadType: uploadTypeSchema,
-  publicUrl: z.url(),
-});
-
-export type ProfileUploadType = z.infer<typeof uploadTypeSchema>;
-export type ProfileUploadContentType = z.infer<typeof uploadContentTypeSchema>;
-
-export const requestProfileImageUpload = async (input: {
-  uploadType: ProfileUploadType;
-  contentType: ProfileUploadContentType;
-  fileSizeBytes: number;
-}): Promise<{ signedUrl: string; publicUrl: string }> => {
+export const requestProfileImageUpload = async (
+  input: RequestUploadInput,
+): Promise<{ signedUrl: string; publicUrl: string }> => {
   const payload = requestUploadInputSchema.parse(input);
   const response = await apiRequest<unknown, typeof payload>(
     "/api/uploads/request",
@@ -41,7 +21,7 @@ export const requestProfileImageUpload = async (input: {
     },
   );
 
-  return requestUploadResponseSchema.parse(response);
+  return uploadRequestResponseSchema.parse(response);
 };
 
 export const uploadImageToSignedUrl = async (input: {

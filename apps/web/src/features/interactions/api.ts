@@ -1,38 +1,14 @@
-import { z } from "zod";
 import { apiRequest } from "@/lib/api-client";
+import {
+  updateInteractionInputSchema,
+  mediaInteractionStateSchema,
+  type MediaInteractionState,
+  type UpdateInteractionInput,
+} from "@/types/api";
 
-const filmInteractionSchema = z
-  .object({
-    liked: z.boolean(),
-    watchlisted: z.boolean(),
-    rating: z.number().min(0.5).max(10).multipleOf(0.5).nullable(),
-    watched: z.boolean(),
-  })
-  .passthrough();
+export type FilmInteraction = MediaInteractionState;
 
-const updateFilmInteractionInputSchema = z
-  .object({
-    liked: z.boolean().optional(),
-    watchlisted: z.boolean().optional(),
-    rating: z.number().min(0.5).max(10).multipleOf(0.5).nullable().optional(),
-    watched: z.boolean().optional(),
-  })
-  .refine(
-    (payload) =>
-      payload.liked !== undefined ||
-      payload.watchlisted !== undefined ||
-      payload.rating !== undefined ||
-      payload.watched !== undefined,
-    {
-      message: "At least one interaction field is required",
-    },
-  );
-
-export type FilmInteraction = z.infer<typeof filmInteractionSchema>;
-
-export type UpdateFilmInteractionInput = z.infer<
-  typeof updateFilmInteractionInputSchema
->;
+export type UpdateFilmInteractionInput = UpdateInteractionInput;
 
 export const getFilmInteraction = async (
   tmdbId: number,
@@ -41,15 +17,15 @@ export const getFilmInteraction = async (
     method: "GET",
   });
 
-  return filmInteractionSchema.parse(response);
+  return mediaInteractionStateSchema.parse(response);
 };
 
 export const updateFilmInteraction = async (
   tmdbId: number,
   input: UpdateFilmInteractionInput,
 ): Promise<FilmInteraction> => {
-  const payload = updateFilmInteractionInputSchema.parse(input);
-  const response = await apiRequest<unknown, UpdateFilmInteractionInput>(
+  const payload = updateInteractionInputSchema.parse(input);
+  const response = await apiRequest<unknown, UpdateInteractionInput>(
     `/api/interactions/${tmdbId}`,
     {
       method: "PUT",
@@ -57,5 +33,5 @@ export const updateFilmInteraction = async (
     },
   );
 
-  return filmInteractionSchema.parse(response);
+  return mediaInteractionStateSchema.parse(response);
 };
