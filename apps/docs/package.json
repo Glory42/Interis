@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "llms:generate": "bun run scripts/generate-llms-full.ts",
+    "llms:check": "bun run scripts/generate-llms-full.ts --check",
+    "build": "bun run scripts/generate-llms-full.ts && astro check && astro build",
     "check": "astro check",
     "preview": "astro preview",
     "astro": "astro"

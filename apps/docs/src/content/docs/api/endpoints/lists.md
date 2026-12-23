@@ -37,10 +37,20 @@ GET /api/public/:username/lists?limit=50
       {
         "position": 1,
         "note": "All-time favorite",
+        "itemType": "movie",
         "tmdbId": 680,
         "title": "Pulp Fiction",
         "posterPath": "/p.jpg",
         "releaseYear": 1994
+      },
+      {
+        "position": 2,
+        "note": null,
+        "itemType": "serial",
+        "tmdbId": 1396,
+        "title": "Breaking Bad",
+        "posterPath": "/b.jpg",
+        "releaseYear": 2008
       }
     ]
   }
@@ -53,7 +63,7 @@ GET /api/public/:username/lists?limit=50
 - Lists are ordered by `updatedAt` then `createdAt` (descending).
 - Items are ordered by `position`; positions are not guaranteed to be contiguous.
 - `itemCount` is the length of `items`. Every list's full item array is returned (`limit` caps lists, not items).
-- Current list entries are film-only.
+- Includes both film and series entries; `itemType` is `"movie"` or `"serial"`. Mixed lists keep their global `position` order across both kinds.
 
 ## Empty state behavior
 

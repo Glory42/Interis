@@ -58,7 +58,7 @@ A `diary_entry` item carries the log's id in `metadata.logId` and the day it was
 
 ### List creation activity
 
-When a user creates a list, a `created_list` item is emitted. `metadata.listId` and `metadata.listTitle` are populated with the list's id and name; all other metadata fields are `null`. Both fields are `null` for every other activity type.
+When a user creates a list, a `created_list` item is emitted. `metadata.listId` and `metadata.listTitle` are populated with the list's id and name, and the item's `list` field carries the list preview (`id`, `title`, `description`, `isRanked`, `isPublic`, `derivedType`, `itemCount`, `coverImages`). Both metadata fields are `null` and `list` is `null` for every other activity type.
 
 When a user writes a review for a season or episode, a `review` item is emitted with `metadata.seasonNumber` (and optionally `metadata.episodeNumber`) set.
 

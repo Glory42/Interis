@@ -4,6 +4,8 @@
 
 Base URL: `https://api.interis.gorkemkaryol.dev/api/public`
 
+Full plain-text documentation: `https://docs.interis.gorkemkaryol.dev/llms-full.txt`
+
 There is no auth token flow. Every request is shaped as `GET /api/public/:username/<endpoint>`. All endpoints are `GET` only.
 
 ## Getting started
@@ -15,13 +17,13 @@ There is no auth token flow. Every request is shaped as `GET /api/public/:userna
 
 - [Profile](https://docs.interis.gorkemkaryol.dev/api/endpoints/profile/): `GET /:username/profile` — profile summary + stats. No limit param.
 - [Top 4](https://docs.interis.gorkemkaryol.dev/api/endpoints/top4/): `GET /:username/top4` — top picks grouped by `movie`/`serial` category.
-- [Recent](https://docs.interis.gorkemkaryol.dev/api/endpoints/recent/): `GET /:username/recent?limit=10` (max 20) — compact activity feed.
+- [Recent](https://docs.interis.gorkemkaryol.dev/api/endpoints/recent/): `GET /:username/recent?limit=10` (max 20) — compact activity feed; `created_list` items include a `list` preview object.
 - [Activity](https://docs.interis.gorkemkaryol.dev/api/endpoints/activity/): `GET /:username/activity?limit=30` (max 100) — same `FeedItem[]` shape as recent, larger default/max.
 - [Reviews](https://docs.interis.gorkemkaryol.dev/api/endpoints/reviews/): `GET /:username/reviews?limit=50` (max 200) — movie + TV reviews.
-- [Lists](https://docs.interis.gorkemkaryol.dev/api/endpoints/lists/): `GET /:username/lists?limit=50` (max 200) — public (`isPublic=true`) lists only, with ordered items.
+- [Lists](https://docs.interis.gorkemkaryol.dev/api/endpoints/lists/): `GET /:username/lists?limit=50` (max 200) — public (`isPublic=true`) lists only, with ordered film and series items (`itemType`: `"movie"` or `"serial"`).
 - [Likes](https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/): `GET /:username/likes?limit=50` (max 200) — liked movie + TV media.
 - [Watchlist](https://docs.interis.gorkemkaryol.dev/api/endpoints/watchlist/): `GET /:username/watchlist?limit=50` (max 200) — watchlisted movie + TV media.
-- [Diary](https://docs.interis.gorkemkaryol.dev/api/endpoints/diary/): `GET /:username/diary?limit=50&offset=0` (max 200, offset max 5000) — movie + TV diary log entries, merged and sorted by watched date.
+- [Diary](https://docs.interis.gorkemkaryol.dev/api/endpoints/diary/): `GET /:username/diary?limit=50&offset=0` (max 200, offset max 5000) — movie + TV diary log entries, merged and sorted by watched date; includes public `tags[]` (private notes are never returned).
 - [Movies Watched](https://docs.interis.gorkemkaryol.dev/api/endpoints/movies-watched/): `GET /:username/movies/watched?limit=50` (max 200) — watched movies, film-only (unlike likes/watchlist, does not mix in TV).
 - [Serials Progress](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-progress/): `GET /:username/serials/:tmdbId` — full watch progress for one specific TV series (season-by-season interaction, ratings/likes/review counts, "up next" episode).
 - [Serials Currently Watching](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-currently-watching/): `GET /:username/serials/currently-watching?limit=10` (max 30) — series started but not finished, most recently watched first, with `progressPercent` and the "up next" episode. Excludes series explicitly marked fully watched.
@@ -31,8 +33,8 @@ There is no auth token flow. Every request is shaped as `GET /api/public/:userna
 
 - [Data Shapes](https://docs.interis.gorkemkaryol.dev/reference/data-shapes/): shared field-level shape notes for every endpoint's response.
 - [Errors & Empty States](https://docs.interis.gorkemkaryol.dev/reference/errors-and-empty-states/): status code table (200/400/403/404/429/500), error body shape `{ "error": { "message", "code" } }` and per-endpoint empty-state behavior (`[]` for list endpoints).
-- [Rate Limits](https://docs.interis.gorkemkaryol.dev/reference/rate-limits/): 60 requests/min per IP across all public endpoints combined. `Cache-Control: public, max-age=60, stale-while-revalidate=120` on every successful response.
-- [FAQ](https://docs.interis.gorkemkaryol.dev/reference/faq/): common questions — no auth tokens, CORS allow-list behavior, recent vs. activity, movie+TV mixing in likes/watchlist, paging (`limit`, plus `offset` on diary).
+- [Rate Limits](https://docs.interis.gorkemkaryol.dev/reference/rate-limits/): 60 requests/min per IP across all public endpoints combined. Successful responses use `Cache-Control: public, max-age=300, stale-while-revalidate=600`; `404 User not found` uses `max-age=60`.
+- [FAQ](https://docs.interis.gorkemkaryol.dev/reference/faq/): common questions — no auth tokens, open CORS, recent vs. activity, movie+TV mixing in likes/watchlist, paging (`limit`, plus `offset` on diary).
 - [Future Notes](https://docs.interis.gorkemkaryol.dev/reference/future-notes/): current boundaries (no cursor pagination yet, no auth tokens) and unshipped ideas — not currently available.
 
 ## Examples
@@ -51,5 +53,7 @@ There is no auth token flow. Every request is shaped as `GET /api/public/:userna
 - `likes`/`watchlist`/`diary`/`reviews` mix movie + TV rows together. `movies/watched` and `serials/watched` are each restricted to one media type.
 - No cursor pagination exists yet. Every list endpoint takes `limit`; only `diary` also takes `offset`.
 - Ratings are on a 0.5–10 scale in 0.5 steps ("rockets"), or `null` when unrated.
-- Errors use `{ "error": { "message": string, "code": string } }`, except `429`, which is plain text with a `Retry-After` header.
-- Browser calls from origins outside the API's allow-list get `403 CORS_NOT_ALLOWED`; call from a server for embeds on other sites.
+- Errors use `{ "error": { "message": string, "code": string } }`, except the public rate limiter's `429`, which is plain text with a `Retry-After` header.
+- `/api/public/*` uses open CORS (`Access-Control-Allow-Origin: *`, no credentials), so browser calls work from any origin.
+- `created_list` feed items include a `list` preview object (`id`, `title`, `description`, `isRanked`, `isPublic`, `derivedType`, `itemCount`, `coverImages`); `list` is `null` on all other feed items.
+- Diary rows always include a public `tags` array (possibly empty); private diary notes are never included.

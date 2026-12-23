@@ -25,6 +25,12 @@ Use pnpm for workspace commands/dependencies; never run `bun install`/`bunx`.
 pnpm --filter @interis/docs build
 ```
 
+## LLM files
+
+- `public/llms.txt` is the curated, compact agent index served at `https://docs.interis.gorkemkaryol.dev/llms.txt`. Update it by hand alongside endpoint/reference changes.
+- `public/llms-full.txt` is the full-text companion served at `https://docs.interis.gorkemkaryol.dev/llms-full.txt`. It is generated from `src/content/docs` by `scripts/generate-llms-full.ts`; `build` regenerates it, and `pnpm --filter @interis/docs llms:check` verifies it is current.
+- `apps/web/public/llms.txt` is the short product overview on the main domain; it points agents to these docs as the canonical source.
+
 ## Content structure
 
 - `src/content/docs/index.md` -> Getting Started homepage
