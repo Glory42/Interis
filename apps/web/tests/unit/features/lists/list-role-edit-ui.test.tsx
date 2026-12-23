@@ -30,21 +30,21 @@ describe("list edit UI by List Collaborator role", () => {
     serveList({ userId: viewer.id, ownerUsername: "viewer", viewerRole: "owner" });
     renderEditPage();
 
-    expect(await screen.findByText("Edit List")).toBeInTheDocument();
+    expect(await screen.findByText("Edit list")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Give your list a name...")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Note for Rififi")).toHaveValue("Start here");
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Description for Rififi")).toHaveValue("Start here");
   });
 
   it("gives a collaborator only the entry tools", async () => {
     serveList({ viewerRole: "collaborator" });
     renderEditPage();
 
-    expect(await screen.findByText("Edit Entries")).toBeInTheDocument();
+    expect(await screen.findByText("Edit entries")).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("Give your list a name...")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Done" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Note for Rififi")).toBeInTheDocument();
+    expect(screen.getByLabelText("Description for Rififi")).toBeInTheDocument();
   });
 
   it("saves an edited note on blur", async () => {
@@ -59,7 +59,7 @@ describe("list edit UI by List Collaborator role", () => {
     const user = userEvent.setup();
     renderEditPage();
 
-    const note = await screen.findByLabelText("Note for Rififi");
+    const note = await screen.findByLabelText("Description for Rififi");
     await user.clear(note);
     await user.type(note, "Then this");
     await user.tab();

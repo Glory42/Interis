@@ -2,13 +2,14 @@ import { useDeferredValue, useState } from "react";
 import { X } from "lucide-react";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useUserSearch } from "@/features/profile/hooks/useProfile";
 import type { ListCollaborator } from "@/features/lists/api";
 import { useInviteListCollaborator, useRemoveListCollaborator } from "@/features/lists/hooks/useListCollaborators";
 
-// Matches MAX_LIST_COLLABORATORS on the API: invited and accepted together.
-export const MAX_LIST_COLLABORATORS = 10;
+import { MAX_LIST_COLLABORATORS } from "@/types/api";
+
+export { MAX_LIST_COLLABORATORS };
 
 type ManageCollaboratorsDialogProps = {
   isOpen: boolean;
@@ -72,7 +73,7 @@ const ManageCollaboratorsDialogContent = ({
                 ) : null}
                 {results.map((person) => (
                   <li key={person.id} className="flex items-center gap-2.5 border-b border-border/40 py-2 last:border-0">
-                    <FeedActorAvatar
+                    <UserAvatar
                       avatarUrl={person.avatarUrl}
                       username={person.username}
                       initial={person.username.slice(0, 1).toUpperCase()}
@@ -100,7 +101,7 @@ const ManageCollaboratorsDialogContent = ({
             ) : null}
             {collaborators.map((person) => (
               <li key={person.userId} className="flex items-center gap-2.5 border-b border-border/40 py-2 last:border-0">
-                <FeedActorAvatar
+                <UserAvatar
                   avatarUrl={person.avatarUrl}
                   username={person.username}
                   initial={person.username.slice(0, 1).toUpperCase()}

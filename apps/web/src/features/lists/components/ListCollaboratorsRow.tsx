@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { ListCollaborator } from "@/features/lists/api";
 
 type ListCollaboratorsRowProps = {
@@ -25,7 +25,7 @@ export const ListCollaboratorsRow = ({ collaborators, canManage, onManage }: Lis
             {joined.map((person) => (
               <li key={person.userId}>
                 <Link to="/profile/$username" params={{ username: person.username }} title={person.username}>
-                  <FeedActorAvatar
+                  <UserAvatar
                     avatarUrl={person.avatarUrl}
                     username={person.username}
                     initial={person.username.slice(0, 1).toUpperCase()}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { addListItem, type ListDetail } from "@/features/lists/api";
 import {
   useAddListItem,
@@ -12,12 +13,12 @@ import {
 } from "@/features/lists/hooks/useLists";
 import { ListMetadataFields } from "@/features/lists/components/ListMetadataFields";
 import { ListItemSearch, type SearchResult } from "@/features/lists/components/ListItemSearch";
-import { ListItemsEditor } from "@/features/lists/components/ListItemsEditor";
+import { ListItemsEditor, type ListEditorItem } from "@/features/lists/components/ListItemsEditor";
 import { useUpdateListItemNote } from "@/features/lists/hooks/useListCollaborators";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 
-type PendingItem = SearchResult;
+type PendingItem = SearchResult & { description: string };
 
 type CreateProps = { mode: "create"; username: string };
 type EditProps = { mode: "edit"; username: string; listId: string };
@@ -36,7 +37,7 @@ export const ListFormPage = (props: ListFormPageProps) => {
 
   if (mode === "edit" && (detailQuery.isError || !list)) {
     return (
-      <div className="rounded-xl border border-border/60 bg-card/30 p-4 text-sm text-destructive">
+      <div className="rounded-[3px] border border-[color:var(--line-strong)] px-4 py-3 text-sm text-destructive">
         This list could not be loaded.
       </div>
     );
@@ -44,7 +45,7 @@ export const ListFormPage = (props: ListFormPageProps) => {
 
   if (list && list.viewerRole !== "owner" && list.viewerRole !== "collaborator") {
     return (
-      <div className="rounded-xl border border-border/60 bg-card/30 p-4 text-sm text-muted-foreground">
+      <div className="rounded-[3px] border border-[color:var(--line-strong)] px-4 py-3 text-sm text-muted-foreground">
         You can't edit this list.
       </div>
     );
@@ -83,8 +84,10 @@ const ListFormPageContent = ({
   const [description, setDescription] = useState(() => list?.description ?? "");
   const [isPublic, setIsPublic] = useState(() => list?.isPublic ?? true);
   const [isRanked, setIsRanked] = useState(() => list?.isRanked ?? false);
-
   const [pendingItems, setPendingItems] = useState<PendingItem[]>([]);
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>(() =>
+    Object.fromEntries((list?.items ?? []).map((item) => [item.id, item.note ?? ""])),
+  );
 
   const existingTmdbIds = new Set(
     mode === "edit"
@@ -108,7 +111,7 @@ const ListFormPageContent = ({
     if (existingTmdbIds.has(key)) return;
 
     if (mode === "create") {
-      setPendingItems((prev) => [...prev, result]);
+      setPendingItems((prev) => [...prev, { ...result, description: "" }]);
     } else {
       await addItemMutation.mutateAsync({
         tmdbId: result.tmdbId,
@@ -120,11 +123,13 @@ const ListFormPageContent = ({
     }
   };
 
-  const handleRemoveItem = (identifier: string | number) => {
+  const handleRemoveItem = (identifier: string) => {
     if (mode === "create") {
-      setPendingItems((prev) => prev.filter((_, i) => i !== identifier));
+      setPendingItems((prev) =>
+        prev.filter((item) => `${item.itemType}:${item.tmdbId}` !== identifier),
+      );
     } else {
-      removeItemMutation.mutate(identifier as string);
+      removeItemMutation.mutate(identifier);
     }
   };
 
@@ -148,6 +153,28 @@ const ListFormPageContent = ({
     }
   };
 
+  const handleDescriptionChange = (itemId: string, value: string) => {
+    if (mode === "create") {
+      setPendingItems((prev) =>
+        prev.map((item) =>
+          `${item.itemType}:${item.tmdbId}` === itemId ? { ...item, description: value } : item,
+        ),
+      );
+      return;
+    }
+    setNoteDrafts((prev) => ({ ...prev, [itemId]: value }));
+  };
+
+  const handleDescriptionBlur = (itemId: string) => {
+    if (mode !== "edit" || !list) return;
+    const item = list.items.find((entry) => entry.id === itemId);
+    if (!item) return;
+    const next = (noteDrafts[itemId] ?? item.note ?? "").trim() || null;
+    if (next !== (item.note ?? null)) {
+      noteMutation.mutate({ itemId, note: next });
+    }
+  };
+
   const handleSave = async () => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
@@ -161,19 +188,30 @@ const ListFormPageContent = ({
           isRanked,
         });
         for (const item of pendingItems) {
-          await addListItem(created.id, { tmdbId: item.tmdbId, itemType: item.itemType });
+          await addListItem(created.id, {
+            tmdbId: item.tmdbId,
+            itemType: item.itemType,
+            note: item.description.trim() || undefined,
+          });
         }
         void navigate({
           to: "/profile/$username/lists/$listId",
           params: { username, listId: created.id },
         });
       } else {
-        await updateMutation.mutateAsync({
-          title: trimmedTitle,
-          description: description.trim() || null,
-          isPublic,
-          isRanked,
+        const noteSaves = (list?.items ?? []).flatMap((item) => {
+          const next = (noteDrafts[item.id] ?? item.note ?? "").trim() || null;
+          return next === (item.note ?? null) ? [] : [{ itemId: item.id, note: next }];
         });
+        await Promise.all([
+          updateMutation.mutateAsync({
+            title: trimmedTitle,
+            description: description.trim() || null,
+            isPublic,
+            isRanked,
+          }),
+          ...noteSaves.map((entry) => noteMutation.mutateAsync(entry)),
+        ]);
         void navigate({
           to: "/profile/$username/lists/$listId",
           params: { username, listId },
@@ -185,56 +223,74 @@ const ListFormPageContent = ({
   };
 
   const canSave = title.trim().length > 0 && !isSaving;
+  const showRanked = isCollaborator ? (list?.isRanked ?? false) : isRanked;
 
-  const currentItems = mode === "edit" ? (list?.items ?? []) : pendingItems;
-  const showRanked = mode === "edit" ? (list?.isRanked ?? isRanked) : isRanked;
+  const editorItems: ListEditorItem[] =
+    mode === "create"
+      ? pendingItems.map((item) => ({
+          id: `${item.itemType}:${item.tmdbId}`,
+          itemType: item.itemType,
+          title: item.title,
+          posterPath: item.posterPath,
+          releaseYear: item.releaseYear,
+          description: item.description,
+        }))
+      : (list?.items ?? []).map((item) => ({
+          id: item.id,
+          itemType: item.itemType,
+          title: item.title,
+          posterPath: item.posterPath,
+          releaseYear: item.releaseYear,
+          description: noteDrafts[item.id] ?? item.note ?? "",
+        }));
+  const describedCount = editorItems.filter((item) => item.description.trim().length > 0).length;
 
   return (
     <div>
       <Link
         to="/profile/$username/lists"
         params={{ username }}
-        className="mb-6 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-3 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-3 w-3" />
-        Back to lists
+        <ArrowLeft aria-hidden className="size-3" />
+        Lists
       </Link>
 
-      <div className="mb-8 flex items-center justify-between gap-4 border-b border-border/50 pb-5">
-        <h1 className="font-mono text-xl font-bold text-foreground">
-          {mode === "create" ? "New List" : isCollaborator ? "Edit Entries" : "Edit List"}
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-5 gap-y-3.5 border-b border-[color:var(--line-strong)] pb-4">
+        <h1 className="font-display text-[clamp(32px,4.6vw,42px)] leading-none font-bold tracking-[-0.015em]">
+          {mode === "create" ? "New list" : isCollaborator ? "Edit entries" : "Edit list"}
         </h1>
         {isCollaborator ? (
-          <Link
-            to="/profile/$username/lists/$listId"
-            params={{ username, listId }}
-            className="rounded-full border border-primary/45 bg-primary/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-primary"
-          >
-            Done
-          </Link>
-        ) : (
-          <div className="flex items-center gap-2">
-            <Link
-              to="/profile/$username/lists"
-              params={{ username }}
-              className="rounded-full border border-border/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Cancel
+          <Button asChild variant="primary" size="md">
+            <Link to="/profile/$username/lists/$listId" params={{ username, listId }}>
+              Done
             </Link>
-            <button
+          </Button>
+        ) : (
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <Button asChild variant="outline" size="md" className="flex-1 sm:flex-none">
+              <Link to="/profile/$username/lists" params={{ username }}>
+                Cancel
+              </Link>
+            </Button>
+            <Button
               type="button"
+              variant="primary"
+              size="md"
+              className="flex-1 sm:flex-none"
               disabled={!canSave}
               onClick={() => { void handleSave(); }}
-              className="rounded-full border border-primary/45 bg-primary/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-primary transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving ? (
                 <span className="inline-flex items-center gap-1.5">
                   <TickLoader /> Saving
                 </span>
+              ) : mode === "create" ? (
+                "Create list"
               ) : (
-                "Save"
+                "Save changes"
               )}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -252,19 +308,41 @@ const ListFormPageContent = ({
         />
       )}
 
-      <ListItemSearch existingTmdbIds={existingTmdbIds} onSelect={(result) => { void handleAddItem(result); }} />
+      <section aria-label="Titles" className="border-t border-[color:var(--line-strong)] pt-[18px]">
+        <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <p className="font-mono text-[9px] font-semibold tracking-[0.16em] text-primary uppercase">
+              02 · Titles
+            </p>
+            <h2 className="mt-1 font-display text-[24px] leading-[1.1] font-bold">
+              On this list
+            </h2>
+          </div>
+          <p className="font-mono text-[10px] tracking-[0.06em] text-[color:var(--faint)] uppercase">
+            <b className="font-semibold text-muted-foreground">{editorItems.length}</b>{" "}
+            {editorItems.length === 1 ? "title" : "titles"} ·{" "}
+            <b className="font-semibold text-muted-foreground">{describedCount}</b> with descriptions
+          </p>
+        </div>
 
-      <ListItemsEditor
-        mode={mode}
-        items={currentItems}
-        showRanked={showRanked}
-        onReorder={reorderByIndices}
-        onRemove={handleRemoveItem}
-        isAnyRemovePending={removeItemMutation.isPending}
-        removingItemId={removeItemMutation.variables ?? null}
-        isReorderPending={reorderMutation.isPending}
-        onNoteSave={mode === "edit" ? (itemId, note) => noteMutation.mutate({ itemId, note }) : undefined}
-      />
+        <ListItemSearch
+          existingTmdbIds={existingTmdbIds}
+          onSelect={(result) => { void handleAddItem(result); }}
+        />
+
+        <ListItemsEditor
+          mode={mode}
+          items={editorItems}
+          showRanked={showRanked}
+          onReorder={reorderByIndices}
+          onRemove={handleRemoveItem}
+          isAnyRemovePending={removeItemMutation.isPending}
+          removingItemId={removeItemMutation.variables ?? null}
+          isReorderPending={reorderMutation.isPending}
+          onDescriptionChange={handleDescriptionChange}
+          onDescriptionBlur={mode === "edit" ? handleDescriptionBlur : undefined}
+        />
+      </section>
     </div>
   );
 };

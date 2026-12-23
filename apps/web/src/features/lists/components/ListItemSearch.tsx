@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { Check, Film, Plus, Search, Tv } from "lucide-react";
 import { useListFormSearchFilms, useListFormSearchSeries } from "@/features/lists/hooks/useLists";
 import type { TmdbSearchFilm } from "@/types/api";
 import type { TmdbSearchSeries } from "@/features/tv/api/types";
@@ -78,14 +78,21 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
   };
 
   return (
-    <div className="mb-4 border-t border-border/50 pt-6">
-      <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-        Add movies &amp; series
-      </p>
+    <div className="relative mb-3.5">
+      <label
+        htmlFor="list-title-search"
+        className="mb-1.5 block font-mono text-[9px] font-semibold tracking-[0.15em] text-[color:var(--faint)] uppercase"
+      >
+        Add films &amp; TV
+      </label>
       <div className="relative" ref={searchRef}>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/50" />
+          <Search
+            aria-hidden
+            className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[color:var(--faint)]"
+          />
           <input
+            id="list-title-search"
             type="text"
             value={searchQuery}
             onChange={(e) => {
@@ -94,17 +101,17 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
             }}
             onFocus={() => setShowDropdown(true)}
             placeholder="Search by title..."
-            className="w-full rounded-lg border border-border/75 bg-background/45 py-2 pl-9 pr-3 font-mono text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
+            className="w-full rounded-[2px] border border-[color:var(--line)] bg-card/15 py-2.5 pr-3 pl-9 font-mono text-xs text-foreground transition-colors placeholder:text-[color:var(--faint)] hover:border-[color:var(--line-strong)] focus:border-primary/60 focus:bg-card/25 focus:outline-none"
           />
           {isSearchPending ? (
-            <TickLoader className="absolute right-3 top-1/2 -translate-y-1/2" />
+            <TickLoader className="absolute top-1/2 right-3 -translate-y-1/2" />
           ) : null}
         </div>
 
         {showDropdown && debouncedQuery.trim().length >= 2 && !isSearchPending ? (
-          <div className="absolute left-0 right-0 top-full z-50 overflow-hidden rounded-b-lg border border-t-0 border-border/80 bg-card shadow-lg">
+          <div className="absolute top-[calc(100%+5px)] right-0 left-0 z-50 overflow-hidden rounded-[3px] border border-[color:var(--line-strong)] bg-[#2b060b] shadow-[0_22px_46px_-18px_rgba(0,0,0,0.85)]">
             {searchResults.length === 0 ? (
-              <p className="px-4 py-3 font-mono text-xs text-muted-foreground">
+              <p className="px-3.5 py-3 font-mono text-[10.5px] text-muted-foreground">
                 No results found.
               </p>
             ) : (
@@ -112,15 +119,17 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
                 {searchResults.map((result) => {
                   const key = `${result.itemType}:${result.tmdbId}`;
                   const alreadyAdded = existingTmdbIds.has(key);
+                  const isFilm = result.itemType === "movie";
+                  const TypeIcon = isFilm ? Film : Tv;
                   return (
                     <li key={key}>
                       <button
                         type="button"
                         disabled={alreadyAdded}
                         onClick={() => handleSelect(result)}
-                        className="flex w-full items-center gap-3 border-b border-border/30 px-4 py-2.5 text-left transition-colors last:border-0 hover:bg-muted/10 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex w-full items-center gap-2.5 border-b border-[color:var(--line)] px-3 py-2 text-left transition-colors last:border-b-0 hover:bg-foreground/5 disabled:cursor-not-allowed disabled:opacity-45"
                       >
-                        <div className="h-10 w-7 shrink-0 overflow-hidden rounded-md border border-border/30 bg-muted/20">
+                        <div className="h-[38px] w-[26px] shrink-0 overflow-hidden rounded-[2px] border border-[color:var(--line)] bg-muted/20">
                           {result.posterPath ? (
                             <img
                               src={getPosterUrl(result.posterPath)}
@@ -130,23 +139,39 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
                           ) : null}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-mono text-sm text-foreground">
+                          <p className="truncate font-display text-sm font-bold text-foreground">
                             {result.title}
                           </p>
-                          {result.releaseYear ? (
-                            <p className="font-mono text-[10px] text-muted-foreground">
-                              {result.releaseYear}
-                            </p>
-                          ) : null}
+                          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[9px] text-[color:var(--faint)]">
+                            {result.releaseYear ? (
+                              <>
+                                <span>{result.releaseYear}</span>
+                                <span>·</span>
+                              </>
+                            ) : null}
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-[2px] border border-[color:var(--line-strong)] px-1 py-0.5 text-[8px] font-semibold tracking-[0.12em] uppercase ${
+                                isFilm ? "text-[color:var(--film)]" : "text-[color:var(--series)]"
+                              }`}
+                            >
+                              <TypeIcon aria-hidden className="size-2.5" />
+                              {isFilm ? "Film" : "TV"}
+                            </span>
+                          </p>
                         </div>
-                        <span className="shrink-0 rounded-full border border-border/50 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground">
-                          {result.itemType === "movie" ? "Movie" : "Series"}
+                        <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[9px] font-semibold tracking-[0.08em] text-primary uppercase">
+                          {alreadyAdded ? (
+                            <>
+                              <Check aria-hidden className="size-3" />
+                              Added
+                            </>
+                          ) : (
+                            <>
+                              <Plus aria-hidden className="size-3" />
+                              Add
+                            </>
+                          )}
                         </span>
-                        {alreadyAdded ? (
-                          <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-                            Added
-                          </span>
-                        ) : null}
                       </button>
                     </li>
                   );

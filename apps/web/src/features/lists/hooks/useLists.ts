@@ -145,9 +145,8 @@ export const useAddListItem = (listId: string, ownerUsername: string) => {
       tmdbId: number;
       itemType: "movie" | "serial";
       title: string;
-      posterPath: string | null;
-      releaseYear: number | null;
-    }) => addListItem(listId, { tmdbId: data.tmdbId, itemType: data.itemType }),
+      posterPath: string | null; releaseYear: number | null; note?: string;
+    }) => addListItem(listId, { tmdbId: data.tmdbId, itemType: data.itemType, note: data.note }),
     onMutate: async (data) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<ListDetail>(queryKey);

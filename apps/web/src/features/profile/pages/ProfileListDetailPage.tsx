@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Heart } from "lucide-react";
+import { ArrowLeft, Heart, LayoutGrid, Rows3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { SentenceSelect } from "@/components/ui/SentenceSelect";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { ReportContentDialog } from "@/features/reports/components/ReportContentDialog";
+import { ReportContentDialog } from "@/components/reports/ReportContentDialog";
 import { ListDetailPoster, ListDetailRow } from "@/features/lists/components/ListDetailItems";
 import { useDeleteList, useLikeList, useListDetail, useUnlikeList } from "@/features/lists/hooks/useLists";
 import { useRemoveListCollaborator } from "@/features/lists/hooks/useListCollaborators";
@@ -24,16 +23,17 @@ type ProfileListDetailPageProps = {
 
 type ListView = "rows" | "grid";
 
-const viewOptions = [
-  { value: "rows", word: "ranked rows", label: "Ranked rows" },
-  { value: "grid", word: "a poster grid", label: "Poster grid" },
+const VIEW_OPTIONS = [
+  { value: "rows", label: "Ranked rows", Icon: Rows3 },
+  { value: "grid", label: "Poster grid", Icon: LayoutGrid },
 ] as const;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const kindLabel = (derivedType: string | null, count: number) => {
-  const noun = derivedType === "movie" ? "film" : derivedType === "serial" ? "series" : "title";
-  return `${count} ${noun}${count === 1 || noun === "series" ? "" : "s"}`;
+  if (derivedType === "movie") return `${count} ${count === 1 ? "film" : "films"}`;
+  if (derivedType === "serial") return `${count} TV ${count === 1 ? "show" : "shows"}`;
+  return `${count} ${count === 1 ? "title" : "titles"}`;
 };
 
 export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPageProps) => {
@@ -76,6 +76,7 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
   const slateRight = [`By ${ownerUsername}`, Number.isNaN(updated.getTime()) ? null : `Updated ${MONTHS[updated.getMonth()]} ${updated.getDate()}`]
     .filter(Boolean)
     .join(" · ");
+  const editLabel = role === "collaborator" ? "Edit entries" : "Edit list";
 
   const deleteList = async () => {
     await deleteMutation.mutateAsync();
@@ -97,7 +98,7 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
       <Link
         to="/profile/$username/lists"
         params={{ username }}
-        className="mono-meta mb-4 inline-flex items-center gap-1.5 uppercase text-muted-foreground hover:text-foreground"
+        className="mb-3.5 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:text-foreground"
       >
         <ArrowLeft aria-hidden className="size-3" />
         Lists
@@ -105,24 +106,40 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
 
       {role === "invitee" ? <ListInviteBanner listId={list.id} ownerUsername={ownerUsername} /> : null}
 
-      <div className="rounded-[3px] border border-[color:var(--line)]">
+      <div className="overflow-hidden rounded-[3px] border border-[color:var(--line)] bg-card/15">
         <div className="slate mono-meta rounded-t-[3px] uppercase">
           <span>{slateLeft}</span>
           <span>{slateRight}</span>
         </div>
 
-        <div className="p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-4">
+        <div className="p-4 pb-3 sm:px-[22px] sm:pt-[22px] sm:pb-4">
+          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
             <div className="min-w-0">
-              <h1 className="user-text display-2 leading-none text-foreground">{list.title}</h1>
-              {list.description ? <p className="user-text body mt-2 text-muted-foreground">{list.description}</p> : null}
+              <h1 className="user-text font-display text-[clamp(30px,4.4vw,42px)] leading-none font-bold tracking-[-0.015em] text-foreground">
+                {list.title}
+              </h1>
+              {list.description ? (
+                <p className="user-text body mt-2.5 max-w-[620px] text-muted-foreground">{list.description}</p>
+              ) : null}
               <ListCollaboratorsRow
                 collaborators={list.collaborators}
                 canManage={role === "owner"}
                 onManage={() => setIsManagingCollaborators(true)}
               />
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {canEditEntries ? (
+                <Button asChild variant="outline" size="md">
+                  <Link
+                    to="/profile/$username/lists/$listId/edit"
+                    params={{ username: ownerUsername, listId }}
+                  >
+                    {editLabel}
+                  </Link>
+                </Button>
+              ) : null}
+
               {user && !canEditEntries ? (
                 <Button
                   variant="outline"
@@ -158,30 +175,55 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
           </div>
 
           {list.items.length === 0 ? (
-            <p className="body-s mt-4 border-t border-[color:var(--line)] pt-4 text-muted-foreground">
-              {canEditEntries ? "Edit this list to add films and series." : "This list is empty."}
+            <p className="body-s mt-5 border-t border-[color:var(--line)] pt-4 text-muted-foreground">
+              {canEditEntries ? "Edit this list to add films and TV shows." : "This list is empty."}
             </p>
-          ) : view === "rows" ? (
-            <ol className="mt-4">
-              {list.items.map((item, index) => (
-                <ListDetailRow key={item.id} item={item} rank={list.isRanked ? index + 1 : null} ownerId={list.userId} />
-              ))}
-            </ol>
           ) : (
-            <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-6">
-              {list.items.map((item, index) => (
-                <ListDetailPoster key={item.id} item={item} rank={list.isRanked ? index + 1 : null} />
-              ))}
-            </div>
-          )}
+            <>
+              <div className="mt-5 flex flex-wrap items-end justify-between gap-2.5 border-b border-[color:var(--line-strong)]">
+                <p className="pb-[9px] font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
+                  <b className="font-semibold text-foreground">{kindLabel(list.derivedType, list.itemCount)}</b>
+                  {` · ${list.isRanked ? `ranked by ${ownerUsername}` : `by ${ownerUsername}`}`}
+                </p>
+                <div role="group" aria-label="List view" className="flex gap-4 sm:gap-[18px]">
+                  {VIEW_OPTIONS.map(({ value, label, Icon }) => {
+                    const isActive = view === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setView(value)}
+                        className={cn(
+                          "-mb-px inline-flex items-center gap-1.5 border-b-2 pb-[9px] font-mono text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors",
+                          isActive
+                            ? "border-primary text-foreground"
+                            : "border-transparent text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <Icon aria-hidden className={cn("size-3", isActive && "text-primary")} />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-          {list.items.length > 0 ? (
-            <p className="body-s mt-3 text-muted-foreground">
-              {"Viewing as "}
-              <SentenceSelect value={view} options={viewOptions} onChange={setView} />
-              {"."}
-            </p>
-          ) : null}
+              {view === "rows" ? (
+                <ol className="m-0 list-none p-0">
+                  {list.items.map((item, index) => (
+                    <ListDetailRow key={item.id} item={item} rank={list.isRanked ? index + 1 : null} ownerId={list.userId} />
+                  ))}
+                </ol>
+              ) : (
+                <div className="grid grid-cols-3 gap-x-2.5 gap-y-3.5 pt-4 sm:grid-cols-4 sm:gap-x-3.5 sm:gap-y-4 lg:grid-cols-6">
+                  {list.items.map((item, index) => (
+                    <ListDetailPoster key={item.id} item={item} rank={list.isRanked ? index + 1 : null} />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
 
@@ -189,7 +231,7 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
         isOpen={isConfirmingDelete}
         context="List · Delete"
         title="Delete this list?"
-        description="The list and its notes go for good. The films and series stay in your diary."
+        description="The list and its notes go for good. The films and TV shows stay in your diary."
         confirmLabel="Delete list"
         cancelLabel="Keep list"
         isDestructive

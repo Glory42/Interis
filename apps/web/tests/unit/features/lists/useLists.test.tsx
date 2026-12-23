@@ -209,17 +209,17 @@ describe("useAddListItem", () => {
   it("optimistically appends the item, then invalidates detail + userLists + the userListsForItems prefix (any tmdbId/itemType)", async () => {
     server.use(
       http.post("*/api/lists/list-1/items", () =>
-        HttpResponse.json({ entry: { id: "entry-1" }, derivedType: "cinema" }),
+        HttpResponse.json({ entry: { id: "entry-1" }, derivedType: "movie" }),
       ),
     );
 
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(listKeys.detail("list-1"), baseListDetail);
     queryClient.setQueryData(listKeys.userLists("owner"), []);
-    queryClient.setQueryData(listKeys.userListsForItem("owner", 550, "cinema"), []);
+    queryClient.setQueryData(listKeys.userListsForItem("owner", 550, "movie"), []);
     queryClient.setQueryData(listKeys.userListsForItem("owner", 999, "serial"), []);
     // A different owner's userListsForItem cache must not be touched.
-    queryClient.setQueryData(listKeys.userListsForItem("someone-else", 550, "cinema"), []);
+    queryClient.setQueryData(listKeys.userListsForItem("someone-else", 550, "movie"), []);
 
     const { result } = renderHook(() => useAddListItem("list-1", "owner"), {
       wrapper: wrapperFor(queryClient),
@@ -227,7 +227,7 @@ describe("useAddListItem", () => {
 
     result.current.mutate({
       tmdbId: 550,
-      itemType: "cinema",
+      itemType: "movie",
       title: "Fight Club",
       posterPath: null,
       releaseYear: 1999,
@@ -247,7 +247,7 @@ describe("useAddListItem", () => {
     // exact: false on the userListsForItems prefix means every tmdbId/
     // itemType combination under this owner gets invalidated together.
     expect(
-      queryClient.getQueryState(listKeys.userListsForItem("owner", 550, "cinema"))
+      queryClient.getQueryState(listKeys.userListsForItem("owner", 550, "movie"))
         ?.isInvalidated,
     ).toBe(true);
     expect(
@@ -256,7 +256,7 @@ describe("useAddListItem", () => {
     ).toBe(true);
 
     expect(
-      queryClient.getQueryState(listKeys.userListsForItem("someone-else", 550, "cinema"))
+      queryClient.getQueryState(listKeys.userListsForItem("someone-else", 550, "movie"))
         ?.isInvalidated,
     ).toBe(false);
   });

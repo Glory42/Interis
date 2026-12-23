@@ -1,4 +1,5 @@
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
+import { LIST_TITLE_MAX_LENGTH } from "@/types/api";
 import { useState } from "react";
 import { Check, List, Plus } from "lucide-react";
 import { ModalHeader } from "@/components/ui/ModalHeader";
@@ -137,7 +138,7 @@ export const AddToListDialog = ({
                         <input
                           type="text"
                           value={newTitle}
-                          onChange={(e) => setNewTitle(e.target.value.slice(0, 100))}
+                          onChange={(e) => setNewTitle(e.target.value.slice(0, LIST_TITLE_MAX_LENGTH))}
                           placeholder="List title..."
                           className="flex-1 border border-border/75 bg-background/45 px-2 py-1 font-mono text-[10px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/45"
                           autoFocus
