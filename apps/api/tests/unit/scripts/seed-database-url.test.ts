@@ -23,5 +23,8 @@ describe("resolveSeedDatabaseUrl", () => {
     expect(() => resolveSeedDatabaseUrl("postgres://u:p@db.example.com/db")).toThrow(
       'non-local Postgres host "db.example.com"',
     );
+    expect(() =>
+      resolveSeedDatabaseUrl("postgres://u:p@localhost:5432/db?host=ep-test.us-east-1.aws.neon.tech"),
+    ).toThrow("host query parameter");
   });
 });

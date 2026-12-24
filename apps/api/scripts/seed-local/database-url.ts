@@ -14,6 +14,12 @@ export const resolveSeedDatabaseUrl = (raw: string | undefined): string => {
     throw new Error("DIRECT_DATABASE_URL is not a valid URL");
   }
 
+  if (parsed.searchParams.has("host")) {
+    throw new Error(
+      "Refusing to seed a database URL with a host query parameter. Use the URL hostname instead.",
+    );
+  }
+
   const hostname = parsed.hostname.replace(/^\[(.*)\]$/, "$1");
 
   if (/\.neon\.tech$/i.test(hostname)) {

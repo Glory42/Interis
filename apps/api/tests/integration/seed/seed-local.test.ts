@@ -6,13 +6,11 @@ import * as schema from "../../../src/infrastructure/database/entities";
 import { user } from "../../../src/infrastructure/database/auth.entity";
 import { runSeed } from "../../../scripts/seed-local/run";
 import { stableUuid } from "../../../scripts/seed-local/context";
+import { resolveSeedDatabaseUrl } from "../../../scripts/seed-local/database-url";
 
 class RollbackError extends Error {}
 
-const connectionString = process.env.DIRECT_DATABASE_URL;
-if (!connectionString) {
-  throw new Error("DIRECT_DATABASE_URL must be set for seed rerun tests");
-}
+const connectionString = resolveSeedDatabaseUrl(process.env.DIRECT_DATABASE_URL);
 const pool = new Pool({ connectionString });
 const seedDb = drizzle(pool, { schema });
 
