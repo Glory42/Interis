@@ -30,6 +30,7 @@ describe("ProfileReviewDetailHero", () => {
     expect(screen.getByText("WK 45")).toBeInTheDocument();
     expect(screen.getByText("Directed by James Watkins")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Clayface/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open the film page for Clayface" })).toBeInTheDocument();
     expect(screen.getByText("reviewed it Mon Nov 2")).toBeInTheDocument();
     expect(screen.getByText("8/10")).toBeInTheDocument();
   });

@@ -74,6 +74,7 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
           <Link
             to={mediaTo}
             params={{ tmdbId: String(detail.media.tmdbId) }}
+            aria-label={`Open the ${isTv ? "series" : "film"} page for ${detail.media.title}`}
             className="row-span-2 block self-end overflow-hidden rounded-[2px] border border-[color:var(--line-strong)] shadow-[0_22px_42px_-22px_color-mix(in_srgb,var(--background)_90%,transparent)] transition-transform hover:-translate-y-0.5 sm:row-span-1"
             viewTransition
           >
