@@ -179,7 +179,7 @@ feature/
 | `search/` | ⌘K search and recent searches |
 | `settings/` | Settings pages |
 | `social/` | Follow graph |
-| `theme/` | Theme system (rose-pine, null-log, nitrate, this-is-cinema) |
+| `theme/` | Theme system (rose-pine, null-log, nitrate, this-is-cinema, red-room secret) |
 | `tv/` | TV archive, series detail, seasons and episodes |
 | `uploads/` | Avatar uploads |
 | `viewer-status/` | Batched watched/liked/rating marks for poster cards |
@@ -211,4 +211,4 @@ feature/
 - In local dev, keep `VITE_API_BASE_URL` empty so `/api` calls go through the Vite proxy.
 - If routes change, run `pnpm --filter @interis/web routes:generate` (also included in build/typecheck scripts).
 - Run `pnpm --filter @interis/web typecheck`, `lint`, `lint:types`, `test` and `build` before opening a PR touching web code; `pnpm audit:repo` and `pnpm contracts:check` cover repo-wide and contract drift checks.
-- Supported themes: rose-pine, null-log, nitrate, this-is-cinema (see `ADDING-THEMES.md` at the repo root).
+- Supported themes: rose-pine, null-log, nitrate, this-is-cinema, red-room (secret) (see `ADDING-THEMES.md` at the repo root).
