@@ -46,11 +46,31 @@ describe("theme tiles", () => {
   it("keeps the selected theme as a draft until Save changes is clicked", async () => {
     const user = userEvent.setup();
     let saved: unknown = null;
+    let serverThemeId = "rose-pine";
     server.use(
       http.put("*/api/users/me/theme", async ({ request }) => {
         saved = await request.json();
+        serverThemeId = "nitrate";
         return HttpResponse.json({ themeId: "nitrate" });
       }),
+      http.get("*/api/users/me", () =>
+        HttpResponse.json({
+          id: "user_1",
+          name: "Cinefan",
+          email: "me@example.com",
+          username: "cinefan",
+          bio: null,
+          location: null,
+          avatarUrl: null,
+          favoriteGenres: [],
+          socials: {},
+          themeId: serverThemeId,
+          secretThemeUnlocked: false,
+          isAdmin: false,
+          hasSecurityQuestion: true,
+          onboardingCompletedAt: null,
+        }),
+      ),
     );
     renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
 
@@ -65,6 +85,10 @@ describe("theme tiles", () => {
 
     await user.click(saveButton);
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Current"),
+    );
+    expect(screen.getByText("Saved.")).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute("data-theme-id", "nitrate");
     expect(saved).toEqual({ themeId: "nitrate" });
     expect(saveButton).toBeDisabled();

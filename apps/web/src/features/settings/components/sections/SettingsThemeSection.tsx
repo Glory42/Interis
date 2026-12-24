@@ -29,8 +29,10 @@ export const SettingsThemeSection = () => {
     setPrevResolvedThemeId(resolvedThemeId);
     setSavedThemeId(resolvedThemeId);
     setSelectedThemeId(resolvedThemeId);
-    setThemeError(null);
-    setThemeSuccess(null);
+    if (resolvedThemeId !== selectedThemeId) {
+      setThemeError(null);
+      setThemeSuccess(null);
+    }
   }
 
   if (isUserLoading || !user) {
