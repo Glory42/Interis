@@ -822,16 +822,18 @@ pnpm --filter @interis/web build
 pnpm --filter @interis/core typecheck
 pnpm --filter @interis/core lint
 pnpm --filter @interis/core lint:types
+pnpm --filter @interis/docs llms:check
 pnpm --filter @interis/docs build
 pnpm contracts:check        # wire changes: run pnpm contracts:sync first
-pnpm audit:repo             # skills, agents, themes, queries, routes, env, legal
+pnpm audit:repo             # skills, agents, themes, queries, routes, env, legal, llms
 ```
 
 Run the scoped commands for what you changed, and run `pnpm audit:repo` before
 opening a PR (CI's Repo Tooling job enforces it). If you changed API wire
 shapes, update `packages/contracts/src/` and contract tests, run
 `pnpm contracts:sync`, and verify `pnpm contracts:check`. If you changed the
-docs site or LLM docs, run `pnpm --filter @interis/docs build`.
+docs site or LLM docs, run `pnpm --filter @interis/docs llms:check` and
+`pnpm --filter @interis/docs build`.
 Local seed data is for manual verification and demos, not a CI requirement; run
 `pnpm db:seed:local` when you need a clean populated environment.
 
@@ -863,11 +865,11 @@ is path-aware on PRs:
   - `tools/eslint-plugin-interis/**` → backend + frontend + e2e (+ tooling, since all three apps load it); other `tools/**`, `.claude/**`, `.agents/**`, `docs/agents/**` → Repo Tooling.
   - Root config/lockfile/workflow, unknown root files, empty changed-file lists, or git-diff failure → **all scopes** (fail-safe).
   - Pushes to `master` always run the full suite.
-- **Gated jobs** use job-level `if` (skipped jobs report as skipped/success, not pending): Frontend Tests (tests/typecheck/lint/type-aware lint/build), Docs Build (`astro check` + build), Backend Static Checks (typecheck/lint/type-aware lint/arch/migration drift/contracts OpenAPI drift), Backend Tests (Postgres container + migrations + coverage), E2E Tests (`a` environment + real TMDB secret + Chromium; runs the built preview web app), Repo Tooling (`bun test tools` + `pnpm audit:repo`). The `bun.lock` guard lives in Classify Changes so it runs even on docs-only PRs.
+- **Gated jobs** use job-level `if` (skipped jobs report as skipped/success, not pending): Frontend Tests (tests/typecheck/lint/type-aware lint/build), Docs Build (`llms:check` + `astro check` + build), Backend Static Checks (typecheck/lint/type-aware lint/arch/migration drift/contracts OpenAPI drift), Backend Tests (Postgres container + migrations + coverage), E2E Tests (`a` environment + real TMDB secret + Chromium; runs the built preview web app), Repo Tooling (`bun test tools` + `pnpm audit:repo`). The `bun.lock` guard lives in Classify Changes so it runs even on docs-only PRs.
 - **CI Required** is an always-running aggregator (`needs` all jobs) that fails only on failure/cancelled and passes when inapplicable jobs are skipped; branch protection can require this single check (existing per-job checks also remain green/skipped). Do not switch the workflow to workflow-level `paths-ignore`, which leaves required checks pending; CodeQL stays always-on for the same reason.
 - Backend tests run against a throwaway `postgres:16-alpine` service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is involved. The e2e job needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
-for the real `TMDB_ACCESS_TOKEN` secret. Repo Tooling's `pnpm audit:repo` verifies skills sync and agent docs/lessons, `@interis/theme` data + generated CSS/registry parity, narrow query invalidation, mounted routes, env docs, and legal docs/register/inventories; `pnpm contracts:check` verifies the generated OpenAPI artifact in the Backend Static Checks job.
+for the real `TMDB_ACCESS_TOKEN` secret. Repo Tooling's `pnpm audit:repo` verifies skills sync and agent docs/lessons, `@interis/theme` data + generated CSS/registry parity, narrow query invalidation, mounted routes, env docs, legal docs/register/inventories, and LLM docs freshness (`llms:check`); `pnpm contracts:check` verifies the generated OpenAPI artifact in the Backend Static Checks job.
 
 Two more workflows run alongside it: [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)
 scans JavaScript/TypeScript on PRs, `master` pushes and a weekly schedule (kept always-on as it is cheap and may be a required check), and

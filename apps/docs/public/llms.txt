@@ -32,7 +32,7 @@ There is no auth token flow. Every request is shaped as `GET /api/public/:userna
 ## Reference
 
 - [Data Shapes](https://docs.interis.gorkemkaryol.dev/reference/data-shapes/): shared field-level shape notes for every endpoint's response.
-- [Errors & Empty States](https://docs.interis.gorkemkaryol.dev/reference/errors-and-empty-states/): status code table (200/400/403/404/429/500), error body shape `{ "error": { "message", "code" } }` and per-endpoint empty-state behavior (`[]` for list endpoints).
+- [Errors & Empty States](https://docs.interis.gorkemkaryol.dev/reference/errors-and-empty-states/): status code table (200/400/404/429/500), error body shape `{ "error": { "message", "code" } }` and per-endpoint empty-state behavior (`[]` for list endpoints).
 - [Rate Limits](https://docs.interis.gorkemkaryol.dev/reference/rate-limits/): 60 requests/min per IP across all public endpoints combined. Successful responses use `Cache-Control: public, max-age=300, stale-while-revalidate=600`; `404 User not found` uses `max-age=60`.
 - [FAQ](https://docs.interis.gorkemkaryol.dev/reference/faq/): common questions — no auth tokens, open CORS, recent vs. activity, movie+TV mixing in likes/watchlist, paging (`limit`, plus `offset` on diary).
 - [Future Notes](https://docs.interis.gorkemkaryol.dev/reference/future-notes/): current boundaries (no cursor pagination yet, no auth tokens) and unshipped ideas — not currently available.
@@ -49,7 +49,7 @@ There is no auth token flow. Every request is shaped as `GET /api/public/:userna
 
 - Query limits are normalized, not rejected: missing/invalid/non-positive `limit` falls back to the endpoint default; values are floored and clamped to the endpoint max. There is no error response for a bad `limit`.
 - List-shaped endpoints (`recent`, `activity`, `reviews`, `lists`, `likes`, `watchlist`, `diary`, `movies/watched`, `serials/currently-watching`, `serials/watched`) return `[]` when empty, not `404` or `null`.
-- `profile` and `top4` are the only endpoints without a `limit` param.
+- `profile`, `top4` and `serials/:tmdbId` are the only endpoints without a `limit` param.
 - `likes`/`watchlist`/`diary`/`reviews` mix movie + TV rows together. `movies/watched` and `serials/watched` are each restricted to one media type.
 - No cursor pagination exists yet. Every list endpoint takes `limit`; only `diary` also takes `offset`.
 - Ratings are on a 0.5–10 scale in 0.5 steps ("rockets"), or `null` when unrated.
