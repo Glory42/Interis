@@ -85,6 +85,7 @@ export const useListDetail = (listId: string, enabled = true) =>
 export const useCreateList = (ownerUsername: string) => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { errorToast: "Couldn't create the list" },
     mutationFn: createList,
     onSuccess: async () => {
       await Promise.all([
@@ -103,6 +104,7 @@ export const useCreateList = (ownerUsername: string) => {
 export const useUpdateList = (listId: string, ownerUsername: string) => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { errorToast: "Couldn't save the list" },
     mutationFn: (data: Parameters<typeof updateList>[1]) =>
       updateList(listId, data),
     onSuccess: async () => {

@@ -15,6 +15,7 @@ import { ListMetadataFields } from "@/features/lists/components/ListMetadataFiel
 import { ListItemSearch, type SearchResult } from "@/features/lists/components/ListItemSearch";
 import { ListItemsEditor, type ListEditorItem } from "@/features/lists/components/ListItemsEditor";
 import { useListNoteSaves } from "@/features/lists/hooks/useListNoteSaves";
+import { runDialogSubmit } from "@/lib/fire-and-forget";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 
@@ -217,14 +218,7 @@ const ListFormPageContent = ({
         });
         const saves: Promise<unknown>[] = [...noteSaves];
         if (metadataChanged) {
-          saves.push(
-            updateMutation.mutateAsync({
-              title: trimmedTitle,
-              description: description.trim() || null,
-              isPublic,
-              isRanked,
-            }),
-          );
+          saves.push(updateMutation.mutateAsync({ title: trimmedTitle, description: description.trim() || null, isPublic, isRanked }));
         }
         await Promise.all(saves);
         void navigate({
@@ -294,7 +288,7 @@ const ListFormPageContent = ({
               size="md"
               className="flex-1 sm:flex-none"
               disabled={!canSave}
-              onClick={() => { void handleSave(); }}
+              onClick={() => { void runDialogSubmit(handleSave); }}
             >
               {isSaving ? (
                 <span className="inline-flex items-center gap-1.5">
