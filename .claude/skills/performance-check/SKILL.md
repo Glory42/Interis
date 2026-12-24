@@ -53,7 +53,7 @@ For any new or changed `*.entity.ts`: does every column used in a `.where(eq(...
 ### 7. useEffect state-sync anti-pattern (frontend)
 Grep changed `.tsx` files for `useEffect` bodies that just call `setXxx(...)` to copy a prop or query result into local state. This costs an extra render/commit and is a common source of stale-state bugs. Legitimate `useEffect` uses (DOM/window event listeners, timers, scroll locks, non-React APIs) are fine — only flag the "sync into state" shape.
 - Fix pattern A (adjust during render): track a `prevValue` state and compare during render, calling `setState` inline instead of in an effect — see `components/ui/CalendarPicker.tsx`, `components/film/rating/LaunchTrack.tsx`.
-- Fix pattern B (key-based remount): key the component by the entity id so it mounts fresh with correct initial state — see `ListCreateEditDialog.tsx`, `FeedReviewEditDialog.tsx`.
+- Fix pattern B (key-based remount): key the component by the entity id so it mounts fresh with correct initial state — see `ListCreateEditDialog.tsx`, `ReviewEditDialog.tsx`.
 
 ### 8. Missing memoization on repeated list items
 Check any new grid/list item component rendered via `.map()` inside a page that also holds unrelated local state (open menus, filters, tabs). If the component takes only plain data props (no unstable inline callbacks), wrap it in `React.memo`. If it takes callback props, those must be `useCallback`'d in the parent too, or memoizing the child is a no-op.

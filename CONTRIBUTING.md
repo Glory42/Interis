@@ -552,7 +552,7 @@ Auth is in-house (`modules/auth`): a short-lived JWT access token (15 min by def
 - Functional components with TypeScript.
 - Use `cn()` from `@/lib/utils` for conditional class names.
 - Use theme role tokens (`--fg`, `--muted-foreground`, `--line`, `--film`, `--series`, …), `shell-*`/`surface` classes and `text-muted-foreground`/`border-border/*` utilities instead of hardcoded colours.
-- Modals use the project's own `ModalShell` (`@/components/ui/ModalShell`) with a controlled `isOpen` and a `theme-modal-panel` content element, not Radix Dialog — see `FeedReviewEditDialog.tsx`.
+- Modals use the project's own `ModalShell` (`@/components/ui/ModalShell`) with a controlled `isOpen` and a `theme-modal-panel` content element, not Radix Dialog — see `ReviewEditDialog.tsx`.
 - Keep components small and focused.
 - Extract reusable UI to `src/components/ui/` and cross-feature components to
   `src/components/`; cross-feature pure helpers belong in `src/lib/`. Keep
