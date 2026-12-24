@@ -1,4 +1,4 @@
-import { inArray, like } from "drizzle-orm";
+import { inArray, like, or } from "drizzle-orm";
 import { credentials, securityAnswers, user } from "../../src/infrastructure/database/auth.entity";
 import { listEntries } from "../../src/modules/lists/lists.entity";
 import { profileTopPicks, profiles } from "../../src/modules/users/users.entity";
@@ -14,14 +14,18 @@ import {
 import { atDaysAgo, getFilm, getSeries, stableUuid } from "./context";
 import type { SeedContext, SeedDb, SeedUser } from "./types";
 
-// Every seed account lives under this domain; deleting them cascades all of
-// their content. Non-seed local accounts and cached titles are left alone.
+// Every seed account lives under this domain or uses its deterministic id;
+// deleting them cascades all of their content. Matching ids too means a seed
+// account whose email was edited locally is still reset. Non-seed local
+// accounts and cached titles are left alone.
 export const deleteSeedUsers = async (db: SeedDb): Promise<void> => {
+  const deterministicIds = ACCOUNTS.map((account) => stableUuid(`user:${account.key}`));
+  const matchesSeed = or(
+    like(user.email, `%@${SEED_EMAIL_DOMAIN}`),
+    inArray(user.id, deterministicIds),
+  );
   const seedIds = (
-    await db
-      .select({ id: user.id })
-      .from(user)
-      .where(like(user.email, `%@${SEED_EMAIL_DOMAIN}`))
+    await db.select({ id: user.id }).from(user).where(matchesSeed)
   ).map((row) => row.id);
   if (seedIds.length === 0) return;
 
@@ -32,7 +36,7 @@ export const deleteSeedUsers = async (db: SeedDb): Promise<void> => {
     .update(listEntries)
     .set({ addedByUserId: null })
     .where(inArray(listEntries.addedByUserId, seedIds));
-  await db.delete(user).where(like(user.email, `%@${SEED_EMAIL_DOMAIN}`));
+  await db.delete(user).where(matchesSeed);
 };
 
 const seedTopPicks = async (
