@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { getProfileDisplayName } from "@/features/profile/utils/profile.utils";
-import { getProfileSocialLinks } from "@/features/profile/socials";
+import { getProfileSocialLinks } from "@/components/profile/profile-socials";
 import type { PublicProfile } from "@/types/api";
 
 type ProfileHeaderCompactProps = {

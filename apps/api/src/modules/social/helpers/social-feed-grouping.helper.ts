@@ -1,5 +1,5 @@
 import { FEED_KINDS } from "./feed-kinds/feed-kind.registry";
-import { toDayKey } from "./feed-day.helper";
+import { toDayKey } from "@interis/core";
 import type {
   FeedItem,
   FeedTitleGroup,

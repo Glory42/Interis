@@ -32,6 +32,7 @@ pnpm --filter @interis/api test:integration   # integration tests only (also tes
 pnpm --filter @interis/api lint:arch    # architecture layer check (see constraints below)
 pnpm --filter @interis/api exec drizzle-kit generate  # generate migration after schema change
 pnpm --filter @interis/api db:migrate:local # apply migrations to local Postgres
+pnpm --filter @interis/api db:seed:local    # seed realistic local demo data (local Postgres only)
 pnpm --filter @interis/api exec drizzle-kit migrate   # apply migrations to Neon (prod / Render pre-deploy only)
 pnpm --filter @interis/api test:db:reset      # reset test DB (TEST_DB_ALLOW_RESET=1 for a non-"test"-named local DB)
 ```
@@ -81,7 +82,7 @@ DATABASE_URL=postgres://interis:interis@localhost:5432/interis        # dev, via
 DIRECT_DATABASE_URL=postgres://interis:interis@localhost:5432/interis # tests + migrations, direct
 USE_LOCAL_DB_PROXY=true
 JWT_ACCESS_SECRET=
-TMDB_ACCESS_TOKEN=Bearer <token>
+TMDB_ACCESS_TOKEN=<tmdb-read-access-token>
 CORS_ORIGIN=http://localhost:5173,http://localhost:4173
 PORT=5000
 TZ=UTC   # driver reads naive timestamps back in the process TZ
@@ -102,6 +103,43 @@ Render's env vars. Apply schema locally with `pnpm --filter @interis/api db:migr
 VITE_API_PROXY_TARGET=http://localhost:5000
 VITE_API_BASE_URL=
 ```
+
+### Local development workflow
+
+Day-to-day host setup (keeps Postgres/proxy in Docker, runs API + web on host):
+
+```bash
+docker compose up -d postgres db-proxy
+pnpm --filter @interis/api db:migrate:local
+pnpm db:seed:local   # alias for pnpm --filter @interis/api db:seed:local
+pnpm dev             # API :5000 + web :5173
+```
+
+- **Seeds:** `apps/api/scripts/seed-local/` holds a modular, rerunnable local
+  seed suite (entry `scripts/seed-local.ts`, orchestrated by `run.ts`; see
+  `apps/api/scripts/seed-local/README.md`). It deletes/recreates its
+  deterministic seed accounts and any `@seed.interis.local` accounts (preserving
+  other local users) and upserts 20 films + 8 series with synthetic TMDB ids
+  (`88000001+` / `89000001+`), so
+  most seeded flows work with Docker’s placeholder TMDB token. It refuses Neon
+  and non-local hosts.
+- **Demo login:** all seed accounts use password `interis-demo`; recovery
+  question answer is `interis`; onboarding is already complete. `demo` is the
+  fullest showcase profile, `siteadmin` (`admin@seed.interis.local`) is admin.
+  Full account list is in `apps/api/scripts/seed-local/README.md`.
+- **Docker full stack:** `docker compose up` runs everything; seed with
+  `docker compose exec api bun run scripts/seed-local.ts`.
+- **Tests and resets:** API tests write randomized fixtures to the local
+  `DIRECT_DATABASE_URL` DB and do not wipe seeds. `test:db:reset` truncates all
+  tables (guarded; requires `TEST_DB_ALLOW_RESET=1` for DBs not named like
+  `test`) — rerun `db:migrate:local` and `db:seed:local` afterwards. After any
+  schema change, generate the migration, `db:migrate:local`, and rerun the seed
+  if fixtures need to cover new tables/columns. Never point dev, seeds, or
+  tests at Neon.
+- **Extending the seed:** add data/builders under `scripts/seed-local/` and
+  wire them from `run.ts`; keep files under the 380-line lint cap and match
+  `activity-recorder.service.ts` metadata shapes. If a feature is demo-visible,
+  add a seed fixture so local dev showcases it.
 
 ## Architecture
 
@@ -191,7 +229,7 @@ src/
 
 **Query keys:** export a `<feature>Keys` factory object from each hooks file. Invalidate by key prefix on mutations.
 
-**Modals:** use the project's custom modal pattern (not Radix Dialog) — controlled `isOpen` boolean, backdrop `div` with `theme-modal-overlay fixed inset-0 z-140 bg-background/70 backdrop-blur-sm`, content in `theme-modal-panel` with `animate-fade-up`. See `FeedReviewEditDialog.tsx` as reference.
+**Modals:** use the project's custom modal pattern (not Radix Dialog) — controlled `isOpen` boolean, backdrop `div` with `theme-modal-overlay fixed inset-0 z-140 bg-background/70 backdrop-blur-sm`, content in `theme-modal-panel` with `animate-fade-up`. See `ReviewEditDialog.tsx` as reference.
 
 **Styling:** Tailwind CSS v4. Use `cn()` from `@/lib/utils` for conditional classes. Adhere to the theme token system — use the role tokens (`--fg`, `--muted-foreground`, `--line`, `--film`, `--series`, …), the `shell-*` and `surface` classes, `text-muted-foreground`, `text-foreground`, `border-border/*` etc. rather than hardcoded colors.
 
@@ -218,7 +256,7 @@ Apply these to every new feature, not just when something is already slow — th
 - **No DB writes from read paths:** GET handlers must not insert cache rows — use `FilmsCacheService.findForRead` / `TvCacheService.findForRead` (returns an unsaved row with `id = UNSAVED_MEDIA_ID` for uncached titles), and keep `findOrCreate` for write paths (log, review, list, interaction). Otherwise every crawler page view grows the DB.
 - **External API calls:** reads from TMDB (or any third-party API) that don't change per-request must go through a cache, not hit the network on every request. Use `createCachedTmdbFetcher` (`infrastructure/tmdb/tmdb-cache.helper.ts`) for new TMDB reads keyed by an id.
 - **Independent async work:** run independent `await`s via `Promise.all`, never sequentially. Only chain awaits when one genuinely depends on the previous result.
-- **N+1 queries:** never loop over rows firing one query per row. Collect the needed ids first, batch-fetch with a single `inArray(...)` query, build a `Map` for O(1) lookup, then do a synchronous pass to assemble results. See `buildFeedFallbackMediaContext` in `social-feed-context.helper.ts` for the pattern.
+- **N+1 queries:** never loop over rows firing one query per row. Collect the needed ids first, batch-fetch with a single `inArray(...)` query, build a `Map` for O(1) lookup, then do a synchronous pass to assemble results. See `loadFeedContext` in `social-feed-context.helper.ts` for the pattern.
 - **Pagination:** any list endpoint tied to user-generated content (feed, likes, watchlist, reviews, lists) must be bounded and paginated from day one — never return a whole collection. Apply a default limit server-side even when the client omits one. Prefer cursor/keyset pagination (`WHERE (createdAt, id) < cursor`) for feeds that grow continuously; offset/limit is fine for simpler bounded lists.
 - **Indexes:** any new table with a column used in `WHERE`/`JOIN` (`userId`, `movieId`, other FK columns) needs an explicit `index()` in the entity definition — the PK alone doesn't cover it. See `diary.entity.ts` or `social.entity.ts` for the pattern. `apps/api/tests/integration/schema/foreign-key-indexes.test.ts` fails on a new FK without a leading index, unless it has a documented exemption in that file.
 - **Frontend state sync:** don't use `useEffect` + `setState` to copy a prop or query result into local state — it costs an extra render/commit and is easy to get subtly wrong. Either derive the value during render (track a `prevValue` and adjust state inline, no effect) or force a remount with `key={id}` so state initializes fresh. Reserve `useEffect` for real side effects (DOM/window listeners, timers, non-React APIs).
@@ -231,6 +269,8 @@ Apply these to every new feature, not just when something is already slow — th
 3. Run `pnpm --filter @interis/api exec drizzle-kit generate && pnpm --filter @interis/api db:migrate:local` (local Postgres; `drizzle-kit migrate` is Neon/prod only).
 4. Mount the module's router in `src/infrastructure/routing/register-routes.ts`.
 5. Run `pnpm lint:arch` to verify layer boundaries.
+6. If the domain should appear in local dev data, add fixtures in
+   `apps/api/scripts/seed-local/` (see its README) and rerun `pnpm db:seed:local`.
 
 ## Adding a new frontend feature
 
@@ -238,6 +278,8 @@ Apply these to every new feature, not just when something is already slow — th
 2. Add route file(s) under `src/routes/`.
 3. Run `pnpm --filter @interis/web routes:generate`.
 4. Add Zod schemas to `src/types/api.ts` if the type is shared across features.
+5. If the feature is demo-visible, add local seed fixtures (see
+   `apps/api/scripts/seed-local/README.md`) so `pnpm db:seed:local` shows it.
 
 ## Agent skills
 

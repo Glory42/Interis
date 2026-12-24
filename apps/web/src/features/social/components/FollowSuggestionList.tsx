@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { FollowSuggestion } from "@/features/social/api";
 import { FollowToggleButton } from "@/features/social/components/FollowToggleButton";
 import { formatSuggestionReason } from "@/features/social/follow-suggestion-reason";
@@ -25,7 +25,7 @@ const FollowSuggestionRowBase = ({
 }: FollowSuggestionRowProps) => (
   <li className="flex items-center gap-3 border-b border-[color:var(--line)] py-3 last:border-0">
     <Link to="/profile/$username" params={{ username: suggestion.username }} className="shrink-0">
-      <FeedActorAvatar
+      <UserAvatar
         avatarUrl={suggestion.avatarUrl}
         username={suggestion.username}
         initial={suggestion.username.slice(0, 1).toUpperCase()}

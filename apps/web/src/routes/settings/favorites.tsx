@@ -1,10 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { SettingsFavoritesSection } from "@/features/settings/components/sections/SettingsFavoritesSection";
+import { Navigate, createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/settings/favorites")({
   component: SettingsFavoritesPage,
 });
 
+// Top 4 lives inside the combined Profile tab now; keep old links working.
 function SettingsFavoritesPage() {
-  return <SettingsFavoritesSection />;
+  return <Navigate to="/settings/profile" hash="top-4" replace />;
 }

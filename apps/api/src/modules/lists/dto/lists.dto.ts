@@ -1,15 +1,20 @@
 import { z } from "zod";
+import {
+  LIST_DESCRIPTION_MAX_LENGTH,
+  LIST_NOTE_MAX_LENGTH,
+  LIST_TITLE_MAX_LENGTH,
+} from "@interis/contracts";
 
 export const CreateListSchema = z.object({
-  title: z.string().min(1).max(100).trim(),
-  description: z.string().max(500).trim().optional(),
+  title: z.string().min(1).max(LIST_TITLE_MAX_LENGTH).trim(),
+  description: z.string().max(LIST_DESCRIPTION_MAX_LENGTH).trim().optional(),
   isPublic: z.boolean().default(true),
   isRanked: z.boolean().default(false),
 });
 
 export const UpdateListSchema = z.object({
-  title: z.string().min(1).max(100).trim().optional(),
-  description: z.string().max(500).trim().nullable().optional(),
+  title: z.string().min(1).max(LIST_TITLE_MAX_LENGTH).trim().optional(),
+  description: z.string().max(LIST_DESCRIPTION_MAX_LENGTH).trim().nullable().optional(),
   isPublic: z.boolean().optional(),
   isRanked: z.boolean().optional(),
 });
@@ -17,6 +22,12 @@ export const UpdateListSchema = z.object({
 export const AddListItemSchema = z.object({
   tmdbId: z.number().int().positive(),
   itemType: z.enum(["movie", "serial"]),
+  note: z
+    .string()
+    .max(LIST_NOTE_MAX_LENGTH)
+    .trim()
+    .transform((note) => note || null)
+    .optional(),
 });
 
 export const ReorderListItemsSchema = z.object({
@@ -36,7 +47,7 @@ export const UpdateListItemNoteSchema = z.object({
   // Blank clears the note.
   note: z
     .string()
-    .max(500)
+    .max(LIST_NOTE_MAX_LENGTH)
     .trim()
     .nullable()
     .transform((note) => note || null),

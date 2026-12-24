@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
 import { createDeferred } from "../../../support/async/deferred";
-import { ReportContentDialog } from "@/features/reports/components/ReportContentDialog";
+import { ReportContentDialog } from "@/components/reports/ReportContentDialog";
 
 const renderDialog = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });

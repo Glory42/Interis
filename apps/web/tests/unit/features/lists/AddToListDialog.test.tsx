@@ -27,7 +27,7 @@ const renderDialog = () => {
   queryClient.setQueryData(authKeys.me, me);
   return render(
     <QueryClientProvider client={queryClient}>
-      <AddToListDialog tmdbId={550} itemType="cinema" />
+      <AddToListDialog tmdbId={550} itemType="movie" />
     </QueryClientProvider>,
   );
 };

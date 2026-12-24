@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { FeedReviewEditDialog } from "@/features/feed/components/FeedReviewEditDialog";
+import { ReviewEditDialog } from "@/components/reviews/ReviewEditDialog";
 import { LogEditor } from "@/features/media/log-editor/LogEditor";
 import { toMediaKind } from "@/features/media/media-cache";
 import type { ReviewDetail } from "@/features/reviews/api";
@@ -20,7 +20,7 @@ export const ReviewOwnerEditDialog = ({ detail, username, isOpen, onClose }: Rev
   const { log, media } = detail;
   if (!log) {
     return (
-      <FeedReviewEditDialog
+      <ReviewEditDialog
         isOpen
         onClose={onClose}
         reviewId={detail.id}

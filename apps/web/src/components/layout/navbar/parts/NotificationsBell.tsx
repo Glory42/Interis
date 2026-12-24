@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, X } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { NotificationItem, NotificationType } from "@/features/notifications/api";
 import {
   useClearNotifications,
@@ -14,8 +14,8 @@ import {
   useUnreadNotificationCount,
 } from "@/features/notifications/hooks/useNotifications";
 import { formatRelativeTime } from "@/lib/time";
-import { ListInviteNotification } from "@/features/lists/components/ListInviteNotification";
-import { listTitleFrom } from "@/features/lists/list-notification-metadata";
+import { ListInviteNotification } from "@/components/layout/navbar/parts/ListInviteNotification";
+import { listTitleFrom } from "@/lib/list-notification-metadata";
 
 const messageByType: Record<NotificationType, string> = {
   follow: "started following you",
@@ -271,7 +271,7 @@ export const NotificationsBell = () => {
                           (notification.isRead ? "" : "bg-primary/5")
                         }
                       >
-                        <FeedActorAvatar
+                        <UserAvatar
                           avatarUrl={avatarUrl}
                           username={notification.actorUsername}
                           initial={notification.actorUsername.slice(0, 1).toUpperCase()}

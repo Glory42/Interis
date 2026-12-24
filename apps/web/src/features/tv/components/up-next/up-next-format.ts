@@ -1,3 +1,4 @@
+import { dayDiff } from "@interis/core";
 import { formatDateOnlyLabel } from "@/lib/time";
 import type { UpNextItem } from "@/features/tv/api";
 import { getBackdropUrl, getStillUrl } from "@/features/media/tmdb-images";
@@ -23,9 +24,6 @@ export const episodeKicker = (episode: {
   ]
     .filter(Boolean)
     .join(" · ");
-
-const dayDiff = (from: string, to: string) =>
-  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
 // "Today", "Tomorrow", else "Wed, Nov 18"; `today` is the API's day in the viewer's zone.
 export const airDayLabel = (date: string, today: string) => {

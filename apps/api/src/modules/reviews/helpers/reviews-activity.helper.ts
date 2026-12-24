@@ -1,5 +1,5 @@
 import { toNullableMediaFields } from "../../../commons/helpers/media-activity-fields.helper";
-import { truncateExcerpt as toExcerpt } from "../../../commons/helpers/text.helper";
+import { truncateExcerpt as toExcerpt } from "@interis/core";
 import type { ReviewMediaMetadata } from "../types/reviews.types";
 
 // Extra fields only - ActivityRecorder.recordMedia already

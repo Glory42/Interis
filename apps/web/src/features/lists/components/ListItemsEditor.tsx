@@ -1,28 +1,38 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, GripVertical, X } from "lucide-react";
-import type { ListItem } from "@/features/lists/api";
-import type { SearchResult } from "@/features/lists/components/ListItemSearch";
+import { ChevronDown, ChevronUp, Film, GripVertical, Tv, X } from "lucide-react";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { ListEntryNoteField } from "@/features/lists/components/ListEntryNoteField";
+import { cn } from "@/lib/utils";
 
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
 const getPosterUrl = (path: string | null) =>
   path ? `${TMDB_IMAGE_BASE}/w92${path}` : "";
 
+export type ListEditorItem = {
+  id: string;
+  itemType: string;
+  title: string | null;
+  posterPath: string | null;
+  releaseYear: number | null;
+  description: string;
+};
+
 type ListItemsEditorProps = {
   mode: "create" | "edit";
-  items: Array<ListItem | SearchResult>;
+  items: ListEditorItem[];
   showRanked: boolean;
   onReorder: (from: number, to: number) => void | Promise<void>;
-  onRemove: (identifier: string | number) => void;
+  onRemove: (identifier: string) => void;
   // Any removal in flight disables every item's remove button (prevents
   // concurrent removes); removingItemId identifies which one to spin.
   isAnyRemovePending: boolean;
-  removingItemId: string | number | null;
+  removingItemId: string | null;
   isReorderPending: boolean;
-  // Edit mode only: saved entries can carry a note.
-  onNoteSave?: (itemId: string, note: string | null) => void;
+  onDescriptionChange: (itemId: string, description: string) => void;
+  onDescriptionBlur?: (itemId: string) => void;
 };
+
+const safeId = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, "-");
 
 export const ListItemsEditor = ({
   mode,
@@ -33,7 +43,8 @@ export const ListItemsEditor = ({
   isAnyRemovePending,
   removingItemId,
   isReorderPending,
-  onNoteSave,
+  onDescriptionChange,
+  onDescriptionBlur,
 }: ListItemsEditorProps) => {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -67,22 +78,22 @@ export const ListItemsEditor = ({
 
   if (items.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border/50 py-12 text-center">
-        <p className="font-mono text-sm text-muted-foreground">
-          Search above to add movies and series to this list.
+      <div className="border-t border-b border-[color:var(--line)] py-8 text-center">
+        <Film aria-hidden className="mx-auto mb-2 size-5 text-[color:var(--faint)]" />
+        <p className="text-[13px] text-muted-foreground">
+          No titles yet. Search above to add a film or TV show.
         </p>
       </div>
     );
   }
 
   return (
-    <ul className="space-y-0">
+    <ul className="m-0 list-none border-t border-[color:var(--line)] p-0">
       {items.map((item, idx) => {
-        const posterPath = "posterPath" in item ? item.posterPath : null;
-        const itemTitle = "title" in item ? item.title : null;
-        const releaseYear = "releaseYear" in item ? item.releaseYear : null;
-        const itemId = "id" in item ? item.id : idx;
-
+        const itemId = item.id;
+        const itemTitle = item.title;
+        const isFilm = item.itemType === "movie";
+        const TypeIcon = isFilm ? Film : Tv;
         const isThisItemRemoving =
           mode === "edit" && isAnyRemovePending && removingItemId === itemId;
         const isDragging = dragIndex === idx;
@@ -90,34 +101,42 @@ export const ListItemsEditor = ({
 
         return (
           <li
-            key={mode === "edit" ? (itemId as string) : idx}
+            key={itemId}
             draggable
             onDragStart={() => handleDragStart(idx)}
             onDragOver={(e) => handleDragOver(e, idx)}
             onDrop={(e) => { void handleDrop(e, idx); }}
             onDragEnd={handleDragEnd}
-            className="flex items-center gap-4 border-b border-border/40 py-4 last:border-0 transition-opacity"
+            className={cn(
+              "grid items-start gap-x-2.5 border-b border-[color:var(--line)] py-3.5 transition-opacity sm:gap-x-3 sm:py-[15px]",
+              showRanked
+                ? "grid-cols-[14px_22px_44px_minmax(0,1fr)] sm:grid-cols-[16px_30px_48px_minmax(0,1fr)]"
+                : "grid-cols-[14px_44px_minmax(0,1fr)] sm:grid-cols-[16px_48px_minmax(0,1fr)]",
+            )}
             style={{
               opacity: isDragging ? 0.4 : 1,
               borderTop: isDragOver ? "2px solid var(--primary)" : undefined,
               cursor: "grab",
             }}
           >
-            {/* Drag handle */}
-            <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground/30" />
+            <GripVertical
+              aria-hidden
+              className="mt-1 size-3.5 shrink-0 text-muted-foreground/55"
+            />
 
-            {/* Rank number */}
             {showRanked ? (
-              <span className="w-6 shrink-0 text-right font-mono text-base font-bold text-muted-foreground/50">
-                {idx + 1}
+              <span
+                aria-label={`Rank ${idx + 1}`}
+                className="pt-0.5 text-center font-display text-[19px] leading-none font-semibold text-primary italic tabular-nums sm:text-[21px]"
+              >
+                {String(idx + 1).padStart(2, "0")}
               </span>
             ) : null}
 
-            {/* Poster */}
-            <div className="h-[72px] w-12 shrink-0 overflow-hidden rounded-md border border-border/40 bg-muted/20">
-              {posterPath ? (
+            <div className="aspect-2/3 w-11 overflow-hidden rounded-[2px] border border-[color:var(--line)] bg-muted/20 sm:w-12">
+              {item.posterPath ? (
                 <img
-                  src={getPosterUrl(posterPath)}
+                  src={getPosterUrl(item.posterPath)}
                   alt=""
                   className="h-full w-full object-cover"
                   loading="lazy"
@@ -126,55 +145,73 @@ export const ListItemsEditor = ({
               ) : null}
             </div>
 
-            {/* Info */}
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-mono text-base font-semibold text-foreground">
-                {itemTitle ?? "Unknown"}
-              </p>
-              {releaseYear ? (
-                <p className="font-mono text-sm text-muted-foreground">
-                  {releaseYear}
-                </p>
-              ) : null}
-              {onNoteSave && "note" in item ? (
-                <ListEntryNoteField
-                  note={item.note}
-                  title={itemTitle ?? "this title"}
-                  onSave={(note) => onNoteSave(item.id, note)}
-                />
-              ) : null}
-            </div>
+            <div className="min-w-0">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="user-text font-display text-[18px] leading-[1.15] font-bold text-foreground sm:text-[19px]">
+                    {itemTitle ?? "Unknown"}
+                  </p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[9px] tracking-[0.06em] text-[color:var(--faint)]">
+                    {item.releaseYear ? (
+                      <>
+                        <span>{item.releaseYear}</span>
+                        <span>·</span>
+                      </>
+                    ) : null}
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-[2px] border border-[color:var(--line-strong)] px-1 py-0.5 text-[8px] font-semibold tracking-[0.12em] uppercase",
+                        isFilm ? "text-[color:var(--film)]" : "text-[color:var(--series)]",
+                      )}
+                    >
+                      <TypeIcon aria-hidden className="size-2.5" />
+                      {isFilm ? "Film" : "TV"}
+                    </span>
+                  </p>
+                </div>
 
-            {/* Controls */}
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                disabled={idx === 0 || isReorderPending}
-                onClick={() => { void handleMoveItem(idx, -1); }}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/50 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                <ChevronUp className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                disabled={idx === items.length - 1 || isReorderPending}
-                onClick={() => { void handleMoveItem(idx, 1); }}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/50 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                disabled={isAnyRemovePending}
-                onClick={() => onRemove(mode === "edit" ? itemId : idx)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/50 text-muted-foreground/60 transition-colors hover:border-destructive/50 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                {isThisItemRemoving ? (
-                  <TickLoader />
-                ) : (
-                  <X className="h-3.5 w-3.5" />
-                )}
-              </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={idx === 0 || isReorderPending}
+                    onClick={() => { void handleMoveItem(idx, -1); }}
+                    aria-label={`Move ${itemTitle ?? "title"} up`}
+                    className="grid size-8 place-items-center rounded-full border border-[color:var(--line)] text-muted-foreground transition-colors hover:border-[color:var(--line-strong)] hover:bg-foreground/5 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
+                  >
+                    <ChevronUp className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === items.length - 1 || isReorderPending}
+                    onClick={() => { void handleMoveItem(idx, 1); }}
+                    aria-label={`Move ${itemTitle ?? "title"} down`}
+                    className="grid size-8 place-items-center rounded-full border border-[color:var(--line)] text-muted-foreground transition-colors hover:border-[color:var(--line-strong)] hover:bg-foreground/5 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
+                  >
+                    <ChevronDown className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isAnyRemovePending}
+                    onClick={() => onRemove(itemId)}
+                    aria-label={`Remove ${itemTitle ?? "title"}`}
+                    className="grid size-8 place-items-center rounded-full border border-[color:var(--line)] text-muted-foreground/70 transition-colors hover:border-destructive/55 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
+                  >
+                    {isThisItemRemoving ? (
+                      <TickLoader />
+                    ) : (
+                      <X className="size-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <ListEntryNoteField
+                id={`list-item-description-${safeId(itemId)}`}
+                value={item.description}
+                title={itemTitle ?? "this title"}
+                onChange={(value) => onDescriptionChange(itemId, value)}
+                onBlur={onDescriptionBlur ? () => onDescriptionBlur(itemId) : undefined}
+              />
             </div>
           </li>
         );

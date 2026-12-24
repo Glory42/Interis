@@ -1,8 +1,9 @@
 import { memo } from "react";
 import { Link } from "@tanstack/react-router";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FeedCardHeader } from "@/features/feed/components/FeedCardHeader";
 import { FeedFilmPreviewCard } from "@/features/feed/components/FeedFilmPreviewCard";
+import { FeedListPreviewCard } from "@/features/feed/components/FeedListPreviewCard";
 import { PostActivityCard } from "@/features/feed/components/PostActivityCard";
 import { ReviewActivityCard } from "@/features/feed/components/ReviewActivityCard";
 import {
@@ -42,19 +43,34 @@ const getTimelineVerb = (item: FeedItem): string => {
 };
 
 const AttachedMediaCard = ({ item }: { item: FeedItem }) => {
-  if (item.kind === "created_list" && item.metadata.listId) {
-    return (
-      <Link
-        to="/profile/$username/lists/$listId"
-        params={{ username: item.actor.username, listId: item.metadata.listId }}
-        className="mt-2 inline-flex max-w-full items-center sm:max-w-xs rounded-lg border border-border/50 px-3 py-2.5 transition-colors hover:bg-secondary/15"
-        viewTransition
-      >
-        <span className="min-w-0 truncate text-sm font-semibold text-foreground">
-          {item.metadata.listTitle ?? "a list"}
-        </span>
-      </Link>
-    );
+  if (item.kind === "created_list") {
+    const list = item.list;
+    if (list) {
+      return (
+        <div className="mt-3 border-t border-[color:var(--line)] pt-1">
+          <FeedListPreviewCard
+            list={list}
+            username={item.actor.username}
+            className="py-2"
+          />
+        </div>
+      );
+    }
+
+    if (item.metadata.listId) {
+      return (
+        <Link
+          to="/profile/$username/lists/$listId"
+          params={{ username: item.actor.username, listId: item.metadata.listId }}
+          className="mt-2 inline-flex max-w-full items-center rounded-lg border border-border/50 px-3 py-2.5 transition-colors hover:bg-secondary/15 sm:max-w-xs"
+          viewTransition
+        >
+          <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+            {item.metadata.listTitle ?? "a list"}
+          </span>
+        </Link>
+      );
+    }
   }
 
   if (!item.movie) {
@@ -101,7 +117,7 @@ export const FeedActivityCard = memo(function FeedActivityCard({ item }: FeedAct
 
   return (
     <article className="surface-card flex gap-3 p-4">
-      <FeedActorAvatar
+      <UserAvatar
         avatarUrl={actorAvatar}
         username={item.actor.username}
         initial={actorInitial}

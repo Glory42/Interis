@@ -7,7 +7,7 @@ import { normalizePublicRecentLimit } from "../public/helpers/public-query-norma
 import type { PublicRecentQueryDto } from "../public/dto/public.dto";
 import { UsersService } from "./users.service";
 import type { ProfileTab } from "./services/profile-tabs.service";
-import { resolveTimeZone } from "../social/helpers/feed-day.helper";
+import { resolveTimeZone } from "@interis/core";
 
 // The in-app Profile tabs, mounted behind the owner-aware response cache (users.routes.ts).
 // res.locals tells the cache whose Profile it is and whether the response is viewer-specific.

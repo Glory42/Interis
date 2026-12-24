@@ -6,11 +6,11 @@ import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 import { authKeys } from "@/features/auth/hooks/useAuth";
-import { SettingsProfileSection } from "@/features/settings/components/sections/SettingsProfileSection";
+import { SettingsProfilePage } from "@/features/settings/pages/SettingsProfilePage";
 
 type ProfilePatch = {
-  bio: string;
-  location: string;
+  bio?: string;
+  location?: string;
   socials?: Record<string, string>;
 };
 
@@ -24,6 +24,7 @@ const signedIn = (socials: Record<string, string> = {}) => {
     email: "me@example.com",
     bio: "",
     location: "",
+    favoriteGenres: [],
     socials,
     isAdmin: false,
     hasSecurityQuestion: true,
@@ -31,19 +32,25 @@ const signedIn = (socials: Record<string, string> = {}) => {
   return queryClient;
 };
 
-const captureSaves = () => {
+const captureSaves = (initialSocials: Record<string, string> = {}) => {
   const saved: ProfilePatch[] = [];
+  const socialsState: Record<string, string> = { ...initialSocials };
   server.use(
     http.put("*/api/users/me", async ({ request }) => {
       const body = (await request.json()) as ProfilePatch;
       saved.push(body);
-      const instagram = body.socials?.instagram;
+      if (body.socials) {
+        for (const [key, value] of Object.entries(body.socials)) {
+          if (value) socialsState[key] = value;
+          else delete socialsState[key];
+        }
+      }
       return HttpResponse.json({
         userId: "user_1",
-        bio: body.bio,
-        location: body.location,
+        bio: body.bio ?? "",
+        location: body.location ?? "",
         favoriteGenres: [],
-        socials: instagram ? { instagram: "https://www.instagram.com/cine.fan" } : {},
+        socials: socialsState,
         isAdmin: false,
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",
@@ -53,11 +60,40 @@ const captureSaves = () => {
   return saved;
 };
 
-describe("Profile socials settings", () => {
-  it("shows saved socials as handles and sends only the changed platform", async () => {
+describe("Profile settings", () => {
+  it("keeps changes as a draft and saves them together with one Save changes button", async () => {
     const user = userEvent.setup();
     const saved = captureSaves();
-    renderWithProviders(<SettingsProfileSection />, {
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
+
+    const saveButton = await screen.findByRole("button", { name: "Save changes" });
+    expect(saveButton).toBeDisabled();
+
+    await user.type(screen.getByLabelText("Location"), "Istanbul");
+    await user.type(screen.getByLabelText("Bio"), "Watches everything twice.");
+    expect(saved).toEqual([]);
+    expect(saveButton).toBeEnabled();
+
+    await user.click(saveButton);
+    await screen.findByText("Saved.");
+    expect(saved).toEqual([
+      { bio: "Watches everything twice.", location: "Istanbul" },
+    ]);
+    expect(saveButton).toBeDisabled();
+  });
+
+  it("offers one click target to change the photo", async () => {
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
+
+    expect(await screen.findByRole("button", { name: "Change avatar" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change photo" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Click your photo to change it/)).toBeInTheDocument();
+  });
+
+  it("shows saved socials as handles, adds a draft link, and saves only the changed platform", async () => {
+    const user = userEvent.setup();
+    const saved = captureSaves({ x: "https://x.com/cinefan" });
+    renderWithProviders(<SettingsProfilePage />, {
       queryClient: signedIn({ x: "https://x.com/cinefan" }),
     });
 
@@ -73,20 +109,18 @@ describe("Profile socials settings", () => {
     expect(
       within(screen.getByRole("region", { name: "Social links" })).getByText("@cine.fan"),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(saved).toEqual([]);
 
-    await screen.findByText("Profile settings saved.");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByText("Saved.");
     expect(saved).toEqual([
-      { bio: "", location: "", socials: { instagram: "https://www.instagram.com/cine.fan" } },
+      { socials: { instagram: "https://www.instagram.com/cine.fan" } },
     ]);
-    expect(screen.getByRole("button", { name: "Edit Instagram" })).toBeInTheDocument();
   });
 
   it("detects the platform from a pasted link without a scheme", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<SettingsProfileSection />, {
-      queryClient: signedIn(),
-    });
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
 
     const addInput = await screen.findByLabelText("Add social");
     await user.click(addInput);
@@ -96,24 +130,24 @@ describe("Profile socials settings", () => {
     expect(screen.queryByLabelText("Add social")).toHaveValue("");
   });
 
-  it("saves an unrecognized link as the website", async () => {
+  it("puts an unrecognized link in the Website field and saves it", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<SettingsProfileSection />, {
-      queryClient: signedIn(),
-    });
+    const saved = captureSaves();
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
 
     const addInput = await screen.findByLabelText("Add social");
     await user.click(addInput);
     await user.paste("my-site.dev");
 
-    expect(await screen.findByRole("button", { name: "Edit Website" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Website")).toHaveValue("https://my-site.dev");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByText("Saved.");
+    expect(saved).toEqual([{ socials: { website: "https://my-site.dev" } }]);
   });
 
   it("shows an error instead of adding an invalid link", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<SettingsProfileSection />, {
-      queryClient: signedIn(),
-    });
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
 
     const addInput = await screen.findByLabelText("Add social");
     await user.click(addInput);
@@ -126,9 +160,7 @@ describe("Profile socials settings", () => {
 
   it("adds a typed link when Enter or Add link is used", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<SettingsProfileSection />, {
-      queryClient: signedIn(),
-    });
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
 
     const addInput = await screen.findByLabelText("Add social");
     await user.type(addInput, "github.com/cinefan");
@@ -140,10 +172,10 @@ describe("Profile socials settings", () => {
     expect(await screen.findByRole("button", { name: "Edit Letterboxd" })).toBeInTheDocument();
   });
 
-  it("lets a social link be edited and cleared", async () => {
+  it("lets a social link be edited and saved with the page button", async () => {
     const user = userEvent.setup();
-    const saved = captureSaves();
-    renderWithProviders(<SettingsProfileSection />, {
+    const saved = captureSaves({ x: "https://x.com/cinefan" });
+    renderWithProviders(<SettingsProfilePage />, {
       queryClient: signedIn({ x: "https://x.com/cinefan" }),
     });
 
@@ -154,47 +186,29 @@ describe("Profile socials settings", () => {
 
     await user.clear(xInput);
     await user.click(screen.getByRole("button", { name: "Done editing X" }));
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("No link set")).toBeInTheDocument();
+    expect(saved).toEqual([]);
 
-    await screen.findByText("Profile settings saved.");
-    expect(saved).toEqual([{ bio: "", location: "", socials: { x: "" } }]);
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByText("Saved.");
+    expect(saved).toEqual([{ socials: { x: "" } }]);
     expect(screen.getByText("No link set")).toBeInTheDocument();
   });
 
-  it("updates the live profile preview as fields and socials change", async () => {
+  it("removes a social row and clears its saved link on save", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<SettingsProfileSection />, {
-      queryClient: signedIn({ github: "https://github.com/cinefan" }),
-    });
-
-    const preview = await screen.findByRole("complementary", { name: "Profile preview" });
-    expect(within(preview).getByText("cinefan")).toBeInTheDocument();
-    expect(within(preview).getAllByText("@cinefan").length).toBeGreaterThan(0);
-    expect(within(preview).getByText("No bio yet.")).toBeInTheDocument();
-
-    await user.type(screen.getByLabelText("Location"), "Testville");
-    await user.type(screen.getByLabelText("Bio"), "Cinephile at heart.");
-    await user.click(screen.getByLabelText("Add social"));
-    await user.paste("https://letterboxd.com/cinefan");
-
-    expect(within(preview).getByText("Testville")).toBeInTheDocument();
-    expect(within(preview).getByText("Cinephile at heart.")).toBeInTheDocument();
-    expect(within(preview).getByTitle("Letterboxd")).toBeInTheDocument();
-  });
-
-  it("removes a social row and clears its saved link", async () => {
-    const user = userEvent.setup();
-    const saved = captureSaves();
-    renderWithProviders(<SettingsProfileSection />, {
+    const saved = captureSaves({ github: "https://github.com/cinefan" });
+    renderWithProviders(<SettingsProfilePage />, {
       queryClient: signedIn({ github: "https://github.com/cinefan" }),
     });
 
     await screen.findByRole("button", { name: "Edit GitHub" });
     await user.click(screen.getByRole("button", { name: "Remove GitHub" }));
     expect(screen.queryByRole("button", { name: "Edit GitHub" })).not.toBeInTheDocument();
+    expect(saved).toEqual([]);
 
     await user.click(screen.getByRole("button", { name: "Save changes" }));
-    await screen.findByText("Profile settings saved.");
-    expect(saved).toEqual([{ bio: "", location: "", socials: { github: "" } }]);
+    await screen.findByText("Saved.");
+    expect(saved).toEqual([{ socials: { github: "" } }]);
   });
 });

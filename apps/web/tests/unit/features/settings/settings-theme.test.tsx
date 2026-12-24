@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
@@ -31,7 +31,7 @@ describe("theme tiles", () => {
 
     const tiles = await screen.findAllByRole("button", { pressed: false });
     const current = screen.getByRole("button", { pressed: true });
-    expect([current, ...tiles]).toHaveLength(4);
+    expect([current, ...tiles]).toHaveLength(THEME_IDS.length);
     expect(current).toHaveAccessibleName(/NULL:\/\/LOG/);
 
     for (const id of THEME_IDS) {
@@ -43,29 +43,88 @@ describe("theme tiles", () => {
     expect(screen.queryByRole("button", { name: /Red Room/ })).not.toBeInTheDocument();
   });
 
-  it("applies a theme the moment it's tapped and saves it", async () => {
+  it("keeps the selected theme as a draft until Save changes is clicked", async () => {
     const user = userEvent.setup();
     let saved: unknown = null;
+    let serverThemeId = "rose-pine";
     server.use(
       http.put("*/api/users/me/theme", async ({ request }) => {
         saved = await request.json();
+        serverThemeId = "nitrate";
         return HttpResponse.json({ themeId: "nitrate" });
       }),
+      http.get("*/api/users/me", () =>
+        HttpResponse.json({
+          id: "user_1",
+          name: "Cinefan",
+          email: "me@example.com",
+          username: "cinefan",
+          bio: null,
+          location: null,
+          avatarUrl: null,
+          favoriteGenres: [],
+          socials: {},
+          themeId: serverThemeId,
+          secretThemeUnlocked: false,
+          isAdmin: false,
+          hasSecurityQuestion: true,
+          onboardingCompletedAt: null,
+        }),
+      ),
     );
     renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
 
+    const saveButton = await screen.findByRole("button", { name: "Save changes" });
+    expect(saveButton).toBeDisabled();
+
     await user.click(await screen.findByRole("button", { name: /Nitrate/ }));
+    expect(saved).toBeNull();
+    expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /Rose Pine/ })).toHaveTextContent("Current");
+    expect(saveButton).toBeEnabled();
+
+    await user.click(saveButton);
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Current"),
+    );
+    expect(screen.getByText("Saved.")).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute("data-theme-id", "nitrate");
-    expect(await screen.findByText("Theme saved.")).toBeInTheDocument();
     expect(saved).toEqual({ themeId: "nitrate" });
+    expect(saveButton).toBeDisabled();
+  });
+
+  it("tracks an account theme change made outside settings", async () => {
+    const queryClient = signedIn("rose-pine");
+    renderWithProviders(<SettingsThemeSection />, { queryClient });
+
+    expect(await screen.findByRole("button", { name: /Rose Pine/ })).toHaveTextContent("Current");
+    act(() => {
+      queryClient.setQueryData(authKeys.me, {
+        id: "user_1",
+        username: "cinefan",
+        email: "me@example.com",
+        themeId: "nitrate",
+        isAdmin: false,
+        hasSecurityQuestion: true,
+      });
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Current"),
+    );
+    expect(screen.getByRole("button", { name: /Rose Pine/ })).not.toHaveTextContent("Current");
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
   it("adds Red Room to the picker once the projection booth is unlocked", async () => {
     unlockSecretTheme();
     renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
 
-    expect(await screen.findByRole("button", { name: /Red Room/ })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(4);
+    const redRoom = await screen.findByRole("button", { name: /Red Room/ });
+    expect(redRoom).toBeInTheDocument();
+    expect(within(redRoom).getByText("Secret")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(ALL_THEME_IDS.length - 1);
   });
 });
 

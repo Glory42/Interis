@@ -1,4 +1,5 @@
 import { addUuid, contentKind, projectItem, reviewById } from "../social-feed-item.helper";
+import { foldedActivityBase } from "./feed-fold.helper";
 import type { FeedKind } from "../../types/social-feed-kind.types";
 
 // Kinds with no review or post behind them; their likes are the activity's own.
@@ -43,6 +44,16 @@ export const followedUserFeedKind = ownLikes({
       metadata: target ? { targetUsername: target.username } : {},
     });
   },
+  fold: {
+    key: (item, day) => `follows:${item.actor.id}:${day}`,
+    buildRow: (items, day) => {
+      const { key, actor } = foldedActivityBase(items, day);
+      const usernames = items.flatMap((item) =>
+        item.metadata.targetUsername ? [item.metadata.targetUsername] : [],
+      );
+      return { kind: "follows", key, day, actor, usernames };
+    },
+  },
 });
 
 // A private list stays out of every feed, its owner's included, and comes back
@@ -58,7 +69,19 @@ export const createdListFeedKind = ownLikes({
     const list = context.lists.get(parsed.activity.entityId);
     return projectItem(parsed, context, {
       review: reviewById(context, parsed.metadata.reviewId),
+      list: list ?? null,
       metadata: list ? { listId: list.id, listTitle: list.title } : {},
     });
+  },
+  fold: {
+    key: (item, day) => `lists:${item.actor.id}:${day}`,
+    buildRow: (items, day) => {
+      const base = foldedActivityBase(items, day);
+      return {
+        kind: "lists",
+        ...base,
+        lists: items.flatMap((item) => (item.list ? [item.list] : [])),
+      };
+    },
   },
 });

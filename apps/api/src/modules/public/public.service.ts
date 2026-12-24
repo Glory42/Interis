@@ -101,14 +101,20 @@ export class PublicService {
     const entriesByListId = new Map<string, PublicListEntry[]>();
 
     for (const entryRow of entryRows) {
+      const isSerial = entryRow.itemType === "serial";
+      const tmdbId = isSerial ? entryRow.serialTmdbId : entryRow.movieTmdbId;
+      const title = isSerial ? entryRow.serialTitle : entryRow.movieTitle;
+      if (tmdbId === null || title === null) continue;
+
       const existingEntries = entriesByListId.get(entryRow.listId) ?? [];
       existingEntries.push({
         position: entryRow.position,
         note: entryRow.note,
-        tmdbId: entryRow.tmdbId,
-        title: entryRow.title,
-        posterPath: entryRow.posterPath,
-        releaseYear: entryRow.releaseYear,
+        itemType: isSerial ? "serial" : "movie",
+        tmdbId,
+        title,
+        posterPath: isSerial ? entryRow.serialPosterPath : entryRow.moviePosterPath,
+        releaseYear: isSerial ? entryRow.serialReleaseYear : entryRow.movieReleaseYear,
       });
 
       entriesByListId.set(entryRow.listId, existingEntries);

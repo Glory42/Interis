@@ -1,4 +1,4 @@
-import { truncateExcerpt } from "../../../commons/helpers/text.helper";
+import { truncateExcerpt } from "@interis/core";
 
 // A Series review's extra Activity fields; ActivityRecorder supplies the target's.
 export const buildReviewExtraMetadata = (review: {

@@ -18,6 +18,7 @@
     "lint": "pnpm --filter @interis/api lint && pnpm --filter @interis/web lint && pnpm --filter @interis/core lint && pnpm --filter @interis/e2e lint",
     "lint:types": "pnpm --filter @interis/api lint:types && pnpm --filter @interis/web lint:types && pnpm --filter @interis/core lint:types && pnpm --filter @interis/e2e lint:types",
     "lint:arch": "pnpm --filter @interis/api lint:arch",
+    "db:seed:local": "pnpm --filter @interis/api db:seed:local",
     "skills:sync": "bun run tools/skills-sync.ts",
     "test:tools": "bun test tools",
     "themes:sync": "bun run tools/theme-sync.ts",
@@ -30,7 +31,7 @@
     "audit:env": "bun run tools/env-audit.ts",
     "audit:legal": "bun run tools/legal-audit.ts",
     "audit:agents": "bun run tools/agent-audit.ts",
-    "audit:repo": "pnpm run skills:check && pnpm run audit:agents && pnpm run audit:themes && pnpm run audit:queries && pnpm run audit:routes && pnpm run audit:env && pnpm run audit:legal",
+    "audit:repo": "pnpm run skills:check && pnpm run audit:agents && pnpm run audit:themes && pnpm run audit:queries && pnpm run audit:routes && pnpm run audit:env && pnpm run audit:legal && pnpm --filter @interis/docs llms:check",
     "test": "pnpm --filter @interis/api test && pnpm --filter @interis/web test",
     "test:e2e": "pnpm --filter @interis/e2e test:smoke",
     "prepare": "husky"

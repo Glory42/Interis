@@ -67,6 +67,14 @@ export const usersHandlers = [
       },
     ]);
   }),
+  http.get("*/api/users/:username/top4", () => {
+    return HttpResponse.json({
+      categories: [
+        { id: 1, key: "movie", supported: true, items: [] },
+        { id: 2, key: "serial", supported: true, items: [] },
+      ],
+    });
+  }),
   http.get("*/api/users/:username", ({ params }) => {
     if (params.username !== currentUser.username) {
       return HttpResponse.json({ error: "User not found" }, { status: 404 });

@@ -25,13 +25,13 @@ const SessionRow = memo(({ session, isRevoking, onRevoke }: SessionRowProps) => 
   return (
     <li className="flex items-center gap-3 border-b border-[color:var(--line)] py-3">
       <div className="min-w-0 flex-1">
-        <p className="body flex flex-wrap items-center gap-2 text-foreground">
+        <p className="flex flex-wrap items-center gap-2 text-[13px] text-foreground">
           <span className="truncate">{session.deviceLabel}</span>
           {session.isCurrent ? (
-            <span className="mono-meta rounded-[2px] border border-primary/60 px-1.5 py-px uppercase text-primary">This device</span>
+            <span className="rounded-[2px] border border-primary/60 px-1.5 py-px font-mono text-[9px] tracking-[0.08em] uppercase text-primary">This device</span>
           ) : null}
         </p>
-        <p className="mono-meta mt-0.5 text-muted-foreground">{meta}</p>
+        <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">{meta}</p>
       </div>
       {session.isCurrent ? null : (
         <Button
@@ -87,9 +87,9 @@ export const SettingsSessionsSection = () => {
   };
 
   return (
-    <section aria-labelledby="settings-sessions-title" className="mt-10">
+    <section aria-labelledby="settings-sessions-title" className="mt-12">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="settings-sessions-title" className="display-4 text-foreground">
+        <h2 id="settings-sessions-title" className="font-display text-[22px] leading-none font-bold text-foreground">
           Where you&apos;re signed in
         </h2>
         {hasOtherSessions ? (
@@ -107,9 +107,9 @@ export const SettingsSessionsSection = () => {
       </div>
 
       {sessionsQuery.isPending ? (
-        <p className="body-s mt-3 text-muted-foreground">Loading sessions…</p>
+        <p className="mt-3 text-xs text-muted-foreground">Loading sessions…</p>
       ) : sessionsQuery.isError ? (
-        <p role="alert" className="body-s mt-3 text-[color:var(--danger)]">
+        <p role="alert" className="mt-3 text-xs text-[color:var(--danger)]">
           Could not load your sessions right now.
         </p>
       ) : (
@@ -126,14 +126,14 @@ export const SettingsSessionsSection = () => {
       )}
 
       {sessionsQuery.data?.hasMore ? (
-        <p className="body-s mt-2 text-muted-foreground">Showing your most recent sessions.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Showing your most recent sessions.</p>
       ) : null}
       {revokeMutation.isError ? (
-        <p role="alert" className="body-s mt-3 text-[color:var(--danger)]">
+        <p role="alert" className="mt-3 text-xs text-[color:var(--danger)]">
           {errorOf(revokeMutation.error, "Could not sign out that device right now.")}
         </p>
       ) : null}
-      {notice ? <p className="body-s mt-3 text-primary">{notice}</p> : null}
+      {notice ? <p className="mt-3 text-xs text-primary">{notice}</p> : null}
 
       <ConfirmDialog
         isOpen={isConfirmOpen}

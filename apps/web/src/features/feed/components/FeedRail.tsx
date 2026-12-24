@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Link } from "@tanstack/react-router";
 import { CreditsList } from "@/components/film/CreditsList";
 import { OutlinedRank } from "@/components/film/OutlinedRank";
-import { toIsoWeek } from "@/features/media/archive/week-label";
+import { toIsoWeek } from "@interis/core";
 import type { MeFeedSummary, TrendingFilm } from "@/features/feed/types";
 import type { TrendingSeries } from "@/features/tv/api";
 import { getPosterUrl } from "@/features/media/tmdb-images";

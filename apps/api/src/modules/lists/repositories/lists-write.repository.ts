@@ -66,6 +66,7 @@ export class ListsWriteRepository {
     movieId?: number;
     tvSeriesId?: number;
     itemType: string;
+    note?: string | null;
     addedByUserId: string;
   }) {
     const [created] = await db
@@ -75,6 +76,7 @@ export class ListsWriteRepository {
         movieId: data.movieId,
         tvSeriesId: data.tvSeriesId,
         itemType: data.itemType,
+        note: data.note ?? null,
         addedByUserId: data.addedByUserId,
         position: sql`(SELECT COALESCE(MAX(${listEntries.position}), 0) + 1 FROM ${listEntries} WHERE ${listEntries.listId} = ${data.listId})`,
       })

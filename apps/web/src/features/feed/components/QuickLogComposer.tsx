@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState, type KeyboardEvent } from "react";
 import { PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreatePost } from "@/features/posts/hooks/usePosts";
 import type { MeProfile } from "@/types/api";
@@ -63,7 +63,7 @@ export const QuickLogComposer = ({ user }: QuickLogComposerProps) => {
   return (
     <div>
       <div className="flex items-center gap-2 sm:gap-3">
-        <FeedActorAvatar
+        <UserAvatar
           avatarUrl={avatarUrl}
           username={user.username}
           initial={profileInitial}

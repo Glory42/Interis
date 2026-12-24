@@ -218,9 +218,10 @@ describe("public widget API (/api/public/*)", () => {
     expect(secondPage).not.toEqual(firstPage);
   });
 
-  it("only surfaces public lists with their movie items", async () => {
+  it("surfaces public lists with both film and series items, and hides private lists", async () => {
     const { jar, username } = await signUpTestUser(getServer().baseUrl, "plist");
     const movie = await seedTestFilm("Public List Movie");
+    const serial = await seedTestSeries("Public List Series");
 
     const publicListResponse = await apiRequest(
       getServer().baseUrl,
@@ -234,6 +235,16 @@ describe("public widget API (/api/public/*)", () => {
     );
     const publicList = (await publicListResponse.json()) as { id: string };
 
+    await apiRequest(
+      getServer().baseUrl,
+      `/api/lists/${publicList.id}/items`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tmdbId: serial.tmdbId, itemType: "serial" }),
+      },
+      jar,
+    );
     await apiRequest(
       getServer().baseUrl,
       `/api/lists/${publicList.id}/items`,
@@ -267,13 +278,16 @@ describe("public widget API (/api/public/*)", () => {
       id: string;
       title: string;
       itemCount: number;
-      items: Array<{ tmdbId: number }>;
+      items: Array<{ itemType: string; tmdbId: number }>;
     }>;
 
     expect(body.some((l) => l.id === privateList.id)).toBe(false);
     const list = body.find((l) => l.id === publicList.id);
-    expect(list?.itemCount).toBe(1);
-    expect(list?.items[0]?.tmdbId).toBe(movie.tmdbId);
+    expect(list?.itemCount).toBe(2);
+    expect(list?.items).toEqual([
+      expect.objectContaining({ itemType: "serial", tmdbId: serial.tmdbId }),
+      expect.objectContaining({ itemType: "movie", tmdbId: movie.tmdbId }),
+    ]);
   });
 
   it("surfaces liked and watchlisted movies", async () => {

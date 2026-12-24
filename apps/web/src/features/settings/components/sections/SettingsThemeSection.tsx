@@ -1,9 +1,13 @@
-import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 import { useState } from "react";
+import { Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useUpdateMyTheme } from "@/features/theme/hooks/useTheme";
 import { getDefaultThemeId, listThemes, resolveThemeId, type ThemeDefinition } from "@/features/theme/theme-registry";
 import { useSecretThemeUnlocked } from "@/features/theme/secret-theme";
+import { SettingsSectionHeader } from "@/features/settings/components/SettingsSectionHeader";
+import { SettingsSaveStatus } from "@/features/settings/components/SettingsSaveStatus";
 import { cn } from "@/lib/utils";
 import { applyAndPersistTheme } from "@/features/theme/theme-runtime";
 import { isApiError } from "@/lib/api-client";
@@ -14,38 +18,49 @@ export const SettingsThemeSection = () => {
   const secretThemeUnlocked = useSecretThemeUnlocked();
 
   const resolvedThemeId = resolveThemeId(user?.themeId);
-
-  const [optimisticThemeId, setOptimisticThemeId] = useState<string | null>(null);
-  const activeThemeId = optimisticThemeId ?? resolvedThemeId;
-
+  const [savedThemeId, setSavedThemeId] = useState(resolvedThemeId);
+  const [selectedThemeId, setSelectedThemeId] = useState(resolvedThemeId);
+  const [prevResolvedThemeId, setPrevResolvedThemeId] = useState(resolvedThemeId);
   const [themeError, setThemeError] = useState<string | null>(null);
   const [themeSuccess, setThemeSuccess] = useState<string | null>(null);
+
+  // Sync when the account theme changes outside this section (e.g. the navbar).
+  if (resolvedThemeId !== prevResolvedThemeId) {
+    setPrevResolvedThemeId(resolvedThemeId);
+    setSavedThemeId(resolvedThemeId);
+    setSelectedThemeId(resolvedThemeId);
+    if (resolvedThemeId !== selectedThemeId) {
+      setThemeError(null);
+      setThemeSuccess(null);
+    }
+  }
 
   if (isUserLoading || !user) {
     return <SettingsSectionSkeleton label="Loading theme settings" />;
   }
 
-  const handleSelectTheme = async (themeId: string) => {
-    if (themeId === activeThemeId || updateThemeMutation.isPending) {
-      return;
-    }
+  const isDirty = selectedThemeId !== savedThemeId;
+  const isSaving = updateThemeMutation.isPending;
 
+  const handleSelectTheme = (themeId: string) => {
+    if (isSaving) return;
+    setThemeError(null);
+    setThemeSuccess(null);
+    setSelectedThemeId(themeId);
+  };
+
+  const handleSaveTheme = async () => {
+    if (!isDirty || isSaving) return;
     setThemeError(null);
     setThemeSuccess(null);
 
-    const previousThemeId = activeThemeId;
-    setOptimisticThemeId(themeId);
-    applyAndPersistTheme(themeId);
-
     try {
-      const persistedThemeId = await updateThemeMutation.mutateAsync(themeId);
-      const resolvedPersistedThemeId = applyAndPersistTheme(persistedThemeId);
-      setOptimisticThemeId(resolvedPersistedThemeId);
-      setThemeSuccess("Theme saved.");
+      const persistedThemeId = await updateThemeMutation.mutateAsync(selectedThemeId);
+      const appliedThemeId = applyAndPersistTheme(persistedThemeId);
+      setSavedThemeId(appliedThemeId);
+      setSelectedThemeId(appliedThemeId);
+      setThemeSuccess("Saved.");
     } catch (error) {
-      applyAndPersistTheme(previousThemeId);
-      setOptimisticThemeId(null);
-
       setThemeError(
         isApiError(error) ? error.message : "Could not save theme right now.",
       );
@@ -57,76 +72,130 @@ export const SettingsThemeSection = () => {
 
   return (
     <section>
-      <h2 className="display-4 text-foreground">Theme</h2>
-      <p className="body-s mt-1 text-muted-foreground">Applies as soon as you tap. Saved to your account.</p>
+      <SettingsSectionHeader
+        title="Theme"
+        description="Pick a theme, then save it to your account."
+      />
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-3.5">
         {themeOptions.map((theme) => (
-          <ThemeTile
+          <ThemeCard
             key={theme.id}
             theme={theme}
-            isActive={theme.id === activeThemeId}
+            isSelected={theme.id === selectedThemeId}
+            isSaved={theme.id === savedThemeId}
             isDefault={theme.id === defaultThemeId}
-            disabled={updateThemeMutation.isPending}
-            onSelect={() => void handleSelectTheme(theme.id)}
+            disabled={isSaving}
+            onSelect={() => handleSelectTheme(theme.id)}
           />
         ))}
       </div>
 
-      {themeError ? (
-        <p role="alert" className="body-s mt-3 text-[color:var(--danger)]">
-          {themeError}
-        </p>
-      ) : null}
-      {themeSuccess ? <p className="body-s mt-3 text-primary">{themeSuccess}</p> : null}
+      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[color:var(--line)] pt-5">
+        <Button
+          type="button"
+          size="md"
+          disabled={!isDirty || isSaving}
+          onClick={() => void handleSaveTheme()}
+        >
+          {isSaving ? "Saving..." : "Save changes"}
+        </Button>
+        <SettingsSaveStatus
+          error={themeError}
+          isSaving={isSaving}
+          success={themeSuccess}
+          hint={isDirty && !isSaving ? "Unsaved changes." : null}
+          className="min-w-0"
+        />
+      </div>
     </section>
   );
 };
 
-type ThemeTileProps = {
+type ThemeCardProps = {
   theme: ThemeDefinition;
-  isActive: boolean;
+  isSelected: boolean;
+  isSaved: boolean;
   isDefault: boolean;
   disabled: boolean;
   onSelect: () => void;
 };
 
-// The preview carries the theme's own tokens (see theme-tokens.css), so it shows the real thing.
-const ThemeTile = ({ theme, isActive, isDefault, disabled, onSelect }: ThemeTileProps) => (
+const ThemeCard = ({
+  theme,
+  isSelected,
+  isSaved,
+  isDefault,
+  disabled,
+  onSelect,
+}: ThemeCardProps) => (
   <button
     type="button"
-    aria-pressed={isActive}
+    aria-pressed={isSelected}
     disabled={disabled}
     onClick={onSelect}
     className={cn(
-      "rounded-[3px] text-left transition-[outline-color] disabled:cursor-wait",
-      isActive ? "outline-2 outline-offset-2 outline-[color:var(--primary)]" : "outline-2 outline-offset-2 outline-transparent",
+      "flex min-w-0 flex-col gap-2.5 rounded-[4px] border bg-[color-mix(in_srgb,var(--surface)_24%,transparent)] p-2.5 pb-3 text-left transition-[border-color,transform,box-shadow] disabled:cursor-wait",
+      isSelected
+        ? "border-[color:color-mix(in_srgb,var(--primary)_68%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--primary)_55%,transparent)]"
+        : "border-[color:var(--line)] hover:border-[color:var(--line-strong)]",
     )}
   >
-    <div
+    <span
       data-theme-preview={theme.id}
-      className="overflow-hidden rounded-[3px] border border-[color:var(--line)] bg-background text-foreground"
+      aria-hidden
+      className="block overflow-hidden rounded-[2px] border border-[color:var(--line)] bg-[color:var(--background)] text-[color:var(--foreground)]"
     >
-      <div className="slate mono-meta uppercase">
-        <span>Interis</span>
-        <span>Diary</span>
-      </div>
-      <div className="p-2.5">
-        <p className="font-display text-lg leading-none tracking-tight">Clayface</p>
-        <p className="mono-meta mt-1 text-muted-foreground">2026 · 8/10</p>
-        <div className="mt-2 flex gap-1" aria-hidden>
-          <span className="h-1.5 flex-1 rounded-[1px] bg-[color:var(--film)]" />
-          <span className="h-1.5 flex-1 rounded-[1px] bg-[color:var(--series)]" />
-        </div>
-        <span className="mt-2 inline-block rounded-[2px] bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
-          Log
+      <span className="flex items-center justify-between gap-1.5 bg-[color:var(--popover)] px-2.5 py-1.5 font-mono text-[6.5px] font-semibold tracking-[0.1em] text-[color:var(--muted-foreground)] uppercase">
+        <span className="inline-flex items-center gap-1">
+          <i className="block size-[5px] rounded-full bg-[color:var(--primary)]" />
+          Interis
         </span>
-      </div>
-    </div>
-    <span className="body-s mt-1.5 flex items-center justify-between gap-2 text-foreground">
-      <span className="font-semibold">{theme.label}</span>
-      <span className="mono-meta uppercase text-muted-foreground">
-        {[isDefault ? "Default" : null, isActive ? "Current" : null].filter(Boolean).join(" · ")}
+        <span>Diary</span>
+      </span>
+      <span className="flex h-[78px] flex-col justify-center gap-1 bg-[color:var(--card)] px-2.5">
+        <span className="font-display text-[17px] leading-none font-bold tracking-tight text-[color:var(--foreground)]">
+          Screening room
+        </span>
+        <span className="font-mono text-[7px] text-[color:var(--muted-foreground)]">
+          Late Night, Lights Low · 12 films
+        </span>
+        <span className="mt-1 flex gap-1">
+          <i className="block h-1 w-8 rounded-[1px] bg-[color:var(--primary)]" />
+          <i className="block h-1 w-4 rounded-[1px] bg-[color:var(--accent)]" />
+        </span>
+      </span>
+    </span>
+
+    <span className="min-w-0">
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="text-[13px] font-semibold text-foreground">{theme.label}</span>
+        <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[8px] font-semibold tracking-[0.07em] text-[color:var(--faint)] uppercase">
+          {isSaved ? (
+            <>
+              <Check aria-hidden className="size-2.5 text-primary" />
+              <span className="text-primary">Current</span>
+            </>
+          ) : isSelected ? (
+            <span className="text-primary">Selected</span>
+          ) : theme.secret ? (
+            <span>Secret</span>
+          ) : isDefault ? (
+            <span>Default</span>
+          ) : null}
+        </span>
+      </span>
+      <span className="mt-1 block text-[11px] leading-[1.45] text-muted-foreground">
+        {theme.description}
+      </span>
+      <span className="mt-2 flex gap-1.5" aria-hidden>
+        {(theme.preview?.swatches ?? []).map((color) => (
+          <i
+            key={color}
+            className="block size-3 rounded-full border border-[color:var(--line-strong)]"
+            style={{ background: color }}
+          />
+        ))}
       </span>
     </span>
   </button>

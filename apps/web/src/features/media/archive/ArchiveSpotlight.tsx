@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { DuotoneBackdrop } from "@/components/film/DuotoneBackdrop";
 import { OutlinedRank } from "@/components/film/OutlinedRank";
-import { toWeekLabel } from "@/features/media/archive/week-label";
+import { toWeekLabel } from "@/lib/week-label";
 import { cn } from "@/lib/utils";
 
 export type SpotlightItem = {

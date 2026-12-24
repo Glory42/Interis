@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useSetSecurityQuestion } from "@/features/auth/hooks/useAuth";
-import { AccountField } from "@/features/settings/components/account/AccountField";
+import { FormField } from "@/components/ui/FormField";
 import { isApiError } from "@/lib/api-client";
 
 const ANSWER_MAX = 200;
@@ -58,7 +58,7 @@ export const SetupSecurityQuestionForm = () => {
           </div>
         </div>
 
-        <AccountField
+        <FormField
           id="security-question-question"
           name="question"
           label="Your question"
@@ -70,7 +70,7 @@ export const SetupSecurityQuestionForm = () => {
           required
         />
         <div>
-          <AccountField
+          <FormField
             id="security-question-answer"
             name="answer"
             label="Your answer"

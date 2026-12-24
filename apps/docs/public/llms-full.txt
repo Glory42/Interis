@@ -1,0 +1,2177 @@
+# Interis Public API — Full Documentation
+
+> Full plain-text contents of the Interis public API documentation.
+> Canonical agent index: https://docs.interis.gorkemkaryol.dev/llms.txt
+> Rendered docs: https://docs.interis.gorkemkaryol.dev/
+
+Public API base URL: https://api.interis.gorkemkaryol.dev/api/public
+
+# Getting Started
+> Make your first Interis public API request and understand core usage rules.
+Source: https://docs.interis.gorkemkaryol.dev/
+
+## Who this API is for
+
+Use the Interis public API if you want to show your **public Interis data** in:
+
+- portfolio widgets
+- favorites sections
+- recent review panels
+- watchlist or diary embeds
+
+The API is intentionally simple and read-only.
+
+## Public API base URL
+
+```txt
+https://api.interis.gorkemkaryol.dev/api/public
+```
+
+Example path:
+
+```txt
+GET https://api.interis.gorkemkaryol.dev/api/public/:username/profile
+```
+
+## Authentication model
+
+There is no token flow for public routes:
+
+- no bearer tokens
+- no OAuth
+- no PATs
+
+Every request is username-based.
+
+## First request
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/profile"
+```
+
+```js
+const username = 'your_username';
+const res = await fetch(
+  `https://api.interis.gorkemkaryol.dev/api/public/${username}/profile`
+);
+
+if (!res.ok) {
+  throw new Error(`Request failed: ${res.status}`);
+}
+
+const profile = await res.json();
+console.log(profile.username, profile.stats.reviewCount);
+```
+
+## Endpoint map
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/api/public/:username/profile` | Public profile + counts |
+| `/api/public/:username/top4` | Top picks by category |
+| `/api/public/:username/recent` | Recent activity feed (compact) |
+| `/api/public/:username/activity` | Activity feed (expanded) |
+| `/api/public/:username/reviews` | Public reviews |
+| `/api/public/:username/lists` | Public lists with entries |
+| `/api/public/:username/likes` | Liked movies + series |
+| `/api/public/:username/watchlist` | Watchlisted movies + series |
+| `/api/public/:username/diary` | Movie + TV diary entries (supports `offset`) |
+| `/api/public/:username/movies/watched` | Watched movies (movie-only) |
+| `/api/public/:username/serials/:tmdbId` | Watch progress for one serial |
+| `/api/public/:username/serials/currently-watching` | In-progress serials |
+| `/api/public/:username/serials/watched` | Fully watched serials |
+
+## Query limits and normalization
+
+When `limit` is invalid (missing, `0`, negative, NaN), Interis falls back to endpoint defaults.
+Valid numbers are floored and clamped to endpoint-specific max values.
+
+## CORS note
+
+The public API answers browser requests from any origin (`Access-Control-Allow-Origin: *`,
+no credentials), so a widget can call it straight from your own site's frontend.
+
+## Next steps
+
+- [API Overview](https://docs.interis.gorkemkaryol.dev/api/overview/)
+- [Profile endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/profile/)
+- [JavaScript examples](https://docs.interis.gorkemkaryol.dev/examples/javascript-fetch/)
+
+---
+
+# API Overview
+> Public API scope, endpoint behavior, and implementation-backed notes.
+Source: https://docs.interis.gorkemkaryol.dev/api/overview/
+
+## Scope
+
+Interis currently exposes a **public read-only API** mounted at:
+
+```txt
+/api/public
+```
+
+All routes are `GET` and use `:username` path params.
+
+## Implemented endpoints
+
+| Path | Default `limit` | Max `limit` | Notes |
+| --- | ---: | ---: | --- |
+| `/api/public/:username/profile` | - | - | Profile summary + stats |
+| `/api/public/:username/top4` | - | - | Top picks by category |
+| `/api/public/:username/recent` | 10 | 20 | Activity feed (compact) |
+| `/api/public/:username/activity` | 30 | 100 | Activity feed (expanded) |
+| `/api/public/:username/reviews` | 50 | 200 | Movie + TV reviews |
+| `/api/public/:username/lists` | 50 | 200 | Public lists only |
+| `/api/public/:username/likes` | 50 | 200 | Liked movie + TV media |
+| `/api/public/:username/watchlist` | 50 | 200 | Watchlisted movie + TV media |
+| `/api/public/:username/diary` | 50 | 200 | Movie + TV diary entries; also `offset` (max 5000) |
+| `/api/public/:username/movies/watched` | 50 | 200 | Watched movies (movie-only) |
+| `/api/public/:username/serials/:tmdbId` | - | - | Serial progress + stats |
+| `/api/public/:username/serials/currently-watching` | 10 | 30 | In-progress serials, most recent first |
+| `/api/public/:username/serials/watched` | 50 | 200 | Fully watched serials (series-only) |
+
+## Response conventions
+
+- **HTTP 200** for successful reads.
+- Errors use `{ "error": { "message": string, "code": string } }`.
+- **HTTP 400** (`BAD_REQUEST`) when `/serials/:tmdbId` gets a non-numeric `tmdbId`.
+- **HTTP 404** (`NOT_FOUND`, `"User not found"`) when username is missing.
+- **HTTP 429** when a rate limit is exceeded.
+- **HTTP 500** (`INTERNAL_SERVER_ERROR`) for unhandled errors.
+- `Cache-Control: public, max-age=300, stale-while-revalidate=600` is set on successful public responses (`max-age=60` on `User not found`).
+
+## Rate limiting
+
+Public routes use a dedicated per-IP limiter:
+
+| Limiter | Window | Max | Key |
+| --- | --- | --- | --- |
+| Per-IP | 1 min | 60 requests | `IP` |
+
+See [Rate Limits](https://docs.interis.gorkemkaryol.dev/reference/rate-limits/) for full details.
+
+The broader `/api` limiter is configured to skip `/public/*`, so public traffic is governed by the dedicated limiter above.
+
+## Data visibility notes
+
+- Lists endpoint returns only rows where `isPublic = true`.
+- Likes/watchlist include both movie and TV rows.
+- Diary includes both movie and TV entries merged and sorted by watched date. It is the only endpoint with `offset` paging.
+- Activity/recent return the same feed item shape, but with different default/max limits.
+- Currently-watching lists series with the "watching" status; completed, paused, and dropped series are excluded.
+- Ratings are on a 0.5–10 scale in 0.5 steps (`null` when unrated).
+- Movies watched / serials watched are each movie-only or series-only (unlike likes/watchlist, which mix both media types).
+
+## Endpoint docs
+
+Use the detailed pages for params, field notes, and examples:
+
+- [Profile](https://docs.interis.gorkemkaryol.dev/api/endpoints/profile/)
+- [Top 4](https://docs.interis.gorkemkaryol.dev/api/endpoints/top4/)
+- [Recent](https://docs.interis.gorkemkaryol.dev/api/endpoints/recent/)
+- [Reviews](https://docs.interis.gorkemkaryol.dev/api/endpoints/reviews/)
+- [Lists](https://docs.interis.gorkemkaryol.dev/api/endpoints/lists/)
+- [Likes](https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/)
+- [Watchlist](https://docs.interis.gorkemkaryol.dev/api/endpoints/watchlist/)
+- [Diary](https://docs.interis.gorkemkaryol.dev/api/endpoints/diary/)
+- [Activity](https://docs.interis.gorkemkaryol.dev/api/endpoints/activity/)
+- [Movies Watched](https://docs.interis.gorkemkaryol.dev/api/endpoints/movies-watched/)
+- [Serials Progress](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-progress/)
+- [Serials Currently Watching](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-currently-watching/)
+- [Serials Watched](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-watched/)
+
+---
+
+# Profile
+> Read a user's public profile summary and aggregate stats.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/profile/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/profile
+```
+
+Returns core profile fields and high-level counts used by widgets and profile cards.
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+None.
+
+## Response
+
+```json
+{
+  "username": "your_username",
+  "displayUsername": "Your Username",
+  "name": "Your Name",
+  "avatarUrl": null,
+  "bio": "Public bio",
+  "location": "Istanbul",
+  "favoriteGenres": ["Drama", "Thriller"],
+  "themeId": "rose-pine",
+  "createdAt": "2026-01-01T12:00:00.000Z",
+  "stats": {
+    "movieEntryCount": 120,
+    "serialEntryCount": 30,
+    "reviewCount": 42,
+    "movieCount": 95,
+    "listCount": 8,
+    "followerCount": 15,
+    "followingCount": 21
+  }
+}
+```
+
+### Notes
+
+- Timestamps are serialized as ISO datetime strings.
+- `favoriteGenres` is an array (falls back to `[]` when missing).
+- `themeId` is one of the supported themes: `rose-pine`, `null-log`, `nitrate`, `this-is-cinema` or the secret theme `red-room`.
+- `movieEntryCount` / `serialEntryCount` count film and TV diary logs separately.
+- `reviewCount` counts all of the user's reviews (film and TV).
+- `movieCount` counts distinct films the user has logged or marked watched.
+- `listCount` counts public lists only.
+
+## Empty state behavior
+
+No array-style empty state. For existing users, this endpoint returns an object.
+
+## Error behavior
+
+- `404` with `{ "error": { "message": "User not found", "code": "NOT_FOUND" } }` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const username = 'your_username';
+const res = await fetch(`https://api.interis.gorkemkaryol.dev/api/public/${username}/profile`);
+
+if (!res.ok) throw new Error(`Profile request failed: ${res.status}`);
+
+const profile = await res.json();
+console.log(profile.displayUsername ?? profile.username);
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/profile"
+```
+
+### Practical: render a compact profile header
+
+```js
+function toProfileHeader(profile) {
+  return {
+    title: profile.displayUsername ?? profile.username,
+    subtitle: `${profile.stats.reviewCount} reviews · ${profile.stats.movieEntryCount + profile.stats.serialEntryCount} logs`,
+    themeId: profile.themeId,
+  };
+}
+```
+
+Next: [Top 4 endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/top4/)
+
+---
+
+# Top 4
+> Read top picks grouped by Interis categories.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/top4/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/top4
+```
+
+Returns user top picks grouped by category.
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+None.
+
+## Response
+
+```json
+{
+  "categories": [
+    {
+      "id": 1,
+      "key": "movie",
+      "supported": true,
+      "items": [
+        {
+          "slot": 1,
+          "mediaType": "movie",
+          "mediaSource": "tmdb",
+          "mediaSourceId": "550",
+          "entityId": 123,
+          "tmdbId": 550,
+          "title": "Fight Club",
+          "posterPath": "/a.jpg",
+          "releaseYear": 1999
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "key": "serial",
+      "supported": true,
+      "items": []
+    }
+  ]
+}
+```
+
+### Notes
+
+- Categories are currently fixed to `movie` (`id: 1`) and `serial` (`id: 2`), always in that order.
+- Each category holds at most 4 items, sorted by `slot`.
+- Item `mediaType` is `"movie"` in the `movie` category and `"tv"` in the `serial` category.
+- `entityId` is Interis' internal id for the cached title; it is `null` when the title isn't cached locally.
+- `tmdbId` is `null` for non-TMDB records; `title`, `posterPath` and `releaseYear` can be `null` too.
+
+## Empty state behavior
+
+- Existing users still receive `categories`.
+- A category with no picks returns `items: []`.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch(`https://api.interis.gorkemkaryol.dev/api/public/your_username/top4`);
+if (!res.ok) throw new Error(`Top4 failed: ${res.status}`);
+
+const data = await res.json();
+const movie = data.categories.find((category) => category.key === 'movie');
+console.log(movie?.items ?? []);
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/top4"
+```
+
+### Practical: map categories into sections
+
+```js
+function toTopPickSections(response) {
+  return response.categories.map((category) => ({
+    key: category.key,
+    heading: category.key === 'movie' ? 'Top 4 Movies' : 'Top 4 Series',
+    items: category.items,
+  }));
+}
+```
+
+Next: [Recent endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/recent/)
+
+---
+
+# Recent
+> Read a compact slice of a user's latest activity feed.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/recent/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/recent?limit=10
+```
+
+Returns the same feed item shape as `/activity`, but intended for smaller widgets.
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 10 | 20 | Number of items to return |
+
+`limit` values are normalized (invalid/empty values fall back to default).
+
+## Response
+
+Returns `FeedItem[]`.
+
+```json
+[
+  {
+    "id": "activity-id",
+    "type": "review",
+    "kind": "review",
+    "createdAt": "2026-01-10T12:00:00.000Z",
+    "actor": {
+      "id": "user-id",
+      "username": "your_username",
+      "displayUsername": "Your Username",
+      "avatarUrl": null
+    },
+    "movie": {
+      "tmdbId": 550,
+      "title": "Fight Club",
+      "posterPath": "/a.jpg",
+      "releaseYear": 1999,
+      "mediaType": "movie"
+    },
+    "post": null,
+    "review": {
+      "id": "review-id",
+      "content": "Great rewatch.",
+      "containsSpoilers": false,
+      "rating": 8
+    },
+    "list": null,
+    "metadata": {
+      "action": null,
+      "excerpt": null,
+      "targetUsername": null,
+      "rating": 8,
+      "rewatch": false,
+      "hasReview": true,
+      "mediaType": "movie",
+      "containsSpoilers": false,
+      "reviewId": "review-id",
+      "commentId": null,
+      "movieId": 123,
+      "postId": null,
+      "postMediaId": null,
+      "postMediaType": null,
+      "seasonNumber": null,
+      "episodeNumber": null,
+      "listId": null,
+      "listTitle": null,
+      "logId": null,
+      "watchedDate": null
+    },
+    "engagement": {
+      "likeCount": 3,
+      "commentCount": 1,
+      "viewerHasLiked": null
+    }
+  }
+]
+```
+
+`list` is populated with a list preview on `created_list` items and is `null` otherwise.
+
+For full field guidance and the list preview shape, see [Data Shapes](https://docs.interis.gorkemkaryol.dev/reference/data-shapes/).
+
+## Empty state behavior
+
+Returns `[]` when the user has no feed items.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const limit = 5;
+const res = await fetch(`https://api.interis.gorkemkaryol.dev/api/public/your_username/recent?limit=${limit}`);
+if (!res.ok) throw new Error(`Recent failed: ${res.status}`);
+
+const items = await res.json();
+console.log(items.length);
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/recent?limit=5"
+```
+
+### Practical: render latest review-like events
+
+```js
+const reviewish = items.filter((item) =>
+  ['review', 'liked_review'].includes(item.kind)
+);
+```
+
+Next: [Reviews endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/reviews/)
+
+---
+
+# Reviews
+> Read a user's public review list across movie and TV entries.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/reviews/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/reviews?limit=50
+```
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 50 | 200 | Number of rows to return |
+
+## Response
+
+Returns an array sorted by `createdAt`, newest first.
+
+```json
+[
+  {
+    "id": "review-id",
+    "content": "A sharp and tense watch.",
+    "containsSpoilers": false,
+    "createdAt": "2026-01-10T12:00:00.000Z",
+    "updatedAt": "2026-01-10T12:00:00.000Z",
+    "tmdbId": 550,
+    "title": "Fight Club",
+    "posterPath": "/a.jpg",
+    "releaseYear": 1999,
+    "rating": 4,
+    "mediaType": "movie"
+  }
+]
+```
+
+### Notes
+
+- Includes both `movie` and `tv` rows.
+- `rating` comes from the diary log the review is attached to: 0.5–10 in 0.5 steps, or `null` (standalone review or unrated log).
+- For a TV review whose series isn't cached locally, `title` is `"Unknown series"` and `posterPath`/`releaseYear` are `null`.
+
+## Empty state behavior
+
+Returns `[]` when no reviews exist.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/reviews?limit=12');
+if (!res.ok) throw new Error(`Reviews failed: ${res.status}`);
+
+const reviews = await res.json();
+console.log(reviews.map((review) => review.title));
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/reviews?limit=12"
+```
+
+### Practical: spoiler-safe subset
+
+```js
+const spoilerSafe = reviews.filter((review) => !review.containsSpoilers);
+```
+
+Next: [Lists endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/lists/)
+
+---
+
+# Lists
+> Read a user's public lists and their ordered entries.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/lists/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/lists?limit=50
+```
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 50 | 200 | Number of lists to return |
+
+## Response
+
+```json
+[
+  {
+    "id": "list-id",
+    "title": "Best Thrillers",
+    "description": "Favorites for suspense nights.",
+    "isRanked": true,
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "updatedAt": "2026-01-08T12:00:00.000Z",
+    "itemCount": 2,
+    "items": [
+      {
+        "position": 1,
+        "note": "All-time favorite",
+        "itemType": "movie",
+        "tmdbId": 680,
+        "title": "Pulp Fiction",
+        "posterPath": "/p.jpg",
+        "releaseYear": 1994
+      },
+      {
+        "position": 2,
+        "note": null,
+        "itemType": "serial",
+        "tmdbId": 1396,
+        "title": "Breaking Bad",
+        "posterPath": "/b.jpg",
+        "releaseYear": 2008
+      }
+    ]
+  }
+]
+```
+
+### Notes
+
+- Returns only lists where `isPublic = true`.
+- Lists are ordered by `updatedAt` then `createdAt` (descending).
+- Items are ordered by `position`; positions are not guaranteed to be contiguous.
+- `itemCount` is the length of `items`. Every list's full item array is returned (`limit` caps lists, not items).
+- Includes both film and series entries; `itemType` is `"movie"` or `"serial"`. Mixed lists keep their global `position` order across both kinds.
+
+## Empty state behavior
+
+Returns `[]` when no public lists exist.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/lists?limit=10');
+if (!res.ok) throw new Error(`Lists failed: ${res.status}`);
+
+const lists = await res.json();
+console.log(lists.length);
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/lists?limit=10"
+```
+
+### Practical: render a ranked list only
+
+```js
+const ranked = lists.filter((list) => list.isRanked);
+```
+
+Next: [Likes endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/)
+
+---
+
+# Likes
+> Read a user's liked movie and TV media.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/likes?limit=50
+```
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 50 | 200 | Number of liked rows to return |
+
+## Response
+
+```json
+[
+  {
+    "tmdbId": 550,
+    "title": "Fight Club",
+    "posterPath": "/a.jpg",
+    "releaseYear": 1999,
+    "runtime": 139,
+    "genres": [
+      { "id": 18, "name": "Drama" }
+    ],
+    "mediaType": "movie",
+    "lastInteractionAt": "2026-01-10T12:00:00.000Z"
+  }
+]
+```
+
+### Notes
+
+- Includes both `movie` and `tv` rows.
+- Sorted by `lastInteractionAt` descending.
+- `genres` is an array of `{ id, name }` or `null`; `runtime` can be `null` (for TV it is the episode runtime).
+- `lastInteractionAt` is the last time the user's interaction row for that title changed (like, rating, watchlist, ...), not strictly when it was liked.
+
+## Empty state behavior
+
+Returns `[]` when no likes exist.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/likes?limit=20');
+if (!res.ok) throw new Error(`Likes failed: ${res.status}`);
+
+const likes = await res.json();
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/likes?limit=20"
+```
+
+### Practical: split movie vs TV
+
+```js
+const likedMovies = likes.filter((item) => item.mediaType === 'movie');
+const likedSeries = likes.filter((item) => item.mediaType === 'tv');
+```
+
+Next: [Watchlist endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/watchlist/)
+
+---
+
+# Watchlist
+> Read a user's watchlisted movie and TV media.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/watchlist/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/watchlist?limit=50
+```
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 50 | 200 | Number of watchlist rows to return |
+
+## Response
+
+Response shape matches [Likes](https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/):
+
+```json
+[
+  {
+    "tmdbId": 1399,
+    "title": "Game of Thrones",
+    "posterPath": "/got.jpg",
+    "releaseYear": 2011,
+    "runtime": 60,
+    "genres": [
+      { "id": 10765, "name": "Sci-Fi & Fantasy" }
+    ],
+    "mediaType": "tv",
+    "lastInteractionAt": "2026-01-10T12:00:00.000Z"
+  }
+]
+```
+
+### Notes
+
+- Includes both `movie` and `tv` rows.
+- Sorted by `lastInteractionAt` descending (last change to the user's interaction with the title).
+
+## Empty state behavior
+
+Returns `[]` when watchlist is empty.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/watchlist?limit=25');
+if (!res.ok) throw new Error(`Watchlist failed: ${res.status}`);
+
+const watchlist = await res.json();
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/watchlist?limit=25"
+```
+
+### Practical: build an "Up Next" rail
+
+```js
+const upNext = watchlist.slice(0, 6);
+```
+
+Next: [Diary endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/diary/)
+
+---
+
+# Diary
+> Read a user's public diary entries across movies and TV.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/diary/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/diary?limit=50&offset=0
+```
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 50 | 200 | Number of diary rows to return |
+| `offset` | number | 0 | 5000 | Number of rows to skip, for paging |
+
+Invalid or non-positive `offset` values fall back to `0`.
+
+## Response
+
+```json
+[
+  {
+    "id": "entry-id",
+    "mediaType": "movie",
+    "watchedDate": "2026-01-10",
+    "rating": 8,
+    "rewatch": false,
+    "liked": true,
+    "createdAt": "2026-01-10T12:00:00.000Z",
+    "updatedAt": "2026-01-10T12:00:00.000Z",
+    "media": {
+      "tmdbId": 550,
+      "title": "Fight Club",
+      "posterPath": "/a.jpg",
+      "releaseYear": 1999
+    },
+    "review": {
+      "id": "review-id",
+      "content": "Great rewatch.",
+      "containsSpoilers": false,
+      "createdAt": "2026-01-10T12:00:00.000Z"
+    },
+    "tags": []
+  }
+]
+```
+
+### Notes
+
+- Includes both `movie` and `tv` entries.
+- Results are merged and sorted by `watchedDate` desc, then `createdAt` desc.
+- `review` can be `null` when no linked review exists.
+- `rating` is 0.5–10 in 0.5 steps, or `null`.
+- `media.releaseYear` is the first-air year for TV entries.
+- `liked` is whether the user currently likes the film or series (not the single log).
+- `tags` is the entry's public diary tags array (possibly empty); private diary notes are never returned by the public API.
+
+## Empty state behavior
+
+Returns `[]` when diary has no entries.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/diary?limit=30');
+if (!res.ok) throw new Error(`Diary failed: ${res.status}`);
+
+const diary = await res.json();
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/diary?limit=30"
+```
+
+### Practical: page through the diary
+
+```js
+async function loadDiaryPage(page, pageSize = 50) {
+  const url = `https://api.interis.gorkemkaryol.dev/api/public/your_username/diary?limit=${pageSize}&offset=${page * pageSize}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Diary failed: ${res.status}`);
+  return res.json(); // fewer than pageSize rows means you reached the end
+}
+```
+
+### Practical: isolate rewatch entries
+
+```js
+const rewatches = diary.filter((entry) => entry.rewatch);
+```
+
+Next: [Activity endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/activity/)
+
+---
+
+# Activity
+> Read a broader user activity feed with a larger default limit.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/activity/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/activity?limit=30
+```
+
+`/activity` and `/recent` return the same feed item shape. The main difference is limit defaults.
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 30 | 100 | Number of feed rows to return |
+
+## Response
+
+Returns `FeedItem[]` (same schema as [Recent](https://docs.interis.gorkemkaryol.dev/api/endpoints/recent/)).
+
+Common `kind` values include:
+
+- `diary_entry`
+- `review`
+- `liked_movie`
+- `watchlisted_movie`
+- `followed_user`
+- `created_list`
+- `liked_review`
+- `commented`
+- `post`
+- `liked_comment`
+- `liked_post`
+- `commented_post`
+
+### Season and episode activity
+
+When a user likes or rates a TV season or episode, a `liked_movie` item is emitted. Use `metadata.seasonNumber` and `metadata.episodeNumber` to determine granularity:
+
+- Both `null` → series-level like
+- `seasonNumber` set, `episodeNumber` null → season-level like or rating
+- Both set → episode-level like or rating
+
+For likes vs. ratings on seasons/episodes: `metadata.rating` is non-null when the action was a rating; it is `null` for a pure like.
+
+### Diary log activity
+
+A `diary_entry` item carries the log's id in `metadata.logId` and the day it was watched in `metadata.watchedDate` (`YYYY-MM-DD`). A log can be backdated, so `watchedDate` can be earlier than the item's `createdAt`. Both fields are `null` for every other activity type.
+
+### List creation activity
+
+When a user creates a list, a `created_list` item is emitted. `metadata.listId` and `metadata.listTitle` are populated with the list's id and name, and the item's `list` field carries the list preview (`id`, `title`, `description`, `isRanked`, `isPublic`, `derivedType`, `itemCount`, `coverImages`). Both metadata fields are `null` and `list` is `null` for every other activity type.
+
+When a user writes a review for a season or episode, a `review` item is emitted with `metadata.seasonNumber` (and optionally `metadata.episodeNumber`) set.
+
+## Empty state behavior
+
+Returns `[]` when the user has no feed items.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/activity?limit=40');
+if (!res.ok) throw new Error(`Activity failed: ${res.status}`);
+
+const items = await res.json();
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/activity?limit=40"
+```
+
+### Practical: timeline rows for review-related events
+
+```js
+const reviewTimeline = items.filter((item) =>
+  ['review', 'liked_review'].includes(item.kind)
+);
+```
+
+Related:
+
+- [Recent endpoint](https://docs.interis.gorkemkaryol.dev/api/endpoints/recent/)
+- [Data Shapes](https://docs.interis.gorkemkaryol.dev/reference/data-shapes/)
+
+---
+
+# Movies Watched
+> Read a user's watched movies (movie-only).
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/movies-watched/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/movies/watched?limit=50
+```
+
+Returns movies the user has marked as watched. Unlike [Likes](https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/) and [Watchlist](https://docs.interis.gorkemkaryol.dev/api/endpoints/watchlist/), this endpoint is movie-only — it does not include TV series.
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 50 | 200 | Number of watched rows to return |
+
+## Response
+
+```json
+[
+  {
+    "tmdbId": 550,
+    "title": "Fight Club",
+    "posterPath": "/a.jpg",
+    "releaseYear": 1999,
+    "runtime": 139,
+    "genres": [
+      { "id": 18, "name": "Drama" }
+    ],
+    "mediaType": "movie",
+    "lastInteractionAt": "2026-01-10T12:00:00.000Z"
+  }
+]
+```
+
+### Notes
+
+- Movie-only. For a combined movie + TV "liked"/"watchlisted" view, see [Likes](https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/) and [Watchlist](https://docs.interis.gorkemkaryol.dev/api/endpoints/watchlist/).
+- Sorted by `lastInteractionAt` descending (the last change to the user's interaction with the film, not strictly when it was marked watched).
+- `isWatched` is a direct flag on the movie interaction row, independent of like/rating/watchlist state.
+
+## Empty state behavior
+
+Returns `[]` when the user hasn't marked any movies watched.
+
+## Error behavior
+
+- `404` when username does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/movies/watched?limit=20');
+if (!res.ok) throw new Error(`Movies Watched failed: ${res.status}`);
+
+const watched = await res.json();
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/movies/watched?limit=20"
+```
+
+Related: [Serials Watched](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-watched/)
+
+---
+
+# Serials Progress
+> Read a user's tracking progress and interactive stats for a specific TV show/serial.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-progress/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/serials/:tmdbId
+```
+
+Returns the watch progress, season-by-season interactions, and rating/like/review counters for the specified TV series.
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+| `tmdbId` | number | yes | TMDB ID of the TV series to fetch progress for |
+
+## Query params
+
+None.
+
+## Response
+
+```json
+{
+  "series": {
+    "id": 12,
+    "tmdbId": 1396,
+    "title": "Breaking Bad",
+    "posterPath": "/gg40uwtwFcYRL5O4YKwtqqMK5AY.jpg",
+    "numberOfSeasons": 5,
+    "numberOfEpisodes": 62
+  },
+  "viewerTracking": {
+    "watchedEpisodesCount": 14,
+    "watchedEpisodes": [
+      { "seasonNumber": 1, "episodeNumber": 1 },
+      { "seasonNumber": 1, "episodeNumber": 2 },
+      { "seasonNumber": 1, "episodeNumber": 3 }
+    ],
+    "watchedSpecialEpisodesCount": 0,
+    "currentEpisode": {
+      "seasonNumber": 1,
+      "episodeNumber": 4,
+      "name": "Episode 4"
+    },
+    "ratingsCount": 4,
+    "likesCount": 2,
+    "reviewsCount": 1
+  },
+  "seasons": [
+    {
+      "seasonNumber": 1,
+      "name": "Season 1",
+      "episodeCount": 7,
+      "viewerInteraction": {
+        "watched": false,
+        "liked": true,
+        "rating": 4.5,
+        "hasReview": true,
+        "watchedEpisodeCount": 3
+      }
+    }
+  ]
+}
+```
+
+### Notes
+
+- `viewerTracking` is always an object. If the user hasn't tracked the series, its counts are `0` and `watchedEpisodes` is `[]`.
+- `series.id` is Interis' internal id; it is `0` when the series isn't cached locally yet.
+- `seasons` includes season 0 (Specials) when TMDB lists it, and is `[]` if TMDB details can't be loaded.
+- Season `rating` is 0.5–10 in 0.5 steps, or `null`.
+- `currentEpisode` returns the first unwatched episode in chronological order (Up Next). If all episodes are watched, `currentEpisode` returns `null`.
+- `ratingsCount`, `likesCount`, and `reviewsCount` aggregate interactions from both seasons and individual episodes.
+- `series.numberOfEpisodes` excludes season 0 (Specials) — only regular aired seasons count. `watchedEpisodesCount` is counted the same way, so the progress fraction is always consistent. Watched specials are reported separately in `watchedSpecialEpisodesCount`.
+
+## Empty state behavior
+
+There is no empty variant: for a valid series the user never tracked, the response has zeroed `viewerTracking` counts and `false`/`null` season interactions.
+
+## Error behavior
+
+- `400` with `{ "error": { "message": "Invalid tmdbId", "code": "BAD_REQUEST" } }` when `tmdbId` is not a number.
+- `404` when the user does not exist (`"User not found"`) or TMDB has no series with that id (`"Series not found"`).
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const username = 'your_username';
+const tmdbId = 1396; // Breaking Bad
+const res = await fetch(`https://api.interis.gorkemkaryol.dev/api/public/${username}/serials/${tmdbId}`);
+
+if (!res.ok) throw new Error(`Serials Progress request failed: ${res.status}`);
+
+const progress = await res.json();
+console.log(`Watched: ${progress.viewerTracking.watchedEpisodesCount} / ${progress.series.numberOfEpisodes}`);
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/serials/1396"
+```
+
+---
+
+# Serials Currently Watching
+> Read the TV series a user is currently watching.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-currently-watching/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/serials/currently-watching?limit=10
+```
+
+Returns the TV series whose watch status is **watching**, ordered by most recent watch activity. A series becomes "watching" when the user checks its first regular episode, and leaves this list when every episode is watched (completed), when the user pauses or drops it, or when every episode is unchecked. Specials (season 0) don't count toward progress, so watching only specials doesn't put a series on this list. A completed series comes back here when new episodes air, as long as the user had tracked it episode by episode.
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max |
+| --- | --- | --- | --- |
+| `limit` | number | 10 | 30 |
+
+## Response
+
+```json
+[
+  {
+    "tmdbId": 1396,
+    "title": "Breaking Bad",
+    "posterPath": "/gg40uwtwFcYRL5O4YKwtqqMK5AY.jpg",
+    "backdropPath": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+    "firstAirYear": 2008,
+    "numberOfSeasons": 5,
+    "numberOfEpisodes": 62,
+    "watchedEpisodesCount": 14,
+    "progressPercent": 23,
+    "lastWatchedAt": "2026-07-01T12:00:00.000Z",
+    "currentEpisode": {
+      "seasonNumber": 1,
+      "episodeNumber": 4,
+      "name": "Episode 4"
+    }
+  }
+]
+```
+
+### Notes
+
+- Ordered by `lastWatchedAt` descending — most recently watched series first.
+- `progressPercent` is `watchedEpisodesCount / numberOfEpisodes`, rounded to the nearest whole percent (`0` when `numberOfEpisodes` is unknown).
+- `currentEpisode` is the first unwatched episode in chronological order (Up Next). It can be `null` if the locally cached `numberOfEpisodes` is behind the show's true episode count on TMDB.
+- `numberOfEpisodes` excludes season 0 (Specials). `watchedEpisodesCount` and `progressPercent` are computed the same way, so the fraction is always consistent.
+- `numberOfEpisodes`/`numberOfSeasons` reflect the last time this series was cached locally and can lag TMDB briefly for currently-airing shows.
+
+## Empty state behavior
+
+Returns `[]` if the user has no series with the watching status (nothing started, or everything is completed, paused, or dropped).
+
+## Error behavior
+
+- `404` when the user does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const username = 'your_username';
+const res = await fetch(`https://api.interis.gorkemkaryol.dev/api/public/${username}/serials/currently-watching`);
+
+if (!res.ok) throw new Error(`Currently Watching request failed: ${res.status}`);
+
+const currentlyWatching = await res.json();
+for (const series of currentlyWatching) {
+  console.log(`${series.title}: ${series.progressPercent}% (${series.watchedEpisodesCount}/${series.numberOfEpisodes})`);
+}
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/serials/currently-watching?limit=5"
+```
+
+---
+
+# Serials Watched
+> Read a user's fully watched TV series.
+Source: https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-watched/
+
+## Endpoint
+
+```txt
+GET /api/public/:username/serials/watched?limit=50
+```
+
+Returns TV series whose watch status is **completed**: marked watched (watch toggle or a diary log), or finished by checking every regular episode. For series that are started but not finished, see [Serials Currently Watching](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-currently-watching/).
+
+## Path params
+
+| Param | Type | Required | Description |
+| --- | --- | --- | --- |
+| `username` | string | yes | Interis username to resolve |
+
+## Query params
+
+| Param | Type | Default | Max | Description |
+| --- | --- | ---: | ---: | --- |
+| `limit` | number | 50 | 200 | Number of watched series to return |
+
+## Response
+
+```json
+[
+  {
+    "tmdbId": 1396,
+    "title": "Breaking Bad",
+    "posterPath": "/gg40uwtwFcYRL5O4YKwtqqMK5AY.jpg",
+    "backdropPath": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+    "firstAirYear": 2008,
+    "numberOfSeasons": 5,
+    "numberOfEpisodes": 62,
+    "mediaType": "tv",
+    "lastInteractionAt": "2026-01-10T12:00:00.000Z"
+  }
+]
+```
+
+### Notes
+
+- "Watched" means the series' watch status is `completed`, whether the user marked it watched, logged it, or checked every regular episode.
+- Sorted by `lastInteractionAt` descending (most recently completed first).
+- Does not include per-season/episode progress. For that level of detail on one specific series, see [Serials Progress](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-progress/).
+
+## Empty state behavior
+
+Returns `[]` when the user hasn't completed any series.
+
+## Error behavior
+
+- `404` when the user does not exist.
+- `429` when the public rate limit is exceeded.
+- `500` for unexpected server errors.
+
+## Examples
+
+### fetch
+
+```js
+const res = await fetch('https://api.interis.gorkemkaryol.dev/api/public/your_username/serials/watched?limit=20');
+if (!res.ok) throw new Error(`Serials Watched failed: ${res.status}`);
+
+const watched = await res.json();
+```
+
+### cURL
+
+```bash
+curl "https://api.interis.gorkemkaryol.dev/api/public/your_username/serials/watched?limit=20"
+```
+
+Related: [Movies Watched](https://docs.interis.gorkemkaryol.dev/api/endpoints/movies-watched/) · [Serials Currently Watching](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-currently-watching/)
+
+---
+
+# JavaScript / fetch
+> Copy-paste fetch examples for common public API usage.
+Source: https://docs.interis.gorkemkaryol.dev/examples/javascript-fetch/
+
+## Base helper
+
+```js
+const API_BASE = 'https://api.interis.gorkemkaryol.dev';
+
+async function getPublic(username, path, params = {}) {
+  const url = new URL(`/api/public/${encodeURIComponent(username)}${path}`, API_BASE);
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      url.searchParams.set(key, String(value));
+    }
+  });
+
+  const response = await fetch(url.toString());
+  if (!response.ok) {
+    throw new Error(`Public API request failed (${response.status})`);
+  }
+
+  return response.json();
+}
+```
+
+## Fetch profile + top picks together
+
+```js
+const username = 'your_username';
+
+const [profile, top4] = await Promise.all([
+  getPublic(username, '/profile'),
+  getPublic(username, '/top4'),
+]);
+
+console.log(profile.username, top4.categories.length);
+```
+
+## Fetch compact recent activity
+
+```js
+const recent = await getPublic('your_username', '/recent', { limit: 5 });
+const rows = recent.map((item) => ({
+  id: item.id,
+  kind: item.kind,
+  createdAt: item.createdAt,
+}));
+console.table(rows);
+```
+
+## Fetch review feed for a widget
+
+```js
+const reviews = await getPublic('your_username', '/reviews', { limit: 8 });
+const widgetRows = reviews.map((review) => ({
+  id: review.id,
+  media: `${review.title} (${review.mediaType})`,
+  rating: review.rating,
+}));
+```
+
+## Notes
+
+- Public routes are rate limited. Batch and cache on your side if possible.
+- The public API allows any origin, so this works from a browser on your own site.
+
+---
+
+# cURL
+> Endpoint-by-endpoint cURL examples for the Interis public API.
+Source: https://docs.interis.gorkemkaryol.dev/examples/curl/
+
+Set your values first:
+
+```bash
+BASE_URL="https://api.interis.gorkemkaryol.dev"
+USERNAME="your_username"
+```
+
+## Profile
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/profile"
+```
+
+## Top 4
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/top4"
+```
+
+## Recent
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/recent?limit=10"
+```
+
+## Activity
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/activity?limit=30"
+```
+
+## Reviews
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/reviews?limit=50"
+```
+
+## Lists
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/lists?limit=20"
+```
+
+## Likes
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/likes?limit=20"
+```
+
+## Watchlist
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/watchlist?limit=20"
+```
+
+## Diary
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/diary?limit=20"
+
+# next page
+curl "$BASE_URL/api/public/$USERNAME/diary?limit=20&offset=20"
+```
+
+## Movies watched
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/movies/watched?limit=20"
+```
+
+## Serial progress
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/serials/1396"
+```
+
+## Serials currently watching
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/serials/currently-watching?limit=5"
+```
+
+## Serials watched
+
+```bash
+curl "$BASE_URL/api/public/$USERNAME/serials/watched?limit=20"
+```
+
+## Check headers (rate-limit visibility)
+
+```bash
+curl -i "$BASE_URL/api/public/$USERNAME/profile"
+```
+
+You should see `RateLimit-*` headers from `express-rate-limit`, `Cache-Control: public, max-age=300, stale-while-revalidate=600`, and `X-Cache: HIT` or `MISS`.
+
+---
+
+# Portfolio Widget
+> Build a simple portfolio block with profile and top picks.
+Source: https://docs.interis.gorkemkaryol.dev/examples/portfolio-widget/
+
+This example renders a minimal profile + favorites widget from two endpoints.
+
+## Data flow
+
+1. Fetch `/profile`
+2. Fetch `/top4`
+3. Render user header + `movie` and `serial` sections
+
+## Example
+
+```html
+<section id="interis-widget"></section>
+
+<script type="module">
+  const username = 'your_username';
+  const base = 'https://api.interis.gorkemkaryol.dev';
+
+  const [profileRes, topRes] = await Promise.all([
+    fetch(`${base}/api/public/${username}/profile`),
+    fetch(`${base}/api/public/${username}/top4`),
+  ]);
+
+  if (!profileRes.ok || !topRes.ok) {
+    throw new Error('Interis widget request failed');
+  }
+
+  const profile = await profileRes.json();
+  const top4 = await topRes.json();
+
+  const byKey = Object.fromEntries(top4.categories.map((category) => [category.key, category.items]));
+
+  const root = document.querySelector('#interis-widget');
+  root.innerHTML = `
+    <h2>${profile.displayUsername ?? profile.username}</h2>
+    <p>${profile.stats.reviewCount} reviews · ${profile.stats.movieEntryCount + profile.stats.serialEntryCount} logs</p>
+
+    <h3>Top 4 Movies</h3>
+    <ul>${(byKey.movie ?? []).map((item) => `<li>${item.title ?? 'Untitled'}</li>`).join('')}</ul>
+
+    <h3>Top 4 Series</h3>
+    <ul>${(byKey.serial ?? []).map((item) => `<li>${item.title ?? 'Untitled'}</li>`).join('')}</ul>
+  `;
+</script>
+```
+
+## Production tips
+
+- Cache responses in your own layer if traffic is frequent.
+- Keep client-side requests under rate limits.
+- Browser calls work from any origin; a server-side proxy is only needed if you want your own cache.
+
+---
+
+# Recent Reviews Panel
+> Build a compact panel for latest review-focused content.
+Source: https://docs.interis.gorkemkaryol.dev/examples/recent-reviews-panel/
+
+This pattern combines `recent` and `reviews` for a review-heavy sidebar.
+
+## Why combine two endpoints?
+
+- `recent` gives timeline recency and activity kinds.
+- `reviews` gives stable review media details.
+
+## Example
+
+```js
+const base = 'https://api.interis.gorkemkaryol.dev';
+const username = 'your_username';
+
+const [recentRes, reviewsRes] = await Promise.all([
+  fetch(`${base}/api/public/${username}/recent?limit=12`),
+  fetch(`${base}/api/public/${username}/reviews?limit=12`),
+]);
+
+if (!recentRes.ok || !reviewsRes.ok) {
+  throw new Error('Failed to load panel data');
+}
+
+const recent = await recentRes.json();
+const reviews = await reviewsRes.json();
+
+const reviewLikeEvents = recent.filter((item) =>
+  ['review', 'liked_review'].includes(item.kind)
+);
+
+const panelRows = reviewLikeEvents.map((event) => {
+  const match = reviews.find((review) => review.id === event.review?.id);
+  return {
+    activityId: event.id,
+    title: match?.title ?? event.movie?.title ?? 'Unknown media',
+    excerpt: event.review?.content ?? match?.content ?? '',
+    createdAt: event.createdAt,
+  };
+});
+```
+
+## Rendering idea
+
+Show each row with:
+
+- media title
+- short excerpt (or spoiler-safe fallback)
+- activity timestamp
+- optional poster thumbnail
+
+For spoiler-safe UIs, avoid rendering `review.content` when `containsSpoilers` is true.
+
+---
+
+# Top 4 Favorites
+> Render separate movie and series favorites sections from a single response.
+Source: https://docs.interis.gorkemkaryol.dev/examples/top4-favorites/
+
+Use `/top4` to drive static profile sections without extra API calls.
+
+## Example
+
+```js
+async function loadTopFavorites(username) {
+  const res = await fetch(`https://api.interis.gorkemkaryol.dev/api/public/${username}/top4`);
+  if (!res.ok) throw new Error(`Top picks failed: ${res.status}`);
+
+  const data = await res.json();
+  const categories = Object.fromEntries(
+    data.categories.map((category) => [category.key, category.items])
+  );
+
+  return {
+    movies: categories.movie ?? [],
+    series: categories.serial ?? [],
+  };
+}
+
+const { movies, series } = await loadTopFavorites('your_username');
+```
+
+## Render helper
+
+```js
+function toFavoritesMarkup(title, items) {
+  return `
+    <section>
+      <h3>${title}</h3>
+      <ul>
+        ${items
+          .map(
+            (item) =>
+              `<li data-slot="${item.slot}">${item.title ?? 'Untitled'} (${item.releaseYear ?? 'n/a'})</li>`
+          )
+          .join('')}
+      </ul>
+    </section>
+  `;
+}
+```
+
+## Notes
+
+- Keep fallback text for `title` and `releaseYear` when values are `null`.
+- Use `slot` to preserve user ranking order.
+
+---
+
+# Data Shapes
+> Shared response object notes used across Interis public endpoints.
+Source: https://docs.interis.gorkemkaryol.dev/reference/data-shapes/
+
+This page summarizes common structures so endpoint pages can stay focused.
+
+## Profile object
+
+Returned by `/profile`.
+
+Key fields:
+
+- `username`, `displayUsername`, `name`
+- `avatarUrl`, `bio`, `location`
+- `favoriteGenres[]`, `themeId`, `createdAt`
+- `stats` with `movieEntryCount`, `serialEntryCount`, `reviewCount`, `movieCount`, `listCount` (public lists only), `followerCount`, `followingCount`
+
+## Top 4 payload
+
+Returned by `/top4`.
+
+- `categories` array with category objects (`id`, `key`, `supported`, `items`)
+- Category keys are currently `movie` and `serial` (at most 4 items each)
+- Item `mediaType` is `"movie"` or `"tv"`
+- Each item has `slot`, `mediaType`, `mediaSource`, `mediaSourceId`, `entityId`, `tmdbId`, `title`, `posterPath`, `releaseYear`
+
+## Feed item (`recent`, `activity`)
+
+Both endpoints return `FeedItem[]`.
+
+```json
+{
+  "id": "activity-id",
+  "type": "review",
+  "kind": "review",
+  "createdAt": "2026-01-10T12:00:00.000Z",
+  "actor": {
+    "id": "user-id",
+    "username": "your_username",
+    "displayUsername": null,
+    "avatarUrl": null
+  },
+  "movie": null,
+  "post": null,
+  "review": null,
+  "list": null,
+  "metadata": {
+    "action": null,
+    "excerpt": null,
+    "targetUsername": null,
+    "rating": null,
+    "rewatch": null,
+    "hasReview": null,
+    "mediaType": null,
+    "containsSpoilers": null,
+    "reviewId": null,
+    "commentId": null,
+    "movieId": null,
+    "postId": null,
+    "postMediaId": null,
+    "postMediaType": null,
+    "seasonNumber": null,
+    "episodeNumber": null,
+    "listId": null,
+    "listTitle": null,
+    "logId": null,
+    "watchedDate": null
+  },
+  "engagement": {
+    "likeCount": 0,
+    "commentCount": 0,
+    "viewerHasLiked": null
+  }
+}
+```
+
+### Feed item notes
+
+- `movie` holds a film or a series; check `movie.mediaType` (`"movie"` or `"tv"`).
+- `metadata.movieId` is Interis' internal id, not a TMDB id. Use `movie.tmdbId` for TMDB lookups.
+- `viewerHasLiked` is currently `null` in public feed responses (no viewer context is passed).
+- Depending on activity type, `movie`, `post`, or `review` can be `null`.
+- `kind` may be a derived value (for example `liked_comment`, `liked_post`, `commented_post`).
+- `seasonNumber` and `episodeNumber` are populated for season/episode interactions (`liked_movie`, `review`). Both are `null` for movie/series-level activities.
+- For `liked_movie` activities on seasons/episodes, `metadata.rating` will be non-null when the action was a rating (not a like); `metadata.rating` is `null` for pure like actions.
+- `listId` and `listTitle` are populated for `created_list` activities; both are `null` for all other activity types. `listTitle` is the list's current title. A `created_list` activity for a private list is left out, and shows again if the list is made public.
+- `list` is a list preview object on `created_list` items (`id`, `title`, `description`, `isRanked`, `isPublic`, `derivedType`, `itemCount`, `coverImages` as `{ itemType, posterPath }[]`); it is `null` on every other activity kind.
+- Activities about a review, post, diary log or list that has since been deleted are left out. A `diary_entry` stays after its review is deleted, with `review: null` and `metadata.hasReview: false`.
+- On `review`, `liked_review` and `diary_entry` items, `metadata.excerpt` is the start of the current review text, so it reflects edits.
+- On `diary_entry` items, `metadata.rating` and `metadata.rewatch` are the log's current values, so they reflect edits. `metadata.logId` is the log's id and `metadata.watchedDate` (`YYYY-MM-DD`) the day it was watched, which can be earlier than `createdAt` (the day it was logged). Both are `null` on other items.
+- On `commented` and `commented_post` items, `metadata.excerpt` is the start of the comment's current text, so it reflects edits.
+
+## Review row (`/reviews`)
+
+Key fields:
+
+- `id`, `content`, `containsSpoilers`, `createdAt`, `updatedAt`
+- media fields: `tmdbId`, `title`, `posterPath`, `releaseYear`, `mediaType`
+- score field: `rating` (0.5–10 in 0.5 steps, taken from the linked diary log; `null` for reviews without a rated log)
+
+## Interaction rows (`/likes`, `/watchlist`)
+
+Key fields:
+
+- `tmdbId`, `title`, `posterPath`, `releaseYear`
+- `runtime` (episode runtime for TV), `genres` (`{ id, name }[]` or `null`), `mediaType` (`"movie"` or `"tv"`)
+- `lastInteractionAt`
+
+Note: `/likes` and `/watchlist` mix both `movie` and `tv` rows. `/movies/watched` uses this exact same row shape but is movie-only. `/serials/watched` has a different, series-specific shape — see the Watched Serials payload section below.
+
+## List row (`/lists`)
+
+Key fields:
+
+- list fields: `id`, `title`, `description`, `isRanked`, `createdAt`, `updatedAt`, `itemCount`
+- `items[]` entries: `position`, `note`, `itemType` (`"movie"` or `"serial"`), `tmdbId`, `title`, `posterPath`, `releaseYear` (`firstAirYear` for series)
+
+## Diary row (`/diary`)
+
+Key fields:
+
+- diary fields: `id`, `mediaType`, `watchedDate`, `rewatch`, `liked`, `createdAt`, `updatedAt`
+- rating: `rating` (0.5–10 in 0.5 steps, or `null`)
+- `media` object (`tmdbId`, `title`, `posterPath`, `releaseYear`)
+- optional `review` object (`id`, `content`, `containsSpoilers`, `createdAt`) or `null`
+- `tags`: public array of the entry's diary tags (may be `[]`); the private diary note is never included
+
+## Serials Progress payload (`/serials/:tmdbId`)
+
+Key fields:
+
+- `series` basic info: `id`, `tmdbId`, `title`, `posterPath`, `numberOfSeasons`, `numberOfEpisodes`
+  - `numberOfEpisodes` excludes season 0 (Specials) — only regular aired seasons are counted.
+- `series.id` is Interis' internal id (`0` if the series isn't cached locally yet).
+- `viewerTracking` progress (always an object; counts are `0` when the user hasn't tracked the series):
+  - `watchedEpisodesCount`: total count of watched episodes in regular seasons.
+  - `watchedEpisodes[]` list: `{ seasonNumber, episodeNumber }` mappings (regular seasons).
+  - `watchedSpecialEpisodesCount`: watched episodes in season 0 (Specials).
+  - `currentEpisode` (Up Next): `{ seasonNumber, episodeNumber, name }` or `null` if series completed.
+  - interaction aggregations: `ratingsCount`, `likesCount`, `reviewsCount`.
+- `seasons[]` array list (includes season 0 Specials when TMDB has them; `[]` if TMDB details are unavailable): `seasonNumber`, `name`, `episodeCount`, and season-level `viewerInteraction` object (`watched`, `liked`, `rating`, `hasReview`, `watchedEpisodeCount`: episodes watched in that season, including Specials for season 0).
+
+## Currently Watching payload (`/serials/currently-watching`)
+
+An array of in-progress series, most recently watched first. Key fields per item:
+
+- series info: `tmdbId`, `title`, `posterPath`, `backdropPath`, `firstAirYear`, `numberOfSeasons`, `numberOfEpisodes`
+  - `numberOfEpisodes` excludes season 0 (Specials).
+- progress: `watchedEpisodesCount`, `progressPercent` (0–100, rounded)
+- `lastWatchedAt`: ISO 8601 timestamp of the most recently watched episode.
+- `currentEpisode` (Up Next): `{ seasonNumber, episodeNumber, name }`, or `null` if the cached episode total is behind TMDB's true count.
+
+## Watched Movies payload (`/movies/watched`)
+
+Same row shape as [Interaction rows](#interaction-rows-likes-watchlist) above, but movie-only (`mediaType` is always `"movie"`) and filtered to the movie interaction's `isWatched` flag rather than `liked`/`watchlisted`.
+
+## Watched Serials payload (`/serials/watched`)
+
+An array of fully watched series (`mediaType` always `"tv"`). Key fields per item:
+
+- series info: `tmdbId`, `title`, `posterPath`, `backdropPath`, `firstAirYear`, `numberOfSeasons`, `numberOfEpisodes`
+- `lastInteractionAt`: when the series was completed (or last touched since).
+
+No episode-level progress fields — this lists series whose watch status is `completed`: marked watched, logged, or finished episode by episode. For per-episode detail on one series, use [Serials Progress](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-progress/).
+
+---
+
+# Errors & Empty States
+> Status code behavior and empty-response conventions for public routes.
+Source: https://docs.interis.gorkemkaryol.dev/reference/errors-and-empty-states/
+
+## Status codes
+
+| Status | Meaning | Body |
+| ---: | --- | --- |
+| `200` | Successful read | JSON payload |
+| `400` | Non-numeric `tmdbId` on `/serials/:tmdbId` | `{ "error": { "message": "Invalid tmdbId", "code": "BAD_REQUEST" } }` |
+| `404` | Username not found | `{ "error": { "message": "User not found", "code": "NOT_FOUND" } }` |
+| `404` | Unknown series on `/serials/:tmdbId` | `{ "error": { "message": "Series not found", "code": "NOT_FOUND" } }` |
+| `429` | Public rate limit exceeded | Plain text: `Too many requests, please try again later.` |
+| `500` | Unexpected backend error | `{ "error": { "message": "Internal server error", "code": "INTERNAL_SERVER_ERROR" } }` |
+
+## Empty-state behavior by endpoint
+
+| Endpoint | Empty state |
+| --- | --- |
+| `/profile` | No special empty object; returns `404` if user missing |
+| `/top4` | Always returns categories; category items can be empty arrays |
+| `/recent` | `[]` |
+| `/activity` | `[]` |
+| `/reviews` | `[]` |
+| `/lists` | `[]` |
+| `/likes` | `[]` |
+| `/watchlist` | `[]` |
+| `/diary` | `[]` |
+| `/movies/watched` | `[]` |
+| `/serials/currently-watching` | `[]` |
+| `/serials/watched` | `[]` |
+| `/serials/:tmdbId` | Always an object; untracked series have zeroed `viewerTracking` counts. `404` if user or series missing |
+
+## Query normalization behavior
+
+Endpoints that accept `limit` (and `offset` on `/diary`) do not fail on bad values.
+
+Instead, Interis normalizes to fallback defaults:
+
+- missing / invalid `limit` -> default
+- decimal -> floored integer
+- too large -> clamped to endpoint max
+- non-positive -> default
+
+`offset` follows the same rules with a default of `0` and a max of `5000`.
+
+## Consumer recommendation
+
+Treat all list-like endpoints as possibly empty and handle them directly in UI:
+
+```js
+const rows = await fetchRows();
+if (rows.length === 0) {
+  return renderEmptyState();
+}
+```
+
+---
+
+# Rate Limits
+> Public API request limits and response-header behavior.
+Source: https://docs.interis.gorkemkaryol.dev/reference/rate-limits/
+
+## Public endpoint limiter
+
+Interis applies a single rate limiter to `/api/public/*`:
+
+### Per-IP limiter
+
+- window: **1 minute**
+- max: **60 requests per IP**
+- scope: all public endpoints combined
+
+## Relation to global API limiter
+
+The global `/api` limiter skips `/public/*`, so public traffic is governed by the dedicated
+public limiter above rather than the broader API cap.
+
+## Headers
+
+Public responses include standard rate-limit headers from `express-rate-limit`
+(`standardHeaders: true`, `legacyHeaders: false`):
+
+```txt
+RateLimit-Policy: 60;w=60
+RateLimit-Limit: 60
+RateLimit-Remaining: 58
+RateLimit-Reset: 55
+```
+
+`RateLimit-Reset` is seconds until the window resets. A `429` response also carries
+`Retry-After` and a plain-text body: `Too many requests, please try again later.`
+
+Use `curl -i` to inspect them:
+
+```bash
+curl -i "https://api.interis.gorkemkaryol.dev/api/public/your_username/profile"
+```
+
+## Caching behavior
+
+Successful public responses set:
+
+```txt
+Cache-Control: public, max-age=300, stale-while-revalidate=600
+Vary: Accept-Encoding
+```
+
+`404 User not found` responses set `Cache-Control: public, max-age=60` instead.
+
+The server also keeps each response (including `404 User not found`) in
+memory for 5 minutes, so data can lag a new log or review by up to 5
+minutes. A response served from that cache carries `X-Cache: HIT`.
+Browsers and CDN edges cache each response for 5 minutes, and during the
+10-minute stale-while-revalidate window a stale response is served
+immediately while a background revalidation occurs.
+
+## Practical guidance
+
+- The 5-minute cache window means polling faster than once every 5 minutes
+  gives no benefit — you'll receive a cached response anyway.
+- Requests served from the server-side cache still count toward the 60/min limit.
+- Avoid aggressive polling from client-side widgets.
+
+---
+
+# FAQ
+> Common questions about Interis public API usage.
+Source: https://docs.interis.gorkemkaryol.dev/reference/faq/
+
+## Do I need auth tokens?
+
+No. Public endpoints are read-only and username-based.
+
+## Can I use this as a general partner API?
+
+Not currently. This API is intentionally small and geared toward personal/friends projects,
+widgets, and automations.
+
+## Can I call the API from the browser?
+
+Yes. `/api/public/*` sends `Access-Control-Allow-Origin: *` (without credentials), so browser calls work from any origin.
+
+## What is the difference between `recent` and `activity`?
+
+They return the same feed item schema. The difference is limit defaults/max:
+
+- `recent`: default `10`, max `20`
+- `activity`: default `30`, max `100`
+
+## Are private lists exposed?
+
+No. `/lists` filters to `isPublic = true`.
+
+## Are likes and watchlist movie-only?
+
+No. Both can include `movie` and `tv` items.
+
+## What scale are ratings on?
+
+0.5–10 in 0.5 steps, or `null` when unrated.
+
+## Is pagination supported?
+
+Only on `/diary`, which accepts `offset` (max `5000`) alongside `limit`. Other endpoints support `limit` only (where applicable).
+
+## Are response dates strings or numbers?
+
+They are serialized JSON date strings: ISO 8601 for datetime fields, `YYYY-MM-DD` for `watchedDate`.
+
+---
+
+# Future Notes
+> Current public API boundaries and practical next improvements.
+Source: https://docs.interis.gorkemkaryol.dev/reference/future-notes/
+
+This page documents likely next areas without treating them as shipped features.
+
+## Current boundaries
+
+- Public routes are read-only and username-based.
+- No auth token system for public endpoints.
+- No cursor pagination yet; only `/diary` supports `offset`.
+- Public responses are cached (`Cache-Control: public, max-age=300, stale-while-revalidate=600`), not `no-store`.
+
+## Potential near-term improvements
+
+- Cursor or offset pagination beyond `/diary` for high-volume users.
+- More explicit endpoint-specific response schemas in backend DTOs.
+- Additional response metadata for easier widget hydration.
+- Public docs changelog entries tied to backend releases.
+
+## Guardrail
+
+Until features are implemented in backend routes/services, they are not documented
+as available API capabilities in endpoint reference pages.

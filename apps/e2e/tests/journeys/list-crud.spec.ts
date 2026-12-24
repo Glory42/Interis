@@ -28,7 +28,7 @@ test("creates a list, adds an item, edits it, then deletes it", async ({ page })
       });
       await page.getByRole("button", { name: new RegExp(KNOWN_MOVIE_TITLE) }).first().click();
 
-      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await page.getByRole("button", { name: "Create list", exact: true }).click();
       await expect(page.getByRole("heading", { name: "My Favorite Thrillers" })).toBeVisible({
         timeout: 10_000,
       });
@@ -53,14 +53,12 @@ test("creates a list, adds an item, edits it, then deletes it", async ({ page })
       await titleInput.fill("");
       await titleInput.fill("Renamed List");
 
-      // The item row's remove button has no accessible name (icon-only) -
-      // scope to the row by its title text, then take the last of its
-      // three icon buttons (move-up, move-down, remove).
+      // The item row's remove button is labelled "Remove <title>".
       const itemRow = page.locator("li", { hasText: KNOWN_MOVIE_TITLE });
-      await itemRow.locator("button").last().click();
+      await itemRow.getByRole("button", { name: /^Remove / }).click();
       await expect(itemRow).not.toBeVisible({ timeout: 10_000 });
 
-      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await page.getByRole("button", { name: "Save changes", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Renamed List" })).toBeVisible({
         timeout: 10_000,
       });

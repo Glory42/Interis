@@ -1,42 +1,27 @@
 import { z } from "zod";
 import { apiRequest } from "@/lib/api-client";
+import {
+  notificationItemSchema,
+  notificationPageSchema,
+  unreadCountSchema,
+  type NotificationType,
+} from "@/types/api";
 
-export const notificationTypeSchema = z.enum([
-  "follow",
-  "like_review",
-  "like_post",
-  "like_activity",
-  "comment_review",
-  "comment_post",
-  "content_removed",
-  "list_invite",
-  "list_invite_accepted",
-]);
-
-const notificationItemSchema = z.object({
-  id: z.string(),
-  actorId: z.string(),
-  actorUsername: z.string(),
+// The API sends ISO strings; the bell formats from Date, so coerce at the edge.
+const webNotificationItemSchema = notificationItemSchema.extend({
   actorDisplayUsername: z.string().nullish(),
-  actorImage: z.string().nullish(),
   actorAvatarUrl: z.string().nullish(),
-  type: notificationTypeSchema,
-  entityId: z.string(),
-  metadata: z.string().nullable(),
-  isRead: z.boolean(),
+  actorImage: z.string().nullish(),
   createdAt: z.coerce.date(),
 });
 
-const notificationPageSchema = z.object({
-  items: z.array(notificationItemSchema),
-  nextCursor: z.string().nullable(),
+const webNotificationPageSchema = notificationPageSchema.extend({
+  items: z.array(webNotificationItemSchema),
 });
 
-const unreadCountSchema = z.object({ count: z.number() });
-
-export type NotificationType = z.infer<typeof notificationTypeSchema>;
-export type NotificationItem = z.infer<typeof notificationItemSchema>;
-export type NotificationPage = z.infer<typeof notificationPageSchema>;
+export type { NotificationType };
+export type NotificationItem = z.infer<typeof webNotificationItemSchema>;
+export type NotificationPage = z.infer<typeof webNotificationPageSchema>;
 
 export const getNotifications = async (
   limit?: number,
@@ -51,7 +36,7 @@ export const getNotifications = async (
     `/api/notifications${query ? `?${query}` : ""}`,
     { method: "GET" },
   );
-  return notificationPageSchema.parse(response);
+  return webNotificationPageSchema.parse(response);
 };
 
 export const getUnreadNotificationCount = async (): Promise<number> => {

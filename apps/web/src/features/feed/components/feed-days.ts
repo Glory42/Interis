@@ -1,4 +1,5 @@
-import { MONTHS, toIsoWeek } from "@/features/media/archive/week-label";
+import { toIsoWeek } from "@interis/core";
+import { MONTHS } from "@/lib/week-label";
 import type { FeedRow, FeedTitleGroup } from "@/features/feed/types";
 import { parseDateOnly } from "@/lib/time";
 

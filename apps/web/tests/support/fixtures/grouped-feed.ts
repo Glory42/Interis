@@ -38,6 +38,7 @@ export const makeFeedItem = (
   movie: film,
   post: null,
   review: null,
+  list: null,
   engagement,
   ...overrides,
   metadata: { ...baseMetadata, ...overrides.metadata },

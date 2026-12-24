@@ -2,9 +2,9 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useRequestPasswordReset, useResetPassword } from "@/features/auth/hooks/useAuth";
-import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/features/auth/password";
-import { AccountField, PasswordLengthHint } from "@/features/settings/components/account/AccountField";
-import { maskEmail } from "@/features/settings/model/mask-email";
+import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/lib/password";
+import { FormField, PasswordLengthHint } from "@/components/ui/FormField";
+import { maskEmail } from "@/lib/mask-email";
 import { isApiError } from "@/lib/api-client";
 
 const errorOf = (error: unknown) => (isApiError(error) ? error.message : "Unexpected error. Please try again.");
@@ -90,9 +90,9 @@ export const ForgotPasswordForm = () => {
         </div>
         {/* Saves the new password against the right account in password managers. */}
         <input type="email" name="email" autoComplete="username" value={email.trim()} readOnly hidden />
-        <AccountField id="forgot-password-answer" name="answer" label="Answer" autoComplete="off" maxLength={200} value={answer} onValueChange={setAnswer} required />
+        <FormField id="forgot-password-answer" name="answer" label="Answer" autoComplete="off" maxLength={200} value={answer} onValueChange={setAnswer} required />
         <div>
-          <AccountField
+          <FormField
             id="forgot-password-new-password"
             name="newPassword"
             label="New password"
@@ -118,7 +118,7 @@ export const ForgotPasswordForm = () => {
   return (
     <form className="space-y-4" onSubmit={(event) => void handleLookup(event)}>
       <StepLabel step={1} />
-      <AccountField
+      <FormField
         id="forgot-password-email"
         name="email"
         label="Email"

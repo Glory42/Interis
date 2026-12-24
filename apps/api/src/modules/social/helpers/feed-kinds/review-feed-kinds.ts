@@ -1,11 +1,11 @@
 import {
   addUuid,
   collectShared,
-  liveReviewMetadata,
   projectItem,
   reviewById,
   sharedContentGone,
 } from "../social-feed-item.helper";
+import { liveReviewFields } from "@interis/core";
 import type { FeedContext, FeedKind, ParsedActivity } from "../../types/social-feed-kind.types";
 import type { FeedMetadata } from "../../types/social-feed.types";
 
@@ -18,7 +18,7 @@ const reviewKind = (extra: Pick<FeedKind, "joinTitleGroup" | "isLike">): FeedKin
   isDead: (parsed, context) => sharedContentGone(parsed, context, reviewIdOf(parsed)),
   project: (parsed, context) => {
     const review = reviewById(context, reviewIdOf(parsed));
-    return projectItem(parsed, context, { review, metadata: liveReviewMetadata(review) });
+    return projectItem(parsed, context, { review, metadata: liveReviewFields(review) });
   },
   ...extra,
 });
@@ -43,7 +43,7 @@ export const diaryEntryFeedKind: FeedKind = {
       reviewById(context, parsed.metadata.reviewId) ??
       (log ? context.reviews.byDiaryEntryId.get(log.id) : null) ??
       null;
-    const metadata: Partial<FeedMetadata> = { ...liveReviewMetadata(review) };
+    const metadata: Partial<FeedMetadata> = { ...liveReviewFields(review) };
     if (log) {
       metadata.rating = log.rating;
       metadata.rewatch = log.rewatch;

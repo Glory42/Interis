@@ -8,7 +8,7 @@ import {
   LikeButton,
   ReportButton,
 } from "@/features/feed/components/EngagementActionBar";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FeedCardHeader } from "@/features/feed/components/FeedCardHeader";
 import { FeedFilmPreviewCard } from "@/features/feed/components/FeedFilmPreviewCard";
 import { PostActivityDialog } from "@/features/feed/components/PostActivityDialog";
@@ -19,7 +19,7 @@ import {
 } from "@/features/feed/components/feed-row.utils";
 import type { FeedItem } from "@/features/feed/types";
 import { useLikePost, useUnlikePost } from "@/features/posts/hooks/usePosts";
-import { ReportContentDialog } from "@/features/reports/components/ReportContentDialog";
+import { ReportContentDialog } from "@/components/reports/ReportContentDialog";
 
 type PostActivityCardProps = {
   item: FeedItem;
@@ -116,7 +116,7 @@ export const PostActivityCard = memo(function PostActivityCard({ item }: PostAct
         className="surface-card group flex cursor-pointer gap-3 p-4"
         onClick={handleRowClick}
       >
-        <FeedActorAvatar
+        <UserAvatar
           avatarUrl={actorAvatar}
           username={item.actor.username}
           initial={actorInitial}

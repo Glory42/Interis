@@ -1,4 +1,3 @@
-import { truncateExcerpt } from "../../../commons/helpers/text.helper";
 import { isUuid } from "../../../commons/helpers/uuid.helper";
 import {
   parseMetadata,
@@ -14,6 +13,7 @@ import type {
   FeedEngagement,
   FeedFilm,
   FeedItem,
+  FeedListPreview,
   FeedMetadata,
   ReviewFeedContext,
 } from "../types/social-feed.types";
@@ -105,21 +105,16 @@ export const sharedContentGone = (parsed: ParsedActivity, context: FeedContext, 
 export const reviewById = (context: FeedContext, reviewId: string | null): ReviewFeedContext | null =>
   (reviewId ? context.reviews.byReviewId.get(reviewId) : null) ?? null;
 
-// The live review's text and flags in place of the activity's copy, so an
-// edited or deleted review never shows its old text.
-export const liveReviewMetadata = (review: ReviewFeedContext | null): Partial<FeedMetadata> => ({
-  hasReview: review !== null,
-  reviewId: review?.id ?? null,
-  containsSpoilers: review?.containsSpoilers ?? null,
-  excerpt: review ? truncateExcerpt(review.content) : null,
-});
-
 const noEngagement = (): FeedEngagement => ({ likeCount: 0, commentCount: 0, viewerHasLiked: null });
 
 export const projectItem = (
   parsed: ParsedActivity,
   context: FeedContext,
-  parts: { review: ReviewFeedContext | null; metadata?: Partial<FeedMetadata> },
+  parts: {
+    review: ReviewFeedContext | null;
+    metadata?: Partial<FeedMetadata>;
+    list?: FeedListPreview | null;
+  },
 ): FeedItem => {
   const { activity, row, metadata } = parsed;
   const { review } = parts;
@@ -152,6 +147,7 @@ export const projectItem = (
     review: review
       ? { id: review.id, content: review.content, containsSpoilers: review.containsSpoilers, rating: review.rating }
       : null,
+    list: parts.list ?? null,
     metadata: {
       ...metadata,
       ...parts.metadata,

@@ -1,7 +1,7 @@
 import { FilmsCacheService } from "../../films/services/films-cache.service";
 import { TvCacheService } from "../../tv/services/tv-cache.service";
 import { ActivityRecorder } from "../../social/services/activity-recorder.service";
-import { MAX_LIST_ITEMS } from "../constants/lists.constants";
+import { MAX_LIST_ITEMS } from "@interis/contracts";
 import type { CreateListDto, UpdateListDto } from "../dto/lists.dto";
 import { canViewList } from "../helpers/list-access.policy";
 import { ListsReadRepository } from "../repositories/lists-read.repository";
@@ -71,6 +71,7 @@ export class ListsWriteService {
     userId: string,
     tmdbId: number,
     itemType: "movie" | "serial",
+    note?: string | null,
   ): Promise<
     | { entry: NonNullable<Awaited<ReturnType<typeof ListsWriteRepository.insertEntry>>>; derivedType: string | null }
     | ListServiceError
@@ -95,6 +96,7 @@ export class ListsWriteService {
       movieId: itemType === "movie" ? media.id : undefined,
       tvSeriesId: itemType === "serial" ? media.id : undefined,
       itemType,
+      note: note ?? null,
       addedByUserId: userId,
     });
 
@@ -103,6 +105,7 @@ export class ListsWriteService {
     }
 
     const derivedType = await ListsWriteRepository.refreshDerivedType(listId);
+    ActivityRecorder.invalidateFeeds(access.list.userId);
     return { entry, derivedType };
   }
 
@@ -120,6 +123,7 @@ export class ListsWriteService {
     }
 
     const derivedType = await ListsWriteRepository.refreshDerivedType(listId);
+    ActivityRecorder.invalidateFeeds(access.list.userId);
     return { success: true, derivedType };
   }
 
@@ -156,6 +160,8 @@ export class ListsWriteService {
       return { error: "This list changed while you were editing it. Reload and try again.", status: 409 };
     }
 
+    // Feed list previews embed the first four covers in position order.
+    ActivityRecorder.invalidateFeeds(access.list.userId);
     return { success: true };
   }
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LIST_DESCRIPTION_MAX_LENGTH, LIST_TITLE_MAX_LENGTH } from "@/types/api";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { useCreateList, useUpdateList } from "@/features/lists/hooks/useLists";
@@ -98,7 +99,7 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
               <input
                 type="text"
                 value={title}
-                onChange={(e) => setTitle(e.target.value.slice(0, 100))}
+                onChange={(e) => setTitle(e.target.value.slice(0, LIST_TITLE_MAX_LENGTH))}
                 placeholder="Give your list a name..."
                 className="w-full border border-border/75 bg-background/45 px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
@@ -114,14 +115,14 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
               <textarea
                 value={description}
                 onChange={(e) =>
-                  setDescription(e.target.value.slice(0, 500))
+                  setDescription(e.target.value.slice(0, LIST_DESCRIPTION_MAX_LENGTH))
                 }
                 placeholder="What's this list about?"
                 rows={3}
                 className="w-full resize-none border border-border/75 bg-background/45 px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
               <p className="mt-1 font-mono text-[10px] text-muted-foreground/60">
-                {description.length}/500
+                {description.length}/{LIST_DESCRIPTION_MAX_LENGTH}
               </p>
             </div>
 

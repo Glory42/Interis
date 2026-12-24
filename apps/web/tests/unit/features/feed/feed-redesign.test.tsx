@@ -10,7 +10,7 @@ import { episodesSummary, toFeedDays } from "@/features/feed/components/feed-day
 import { FeedTitleCard } from "@/features/feed/components/FeedTitleCard";
 import { FeedDayList } from "@/features/feed/components/FeedDayList";
 import { FeedFilterSentence } from "@/features/feed/components/FeedFilterSentence";
-import type { FeedRow, FeedTitleGroup } from "@/features/feed/types";
+import type { FeedItem, FeedListPreview, FeedRow, FeedTitleGroup } from "@/features/feed/types";
 
 const actor = { id: "u1", username: "glory42", displayUsername: null, avatarUrl: null };
 
@@ -130,6 +130,85 @@ describe("folded feed rows", () => {
   });
 });
 
+describe("feed list previews", () => {
+  const listPreview = (id: string, title: string, overrides: Partial<FeedListPreview> = {}): FeedListPreview => ({
+    id,
+    title,
+    description: `${title} description for rainy Sundays.`,
+    isRanked: false,
+    isPublic: true,
+    derivedType: "movie",
+    itemCount: 4,
+    coverImages: Array.from({ length: 4 }, (_, index) => ({
+      itemType: "movie",
+      posterPath: `/cover-${id}-${index}.jpg`,
+    })),
+    ...overrides,
+  });
+
+  const listActivity = (id: string, list: FeedListPreview): FeedItem => ({
+    id,
+    type: "created_list",
+    kind: "created_list",
+    createdAt: "2026-11-02T21:40:00Z",
+    actor,
+    movie: null,
+    post: null,
+    review: null,
+    list,
+    metadata: {
+      action: null,
+      excerpt: null,
+      targetUsername: null,
+      rating: null,
+      rewatch: null,
+      containsSpoilers: null,
+      reviewId: null,
+      commentId: null,
+      movieId: null,
+      postId: null,
+      postMediaId: null,
+      postMediaType: null,
+      listId: list.id,
+      listTitle: list.title,
+    },
+    engagement: { likeCount: 0, commentCount: 0, viewerHasLiked: null },
+  });
+
+  it("shows a created list with four covers, description and count instead of only a title box", async () => {
+    const list = listPreview("list-1", "Cozy Sundays");
+    const days = toFeedDays([{ kind: "activity", key: "l1", day: "2026-11-02", item: listActivity("l1", list) }]);
+    const { container } = renderWithProviders(<FeedDayList isLoading={false} isError={false} days={days} />);
+
+    const link = await screen.findByRole("link", { name: /Cozy Sundays/ });
+    expect(link).toHaveAttribute("href", "/profile/glory42/lists/list-1");
+    expect(screen.getByText("Cozy Sundays description for rainy Sundays.")).toBeInTheDocument();
+    expect(link).toHaveTextContent("4 items");
+    expect(link).toHaveTextContent("Film");
+    expect(container.querySelectorAll('img[src*="/cover-list-1-"]')).toHaveLength(4);
+  });
+
+  it("folds several created lists into one row and expands the rest", async () => {
+    const user = userEvent.setup();
+    const lists = Array.from({ length: 5 }, (_, index) =>
+      listPreview(`list-${index + 1}`, `List ${index + 1}`),
+    );
+    const days = toFeedDays([
+      { kind: "lists", key: "l1+l5", day: "2026-11-02", createdAt: "2026-11-02T21:40:00Z", actor, lists },
+    ]);
+    renderWithProviders(<FeedDayList isLoading={false} isError={false} days={days} />);
+
+    expect(await screen.findByText("Created 5 lists")).toBeInTheDocument();
+    expect(screen.getByText("List 1")).toBeInTheDocument();
+    expect(screen.getByText("List 3")).toBeInTheDocument();
+    expect(screen.queryByText("List 5")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "+2 more lists" }));
+    expect(screen.getAllByText("List 5")[0]).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show fewer lists" })).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
 describe("FeedTitleCard", () => {
   it("reads as one watch: who, when, the title, the score, the like and the review", async () => {
     renderWithProviders(<FeedTitleCard day="2026-11-02" group={group()} />);
@@ -186,6 +265,19 @@ describe("FeedTitleCard", () => {
 
     await user.click(await screen.findByText("8/10"));
     await vi.waitFor(() => expect(router.state.location.pathname).toBe("/movies/1"));
+  });
+
+  it("keeps blank lines inside a review", async () => {
+    renderWithProviders(
+      <FeedTitleCard
+        day="2026-11-02"
+        group={group({ review: { id: "r1", content: "First paragraph.\n\nSecond paragraph.", containsSpoilers: false, rating: 8 } })}
+      />,
+    );
+
+    const link = await screen.findByRole("link", { name: /First paragraph/ });
+    expect(link).toHaveClass("whitespace-pre-wrap");
+    expect(link.textContent).toContain("First paragraph.\n\nSecond paragraph.");
   });
 
   it("hides a spoiler review behind a reveal", async () => {

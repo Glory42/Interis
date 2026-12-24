@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { FeedActorAvatar } from "@/features/feed/components/FeedActorAvatar";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { getRelativeTime } from "@/features/feed/components/feed-row.utils";
 
 type PostActivityDialogAuthorRowProps = {
@@ -20,7 +20,7 @@ export const PostActivityDialogAuthorRow = ({
   return (
     <div className="flex items-center gap-3">
       <Link to="/profile/$username" params={{ username: actorUsername }} viewTransition>
-        <FeedActorAvatar
+        <UserAvatar
           avatarUrl={actorAvatar}
           username={actorUsername}
           initial={actorInitial}

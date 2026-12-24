@@ -70,6 +70,7 @@ export type PublicCurrentlyWatchingQueryDto = {
 export type PublicListEntry = {
   position: number;
   note: string | null;
+  itemType: "movie" | "serial";
   tmdbId: number;
   title: string;
   posterPath: string | null;

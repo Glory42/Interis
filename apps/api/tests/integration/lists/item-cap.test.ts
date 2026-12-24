@@ -8,7 +8,7 @@ import {
 } from "../../support/app/test-server";
 import { db } from "../../../src/infrastructure/database/db";
 import { listEntries } from "../../../src/modules/lists/lists.entity";
-import { MAX_LIST_ITEMS } from "../../../src/modules/lists/constants/lists.constants";
+import { MAX_LIST_ITEMS } from "@interis/contracts";
 
 describe("list item cap", () => {
   let testServer: RunningTestServer | null = null;

@@ -1,149 +1,137 @@
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/time";
 import type { ListSummary } from "@/features/lists/api";
+import { ListCoverStack } from "@/components/lists/ListCoverStack";
+import { listKindMeta } from "@/components/lists/list-kind";
 
-const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
+const VisibilityTag = ({ isPublic }: { isPublic: boolean }) => (
+  <span
+    className="inline-flex items-center rounded-[2px] border px-1 py-0.5 font-mono text-[8px] leading-none font-medium uppercase tracking-[0.1em]"
+    style={{
+      borderColor: isPublic
+        ? "color-mix(in srgb, var(--series) 40%, transparent)"
+        : "color-mix(in srgb, var(--foreground) 22%, transparent)",
+      color: isPublic
+        ? "var(--series)"
+        : "color-mix(in srgb, var(--foreground) 58%, transparent)",
+    }}
+  >
+    {isPublic ? "Public" : "Private"}
+  </span>
+);
 
-const getPosterUrl = (posterPath: string | null): string => {
-  if (!posterPath) return "";
-  return `${TMDB_IMAGE_BASE}/w92${posterPath}`;
-};
+const TinyTag = ({ children }: { children: ReactNode }) => (
+  <span className="inline-flex items-center rounded-[2px] border border-[color:var(--line-strong)] px-1 py-0.5 font-mono text-[8px] leading-none font-medium uppercase tracking-[0.1em] text-muted-foreground">
+    {children}
+  </span>
+);
 
 type ListCardProps = {
   list: ListSummary;
   username: string;
+  index: number;
+  showVisibility: boolean;
 };
 
-export const ListCard = memo(function ListCard({ list, username }: ListCardProps) {
-  const covers = list.coverImages.slice(0, 4);
+// One ledger row: index, overlapping covers, title + note, then scannable columns on wide screens.
+export const ListCard = memo(function ListCard({
+  list,
+  username,
+  index,
+  showVisibility,
+}: ListCardProps) {
   // A List shared with this profile's user lives under its owner's profile.
   const isShared = list.role === "collaborator";
   const linkUsername = isShared && list.ownerUsername ? list.ownerUsername : username;
-  const coverCount = covers.filter((c) => c.posterPath).length;
 
-  const derivedTypeLabel =
-    list.derivedType === "movie"
-      ? "MOVIE"
-      : list.derivedType === "serial"
-        ? "SERIAL"
-        : list.derivedType === "mixed"
-          ? "MIXED"
-          : null;
-
-  // Stacked: each poster offset, first poster on top (z=4), ~8px overlap between each
-  const OFFSET = 40;
-  const POSTER_W = 48;
-  const POSTER_H = 70;
-  const containerW = POSTER_W + OFFSET * 3; // 48 + 120 = 168
+  const kind = listKindMeta(list.derivedType);
+  const KindIcon = kind?.Icon ?? null;
 
   return (
     <Link
       to="/profile/$username/lists/$listId"
       params={{ username: linkUsername, listId: list.id }}
-      className="group flex items-center gap-5 border-b border-border/50 py-5 transition-opacity last:border-0 hover:opacity-90"
+      className="group -mx-1.5 grid grid-cols-[22px_74px_minmax(0,1fr)] items-start gap-x-2.5 rounded-[2px] border-b border-[color:var(--line)] px-1.5 py-3 transition-colors hover:bg-foreground/5 sm:grid-cols-[24px_78px_minmax(0,1fr)_22px] lg:grid-cols-[30px_88px_minmax(0,1fr)_58px_116px_78px_24px] lg:items-center lg:gap-x-3.5 lg:py-[13px]"
     >
-      {/* Stacked covers */}
-      <div
-        className="relative shrink-0"
-        style={{ width: `${containerW}px`, height: `${POSTER_H}px` }}
+      <span
+        aria-hidden="true"
+        className="pt-0.5 font-mono text-[9.5px] tabular-nums text-[color:var(--faint)] lg:pt-0"
       >
-        {Array.from({ length: 4 }).map((_, i) => {
-          const cover = covers[i];
-          const posterUrl = cover ? getPosterUrl(cover.posterPath) : "";
-          return (
-            <div
-              key={i}
-              className="absolute top-0 overflow-hidden rounded-[2px] border border-border/40 bg-muted/20"
-              style={{
-                left: `${i * OFFSET}px`,
-                width: `${POSTER_W}px`,
-                height: `${POSTER_H}px`,
-                zIndex: 4 - i,
-                boxShadow: i > 0 ? "-2px 0 4px rgba(0,0,0,0.25)" : undefined,
-              }}
-            >
-              {posterUrl ? (
-                <img
-                  src={posterUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-              ) : null}
-            </div>
-          );
-        })}
-        {/* Show item count badge when fewer than 4 covers */}
-        {coverCount === 0 ? (
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{ zIndex: 5 }}
-          >
-            <span className="font-mono text-[10px] text-muted-foreground/40">
-              {list.itemCount}
-            </span>
-          </div>
-        ) : null}
-      </div>
+        {String(index + 1).padStart(2, "0")}
+      </span>
 
-      <div className="min-w-0 flex-1">
-        <h3 className="user-text mb-1 font-mono text-base font-semibold text-foreground group-hover:text-foreground/90">
+      <ListCoverStack covers={list.coverImages} size="card" emptyCount={list.itemCount} />
+
+      <span className="min-w-0">
+        <h3 className="user-text font-display text-lg leading-[1.15] font-bold tracking-[-0.01em] text-foreground transition-colors group-hover:text-primary lg:text-xl">
           {list.title}
         </h3>
         {list.description ? (
-          <p className="user-text mb-2 line-clamp-1 font-mono text-xs text-muted-foreground">
+          <p className="user-text mt-1 line-clamp-1 text-[12.5px] leading-[1.48] text-muted-foreground">
             {list.description}
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] font-semibold shell-accent">
-            {list.itemCount}
-          </span>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            items
-          </span>
-          <span className="font-mono text-[11px] text-muted-foreground">·</span>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            updated {formatRelativeTime(list.updatedAt)}
-          </span>
-          <span className="font-mono text-[11px] text-muted-foreground">·</span>
-          <span
-            className="border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em]"
-            style={{
-              borderColor: list.isPublic
-                ? "color-mix(in srgb, var(--primary) 40%, transparent)"
-                : "color-mix(in srgb, var(--foreground) 20%, transparent)",
-              color: list.isPublic
-                ? "var(--primary)"
-                : "color-mix(in srgb, var(--foreground) 50%, transparent)",
-            }}
-          >
-            {list.isPublic ? "Public" : "Private"}
-          </span>
-        </div>
-      </div>
 
-      <div className="flex shrink-0 flex-col items-end gap-1.5 pt-0.5">
-        {isShared ? (
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[9.5px] text-muted-foreground lg:hidden">
+          <span>
+            <span className="font-semibold text-primary">{list.itemCount}</span> items
+          </span>
+          <span className="text-[color:var(--faint)]">·</span>
+          <span>updated {formatRelativeTime(list.updatedAt)}</span>
+          <span className="text-[color:var(--faint)]">·</span>
+          {kind && KindIcon ? (
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 font-semibold uppercase tracking-[0.12em]",
+                kind.color,
+              )}
+            >
+              <KindIcon aria-hidden className="size-3" />
+              {kind.label}
+            </span>
+          ) : null}
+          {showVisibility ? <VisibilityTag isPublic={list.isPublic} /> : null}
+          {isShared ? <TinyTag>Shared</TinyTag> : null}
+          {list.isRanked ? <TinyTag>Ranked</TinyTag> : null}
+        </span>
+      </span>
+
+      <span className="hidden text-right font-mono text-[11px] whitespace-nowrap text-muted-foreground lg:block">
+        <span className="font-semibold text-foreground">{list.itemCount}</span> items
+      </span>
+
+      <span className="hidden font-mono text-[9.5px] leading-[1.4] whitespace-nowrap text-[color:var(--faint)] lg:block">
+        updated
+        <br />
+        {formatRelativeTime(list.updatedAt)}
+      </span>
+
+      <span className="hidden lg:flex lg:flex-col lg:items-start lg:gap-1">
+        {kind && KindIcon ? (
           <span
-            title={list.ownerUsername ? `Shared by ${list.ownerUsername}` : "Shared list"}
-            className="rounded-full border border-primary/45 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-primary"
+            className={cn(
+              "inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.12em]",
+              kind.color,
+            )}
           >
-            SHARED
+            <KindIcon aria-hidden className="size-3" />
+            {kind.label}
           </span>
         ) : null}
-        {derivedTypeLabel ? (
-          <span className="rounded-full border border-border/60 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-            {derivedTypeLabel}
-          </span>
-        ) : null}
-        {list.isRanked ? (
-          <span className="rounded-full border border-border/60 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-            RANKED
-          </span>
-        ) : null}
-      </div>
+        {showVisibility ? <VisibilityTag isPublic={list.isPublic} /> : null}
+        {isShared ? <TinyTag>Shared</TinyTag> : null}
+        {list.isRanked ? <TinyTag>Ranked</TinyTag> : null}
+      </span>
+
+      <span
+        aria-hidden="true"
+        className="hidden -translate-x-1 place-items-center text-[color:var(--faint)] opacity-0 transition-all group-hover:translate-x-0 group-hover:text-primary group-hover:opacity-100 sm:grid"
+      >
+        <ArrowRight className="size-3.5" />
+      </span>
     </Link>
   );
 });

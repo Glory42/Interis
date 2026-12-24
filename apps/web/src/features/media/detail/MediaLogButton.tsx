@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { FeedReviewEditDialog } from "@/features/feed/components/FeedReviewEditDialog";
+import { ReviewEditDialog } from "@/components/reviews/ReviewEditDialog";
 import { LogEditor } from "@/features/media/log-editor/LogEditor";
 import type { LogMediaTitle, LogSubject } from "@/features/media/log-editor/log-subject";
 import type { MyTitleReview } from "@/features/reviews/api";
@@ -79,7 +79,7 @@ export const MediaLogButton = ({ media, rating, hasLogged }: MediaLogButtonProps
         onClose={chooser.close}
       />
       {subject ? <LogEditor isOpen subject={subject} onClose={() => setSubject(null)} /> : null}
-      <FeedReviewEditDialog
+      <ReviewEditDialog
         isOpen={standaloneReview !== null}
         reviewId={standaloneReview?.id ?? ""}
         initialContent={standaloneReview?.content ?? ""}

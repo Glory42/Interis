@@ -55,6 +55,34 @@ describe("ProfileListDetailPage", () => {
     expect(screen.getByRole("button", { name: "Like this list" })).toHaveTextContent("Like · 2");
   });
 
+  it("switches between ranked rows and poster grid from the top view control, and labels TV lists as TV", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/api/lists/l1", () => HttpResponse.json({ ...listDetail, derivedType: "serial" })),
+    );
+    renderWithProviders(<ProfileListDetailPage username="glory42" listId="l1" />, {
+      queryClient: signedInAs("u9", "viewer"),
+    });
+
+    expect(await screen.findByRole("heading", { name: "Rewatch every winter" })).toBeInTheDocument();
+    expect(screen.getByText("List · Ranked · 2 TV shows · Public")).toBeInTheDocument();
+    expect(screen.getByText("2 TV shows")).toBeInTheDocument();
+    expect(screen.queryByText(/Viewing as/i)).not.toBeInTheDocument();
+
+    const rowsButton = screen.getByRole("button", { name: "Ranked rows" });
+    const gridButton = screen.getByRole("button", { name: "Poster grid" });
+    expect(rowsButton).toHaveAttribute("aria-pressed", "true");
+    expect(gridButton).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(gridButton);
+    expect(gridButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("listitem", { name: /Fight Club/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Fight Club")).toBeInTheDocument();
+
+    await user.click(rowsButton);
+    expect(screen.getByRole("listitem", { name: /Fight Club/ })).toBeInTheDocument();
+  });
+
   it("asks before deleting, from the owner's ⋯ menu", async () => {
     const user = userEvent.setup();
     let deleted = false;

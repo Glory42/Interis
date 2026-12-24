@@ -42,15 +42,13 @@ test("writes a review, then views/comments/edits it from its detail page and the
       await expect(page.getByText(REVIEW_TEXT)).toBeVisible({ timeout: 10_000 });
     });
 
-    // Only one comment ever exists at a time in this test, so scoping to
-    // the sole <article> on the page (comments are the only thing on the
-    // review detail page rendered as <article>) is simpler and more
-    // stable than filtering by in-flux text content.
-    const commentArticle = page.locator("article").first();
+    // Only one comment ever exists at a time in this test; scope to the
+    // comments section (the review hero is also an <article>).
+    const commentArticle = page.locator("#review-comments article").first();
 
     await test.step("adds a comment", async () => {
-      await page.getByPlaceholder("Write a comment...").fill(COMMENT_TEXT);
-      await page.getByRole("button", { name: "Add Comment" }).click();
+      await page.getByPlaceholder("Write a comment…").fill(COMMENT_TEXT);
+      await page.getByRole("button", { name: "Post comment" }).click();
       await expect(commentArticle.getByText(COMMENT_TEXT)).toBeVisible({ timeout: 10_000 });
     });
 

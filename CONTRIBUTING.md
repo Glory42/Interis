@@ -9,6 +9,7 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Found a
 - [Project overview](#project-overview)
 - [Architecture](#architecture)
 - [Development setup](#development-setup)
+- [Local development workflow](#local-development-workflow)
 - [Database workflow](#database-workflow)
 - [Coding conventions](#coding-conventions)
 - [Backend conventions](#backend-conventions)
@@ -48,7 +49,7 @@ The frontend proxies `/api` requests to the backend during development.
 - CSV data export/import
 - Public API endpoints (`/api/public/*`) for external widgets
 - Avatar uploads via Cloudflare R2
-- Theme system (rose-pine, null-log, nitrate, this-is-cinema)
+- Theme system (rose-pine, null-log, nitrate, this-is-cinema, red-room secret)
 
 ## Architecture
 
@@ -164,24 +165,32 @@ Folders are added as needed; larger features (`films`, `tv`, `profile`) split `a
 
 ### Prerequisites
 
-- Bun 1.3+
-- A local PostgreSQL (`docker compose up postgres db-proxy`) — dev and the
-  test suite must not run against Neon (it drains the Free plan's monthly
-  network-transfer quota); Neon is production-only
-- TMDB API access token (Bearer token)
+- Node 26 and pnpm 12 (pinned by `.nvmrc` and the root `packageManager`)
+- Bun 1.3+ when running the API, tests or scripts directly on the host
+- Docker for the local PostgreSQL + local Neon HTTP proxy (`docker compose up -d postgres db-proxy`)
+- A raw TMDB API read access token (the client adds the `Bearer ` prefix) for real search/trending/uncached titles; the local seed catalog works with the placeholder token
+- Local dev, tests and seeds must **never** run against Neon — Neon is
+  production-only and local traffic drains the Free plan's monthly
+  network-transfer quota. With `NODE_ENV=test`, `db.ts` throws if
+  `DIRECT_DATABASE_URL` is unset or points at a `*.neon.tech` host, and the
+  seed script refuses Neon/non-local hosts.
 
-### Docker Compose (fastest path)
+### Option A — Docker Compose (full stack, zero host setup)
 
 ```bash
 docker compose up
+# in another terminal, once the API container is running:
+docker compose exec api bun run scripts/seed-local.ts
 ```
 
 Spins up a local Postgres database, applies migrations automatically, and
 starts both the API and frontend with hot reload (bind-mounted source) —
 `docker compose up` alone is enough for a clean clone to run without any
-manual `.env` setup. Copy [`.env.example`](.env.example) to a root `.env` if
-you want real TMDB data (`TMDB_ACCESS_TOKEN`) or a non-default
-`JWT_ACCESS_SECRET`.
+manual `.env` setup. Copy [`.env.example`](.env.example) to a root `.env` only
+if you want real TMDB data (`TMDB_ACCESS_TOKEN`) or a non-default
+`JWT_ACCESS_SECRET`. The seeded catalog works with Compose's placeholder TMDB
+token. After seeding, sign in at `http://localhost:5173` as
+`demo@seed.interis.local` / `interis-demo`.
 
 `apps/api`'s database client (`@neondatabase/serverless`) only speaks Neon's
 HTTP protocol, so `docker-compose.yml` fronts the local Postgres container
@@ -194,7 +203,7 @@ multi-statement execution, which Neon's HTTP driver can't do; with
 `NODE_ENV=test` the app also talks to Postgres directly over
 `DIRECT_DATABASE_URL`.
 
-### Manual per-app setup
+### Option B — Host development (recommended while coding)
 
 1. Clone the repository, enter the project directory, and install all workspace dependencies once from the repo root:
 
@@ -218,10 +227,16 @@ DATABASE_URL=postgres://interis:interis@localhost:5432/interis
 DIRECT_DATABASE_URL=postgres://interis:interis@localhost:5432/interis
 USE_LOCAL_DB_PROXY=true
 JWT_ACCESS_SECRET=<generate-a-random-string, 32+ chars>
-TMDB_ACCESS_TOKEN=Bearer <your-tmdb-token>
+TMDB_ACCESS_TOKEN=<your-tmdb-read-access-token-or-local-dev-placeholder>
 CORS_ORIGIN=http://localhost:5173
 PORT=5000
 ```
+
+`TMDB_ACCESS_TOKEN` is the raw TMDB API read access token (the client adds the
+`Bearer ` prefix) and must be non-empty for env validation; if you don't have a
+real token yet, put any placeholder (for example
+`TMDB_ACCESS_TOKEN=local-dev-placeholder`) — seeded catalog titles will work,
+while search/trending/archive/uncached titles will fail TMDB calls.
 
 3. Set up the frontend environment:
 
@@ -236,15 +251,22 @@ VITE_API_PROXY_TARGET=http://localhost:5000
 VITE_API_BASE_URL=
 ```
 
-4. Start the local database and run migrations (from the repo root):
+4. Start the local database, run migrations and fill the database with demo
+   data (return to the repo root first):
 
 ```bash
 cd ../..
 docker compose up -d postgres db-proxy
 pnpm --filter @interis/api db:migrate:local   # applies to local Postgres via DIRECT_DATABASE_URL
+pnpm db:seed:local                            # safe to rerun; seeds catalog + demo accounts/content
 ```
 
-(`pnpm --filter @interis/api exec drizzle-kit migrate` targets Neon and is for the Render pre-deploy step only.)
+Keep the database and proxy running. `db:migrate:local` is the local migration
+path; `pnpm --filter @interis/api exec drizzle-kit migrate` targets Neon and is
+for the Render pre-deploy step only. `db:seed:local` refuses Neon/non-local
+hosts, resets deterministic seed accounts and any `@seed.interis.local`
+accounts, and preserves other local accounts — see
+[Local development workflow](#local-development-workflow).
 
 5. Start both services:
 
@@ -257,7 +279,112 @@ pnpm --filter @interis/api dev
 pnpm --filter @interis/web dev
 ```
 
-6. Open `http://localhost:5173` in your browser.
+6. Open `http://localhost:5173` in your browser and sign in with a seeded
+   account, e.g. `demo@seed.interis.local` / `interis-demo`.
+
+## Local development workflow
+
+### Everyday loop
+
+```bash
+docker compose up -d postgres db-proxy   # local Postgres :5432 + Neon HTTP proxy :4444
+pnpm dev                                  # API :5000 + web :5173 (Vite proxies /api)
+```
+
+- API-only: `pnpm --filter @interis/api dev`; web-only:
+  `pnpm --filter @interis/web dev`; API+web: `pnpm dev`.
+- The Vite dev server proxies `/api` to `VITE_API_PROXY_TARGET`
+  (`http://localhost:5000`); keep `VITE_API_BASE_URL` empty in local dev.
+- Real TMDB search/trending/archive/new-title flows need a real
+  `TMDB_ACCESS_TOKEN`; seeded titles, logs, reviews, lists, feed, profiles and
+  media detail pages for seeded titles work with the placeholder token in
+  `apps/api/.env.example`.
+- Optional integrations (R2 avatar uploads, Web Push/VAPID) are off when their
+  env keys are unset; local development and seeds do not need them.
+
+### Local seed data
+
+`apps/api/scripts/seed-local.ts` (orchestrating the modules in
+`apps/api/scripts/seed-local/`) fills the local Docker Postgres with a complete
+demo dataset:
+
+```bash
+pnpm db:seed:local                         # root alias
+pnpm --filter @interis/api db:seed:local   # same command
+docker compose exec api bun run scripts/seed-local.ts  # inside running API container
+```
+
+All seeded accounts use password `interis-demo` and recovery question
+**"What was your first pet's name?"** with answer `interis`. Onboarding is
+already complete and a security question is already set, so sign-in goes
+straight to the app.
+
+| Username | Email | Use for |
+| --- | --- | --- |
+| `demo` | `demo@seed.interis.local` | Main showcase profile (fullest feed, diary, reviews, lists, goals, notifications) |
+| `elif` | `elif@seed.interis.local` | Drama/romance fan; owns a shared list with `demo` as collaborator |
+| `mert` | `mert@seed.interis.local` | Crime/classic film fan |
+| `zeynep` | `zeynep@seed.interis.local` | Animation/family fan |
+| `can` | `can@seed.interis.local` | Sci-fi/horror fan; season and episode reviews/progress |
+| `selin` | `selin@seed.interis.local` | Slow-cinema fan; secret theme unlocked |
+| `siteadmin` | `admin@seed.interis.local` | Admin account (`/admin/*`) |
+
+What gets seeded: 20 films + 8 series cached with synthetic TMDB ids
+(`88000001+` / `89000001+`, safe from real TMDB collisions), profiles, socials,
+themes, favorite genres, top picks, watch goals, film/series logs, tags/notes,
+attached and standalone reviews, season/episode progress and reviews, likes,
+watchlists, ranked/unranked public/private/mixed lists, collaborators, follows,
+posts, comments, notifications and activity-feed rows.
+
+How it stays safe and rerunnable:
+
+- **Local guard:** requires `DIRECT_DATABASE_URL` (or `DATABASE_URL`) and refuses
+  `*.neon.tech` and non-local hosts. It never touches production.
+- **Idempotent:** each run deletes its deterministic seed accounts and any users
+  whose email ends with `@seed.interis.local` (cascading their content/sessions),
+  upserts the synthetic catalog, and recreates seed rows with deterministic ids
+  so links stay stable. Non-seed accounts and non-seed cached titles are
+  preserved.
+- **Restores baseline:** edit seeded accounts in the UI freely; rerun
+  `pnpm db:seed:local` to reset them. Register a different email if you want a
+  manual test account to survive reruns.
+- **Tests:** API integration tests add randomized users/titles/content to the
+  local `DIRECT_DATABASE_URL` DB without truncating it, so normal test runs
+  leave seeded data intact. `test:db:reset` truncates every table and refuses a
+  DB not named like a test database unless `TEST_DB_ALLOW_RESET=1`; after using
+  it, rerun `pnpm --filter @interis/api db:migrate:local` and
+  `pnpm db:seed:local`.
+- **Schema changes:** run `drizzle-kit generate` +
+  `db:migrate:local` first; if the schema adds tables/columns the seed should
+  cover, update the matching seed module and rerun `pnpm db:seed:local`.
+- **Extending the seed:** see
+  [`apps/api/scripts/seed-local/README.md`](apps/api/scripts/seed-local/README.md)
+  for the module map (`run.ts`, catalog, accounts, films, series, lists,
+  social, context/types) and how to add fixtures. Keep seed files under the
+  380-line lint cap by splitting data from writers, use `stableUuid(...)` for
+  IDs, and mirror `activity-recorder.service.ts` metadata shapes via
+  `media-metadata.ts`.
+
+### Typical change checklist
+
+- **Schema:** edit entity → export from `src/infrastructure/database/entities.ts`
+  in FK order → `pnpm --filter @interis/api exec drizzle-kit generate` →
+  `pnpm --filter @interis/api db:migrate:local` → update seed fixtures if
+  needed → `pnpm db:seed:local` → add migration/integration tests.
+- **API route/module:** add module files → mount router in
+  `register-routes.ts` → `pnpm --filter @interis/api lint:arch` →
+  `pnpm audit:routes` (every `*.routes.ts` must be mounted).
+- **Wire shape:** update zod schemas in `packages/contracts/src/` + contract
+  tests (`apps/api/tests/contract/`) → `pnpm contracts:sync` →
+  `pnpm contracts:check`.
+- **Web route:** add file under `apps/web/src/routes/` →
+  `pnpm --filter @interis/web routes:generate`.
+- **Theme:** edit `@interis/theme` (`packages/theme/src/`) →
+  `pnpm themes:sync` → `pnpm audit:themes` (see `ADDING-THEMES.md`).
+- **Docs site/LLM files:** edit `apps/docs/src/content/docs` or
+  `apps/docs/public/llms.txt` → `pnpm --filter @interis/docs build`
+  (`llms-full.txt` regenerates during build; `pnpm --filter @interis/docs llms:check`
+  verifies it).
 
 ## Database workflow
 
@@ -287,6 +414,11 @@ Entities are exported in dependency order to satisfy foreign key references:
 pnpm --filter @interis/api exec drizzle-kit generate   # writes the SQL to drizzle/
 pnpm --filter @interis/api db:migrate:local            # applies it to your local Postgres
 ```
+
+7. If the table should be populated for local demos, add fixtures/builders in
+   `apps/api/scripts/seed-local/` (wired from `run.ts`) and rerun
+   `pnpm db:seed:local`. Existing local tables/rows not created by the seed are
+   unaffected.
 
 ### Drizzle configuration
 
@@ -423,10 +555,14 @@ Auth is in-house (`modules/auth`): a short-lived JWT access token (15 min by def
 - Functional components with TypeScript.
 - Use `cn()` from `@/lib/utils` for conditional class names.
 - Use theme role tokens (`--fg`, `--muted-foreground`, `--line`, `--film`, `--series`, …), `shell-*`/`surface` classes and `text-muted-foreground`/`border-border/*` utilities instead of hardcoded colours.
-- Modals use the project's own `ModalShell` (`@/components/ui/ModalShell`) with a controlled `isOpen` and a `theme-modal-panel` content element, not Radix Dialog — see `FeedReviewEditDialog.tsx`.
+- Modals use the project's own `ModalShell` (`@/components/ui/ModalShell`) with a controlled `isOpen` and a `theme-modal-panel` content element, not Radix Dialog — see `ReviewEditDialog.tsx`.
 - Keep components small and focused.
-- Extract reusable UI to `src/components/ui/`.
-- Keep feature-specific components in `src/features/<feature>/components/`.
+- Extract reusable UI to `src/components/ui/` and cross-feature components to
+  `src/components/`; cross-feature pure helpers belong in `src/lib/`. Keep
+  feature-specific components in `src/features/<feature>/components/`.
+- Shared wire shapes live in `@interis/contracts` and platform-neutral pure
+  domain rules in `@interis/core` — don't re-declare contract shapes or fork
+  shared rules inside a feature.
 
 ```tsx
 import { cn } from '@/lib/utils';
@@ -563,6 +699,8 @@ Run the `/performance-check` skill (`.claude/skills/performance-check/`, mirrore
 6. Mount the router in `src/infrastructure/routing/register-routes.ts`.
 7. Add DTOs, helpers, types, and constants as needed.
 8. Run `pnpm lint:arch` to check layer boundaries.
+9. If the feature is demo-visible, add local seed fixtures under
+   `apps/api/scripts/seed-local/` and rerun `pnpm db:seed:local`.
 
 ### Frontend
 
@@ -572,6 +710,8 @@ Run the `/performance-check` skill (`.claude/skills/performance-check/`, mirrore
 4. Build UI components in `components/`.
 5. Create the route file in `src/routes/`.
 6. Run `pnpm --filter @interis/web routes:generate` to update the route tree.
+7. If the feature changes the API wire shape, update `@interis/contracts` and run
+   `pnpm contracts:sync` (see [Typical change checklist](#typical-change-checklist)).
 
 ## Testing
 
@@ -622,8 +762,16 @@ pnpm --filter @interis/api test                # everything
 pnpm --filter @interis/api test:integration
 pnpm --filter @interis/api test:contract
 pnpm --filter @interis/api test:unit
+pnpm --filter @interis/api test:coverage       # includes src coverage floor
 pnpm --filter @interis/api test:db:reset       # reset the test DB (TEST_DB_ALLOW_RESET=1 for a DB not named "test")
 ```
+
+Integration tests create randomized users/titles/content in the local
+`DIRECT_DATABASE_URL` database without truncating the DB, so seeded local data
+survives normal test runs. `test:db:reset` is destructive (refuses a DB not
+named like a test database unless `TEST_DB_ALLOW_RESET=1`) — if you run it
+against your dev DB, rerun `db:migrate:local` and `pnpm db:seed:local`
+afterwards. Never run tests against Neon.
 
 ### Frontend
 
@@ -655,15 +803,16 @@ pnpm --filter @interis/e2e test:smoke     # or test:journeys, or test for everyt
 
 ## Quality checks
 
-Run these before submitting a PR (or from the repo root: `pnpm typecheck && pnpm lint && pnpm lint:types && pnpm lint:arch && pnpm test`):
+Run these before submitting a PR (or from the repo root: `pnpm typecheck && pnpm lint && pnpm lint:types && pnpm lint:arch && pnpm test && pnpm build`):
 
 ```bash
-# Backend
+# Backend (needs local Postgres up; never Neon)
 pnpm --filter @interis/api typecheck
 pnpm --filter @interis/api lint
 pnpm --filter @interis/api lint:types
 pnpm --filter @interis/api lint:arch
 pnpm --filter @interis/api test
+pnpm --filter @interis/api test:coverage
 
 # Frontend
 pnpm --filter @interis/web test
@@ -671,7 +820,25 @@ pnpm --filter @interis/web typecheck
 pnpm --filter @interis/web lint
 pnpm --filter @interis/web lint:types
 pnpm --filter @interis/web build
+
+# Shared packages / docs / generated artifacts / repo audits
+pnpm --filter @interis/core typecheck
+pnpm --filter @interis/core lint
+pnpm --filter @interis/core lint:types
+pnpm --filter @interis/docs llms:check
+pnpm --filter @interis/docs build
+pnpm contracts:check        # wire changes: run pnpm contracts:sync first
+pnpm audit:repo             # skills, agents, themes, queries, routes, env, legal, llms
 ```
+
+Run the scoped commands for what you changed, and run `pnpm audit:repo` before
+opening a PR (CI's Repo Tooling job enforces it). If you changed API wire
+shapes, update `packages/contracts/src/` and contract tests, run
+`pnpm contracts:sync`, and verify `pnpm contracts:check`. If you changed the
+docs site or LLM docs, run `pnpm --filter @interis/docs llms:check` and
+`pnpm --filter @interis/docs build`.
+Local seed data is for manual verification and demos, not a CI requirement; run
+`pnpm db:seed:local` when you need a clean populated environment.
 
 `lint` is the fast syntax pass, including the repo-local anti-slop rules in
 `tools/eslint-plugin-interis` (chained type assertions, `as any`,
@@ -701,11 +868,11 @@ is path-aware on PRs:
   - `tools/eslint-plugin-interis/**` → backend + frontend + e2e (+ tooling, since all three apps load it); other `tools/**`, `.claude/**`, `.agents/**`, `docs/agents/**` → Repo Tooling.
   - Root config/lockfile/workflow, unknown root files, empty changed-file lists, or git-diff failure → **all scopes** (fail-safe).
   - Pushes to `master` always run the full suite.
-- **Gated jobs** use job-level `if` (skipped jobs report as skipped/success, not pending): Frontend Tests (tests/typecheck/lint/type-aware lint/build), Docs Build (`astro check` + build), Backend Static Checks (typecheck/lint/type-aware lint/arch/migration drift/contracts OpenAPI drift), Backend Tests (Postgres container + migrations + coverage), E2E Tests (`a` environment + real TMDB secret + Chromium; runs the built preview web app), Repo Tooling (`bun test tools` + `pnpm audit:repo`). The `bun.lock` guard lives in Classify Changes so it runs even on docs-only PRs.
+- **Gated jobs** use job-level `if` (skipped jobs report as skipped/success, not pending): Frontend Tests (tests/typecheck/lint/type-aware lint/build), Docs Build (`llms:check` + `astro check` + build), Backend Static Checks (typecheck/lint/type-aware lint/arch/migration drift/contracts OpenAPI drift), Backend Tests (Postgres container + migrations + coverage), E2E Tests (`a` environment + real TMDB secret + Chromium; runs the built preview web app), Repo Tooling (`bun test tools` + `pnpm audit:repo`). The `bun.lock` guard lives in Classify Changes so it runs even on docs-only PRs.
 - **CI Required** is an always-running aggregator (`needs` all jobs) that fails only on failure/cancelled and passes when inapplicable jobs are skipped; branch protection can require this single check (existing per-job checks also remain green/skipped). Do not switch the workflow to workflow-level `paths-ignore`, which leaves required checks pending; CodeQL stays always-on for the same reason.
 - Backend tests run against a throwaway `postgres:16-alpine` service container (`DIRECT_DATABASE_URL` points at it) — no Neon database is involved. The e2e job needs the `a`
 [environment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
-for the real `TMDB_ACCESS_TOKEN` secret. Repo Tooling's `pnpm audit:repo` verifies skills sync and agent docs/lessons, `@interis/theme` data + generated CSS/registry parity, narrow query invalidation, mounted routes, env docs, and legal docs/register/inventories; `pnpm contracts:check` verifies the generated OpenAPI artifact in the Backend Static Checks job.
+for the real `TMDB_ACCESS_TOKEN` secret. Repo Tooling's `pnpm audit:repo` verifies skills sync and agent docs/lessons, `@interis/theme` data + generated CSS/registry parity, narrow query invalidation, mounted routes, env docs, legal docs/register/inventories, and LLM docs freshness (`llms:check`); `pnpm contracts:check` verifies the generated OpenAPI artifact in the Backend Static Checks job.
 
 Two more workflows run alongside it: [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)
 scans JavaScript/TypeScript on PRs, `master` pushes and a weekly schedule (kept always-on as it is cheap and may be a required check), and
@@ -775,7 +942,7 @@ Before requesting review, verify:
 
 ## Adding a custom theme
 
-Themes in Interis are a full-stack feature spanning backend validation, frontend CSS tokens, a runtime registry, and UI components. Adding a new theme requires coordinated changes across 6 files but **no database migration** (the theme column is stored as `text`).
+Themes in Interis are a full-stack feature whose IDs, picker metadata and token values live in the platform-neutral `@interis/theme` package (`packages/theme/src/ids.ts`, `registry.ts`, `tokens.ts`); backend validation and web runtime consume it. `pnpm themes:sync` generates `apps/web/src/theme-tokens.css` and `apps/web/public/theme-registry.js` (never edit them by hand). Adding a theme means updating the package, regenerating the artifacts and updating the two web test `THEME_IDS` lists, with **no database migration** (the theme column is stored as `text`).
 
 See [ADDING-THEMES.md](ADDING-THEMES.md) for the complete step-by-step guide, which covers:
 - How the theme system architecture works

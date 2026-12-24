@@ -1,18 +1,9 @@
+import { hasAired } from "@interis/core";
 import type { TMDBSeriesDetail, TMDBSeriesSeasonDetail } from "../../../infrastructure/tmdb/tv";
 import { isNonSpecialSeasonNumber } from "../constants/tv-season.constants";
 
 export type EpisodePosition = { seasonNumber: number; episodeNumber: number };
 export type TmdbSeasonEpisode = TMDBSeriesSeasonDetail["episodes"][number];
-
-// Calendar days are "YYYY-MM-DD" strings throughout, so they compare as strings.
-export const addDays = (day: string, days: number): string => {
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-};
-
-export const hasAired = (airDate: string | null, today: string): boolean =>
-  airDate !== null && airDate !== "" && airDate <= today;
 
 export const isAfterPosition = (episode: EpisodePosition, furthest: EpisodePosition | null): boolean =>
   furthest === null ||

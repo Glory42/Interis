@@ -1,5 +1,5 @@
 import { toMediaFields } from "../../../commons/helpers/media-activity-fields.helper";
-import { truncateExcerpt } from "../../../commons/helpers/text.helper";
+import { truncateExcerpt } from "@interis/core";
 import {
   SocialRepository,
   type ActivityMetadataFilter,

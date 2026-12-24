@@ -1,0 +1,36 @@
+# Interis
+
+> A social movie journal for logging films and TV series, writing reviews, following friends, building lists and tracking what to watch next.
+
+## Canonical documentation for AI/agent consumers
+
+- Public API docs (agent index): https://docs.interis.gorkemkaryol.dev/llms.txt
+- Full public API documentation: https://docs.interis.gorkemkaryol.dev/llms-full.txt
+- Human-readable docs: https://docs.interis.gorkemkaryol.dev/
+
+## Product overview
+
+Interis lets people keep a public film and TV journal:
+
+- Log watches (including rewatches) with a 0.5–10 rating, likes, private notes and tags.
+- Write reviews for films, TV series, seasons and episodes, with spoiler flags.
+- Build ranked or unranked lists of films and series, and collaborate on lists.
+- Follow people and read a Following Feed of logs, reviews, lists, likes, follows and posts.
+- Track series episode-by-episode with an Up Next queue and airing-soon calendar.
+- Explore Film and TV archives, title details, people pages and a Year in Review recap.
+- Choose from multiple visual themes and manage profile, privacy and notification settings.
+
+## Public API
+
+Base URL: `https://api.interis.gorkemkaryol.dev/api/public`
+
+- Read-only `GET` API, username-based, no auth token flow.
+- Open CORS (`Access-Control-Allow-Origin: *`, no credentials).
+- Rate limit: 60 requests/minute per IP across public endpoints.
+- Successful responses are cached (`public, max-age=300, stale-while-revalidate=600`).
+- See the docs links above for every endpoint, field shape, limit and example.
+
+## Main links
+
+- Web app: https://interis.gorkemkaryol.dev/
+- API health: https://api.interis.gorkemkaryol.dev/api/health

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { AccountField } from "@/features/settings/components/account/AccountField";
+import { FormField } from "@/components/ui/FormField";
 import { isApiError } from "@/lib/api-client";
 import { normalizeInternalRedirectPath } from "@/lib/router/redirect";
 import { authQueryOptions, useAuth } from "@/features/auth/hooks/useAuth";
@@ -58,7 +58,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
 
   return (
     <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
-      <AccountField
+      <FormField
         id="login-email"
         name="email"
         label="Email"
@@ -70,7 +70,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
         required
       />
       <div>
-        <AccountField
+        <FormField
           id="login-password"
           name="password"
           label="Password"

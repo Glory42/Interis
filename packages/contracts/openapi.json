@@ -2935,6 +2935,10 @@
               "null"
             ]
           },
+          "liked": {
+            "default": false,
+            "type": "boolean"
+          },
           "log": {
             "default": null,
             "anyOf": [
@@ -3090,6 +3094,7 @@
           "createdAt",
           "updatedAt",
           "rating",
+          "liked",
           "log",
           "author",
           "media",
@@ -3628,10 +3633,13 @@
         "type": "object",
         "properties": {
           "title": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           "isPublic": {
             "type": "boolean"
@@ -3648,12 +3656,19 @@
         "type": "object",
         "properties": {
           "title": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
           },
           "description": {
-            "type": [
-              "string",
-              "null"
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "isPublic": {
@@ -4170,6 +4185,81 @@
                             }
                           ]
                         },
+                        "list": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "isRanked": {
+                                  "type": "boolean"
+                                },
+                                "isPublic": {
+                                  "type": "boolean"
+                                },
+                                "derivedType": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "itemCount": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "coverImages": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "itemType": {
+                                        "type": "string"
+                                      },
+                                      "posterPath": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "itemType",
+                                      "posterPath"
+                                    ],
+                                    "additionalProperties": {}
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title",
+                                "description",
+                                "isRanked",
+                                "isPublic",
+                                "derivedType",
+                                "itemCount",
+                                "coverImages"
+                              ],
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "metadata": {
                           "type": "object",
                           "properties": {
@@ -4363,6 +4453,7 @@
                         "movie",
                         "post",
                         "review",
+                        "list",
                         "metadata",
                         "engagement"
                       ],
@@ -4905,6 +4996,133 @@
                     "groups"
                   ],
                   "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "const": "lists"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "actor": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "displayUsername": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "avatarUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "username",
+                        "displayUsername",
+                        "avatarUrl"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "lists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "isRanked": {
+                            "type": "boolean"
+                          },
+                          "isPublic": {
+                            "type": "boolean"
+                          },
+                          "derivedType": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "itemCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "coverImages": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "itemType": {
+                                  "type": "string"
+                                },
+                                "posterPath": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "itemType",
+                                "posterPath"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "description",
+                          "isRanked",
+                          "isPublic",
+                          "derivedType",
+                          "itemCount",
+                          "coverImages"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "day",
+                    "kind",
+                    "createdAt",
+                    "actor",
+                    "lists"
+                  ],
+                  "additionalProperties": false
                 }
               ]
             }
@@ -5423,6 +5641,81 @@
                       }
                     ]
                   },
+                  "list": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "isRanked": {
+                            "type": "boolean"
+                          },
+                          "isPublic": {
+                            "type": "boolean"
+                          },
+                          "derivedType": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "itemCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "coverImages": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "itemType": {
+                                  "type": "string"
+                                },
+                                "posterPath": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "itemType",
+                                "posterPath"
+                              ],
+                              "additionalProperties": {}
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "description",
+                          "isRanked",
+                          "isPublic",
+                          "derivedType",
+                          "itemCount",
+                          "coverImages"
+                        ],
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "metadata": {
                     "type": "object",
                     "properties": {
@@ -5616,6 +5909,7 @@
                   "movie",
                   "post",
                   "review",
+                  "list",
                   "metadata",
                   "engagement"
                 ],
@@ -6156,6 +6450,133 @@
               "actor",
               "movie",
               "groups"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "day": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "const": "lists"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "actor": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "displayUsername": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "avatarUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "username",
+                  "displayUsername",
+                  "avatarUrl"
+                ],
+                "additionalProperties": {}
+              },
+              "lists": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "isRanked": {
+                      "type": "boolean"
+                    },
+                    "isPublic": {
+                      "type": "boolean"
+                    },
+                    "derivedType": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "itemCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "coverImages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "itemType": {
+                            "type": "string"
+                          },
+                          "posterPath": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "itemType",
+                          "posterPath"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "isRanked",
+                    "isPublic",
+                    "derivedType",
+                    "itemCount",
+                    "coverImages"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "key",
+              "day",
+              "kind",
+              "createdAt",
+              "actor",
+              "lists"
             ],
             "additionalProperties": false
           }
@@ -7500,6 +7921,12 @@
               "null"
             ]
           },
+          "actorImage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "type": {
             "type": "string",
             "enum": [
@@ -7568,6 +7995,12 @@
                   ]
                 },
                 "actorAvatarUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "actorImage": {
                   "type": [
                     "string",
                     "null"
@@ -7875,6 +8308,13 @@
           },
           "popularity": {
             "type": "number"
+          },
+          "credit": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7883,7 +8323,8 @@
           "title",
           "posterPath",
           "releaseDate",
-          "popularity"
+          "popularity",
+          "credit"
         ],
         "additionalProperties": {}
       }

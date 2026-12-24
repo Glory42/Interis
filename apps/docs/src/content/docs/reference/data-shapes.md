@@ -44,6 +44,7 @@ Both endpoints return `FeedItem[]`.
   "movie": null,
   "post": null,
   "review": null,
+  "list": null,
   "metadata": {
     "action": null,
     "excerpt": null,
@@ -84,6 +85,7 @@ Both endpoints return `FeedItem[]`.
 - `seasonNumber` and `episodeNumber` are populated for season/episode interactions (`liked_movie`, `review`). Both are `null` for movie/series-level activities.
 - For `liked_movie` activities on seasons/episodes, `metadata.rating` will be non-null when the action was a rating (not a like); `metadata.rating` is `null` for pure like actions.
 - `listId` and `listTitle` are populated for `created_list` activities; both are `null` for all other activity types. `listTitle` is the list's current title. A `created_list` activity for a private list is left out, and shows again if the list is made public.
+- `list` is a list preview object on `created_list` items (`id`, `title`, `description`, `isRanked`, `isPublic`, `derivedType`, `itemCount`, `coverImages` as `{ itemType, posterPath }[]`); it is `null` on every other activity kind.
 - Activities about a review, post, diary log or list that has since been deleted are left out. A `diary_entry` stays after its review is deleted, with `review: null` and `metadata.hasReview: false`.
 - On `review`, `liked_review` and `diary_entry` items, `metadata.excerpt` is the start of the current review text, so it reflects edits.
 - On `diary_entry` items, `metadata.rating` and `metadata.rewatch` are the log's current values, so they reflect edits. `metadata.logId` is the log's id and `metadata.watchedDate` (`YYYY-MM-DD`) the day it was watched, which can be earlier than `createdAt` (the day it was logged). Both are `null` on other items.
@@ -112,7 +114,7 @@ Note: `/likes` and `/watchlist` mix both `movie` and `tv` rows. `/movies/watched
 Key fields:
 
 - list fields: `id`, `title`, `description`, `isRanked`, `createdAt`, `updatedAt`, `itemCount`
-- `items[]` entries: `position`, `note`, `tmdbId`, `title`, `posterPath`, `releaseYear`
+- `items[]` entries: `position`, `note`, `itemType` (`"movie"` or `"serial"`), `tmdbId`, `title`, `posterPath`, `releaseYear` (`firstAirYear` for series)
 
 ## Diary row (`/diary`)
 
@@ -122,6 +124,7 @@ Key fields:
 - rating: `rating` (0.5–10 in 0.5 steps, or `null`)
 - `media` object (`tmdbId`, `title`, `posterPath`, `releaseYear`)
 - optional `review` object (`id`, `content`, `containsSpoilers`, `createdAt`) or `null`
+- `tags`: public array of the entry's diary tags (may be `[]`); the private diary note is never included
 
 ## Serials Progress payload (`/serials/:tmdbId`)
 

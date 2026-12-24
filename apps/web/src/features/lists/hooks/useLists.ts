@@ -85,6 +85,7 @@ export const useListDetail = (listId: string, enabled = true) =>
 export const useCreateList = (ownerUsername: string) => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { errorToast: "Couldn't create the list" },
     mutationFn: createList,
     onSuccess: async () => {
       await Promise.all([
@@ -103,6 +104,7 @@ export const useCreateList = (ownerUsername: string) => {
 export const useUpdateList = (listId: string, ownerUsername: string) => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { errorToast: "Couldn't save the list" },
     mutationFn: (data: Parameters<typeof updateList>[1]) =>
       updateList(listId, data),
     onSuccess: async () => {
@@ -145,9 +147,8 @@ export const useAddListItem = (listId: string, ownerUsername: string) => {
       tmdbId: number;
       itemType: "movie" | "serial";
       title: string;
-      posterPath: string | null;
-      releaseYear: number | null;
-    }) => addListItem(listId, { tmdbId: data.tmdbId, itemType: data.itemType }),
+      posterPath: string | null; releaseYear: number | null; note?: string;
+    }) => addListItem(listId, { tmdbId: data.tmdbId, itemType: data.itemType, note: data.note }),
     onMutate: async (data) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<ListDetail>(queryKey);
@@ -183,13 +184,9 @@ export const useAddListItem = (listId: string, ownerUsername: string) => {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userLists(ownerUsername),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userListsForItems(ownerUsername),
-          exact: false,
-        }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userListsForItems(ownerUsername), exact: false }),
+        invalidateListActivity(queryClient, ownerUsername),
       ]);
     },
   });
@@ -202,27 +199,25 @@ export const useRemoveListItem = (listId: string, ownerUsername: string) => {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userLists(ownerUsername),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userListsForItems(ownerUsername),
-          exact: false,
-        }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userListsForItems(ownerUsername), exact: false }),
+        invalidateListActivity(queryClient, ownerUsername),
       ]);
     },
   });
 };
 
-export const useReorderListItems = (listId: string) => {
+export const useReorderListItems = (listId: string, ownerUsername: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (items: Array<{ id: string; position: number }>) =>
       reorderListItems(listId, items),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: listKeys.detail(listId),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
+        invalidateListActivity(queryClient, ownerUsername),
+      ]);
     },
   });
 };
@@ -348,10 +343,9 @@ export const useToggleListItem = (
     onSuccess: async (_data, { listId }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userLists(ownerUsername),
-        }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
         queryClient.invalidateQueries({ queryKey }),
+        invalidateListActivity(queryClient, ownerUsername),
       ]);
     },
   });

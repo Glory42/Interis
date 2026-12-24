@@ -124,7 +124,7 @@ Commit both generated files. Do not edit `theme-tokens.css` or `theme-registry.j
 
 **Files:** `apps/web/tests/unit/features/theme/theme-registry.test.ts` and `apps/web/tests/unit/features/settings/settings-theme.test.tsx`
 
-Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check for ids in it; the settings test checks every theme gets a tile. The settings tiles (`SettingsThemeSection.tsx`), profile menu (`NavbarThemeSubmenu.tsx`) and backend/web validation read from `@interis/theme`, so no other code changes are needed.
+Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check over `ALL_THEME_IDS` (`THEME_IDS` plus the secret theme); the settings test checks every theme gets a tile, deriving its tile count from the lists. The settings tiles (`SettingsThemeSection.tsx`), profile menu (`NavbarThemeSubmenu.tsx`) and backend/web validation read from `@interis/theme`, so no other code changes are needed.
 
 ### Step 6: Verify
 

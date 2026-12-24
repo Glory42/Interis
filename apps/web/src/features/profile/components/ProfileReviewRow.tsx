@@ -1,7 +1,7 @@
 import { memo, useState, type MouseEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
-import { toIsoWeek } from "@/features/media/archive/week-label";
+import { toIsoWeek } from "@interis/core";
 import type { UserReview } from "@/features/profile/api";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { isCardBackgroundClick } from "@/lib/card-click";

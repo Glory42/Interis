@@ -6,7 +6,7 @@ import { seedTestFilm, seedTestSeries } from "../../support/factories/media.fact
 import { startTestServer, type RunningTestServer } from "../../support/app/test-server";
 
 type MyReview = { id: string; content: string; diaryEntryId: string | null };
-type ReviewDetail = { log: { id: string; watchedDate: string; rating: number | null; rewatch: boolean } | null };
+type ReviewDetail = { liked: boolean; log: { id: string; watchedDate: string; rating: number | null; rewatch: boolean } | null };
 
 // A review can only point at its author's own log of the same title (#87).
 // Detaching on log delete is covered in watch-log/.
@@ -93,15 +93,63 @@ describe("reviews linked to logs", () => {
     const [movieReview] = (await getMine(jar, "movie", movie.tmdbId)).filter((review) => review.diaryEntryId);
     const [serialReview] = await getMine(jar, "tv", serial.tmdbId);
 
+    const liked = await send(jar, "PUT", `/api/interactions/${movie.tmdbId}`, { liked: true });
+    expect(liked.status).toBe(200);
+
     const movieDetail = await getDetail(username, movieReview!.id);
+    expect(movieDetail.liked).toBe(true);
     expect(movieDetail.log).toEqual({ id: movieEntryId, watchedDate: "2026-01-01", rating: null, rewatch: false });
 
     // A series review reads its series log, not a movie log.
     const serialDetail = await getDetail(username, serialReview!.id);
+    expect(serialDetail.liked).toBe(false);
     expect(serialDetail.log?.id).toBe(serialEntryId);
 
     const standaloneId = (standalone.body as { review: { id: string } }).review.id;
     expect((await getDetail(username, standaloneId)).log).toBeNull();
+  });
+
+  it("returns liked state for series, season and episode review details", async () => {
+    const { jar, username } = await signUpTestUser(getServer().baseUrl, "rlklike");
+    const serial = await seedTestSeries();
+    await logSerial(jar, serial.tmdbId, "Series log review");
+    const [seriesReview] = await getMine(jar, "tv", serial.tmdbId);
+    expect(seriesReview).toBeDefined();
+
+    expect((await getDetail(username, seriesReview!.id)).liked).toBe(false);
+    const likedSeries = await send(jar, "PUT", `/api/serials/${serial.tmdbId}/interaction`, { liked: true });
+    expect(likedSeries.status).toBe(200);
+    expect((await getDetail(username, seriesReview!.id)).liked).toBe(true);
+
+    const seasonReview = await send(jar, "POST", `/api/serials/${serial.tmdbId}/seasons/1/review`, {
+      content: "Season review",
+    });
+    expect(seasonReview.status).toBe(200);
+    const seasonReviewId = (seasonReview.body as { id: string }).id;
+    expect((await getDetail(username, seasonReviewId)).liked).toBe(false);
+    const likedSeason = await send(jar, "PUT", `/api/serials/${serial.tmdbId}/seasons/1/interaction`, {
+      liked: true,
+    });
+    expect(likedSeason.status).toBe(200);
+    expect((await getDetail(username, seasonReviewId)).liked).toBe(true);
+
+    const episodeReview = await send(
+      jar,
+      "POST",
+      `/api/serials/${serial.tmdbId}/seasons/1/episodes/2/review`,
+      { content: "Episode review" },
+    );
+    expect(episodeReview.status).toBe(200);
+    const episodeReviewId = (episodeReview.body as { id: string }).id;
+    expect((await getDetail(username, episodeReviewId)).liked).toBe(false);
+    const likedEpisode = await send(
+      jar,
+      "PUT",
+      `/api/serials/${serial.tmdbId}/seasons/1/episodes/2/interaction`,
+      { liked: true },
+    );
+    expect(likedEpisode.status).toBe(200);
+    expect((await getDetail(username, episodeReviewId)).liked).toBe(true);
   });
 
   it("refuses a log that isn't the author's or isn't of that title", async () => {

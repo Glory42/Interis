@@ -50,7 +50,7 @@ None.
 
 - Timestamps are serialized as ISO datetime strings.
 - `favoriteGenres` is an array (falls back to `[]` when missing).
-- `themeId` is one of the supported themes: `rose-pine`, `null-log`, `nitrate` or `this-is-cinema`.
+- `themeId` is one of the supported themes: `rose-pine`, `null-log`, `nitrate`, `this-is-cinema` or the secret theme `red-room`.
 - `movieEntryCount` / `serialEntryCount` count film and TV diary logs separately.
 - `reviewCount` counts all of the user's reviews (film and TV).
 - `movieCount` counts distinct films the user has logged or marked watched.

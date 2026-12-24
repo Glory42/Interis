@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Ellipsis, Plus } from "lucide-react";
-import { OutlinedRank } from "@/components/film/OutlinedRank";
 import { cn } from "@/lib/utils";
 import type { TopPickCategoryKey, TopPickSlot } from "./models";
 import { getPosterUrl } from "@/features/media/tmdb-images";
@@ -14,12 +13,20 @@ type TopPickSlotsProps = {
   onRemove: (category: TopPickCategoryKey, slotIndex: number) => void;
 };
 
-const menuItem = "block w-full px-4 py-2 text-left text-xs text-muted-foreground hover:bg-foreground/5 hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent";
+const menuItem =
+  "block w-full px-4 py-2 text-left text-xs text-muted-foreground hover:bg-foreground/5 hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent";
 
-export const TopPickSlots = ({ category, slots, isBusy, onPick, onMove, onRemove }: TopPickSlotsProps) => {
-  const noun = category === "movie" ? "film" : "series";
+export const TopPickSlots = ({
+  category,
+  slots,
+  isBusy,
+  onPick,
+  onMove,
+  onRemove,
+}: TopPickSlotsProps) => {
+  const noun = category === "movie" ? "film" : "TV show";
   return (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-4 gap-2.5">
       {slots.map((slot, index) => {
         const number = String(index + 1).padStart(2, "0");
         return slot ? (
@@ -40,12 +47,9 @@ export const TopPickSlots = ({ category, slots, isBusy, onPick, onMove, onRemove
             disabled={isBusy}
             onClick={() => onPick(category, index)}
             aria-label={`Add a ${noun} to slot ${number}`}
-            className="body-s grid aspect-[2/3] place-items-center rounded-[2px] border border-dashed border-[color:var(--line-strong)] text-center text-muted-foreground hover:border-[color:var(--primary)] hover:text-foreground"
+            className="grid aspect-[2/3] w-full place-items-center rounded-[3px] border border-dashed border-[color:var(--line-strong)] text-muted-foreground transition-colors hover:border-[color:var(--primary)] hover:text-foreground disabled:opacity-40"
           >
-            <span className="flex flex-col items-center gap-1">
-              <Plus aria-hidden className="size-4" />
-              {`Add a ${noun}`}
-            </span>
+            <Plus aria-hidden className="size-4" />
           </button>
         );
       })}
@@ -63,7 +67,15 @@ type FilledSlotProps = {
   onRemove: () => void;
 };
 
-const FilledSlot = ({ slot, index, label, isBusy, onReplace, onMove, onRemove }: FilledSlotProps) => {
+const FilledSlot = ({
+  slot,
+  index,
+  label,
+  isBusy,
+  onReplace,
+  onMove,
+  onRemove,
+}: FilledSlotProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const run = (action: () => void) => () => {
     setIsOpen(false);
@@ -72,15 +84,15 @@ const FilledSlot = ({ slot, index, label, isBusy, onReplace, onMove, onRemove }:
 
   return (
     <div
-      className="relative"
+      className="group relative"
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setIsOpen(false)}
       onKeyDown={(event) => event.key === "Escape" && setIsOpen(false)}
     >
-      <div className="aspect-[2/3] overflow-hidden rounded-[2px] bg-foreground/10">
-        {slot.posterPath ? <img src={getPosterUrl(slot.posterPath)} alt="" className="h-full w-full object-cover" /> : null}
+      <div className="aspect-[2/3] overflow-hidden rounded-[3px] border border-[color:var(--line)] bg-foreground/10 shadow-[0_12px_24px_-18px_color-mix(in_srgb,var(--background)_90%,transparent)]">
+        {slot.posterPath ? (
+          <img src={getPosterUrl(slot.posterPath)} alt="" className="size-full object-cover" />
+        ) : null}
       </div>
-      <OutlinedRank value={index + 1} className="absolute top-0 left-1" />
-      <p className="caption mt-1 truncate text-foreground">{slot.title}</p>
       <button
         type="button"
         aria-label={label}
@@ -88,7 +100,7 @@ const FilledSlot = ({ slot, index, label, isBusy, onReplace, onMove, onRemove }:
         aria-expanded={isOpen}
         disabled={isBusy}
         onClick={() => setIsOpen((open) => !open)}
-        className="absolute right-1 bottom-6 rounded-[2px] bg-black/75 px-1.5 py-0.5 text-white"
+        className="absolute right-1.5 bottom-1.5 grid size-6 place-items-center rounded-[2px] border border-[color:var(--line-strong)] bg-background/85 text-foreground opacity-60 backdrop-blur-sm transition-opacity focus-visible:opacity-100 disabled:opacity-30 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
       >
         <Ellipsis aria-hidden className="size-3.5" />
       </button>
@@ -97,13 +109,30 @@ const FilledSlot = ({ slot, index, label, isBusy, onReplace, onMove, onRemove }:
           <button type="button" role="menuitem" className={menuItem} onClick={run(onReplace)}>
             Replace…
           </button>
-          <button type="button" role="menuitem" className={menuItem} disabled={index === 0} onClick={run(() => onMove(-1))}>
+          <button
+            type="button"
+            role="menuitem"
+            className={menuItem}
+            disabled={index === 0}
+            onClick={run(() => onMove(-1))}
+          >
             Move left
           </button>
-          <button type="button" role="menuitem" className={menuItem} disabled={index === 3} onClick={run(() => onMove(1))}>
+          <button
+            type="button"
+            role="menuitem"
+            className={menuItem}
+            disabled={index === 3}
+            onClick={run(() => onMove(1))}
+          >
             Move right
           </button>
-          <button type="button" role="menuitem" className={cn(menuItem, "text-[color:var(--danger)]")} onClick={run(onRemove)}>
+          <button
+            type="button"
+            role="menuitem"
+            className={cn(menuItem, "text-[color:var(--danger)]")}
+            onClick={run(onRemove)}
+          >
             Remove from Top 4
           </button>
         </div>

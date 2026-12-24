@@ -56,6 +56,7 @@ Returns `FeedItem[]`.
       "containsSpoilers": false,
       "rating": 8
     },
+    "list": null,
     "metadata": {
       "action": null,
       "excerpt": null,
@@ -87,7 +88,9 @@ Returns `FeedItem[]`.
 ]
 ```
 
-For full field guidance, see [Data Shapes](/reference/data-shapes/).
+`list` is populated with a list preview on `created_list` items and is `null` otherwise.
+
+For full field guidance and the list preview shape, see [Data Shapes](/reference/data-shapes/).
 
 ## Empty state behavior
 

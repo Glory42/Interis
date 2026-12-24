@@ -48,7 +48,8 @@ Invalid or non-positive `offset` values fall back to `0`.
       "content": "Great rewatch.",
       "containsSpoilers": false,
       "createdAt": "2026-01-10T12:00:00.000Z"
-    }
+    },
+    "tags": []
   }
 ]
 ```
@@ -61,6 +62,7 @@ Invalid or non-positive `offset` values fall back to `0`.
 - `rating` is 0.5–10 in 0.5 steps, or `null`.
 - `media.releaseYear` is the first-air year for TV entries.
 - `liked` is whether the user currently likes the film or series (not the single log).
+- `tags` is the entry's public diary tags array (possibly empty); private diary notes are never returned by the public API.
 
 ## Empty state behavior
 

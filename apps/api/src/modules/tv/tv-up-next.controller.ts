@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { sendValidationError } from "../../commons/http/validation-response.helper";
-import { resolveTimeZone } from "../social/helpers/feed-day.helper";
+import { resolveTimeZone } from "@interis/core";
 import { UpNextQuerySchema } from "./dto/tv-up-next.dto";
 import { TvUpNextService } from "./services/tv-up-next.service";
 

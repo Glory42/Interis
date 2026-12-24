@@ -1,5 +1,5 @@
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
-import { toWeekLabel } from "@/features/media/archive/week-label";
+import { toWeekLabel } from "@/lib/week-label";
 import type { TrendingFilm } from "@/features/feed/types";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 

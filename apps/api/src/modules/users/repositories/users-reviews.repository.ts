@@ -4,8 +4,9 @@ import { db } from "../../../infrastructure/database/db";
 import { user } from "../../../infrastructure/database/auth.entity";
 import { diaryEntries } from "../../diary/diary.entity";
 import { comments, reviewLikes, reviews } from "../../reviews/reviews.entity";
-import { seriesDiaryEntries, seriesSeasonInteractions, seriesEpisodeInteractions, tvSeries } from "../../tv/tv.entity";
+import { seriesDiaryEntries, seriesInteractions, seriesSeasonInteractions, seriesEpisodeInteractions, tvSeries } from "../../tv/tv.entity";
 import { films } from "../../films/films.entity";
+import { filmInteractions } from "../../interactions/interactions.entity";
 import { profiles } from "../users.entity";
 import {
   TV_EPISODE_REVIEW_TYPE,
@@ -104,7 +105,7 @@ export class UsersReviewsRepository {
     ]);
 
     if (reviewRow.mediaType === "movie") {
-      const [movieRow, diaryRow] = await Promise.all([
+      const [movieRow, diaryRow, interactionRow] = await Promise.all([
         reviewRow.movieId !== null
           ? db
               .select({
@@ -126,6 +127,13 @@ export class UsersReviewsRepository {
               .where(eq(diaryEntries.id, reviewRow.diaryEntryId))
               .limit(1)
           : Promise.resolve([]),
+        reviewRow.movieId !== null
+          ? db
+              .select({ liked: filmInteractions.liked })
+              .from(filmInteractions)
+              .where(and(eq(filmInteractions.userId, reviewRow.authorId), eq(filmInteractions.movieId, reviewRow.movieId)))
+              .limit(1)
+          : Promise.resolve([]),
       ]);
 
       const tmdbId = movieRow[0]?.tmdbId ?? Number(reviewRow.mediaSourceId);
@@ -144,6 +152,7 @@ export class UsersReviewsRepository {
         createdAt: reviewRow.createdAt,
         updatedAt: reviewRow.updatedAt,
         rating: log?.rating ?? null,
+        liked: interactionRow[0]?.liked ?? false,
         log,
         author: buildAuthorFromRow(reviewRow),
         media: {
@@ -166,7 +175,7 @@ export class UsersReviewsRepository {
         return null;
       }
 
-      const [seriesRow, serialDiaryRow] = await Promise.all([
+      const [seriesRow, serialDiaryRow, interactionRow] = await Promise.all([
         db
           .select({
             tmdbId: tvSeries.tmdbId,
@@ -186,6 +195,12 @@ export class UsersReviewsRepository {
               .where(eq(seriesDiaryEntries.id, reviewRow.serialDiaryEntryId))
               .limit(1)
           : Promise.resolve([]),
+        db
+          .select({ liked: seriesInteractions.liked })
+          .from(seriesInteractions)
+          .innerJoin(tvSeries, eq(seriesInteractions.seriesId, tvSeries.id))
+          .where(and(eq(seriesInteractions.userId, reviewRow.authorId), eq(tvSeries.tmdbId, tmdbId)))
+          .limit(1),
       ]);
 
       const log = serialDiaryRow[0] ?? null;
@@ -198,6 +213,7 @@ export class UsersReviewsRepository {
         createdAt: reviewRow.createdAt,
         updatedAt: reviewRow.updatedAt,
         rating: log?.rating ?? null,
+        liked: interactionRow[0]?.liked ?? false,
         log,
         author: buildAuthorFromRow(reviewRow),
         media: {
@@ -239,7 +255,7 @@ export class UsersReviewsRepository {
           .limit(1),
         episodeNumber !== null
           ? db
-              .select({ rating: seriesEpisodeInteractions.rating })
+              .select({ rating: seriesEpisodeInteractions.rating, liked: seriesEpisodeInteractions.liked })
               .from(seriesEpisodeInteractions)
               .innerJoin(tvSeries, eq(seriesEpisodeInteractions.seriesId, tvSeries.id))
               .where(
@@ -252,7 +268,7 @@ export class UsersReviewsRepository {
               )
               .limit(1)
           : db
-              .select({ rating: seriesSeasonInteractions.rating })
+              .select({ rating: seriesSeasonInteractions.rating, liked: seriesSeasonInteractions.liked })
               .from(seriesSeasonInteractions)
               .innerJoin(tvSeries, eq(seriesSeasonInteractions.seriesId, tvSeries.id))
               .where(
@@ -278,6 +294,7 @@ export class UsersReviewsRepository {
         createdAt: reviewRow.createdAt,
         updatedAt: reviewRow.updatedAt,
         rating: interactionRow[0]?.rating ?? null,
+        liked: interactionRow[0]?.liked ?? false,
         // Season and episode reviews stand alone; there is no log to edit.
         log: null,
         author: buildAuthorFromRow(reviewRow),

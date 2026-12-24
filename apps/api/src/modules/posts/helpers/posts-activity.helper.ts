@@ -1,4 +1,4 @@
-import { truncateExcerpt as toExcerpt } from "../../../commons/helpers/text.helper";
+import { truncateExcerpt as toExcerpt } from "@interis/core";
 import type { PostFeedMetadata } from "../types/posts.types";
 
 export const buildPostCreatedActivityMetadata = (input: {

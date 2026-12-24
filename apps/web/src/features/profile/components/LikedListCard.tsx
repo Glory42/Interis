@@ -2,26 +2,11 @@ import { memo } from "react";
 import { Link } from "@tanstack/react-router";
 import type { LikedList } from "@/features/profile/api";
 import { formatRelativeTime } from "@/lib/time";
-
-const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
-const getSmallPosterUrl = (posterPath: string | null) =>
-  posterPath ? `${TMDB_IMAGE_BASE}/w92${posterPath}` : "";
-
-const OFFSET = 40;
-const POSTER_W = 48;
-const POSTER_H = 70;
-const CONTAINER_W = POSTER_W + OFFSET * 3;
+import { ListCoverStack } from "@/components/lists/ListCoverStack";
+import { listKindMeta } from "@/components/lists/list-kind";
 
 export const LikedListCard = memo(function LikedListCard({ list }: { list: LikedList }) {
-  const covers = list.coverImages.slice(0, 4);
-  const derivedTypeLabel =
-    list.derivedType === "movie"
-      ? "MOVIE"
-      : list.derivedType === "serial"
-        ? "SERIAL"
-        : list.derivedType === "mixed"
-          ? "MIXED"
-          : null;
+  const derivedTypeLabel = listKindMeta(list.derivedType)?.label.toUpperCase() ?? null;
 
   return (
     <Link
@@ -29,32 +14,7 @@ export const LikedListCard = memo(function LikedListCard({ list }: { list: Liked
       params={{ username: list.ownerUsername, listId: list.id }}
       className="group flex items-center gap-5 border-b border-border/50 py-5 transition-opacity last:border-0 hover:opacity-90"
     >
-      <div
-        className="relative shrink-0"
-        style={{ width: `${CONTAINER_W}px`, height: `${POSTER_H}px` }}
-      >
-        {Array.from({ length: 4 }).map((_, i) => {
-          const cover = covers[i];
-          const posterUrl = cover ? getSmallPosterUrl(cover.posterPath) : "";
-          return (
-            <div
-              key={i}
-              className="absolute top-0 overflow-hidden rounded-md border border-border/40 bg-muted/20"
-              style={{
-                left: `${i * OFFSET}px`,
-                width: `${POSTER_W}px`,
-                height: `${POSTER_H}px`,
-                zIndex: 4 - i,
-                boxShadow: i > 0 ? "-2px 0 4px rgba(0,0,0,0.25)" : undefined,
-              }}
-            >
-              {posterUrl ? (
-                <img src={posterUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-              ) : null}
-            </div>
-          );
-        })}
-      </div>
+      <ListCoverStack covers={list.coverImages} size="liked" emptyCount={list.itemCount} />
 
       <div className="min-w-0 flex-1">
         <p className="mb-0.5 font-mono text-[10px] text-muted-foreground">
