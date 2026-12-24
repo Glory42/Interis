@@ -91,8 +91,9 @@ pnpm dev
 ```
 
 Open `http://localhost:5173` — the API runs on `http://localhost:5000` and the
-web app proxies `/api` to it. `TMDB_ACCESS_TOKEN` must be non-empty for env
-validation; a placeholder such as `Bearer local-dev-placeholder` is enough for
+web app proxies `/api` to it. `TMDB_ACCESS_TOKEN` is the raw TMDB API read
+access token (the client adds the `Bearer ` prefix) and must be non-empty for
+env validation; a placeholder such as `local-dev-placeholder` is enough for
 the seeded catalog, while a real token is needed for search, trending and
 uncached titles.
 

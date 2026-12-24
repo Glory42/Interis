@@ -227,15 +227,16 @@ DATABASE_URL=postgres://interis:interis@localhost:5432/interis
 DIRECT_DATABASE_URL=postgres://interis:interis@localhost:5432/interis
 USE_LOCAL_DB_PROXY=true
 JWT_ACCESS_SECRET=<generate-a-random-string, 32+ chars>
-TMDB_ACCESS_TOKEN=Bearer <your-tmdb-token-or-local-dev-placeholder>
+TMDB_ACCESS_TOKEN=<your-tmdb-read-access-token-or-local-dev-placeholder>
 CORS_ORIGIN=http://localhost:5173
 PORT=5000
 ```
 
-`TMDB_ACCESS_TOKEN` must be non-empty for env validation; if you don't have a
+`TMDB_ACCESS_TOKEN` is the raw TMDB API read access token (the client adds the
+`Bearer ` prefix) and must be non-empty for env validation; if you don't have a
 real token yet, put any placeholder (for example
-`TMDB_ACCESS_TOKEN=Bearer local-dev-placeholder`) — seeded catalog titles will
-work, while search/trending/archive/uncached titles will fail TMDB calls.
+`TMDB_ACCESS_TOKEN=local-dev-placeholder`) — seeded catalog titles will work,
+while search/trending/archive/uncached titles will fail TMDB calls.
 
 3. Set up the frontend environment:
 

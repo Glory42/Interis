@@ -75,7 +75,7 @@ from the repo root brings it up. Neon is production-only (Render env vars).
 | `DIRECT_DATABASE_URL` | yes | Direct wire-protocol URL for tests, migrations and `db:seed:local`; `db.ts` throws in `NODE_ENV=test` if it's unset or a `*.neon.tech` host, and the seed script refuses Neon/non-local hosts |
 | `USE_LOCAL_DB_PROXY` | dev | `true` routes the neon-http driver through the local proxy on `:4444` |
 | `JWT_ACCESS_SECRET` | yes | 32+ chars, signs/verifies access tokens |
-| `TMDB_ACCESS_TOKEN` | yes | TMDB Bearer token. A placeholder is enough to use the seeded catalog; use a real token for search, trending, archive and uncached titles |
+| `TMDB_ACCESS_TOKEN` | yes | Raw TMDB API read access token (the client adds the `Bearer ` prefix). A placeholder is enough to use the seeded catalog; use a real token for search, trending, archive and uncached titles |
 | `CORS_ORIGIN` | prod | Trusted frontend origin(s), comma-separated; defaults to `http://localhost:5173` + `http://127.0.0.1:5173`. Add `http://localhost:8081` for Expo Web dev origin testing; native apps send no Origin. |
 | `PORT` | no | Express port (default `5000`) |
 | `NODE_ENV` | no | `development` / `production` / `test` (default `development`) |
