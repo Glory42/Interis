@@ -8,6 +8,8 @@ import { renderWithProviders } from "../../../support/render/render-with-provide
 import { ListFormPage } from "@/features/lists/pages/ListFormPage";
 import { ProfileListDetailPage } from "@/features/profile/pages/ProfileListDetailPage";
 import { authKeys } from "@/features/auth/hooks/useAuth";
+import { feedKeys } from "@/features/feed/hooks/useFeed";
+import { profileKeys } from "@/features/profile/hooks/useProfile";
 import { listDetailJson, viewer } from "./list-fixtures";
 
 const withViewer = () => {
@@ -16,11 +18,18 @@ const withViewer = () => {
   return queryClient;
 };
 
+const withListCaches = () => {
+  const queryClient = withViewer();
+  queryClient.setQueryData(feedKeys.grouped("all"), { pages: [], pageParams: [] });
+  queryClient.setQueryData(profileKeys.recentActivity("viewer", 20), []);
+  return queryClient;
+};
+
 const serveList = (overrides: Record<string, unknown>) =>
   server.use(http.get("*/api/lists/list-1", () => HttpResponse.json(listDetailJson(overrides))));
 
-const renderEditPage = () =>
-  renderWithProviders(<ListFormPage mode="edit" username="viewer" listId="list-1" />, { queryClient: withViewer() });
+const renderEditPage = (queryClient = withViewer()) =>
+  renderWithProviders(<ListFormPage mode="edit" username="viewer" listId="list-1" />, { queryClient });
 
 const renderDetailPage = () =>
   renderWithProviders(<ProfileListDetailPage username="viewer" listId="list-1" />, { queryClient: withViewer() });
@@ -68,6 +77,8 @@ describe("list edit UI by List Collaborator role", () => {
 
   it("saves an edited note once when Save is clicked while the note is focused", async () => {
     let notePatches = 0;
+    let metadataPatches = 0;
+    const queryClient = withListCaches();
     serveList({ userId: viewer.id, ownerUsername: "viewer", viewerRole: "owner" });
     server.use(
       http.patch("*/api/lists/list-1/items/entry-1", async ({ request }) => {
@@ -75,12 +86,13 @@ describe("list edit UI by List Collaborator role", () => {
         const body = (await request.json()) as { note: string | null };
         return HttpResponse.json({ id: "entry-1", note: body.note });
       }),
-      http.patch("*/api/lists/list-1", () =>
-        HttpResponse.json(listDetailJson({ title: "Heist films", description: null })),
-      ),
+      http.patch("*/api/lists/list-1", () => {
+        metadataPatches += 1;
+        return HttpResponse.json(listDetailJson({ title: "Heist films", description: null }));
+      }),
     );
     const user = userEvent.setup();
-    renderEditPage();
+    renderEditPage(queryClient);
 
     const note = await screen.findByLabelText("Description for Rififi");
     await user.clear(note);
@@ -88,6 +100,9 @@ describe("list edit UI by List Collaborator role", () => {
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => expect(notePatches).toBe(1));
+    expect(metadataPatches).toBe(0);
+    expect(queryClient.getQueryState(feedKeys.grouped("all"))?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(profileKeys.recentActivity("viewer", 20))?.isInvalidated).toBe(false);
   });
 
   it("refuses the edit page to anyone else", async () => {

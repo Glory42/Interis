@@ -179,6 +179,13 @@ const ListFormPageContent = ({
   const handleSave = async () => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
+    const metadataChanged =
+      mode === "edit" &&
+      list !== null &&
+      (trimmedTitle !== list.title ||
+        (description.trim() || null) !== (list.description ?? null) ||
+        isPublic !== list.isPublic ||
+        isRanked !== list.isRanked);
     setIsSaving(true);
     try {
       if (mode === "create") {
@@ -208,15 +215,18 @@ const ListFormPageContent = ({
           }
           return next === (item.note ?? null) ? [] : [saveNote(item.id, next)];
         });
-        await Promise.all([
-          updateMutation.mutateAsync({
-            title: trimmedTitle,
-            description: description.trim() || null,
-            isPublic,
-            isRanked,
-          }),
-          ...noteSaves,
-        ]);
+        const saves: Promise<unknown>[] = [...noteSaves];
+        if (metadataChanged) {
+          saves.push(
+            updateMutation.mutateAsync({
+              title: trimmedTitle,
+              description: description.trim() || null,
+              isPublic,
+              isRanked,
+            }),
+          );
+        }
+        await Promise.all(saves);
         void navigate({
           to: "/profile/$username/lists/$listId",
           params: { username, listId },

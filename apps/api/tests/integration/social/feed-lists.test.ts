@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it, spyOn } from "bun:test";
 import { and, eq } from "drizzle-orm";
 import { apiRequest } from "../../support/app/http-client";
 import { signUpTestUser } from "../../support/app/auth-flow";
@@ -10,6 +10,7 @@ import { db } from "../../../src/infrastructure/database/db";
 import { user } from "../../../src/infrastructure/database/auth.entity";
 import { films } from "../../../src/modules/films/films.entity";
 import { activities } from "../../../src/modules/social/social.entity";
+import { ActivityRecorder } from "../../../src/modules/social/services/activity-recorder.service";
 
 describe("created_list items follow the live list (#81)", () => {
   let testServer: RunningTestServer | null = null;
@@ -141,6 +142,27 @@ describe("created_list items follow the live list (#81)", () => {
     });
 
     expect(await covers()).toEqual(["/cover-3.jpg", "/cover-2.jpg", "/cover-1.jpg", "/cover-0.jpg"]);
+  });
+
+  it("leaves cached feeds alone when only an entry note changes", async () => {
+    const author = await signUpTestUser(getServer().baseUrl, "flnote");
+    const listId = await createList(author.jar, "Note test", true);
+    const film = await seedTestFilm("Note film");
+    const added = await send(author.jar, "POST", `/api/lists/${listId}/items`, {
+      tmdbId: film.tmdbId,
+      itemType: "movie",
+    });
+    const entryId = (added?.entry as { id: string }).id;
+    const invalidate = spyOn(ActivityRecorder, "invalidateFeeds");
+
+    try {
+      await send(author.jar, "PATCH", `/api/lists/${listId}/items/${entryId}`, {
+        note: "Viewing order note",
+      });
+      expect(invalidate).not.toHaveBeenCalled();
+    } finally {
+      invalidate.mockRestore();
+    }
   });
 
   it("folds same-day list creations into one lists row", async () => {

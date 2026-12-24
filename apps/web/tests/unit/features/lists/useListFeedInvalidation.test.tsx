@@ -13,6 +13,7 @@ import {
   useReorderListItems,
   useToggleListItem,
 } from "@/features/lists/hooks/useLists";
+import { useUpdateListItemNote } from "@/features/lists/hooks/useListCollaborators";
 import type { ListDetail } from "@/features/lists/api";
 
 const baseListDetail: ListDetail = {
@@ -125,5 +126,23 @@ describe("list item mutations invalidate cached list previews", () => {
     result.current.mutate({ listId: "list-1", entryId: null });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expectFeedInvalidated(queryClient);
+  });
+
+  it("leaves feed and owner activity valid after a note-only update", async () => {
+    server.use(
+      http.patch("*/api/lists/list-1/items/entry-1", async ({ request }) => {
+        const body = (await request.json()) as { note: string | null };
+        return HttpResponse.json({ id: "entry-1", note: body.note });
+      }),
+    );
+    const queryClient = createClient();
+    const { result } = renderHook(() => useUpdateListItemNote("list-1"), {
+      wrapper: wrapperFor(queryClient),
+    });
+
+    result.current.mutate({ itemId: "entry-1", note: "New note" });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(queryClient.getQueryState(feedKeys.grouped("all"))?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(profileKeys.recentActivity("owner", 20))?.isInvalidated).toBe(false);
   });
 });
