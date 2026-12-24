@@ -122,11 +122,6 @@ export type FeedDiaryEntryRow = {
   watchedDate: string;
 };
 
-export type FeedListCoverRow = {
-  itemType: string;
-  posterPath: string | null;
-};
-
 export type FeedListPreview = ContractFeedListPreview;
 
 export type FeedListRow = FeedListPreview;

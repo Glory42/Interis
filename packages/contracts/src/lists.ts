@@ -169,7 +169,6 @@ export type ListSummary = z.infer<typeof listSummarySchema>;
 export type CreateListInput = z.infer<typeof createListInputSchema>;
 export type UpdateListInput = z.infer<typeof updateListInputSchema>;
 export type AddListItemInput = z.infer<typeof addListItemInputSchema>;
-export type UpdateListItemNoteInput = z.infer<typeof updateListItemNoteInputSchema>;
 export type ListDetail = z.infer<typeof listDetailSchema>;
 export type ListItem = z.infer<typeof listItemSchema>;
 export type ListBase = z.infer<typeof listBaseSchema>;
