@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { server } from "../../../support/msw/server";
+import { server } from "../../support/msw/server";
 import { ReviewEditDialog } from "@/components/reviews/ReviewEditDialog";
 
 const renderDialog = (onClose: () => void = () => {}) => {
