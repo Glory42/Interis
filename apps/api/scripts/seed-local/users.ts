@@ -1,5 +1,6 @@
-import { like } from "drizzle-orm";
+import { inArray, like } from "drizzle-orm";
 import { credentials, securityAnswers, user } from "../../src/infrastructure/database/auth.entity";
+import { listEntries } from "../../src/modules/lists/lists.entity";
 import { profileTopPicks, profiles } from "../../src/modules/users/users.entity";
 import { watchGoals } from "../../src/modules/watch-goals/watch-goals.entity";
 import {
@@ -16,6 +17,21 @@ import type { SeedContext, SeedDb, SeedUser } from "./types";
 // Every seed account lives under this domain; deleting them cascades all of
 // their content. Non-seed local accounts and cached titles are left alone.
 export const deleteSeedUsers = async (db: SeedDb): Promise<void> => {
+  const seedIds = (
+    await db
+      .select({ id: user.id })
+      .from(user)
+      .where(like(user.email, `%@${SEED_EMAIL_DOMAIN}`))
+  ).map((row) => row.id);
+  if (seedIds.length === 0) return;
+
+  // list_entry references both list (cascade) and user (set null). Clear the
+  // seed user links first so deleting owners and contributors in one statement
+  // doesn't collide on a row that is being cascaded away.
+  await db
+    .update(listEntries)
+    .set({ addedByUserId: null })
+    .where(inArray(listEntries.addedByUserId, seedIds));
   await db.delete(user).where(like(user.email, `%@${SEED_EMAIL_DOMAIN}`));
 };
 
