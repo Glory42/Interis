@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
@@ -68,6 +68,29 @@ describe("theme tiles", () => {
     expect(document.documentElement).toHaveAttribute("data-theme-id", "nitrate");
     expect(saved).toEqual({ themeId: "nitrate" });
     expect(saveButton).toBeDisabled();
+  });
+
+  it("tracks an account theme change made outside settings", async () => {
+    const queryClient = signedIn("rose-pine");
+    renderWithProviders(<SettingsThemeSection />, { queryClient });
+
+    expect(await screen.findByRole("button", { name: /Rose Pine/ })).toHaveTextContent("Current");
+    act(() => {
+      queryClient.setQueryData(authKeys.me, {
+        id: "user_1",
+        username: "cinefan",
+        email: "me@example.com",
+        themeId: "nitrate",
+        isAdmin: false,
+        hasSecurityQuestion: true,
+      });
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Current"),
+    );
+    expect(screen.getByRole("button", { name: /Rose Pine/ })).not.toHaveTextContent("Current");
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
   it("adds Red Room to the picker once the projection booth is unlocked", async () => {

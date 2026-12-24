@@ -20,8 +20,18 @@ export const SettingsThemeSection = () => {
   const resolvedThemeId = resolveThemeId(user?.themeId);
   const [savedThemeId, setSavedThemeId] = useState(resolvedThemeId);
   const [selectedThemeId, setSelectedThemeId] = useState(resolvedThemeId);
+  const [prevResolvedThemeId, setPrevResolvedThemeId] = useState(resolvedThemeId);
   const [themeError, setThemeError] = useState<string | null>(null);
   const [themeSuccess, setThemeSuccess] = useState<string | null>(null);
+
+  // Sync when the account theme changes outside this section (e.g. the navbar).
+  if (resolvedThemeId !== prevResolvedThemeId) {
+    setPrevResolvedThemeId(resolvedThemeId);
+    setSavedThemeId(resolvedThemeId);
+    setSelectedThemeId(resolvedThemeId);
+    setThemeError(null);
+    setThemeSuccess(null);
+  }
 
   if (isUserLoading || !user) {
     return <SettingsSectionSkeleton label="Loading theme settings" />;
