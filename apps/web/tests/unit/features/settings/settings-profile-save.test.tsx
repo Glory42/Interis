@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
@@ -34,6 +34,25 @@ const signedIn = () => {
   });
   return queryClient;
 };
+
+const meResponse = (overrides: Record<string, unknown> = {}) => ({
+  id: "user_1",
+  name: "Cinefan",
+  email: "me@example.com",
+  username: "cinefan",
+  bio: "",
+  location: "",
+  avatarUrl: null,
+  favoriteGenres: ["Drama"],
+  socials: {},
+  themeId: "rose-pine",
+  secretThemeUnlocked: false,
+  isAdmin: false,
+  createdAt: "2026-01-01T00:00:00.000Z",
+  hasSecurityQuestion: true,
+  onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  ...overrides,
+});
 
 describe("Profile save changes", () => {
   it("saves profile fields, Top 4, genres and username together from one button", async () => {
@@ -102,5 +121,84 @@ describe("Profile save changes", () => {
       [1, "550"],
     ]);
     expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  });
+
+  it("keeps a saved username when the profile update fails", async () => {
+    const identitySaves: unknown[] = [];
+    const profileSaves: unknown[] = [];
+    server.use(
+      http.post("*/api/auth/update-user", async ({ request }) => {
+        identitySaves.push(await request.json());
+        return HttpResponse.json({ success: true });
+      }),
+      http.put("*/api/users/me", async ({ request }) => {
+        profileSaves.push(await request.json());
+        return HttpResponse.json({ error: "Bio save failed" }, { status: 400 });
+      }),
+      http.get("*/api/users/me", () => HttpResponse.json(meResponse({ username: "cinefan2" }))),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
+    await screen.findByRole("button", { name: "Save changes" });
+
+    await user.clear(screen.getByLabelText("Username"));
+    await user.type(screen.getByLabelText("Username"), "cinefan2");
+    await user.type(screen.getByLabelText("Bio"), "New bio");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Bio save failed");
+    expect(screen.getByLabelText("Username")).toHaveValue("cinefan2");
+    expect(identitySaves).toEqual([{ username: "cinefan2" }]);
+    expect(profileSaves).toEqual([{ bio: "New bio" }]);
+
+    // The username is saved, so retrying sends only the unsaved profile.
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(profileSaves).toHaveLength(2));
+    expect(identitySaves).toHaveLength(1);
+  });
+
+  it("keeps a saved profile when the username update fails", async () => {
+    const identitySaves: unknown[] = [];
+    const profileSaves: unknown[] = [];
+    server.use(
+      http.post("*/api/auth/update-user", async ({ request }) => {
+        identitySaves.push(await request.json());
+        return HttpResponse.json({ error: "Username is taken" }, { status: 400 });
+      }),
+      http.put("*/api/users/me", async ({ request }) => {
+        const body = (await request.json()) as { bio?: string; location?: string };
+        profileSaves.push(body);
+        return HttpResponse.json({
+          userId: "user_1",
+          bio: body.bio ?? "",
+          location: body.location ?? "",
+          favoriteGenres: ["Drama"],
+          isAdmin: false,
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        });
+      }),
+      http.get("*/api/users/me", () => HttpResponse.json(meResponse({ bio: "New bio" }))),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfilePage />, { queryClient: signedIn() });
+    await screen.findByRole("button", { name: "Save changes" });
+
+    await user.clear(screen.getByLabelText("Username"));
+    await user.type(screen.getByLabelText("Username"), "cinefan2");
+    await user.type(screen.getByLabelText("Bio"), "New bio");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Username is taken");
+    expect(screen.getByLabelText("Username")).toHaveValue("cinefan2");
+    expect(profileSaves).toEqual([{ bio: "New bio" }]);
+    expect(identitySaves).toHaveLength(1);
+
+    // The profile is saved, so retrying sends only the unsaved username.
+    const saveButton = screen.getByRole("button", { name: "Save changes" });
+    expect(saveButton).toBeEnabled();
+    await user.click(saveButton);
+    await waitFor(() => expect(identitySaves).toHaveLength(2));
+    expect(profileSaves).toHaveLength(1);
   });
 });
