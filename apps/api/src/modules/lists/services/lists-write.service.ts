@@ -137,7 +137,6 @@ export class ListsWriteService {
     if ("error" in access) return access;
 
     const updated = isUuid(entryId) ? await ListsWriteRepository.updateEntryNote(listId, entryId, note) : null;
-    if (updated) ActivityRecorder.invalidateFeeds(access.list.userId);
     return updated ?? { error: "Entry not found", status: 404 };
   }
 
