@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
@@ -9,6 +9,7 @@ import { ListFormPage } from "@/features/lists/pages/ListFormPage";
 import { ProfileListDetailPage } from "@/features/profile/pages/ProfileListDetailPage";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import { feedKeys } from "@/features/feed/hooks/useFeed";
+import { listKeys } from "@/features/lists/hooks/useLists";
 import { profileKeys } from "@/features/profile/hooks/useProfile";
 import { listDetailJson, viewer } from "./list-fixtures";
 
@@ -103,6 +104,63 @@ describe("list edit UI by List Collaborator role", () => {
     expect(metadataPatches).toBe(0);
     expect(queryClient.getQueryState(feedKeys.grouped("all"))?.isInvalidated).toBe(false);
     expect(queryClient.getQueryState(profileKeys.recentActivity("viewer", 20))?.isInvalidated).toBe(false);
+  });
+
+  it("saves a stale draft note after an earlier note save has settled", async () => {
+    const noteSaves: unknown[] = [];
+    const queryClient = withListCaches();
+    serveList({ userId: viewer.id, ownerUsername: "viewer", viewerRole: "owner" });
+    server.use(
+      http.patch("*/api/lists/list-1/items/entry-1", async ({ request }) => {
+        const body = (await request.json()) as { note: string | null };
+        noteSaves.push(body);
+        return HttpResponse.json({ id: "entry-1", note: body.note });
+      }),
+      http.patch("*/api/lists/list-1", () =>
+        HttpResponse.json(listDetailJson({ title: "Heist films", description: null })),
+      ),
+    );
+    const user = userEvent.setup();
+    renderEditPage(queryClient);
+
+    const note = await screen.findByLabelText("Description for Rififi");
+    await user.clear(note);
+    await user.type(note, "First note");
+    await user.tab();
+    await waitFor(() => expect(noteSaves).toEqual([{ note: "First note" }]));
+
+    // A collaborator's refetch changed the server note while our draft stayed put.
+    act(() => {
+      queryClient.setQueryData(
+        listKeys.detail("list-1"),
+        listDetailJson({
+          userId: viewer.id,
+          ownerUsername: "viewer",
+          viewerRole: "owner",
+          items: [
+            {
+              id: "entry-1",
+              position: 1,
+              itemType: "movie",
+              note: "Someone else's note",
+              addedBy: { userId: "user-viewer", username: "viewer" },
+              tmdbId: 550,
+              title: "Rififi",
+              posterPath: null,
+              releaseYear: 1955,
+              ownerRating: null,
+              credit: null,
+            },
+          ],
+        }),
+      );
+    });
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => expect(noteSaves).toEqual([
+      { note: "First note" },
+      { note: "First note" },
+    ]));
   });
 
   it("refuses the edit page to anyone else", async () => {

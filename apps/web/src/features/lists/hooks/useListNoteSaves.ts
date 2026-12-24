@@ -11,11 +11,10 @@ export const useListNoteSaves = (listId: string) => {
   const saveNote = (itemId: string, note: string | null) => {
     const pending = pendingNoteSaves.current.get(itemId);
     if (pending?.note === note) return pending.promise;
-    const promise = noteMutation.mutateAsync({ itemId, note }).catch((error: unknown) => {
+    const promise = noteMutation.mutateAsync({ itemId, note }).finally(() => {
       if (pendingNoteSaves.current.get(itemId)?.promise === promise) {
         pendingNoteSaves.current.delete(itemId);
       }
-      throw error;
     });
     pendingNoteSaves.current.set(itemId, { note, promise });
     return promise;
