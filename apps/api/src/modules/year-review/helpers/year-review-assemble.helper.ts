@@ -112,6 +112,7 @@ export const toMostLikedReview = (row: MostLikedRow | null): YearReview["reviews
     likeCount: Number(row.likeCount),
     containsSpoilers: row.containsSpoilers,
     excerpt: row.containsSpoilers ? "" : excerptOf(row.content),
+    translationFallback: false,
   };
 };
 

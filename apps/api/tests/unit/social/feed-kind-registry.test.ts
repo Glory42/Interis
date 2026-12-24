@@ -54,6 +54,7 @@ describe("Following Feed kind registry", () => {
       posterPath: null,
       releaseYear: 1999,
       mediaType: "movie",
+      translationFallback: false,
     });
   });
 

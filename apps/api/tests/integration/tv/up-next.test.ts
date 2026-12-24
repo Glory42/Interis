@@ -84,7 +84,7 @@ void mock.module("../../../src/infrastructure/tmdb/base-client", () => ({
   },
 }));
 
-type Episode = { seasonNumber: number; episodeNumber: number; name: string; stillPath: string | null; airDate: string | null; runtime: number | null };
+type Episode = { seasonNumber: number; episodeNumber: number; name: string; stillPath: string | null; airDate: string | null; runtime: number | null; translationFallback: boolean };
 type UpNextBody = {
   today: string;
   upNext: { series: { tmdbId: number }; episode: Episode; newEpisodesCount: number }[];
@@ -190,6 +190,7 @@ describe("GET /api/serials/up-next", () => {
       stillPath: "/still-2-1.jpg",
       airDate: day(-30),
       runtime: 58,
+      translationFallback: false,
     });
   });
 

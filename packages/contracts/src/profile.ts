@@ -14,6 +14,7 @@ export const likedReviewSchema = z.object({
   mediaPosterPath: z.string().nullable(),
   mediaTmdbId: z.number().int().nullable(),
   mediaReleaseYear: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const userReviewSchema = z
@@ -29,6 +30,7 @@ export const userReviewSchema = z
     posterPath: z.string().nullable(),
     releaseYear: z.number().int().nullable(),
     mediaType: mediaTypeSchema.default("movie"),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -42,6 +44,7 @@ export const userInteractionFilmSchema = z
     genres: z.array(z.object({ id: z.number().int(), name: z.string() })).nullish(),
     mediaType: mediaTypeSchema.default("movie"),
     lastInteractionAt: z.string(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -68,6 +71,7 @@ export const diaryItemSchema = z.object({
     title: z.string(),
     posterPath: z.string().nullable(),
     releaseYear: z.number().int().nullable(),
+    translationFallback: z.boolean().default(false),
   }),
   review: z
     .object({
@@ -97,8 +101,10 @@ export const currentlyWatchingSeriesSchema = z.object({
       seasonNumber: z.number().int(),
       episodeNumber: z.number().int(),
       name: z.string(),
+      translationFallback: z.boolean().default(false),
     })
     .nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const diaryItemListSchema = z.array(diaryItemSchema);

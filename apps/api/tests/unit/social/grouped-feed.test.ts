@@ -32,7 +32,7 @@ const item = ({ id, kind, at, actor = "ana", tmdbId, mediaType = "movie", metada
   kind,
   createdAt: new Date(at),
   actor: { id: `id-${actor}`, username: actor, displayUsername: null, avatarUrl: null },
-  movie: tmdbId === undefined ? null : { tmdbId, title: `Title ${tmdbId}`, posterPath: null, releaseYear: 2020, mediaType },
+  movie: tmdbId === undefined ? null : { tmdbId, title: `Title ${tmdbId}`, posterPath: null, releaseYear: 2020, mediaType, translationFallback: false },
   post: null,
   review: null,
   list,

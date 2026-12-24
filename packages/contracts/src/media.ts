@@ -81,6 +81,7 @@ export const filmArchiveFeaturedFilmSchema = z
     releaseDate: z.string().nullable(),
     releaseYear: z.number().int().nullable(),
     director: z.string().nullable(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -103,6 +104,7 @@ export const filmArchiveItemSchema = z
     ratedLogCount: z.number().int().nonnegative(),
     viewerHasLogged: z.boolean(),
     viewerWatchlisted: z.boolean(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -124,6 +126,7 @@ export const seriesArchiveFeaturedItemSchema = z
     firstAirYear: z.number().int().nullable(),
     creator: z.string().nullable(),
     network: z.string().nullable(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -150,6 +153,7 @@ export const seriesArchiveItemSchema = z
     viewerWatchlisted: z.boolean(),
     viewerFullyWatched: z.boolean(),
     viewerHasProgress: z.boolean(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -229,6 +233,7 @@ export const filmDetailResponseSchema = z
         tagline: z.string().nullable(),
         genres: z.array(archiveGenreSchema),
         languageCode: z.string().nullable(),
+        translationFallback: z.boolean().default(false),
       })
       .passthrough(),
     logsCount: z.number().int().nonnegative(),
@@ -247,6 +252,7 @@ export const filmDetailResponseSchema = z
           title: z.string(),
           posterPath: z.string().nullable(),
           releaseYear: z.number().int().nullable(),
+          translationFallback: z.boolean().default(false),
         })
         .passthrough(),
     ),
@@ -272,6 +278,7 @@ export const seriesDetailResponseSchema = z
         status: z.string().nullable(),
         overview: z.string().nullable(),
         genres: z.array(archiveGenreSchema),
+        translationFallback: z.boolean().default(false),
       })
       .passthrough(),
     logsCount: z.number().int().nonnegative(),
@@ -290,6 +297,7 @@ export const seriesDetailResponseSchema = z
           title: z.string(),
           posterPath: z.string().nullable(),
           firstAirYear: z.number().int().nullable(),
+          translationFallback: z.boolean().default(false),
         })
         .passthrough(),
     ),
@@ -318,6 +326,7 @@ export const unifiedSearchResultSchema = z
     popularity: z.number(),
     // Director (film) or creator (TV), only when the title is already cached.
     credit: z.string().nullable().optional().default(null),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 

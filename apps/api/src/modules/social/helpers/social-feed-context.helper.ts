@@ -65,6 +65,7 @@ const loadReviews = async (
         posterPath: row.posterPath,
         releaseYear: row.releaseYear,
         mediaType: row.mediaType,
+        translationFallback: false,
       },
       likeCount: likeCountsByReviewId.get(row.id) ?? 0,
       commentCount: commentCountsByReviewId.get(row.id) ?? 0,

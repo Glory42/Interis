@@ -59,6 +59,7 @@ export const feedMovieSchema = z
     posterPath: z.string().nullable(),
     releaseYear: z.number().int().nullable(),
     mediaType: mediaTypeSchema.default("movie"),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -146,6 +147,7 @@ export const trendingFilmSchema = z.object({
   title: z.string(),
   posterPath: z.string().nullable(),
   releaseYear: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const trendingFilmListSchema = z.array(trendingFilmSchema);
@@ -165,6 +167,7 @@ export const meFeedSummarySchema = z.object({
       tmdbId: z.number().int().positive(),
       title: z.string(),
       posterPath: z.string().nullable(),
+      translationFallback: z.boolean().default(false),
     }),
   ),
   // The last seven days, today included.

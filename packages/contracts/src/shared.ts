@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PROFILE_SOCIAL_PLATFORMS, PROFILE_SOCIAL_PLATFORM_HOSTS } from "@interis/core";
+import { localeSchema } from "./locale";
 
 export { PROFILE_SOCIAL_PLATFORMS, PROFILE_SOCIAL_PLATFORM_HOSTS };
 
@@ -36,6 +37,7 @@ export const tmdbSearchFilmSchema = z.object({
   poster_path: z.string().nullable(),
   release_date: z.string(),
   overview: z.string(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const filmGenreSchema = z.object({
@@ -82,6 +84,7 @@ export const filmSchema = z
     tagline: z.string().nullable(),
     genres: z.array(filmGenreSchema).nullish(),
     cachedAt: z.string(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -115,6 +118,7 @@ export const diaryEntrySchema = z
     reviewContent: z.string().nullable(),
     reviewContainsSpoilers: z.boolean().nullable(),
     reviewCreatedAt: z.string().nullable(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -199,6 +203,7 @@ export const topPickItemSchema = z.object({
   title: z.string().nullable(),
   posterPath: z.string().nullable(),
   releaseYear: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const topPickCategorySchema = z.object({
@@ -278,6 +283,7 @@ export const meProfileSchema = z
     favoriteGenres: z.array(favoriteGenreSchema).nullish(),
     socials: profileSocialsSchema.nullish(),
     themeId: z.string().optional(),
+    locale: localeSchema.nullable().optional(),
     secretThemeUnlocked: z.boolean().default(false),
     isAdmin: z.boolean(),
     createdAt: z.string().optional(),

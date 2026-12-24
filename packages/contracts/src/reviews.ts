@@ -96,6 +96,7 @@ export const reviewDetailSchema = z.object({
       .transform((value) => value ?? []),
     director: z.string().nullable(),
     creator: z.string().nullable(),
+    translationFallback: z.boolean().default(false),
   }),
   engagement: z.object({
     likeCount: z.number().int().nonnegative(),

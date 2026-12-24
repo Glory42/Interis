@@ -169,6 +169,7 @@ export const useAddListItem = (listId: string, ownerUsername: string) => {
               posterPath: data.posterPath,
               releaseYear: data.releaseYear,
               ownerRating: null, credit: null, addedBy: null,
+              translationFallback: false,
             },
           ],
         });

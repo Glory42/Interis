@@ -50,6 +50,7 @@ const embeddedFilm = ({ raw }: ParsedActivity): FeedFilm | null => {
     posterPath: readString(raw, "posterPath"),
     releaseYear: readNumber(raw, "releaseYear"),
     mediaType: toFeedMediaType(readPostMediaType(raw, "mediaType")) ?? "movie",
+    translationFallback: false,
   };
 };
 
@@ -76,7 +77,14 @@ const filmOf = (parsed: ParsedActivity, context: FeedContext): FeedFilm | null =
   const filmId = filmIdOf(parsed);
   const film = filmId === null ? undefined : context.films.get(filmId);
   return film
-    ? { tmdbId: film.tmdbId, title: film.title, posterPath: film.posterPath, releaseYear: film.releaseYear, mediaType: "movie" }
+    ? {
+        tmdbId: film.tmdbId,
+        title: film.title,
+        posterPath: film.posterPath,
+        releaseYear: film.releaseYear,
+        mediaType: "movie",
+        translationFallback: false,
+      }
     : null;
 };
 
