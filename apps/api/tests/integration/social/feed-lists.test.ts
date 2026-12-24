@@ -144,6 +144,23 @@ describe("created_list items follow the live list (#81)", () => {
     expect(await covers()).toEqual(["/cover-3.jpg", "/cover-2.jpg", "/cover-1.jpg", "/cover-0.jpg"]);
   });
 
+  it("refreshes cached list item counts after adding and removing an item", async () => {
+    const author = await signUpTestUser(getServer().baseUrl, "flitem");
+    const listId = await createList(author.jar, "Live count", true);
+    expect((await listItems(author.jar))[0]?.list).toMatchObject({ itemCount: 0 });
+
+    const film = await seedTestFilm("Counted film");
+    const added = await send(author.jar, "POST", `/api/lists/${listId}/items`, {
+      tmdbId: film.tmdbId,
+      itemType: "movie",
+    });
+    expect((await listItems(author.jar))[0]?.list).toMatchObject({ itemCount: 1 });
+
+    const entryId = (added?.entry as { id: string }).id;
+    await send(author.jar, "DELETE", `/api/lists/${listId}/items/${entryId}`);
+    expect((await listItems(author.jar))[0]?.list).toMatchObject({ itemCount: 0 });
+  });
+
   it("leaves cached feeds alone when only an entry note changes", async () => {
     const author = await signUpTestUser(getServer().baseUrl, "flnote");
     const listId = await createList(author.jar, "Note test", true);
