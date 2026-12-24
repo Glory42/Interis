@@ -66,6 +66,30 @@ describe("list edit UI by List Collaborator role", () => {
     await waitFor(() => expect(saved).toEqual({ note: "Then this" }));
   });
 
+  it("saves an edited note once when Save is clicked while the note is focused", async () => {
+    let notePatches = 0;
+    serveList({ userId: viewer.id, ownerUsername: "viewer", viewerRole: "owner" });
+    server.use(
+      http.patch("*/api/lists/list-1/items/entry-1", async ({ request }) => {
+        notePatches += 1;
+        const body = (await request.json()) as { note: string | null };
+        return HttpResponse.json({ id: "entry-1", note: body.note });
+      }),
+      http.patch("*/api/lists/list-1", () =>
+        HttpResponse.json(listDetailJson({ title: "Heist films", description: null })),
+      ),
+    );
+    const user = userEvent.setup();
+    renderEditPage();
+
+    const note = await screen.findByLabelText("Description for Rififi");
+    await user.clear(note);
+    await user.type(note, "Then this");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => expect(notePatches).toBe(1));
+  });
+
   it("refuses the edit page to anyone else", async () => {
     serveList({ viewerRole: "none", isPublic: true });
     renderEditPage();

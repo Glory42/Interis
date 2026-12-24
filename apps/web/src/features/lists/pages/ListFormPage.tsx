@@ -14,7 +14,7 @@ import {
 import { ListMetadataFields } from "@/features/lists/components/ListMetadataFields";
 import { ListItemSearch, type SearchResult } from "@/features/lists/components/ListItemSearch";
 import { ListItemsEditor, type ListEditorItem } from "@/features/lists/components/ListItemsEditor";
-import { useUpdateListItemNote } from "@/features/lists/hooks/useListCollaborators";
+import { useListNoteSaves } from "@/features/lists/hooks/useListNoteSaves";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 
@@ -100,7 +100,7 @@ const ListFormPageContent = ({
   const addItemMutation = useAddListItem(listId, username);
   const removeItemMutation = useRemoveListItem(listId, username);
   const reorderMutation = useReorderListItems(listId, username);
-  const noteMutation = useUpdateListItemNote(listId);
+  const { pendingNoteSaves, saveNote } = useListNoteSaves(listId);
   // List Collaborators edit entries only; the list's settings stay the owner's.
   const isCollaborator = list?.viewerRole === "collaborator";
 
@@ -170,8 +170,9 @@ const ListFormPageContent = ({
     const item = list.items.find((entry) => entry.id === itemId);
     if (!item) return;
     const next = (noteDrafts[itemId] ?? item.note ?? "").trim() || null;
-    if (next !== (item.note ?? null)) {
-      noteMutation.mutate({ itemId, note: next });
+    const pending = pendingNoteSaves.current.get(itemId);
+    if (pending ? pending.note !== next : next !== (item.note ?? null)) {
+      void saveNote(itemId, next).catch(() => {});
     }
   };
 
@@ -201,7 +202,11 @@ const ListFormPageContent = ({
       } else {
         const noteSaves = (list?.items ?? []).flatMap((item) => {
           const next = (noteDrafts[item.id] ?? item.note ?? "").trim() || null;
-          return next === (item.note ?? null) ? [] : [{ itemId: item.id, note: next }];
+          const pending = pendingNoteSaves.current.get(item.id);
+          if (pending) {
+            return pending.note === next ? [pending.promise] : [saveNote(item.id, next)];
+          }
+          return next === (item.note ?? null) ? [] : [saveNote(item.id, next)];
         });
         await Promise.all([
           updateMutation.mutateAsync({
@@ -210,7 +215,7 @@ const ListFormPageContent = ({
             isPublic,
             isRanked,
           }),
-          ...noteSaves.map((entry) => noteMutation.mutateAsync(entry)),
+          ...noteSaves,
         ]);
         void navigate({
           to: "/profile/$username/lists/$listId",
