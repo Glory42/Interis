@@ -36,7 +36,7 @@ Read service files touched in the diff. Flag consecutive `await` statements wher
 
 ### 4. N+1 queries
 Grep for `.map(async` / `for (...)` loops in repository or service files that contain `await db...` or `await SomeRepository....` per iteration. Flag any loop firing one query per row instead of a single batched `inArray(...)` query.
-- Reference pattern: `buildFeedFallbackMediaContext` in `apps/api/src/modules/social/helpers/social-feed-context.helper.ts` (collect ids first, batch-fetch, build a `Map`, then a synchronous pass to assemble results).
+- Reference pattern: `loadFeedContext` in `apps/api/src/modules/social/helpers/social-feed-context.helper.ts` (collect ids first, batch-fetch, build a `Map`, then a synchronous pass to assemble results).
 - Also check for per-row upserts that should be one multi-row `.insert().values([...])` with `onConflictDoUpdate` instead (see `upsertManyEpisodeWatchedState` in `apps/api/src/modules/tv/repositories/tv-episode-interactions.repository.ts`).
 
 ### 5. Unbounded / unpaginated list endpoints
