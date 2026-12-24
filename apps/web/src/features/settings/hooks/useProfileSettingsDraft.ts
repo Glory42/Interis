@@ -165,14 +165,26 @@ export const useProfileSettingsDraft = (user: MeProfile) => {
 
     setIsSavingLocal(true);
     let nextSaved = { ...savedProfile };
+    let savedPartially = false;
     try {
-      if (usernameNeedsSave) {
-        await updateIdentity({ username: desired.username });
+      const identityPromise = usernameNeedsSave
+        ? updateIdentity({ username: desired.username })
+        : Promise.resolve();
+      const profilePromise = profileNeedsSave
+        ? updateProfileMutation.mutateAsync(payload)
+        : Promise.resolve(null);
+      const [identityResult, profileResult] = await Promise.allSettled([
+        identityPromise,
+        profilePromise,
+      ]);
+
+      if (usernameNeedsSave && identityResult.status === "fulfilled") {
         nextSaved = { ...nextSaved, username: desired.username };
+        savedPartially = true;
       }
 
-      if (profileNeedsSave) {
-        const updated = await updateProfileMutation.mutateAsync(payload);
+      if (profileResult.status === "fulfilled" && profileResult.value) {
+        const updated = profileResult.value;
         const nextSavedSocials = socialsNeedSave
           ? updated.socials != null
             ? socialInputsFromProfile(updated.socials)
@@ -191,6 +203,7 @@ export const useProfileSettingsDraft = (user: MeProfile) => {
           location: nextLocation,
           socials: nextSavedSocials,
         };
+        savedPartially = true;
         if (genresNeedSave) setSavedGenres([...desired.genres]);
         if (topPicksNeedSave) topPicks.commitSaved(desired.movieSlots, desired.serialSlots);
 
@@ -217,6 +230,9 @@ export const useProfileSettingsDraft = (user: MeProfile) => {
         }
       }
 
+      if (identityResult.status === "rejected") throw identityResult.reason;
+      if (profileResult.status === "rejected") throw profileResult.reason;
+
       if (usernameNeedsSave) {
         setUsernameValue((current) =>
           normalizeUsername(current) === desired.username ? desired.username : current,
@@ -225,7 +241,7 @@ export const useProfileSettingsDraft = (user: MeProfile) => {
       setSavedProfile(nextSaved);
       setSaveSuccess("Saved.");
     } catch (error) {
-      if (nextSaved.username !== savedProfile.username) {
+      if (savedPartially) {
         setSavedProfile(nextSaved);
       }
       setSaveError(
