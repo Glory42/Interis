@@ -26,7 +26,7 @@ track shows one episode at a time, and see what the people you follow are watchi
 - **TV tracking** — follow series season by season and episode by episode
 - **Social feed** — follow people and get a timeline of their logs, reviews, lists and posts
 - **Profiles** — public pages with favourites, diary, reviews, likes, watchlist, lists and stats
-- **Themes** — five hand-made themes, from a pure-black terminal to a cream cinema lobby, plus a hidden Red Room
+- **Themes** — five hand-made themes, including the hidden Red Room, from a pure-black terminal to a cream cinema lobby
 - **Public API** — read-only endpoints for embedding your diary in your own site
 
 ## Screenshots
