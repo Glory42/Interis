@@ -168,7 +168,7 @@ Folders are added as needed; larger features (`films`, `tv`, `profile`) split `a
 - Node 26 and pnpm 12 (pinned by `.nvmrc` and the root `packageManager`)
 - Bun 1.3+ when running the API, tests or scripts directly on the host
 - Docker for the local PostgreSQL + local Neon HTTP proxy (`docker compose up -d postgres db-proxy`)
-- A TMDB API access token (Bearer) for real search/trending/uncached titles; the local seed catalog works with the placeholder token
+- A raw TMDB API read access token (the client adds the `Bearer ` prefix) for real search/trending/uncached titles; the local seed catalog works with the placeholder token
 - Local dev, tests and seeds must **never** run against Neon — Neon is
   production-only and local traffic drains the Free plan's monthly
   network-transfer quota. With `NODE_ENV=test`, `db.ts` throws if
@@ -942,7 +942,7 @@ Before requesting review, verify:
 
 ## Adding a custom theme
 
-Themes in Interis are a full-stack feature spanning backend validation, frontend CSS tokens, a runtime registry, and UI components. Adding a new theme requires coordinated changes across 6 files but **no database migration** (the theme column is stored as `text`).
+Themes in Interis are a full-stack feature whose IDs, picker metadata and token values live in the platform-neutral `@interis/theme` package (`packages/theme/src/ids.ts`, `registry.ts`, `tokens.ts`); backend validation and web runtime consume it. `pnpm themes:sync` generates `apps/web/src/theme-tokens.css` and `apps/web/public/theme-registry.js` (never edit them by hand). Adding a theme means updating the package, regenerating the artifacts and updating the two web test `THEME_IDS` lists, with **no database migration** (the theme column is stored as `text`).
 
 See [ADDING-THEMES.md](ADDING-THEMES.md) for the complete step-by-step guide, which covers:
 - How the theme system architecture works

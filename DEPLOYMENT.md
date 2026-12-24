@@ -64,7 +64,7 @@ Set these in Render's Environment tab (Secrets, not the repo):
 |----------|-------|
 | `DATABASE_URL` | Neon connection string |
 | `JWT_ACCESS_SECRET` | 32+ chars |
-| `TMDB_ACCESS_TOKEN` | Include the `Bearer ` prefix, same as `.env` |
+| `TMDB_ACCESS_TOKEN` | Raw TMDB API read access token (the app adds the `Bearer ` prefix) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` | Only needed if avatar uploads are enabled |
 | `CORS_ORIGIN` | The deployed web app's origin(s), comma-separated — required in prod; unset falls back to the local dev origins (`localhost`/`127.0.0.1:5173`) |
 | `NODE_ENV` | `production` |
