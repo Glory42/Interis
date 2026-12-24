@@ -99,7 +99,7 @@ export const ListDetailPoster = memo(function ListDetailPoster({ item, rank }: {
         {rank !== null ? (
           <span
             aria-hidden="true"
-            className="absolute top-1 left-1.5 z-10 font-display text-xl leading-none font-semibold text-foreground italic [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]"
+            className="absolute top-1 left-1.5 z-10 font-display text-xl leading-none font-semibold text-foreground italic [text-shadow:0_1px_8px_color-mix(in_srgb,var(--background)_85%,transparent)]"
           >
             {String(rank).padStart(2, "0")}
           </span>

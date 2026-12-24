@@ -88,7 +88,7 @@ const FilledSlot = ({
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setIsOpen(false)}
       onKeyDown={(event) => event.key === "Escape" && setIsOpen(false)}
     >
-      <div className="aspect-[2/3] overflow-hidden rounded-[3px] border border-[color:var(--line)] bg-foreground/10 shadow-[0_12px_24px_-18px_rgba(0,0,0,0.9)]">
+      <div className="aspect-[2/3] overflow-hidden rounded-[3px] border border-[color:var(--line)] bg-foreground/10 shadow-[0_12px_24px_-18px_color-mix(in_srgb,var(--background)_90%,transparent)]">
         {slot.posterPath ? (
           <img src={getPosterUrl(slot.posterPath)} alt="" className="size-full object-cover" />
         ) : null}

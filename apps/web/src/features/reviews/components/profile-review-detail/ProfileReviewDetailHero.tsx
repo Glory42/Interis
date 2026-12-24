@@ -68,42 +68,42 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
             <img src={getPosterUrl(detail.media.posterPath)} alt="" className="size-full object-cover object-[center_32%]" />
           </DuotoneBackdrop>
         </div>
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/10" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/10" />
 
         <div className="relative z-10 grid grid-cols-[76px_minmax(0,1fr)] items-end gap-x-4 gap-y-3 px-4 pt-20 pb-4 sm:grid-cols-[170px_minmax(0,1fr)_auto] sm:gap-7 sm:px-7 sm:pt-[132px] sm:pb-7">
           <Link
             to={mediaTo}
             params={{ tmdbId: String(detail.media.tmdbId) }}
-            className="row-span-2 block self-end overflow-hidden rounded-[2px] border border-white/20 shadow-[0_22px_42px_-22px_rgba(0,0,0,0.9)] transition-transform hover:-translate-y-0.5 sm:row-span-1"
+            className="row-span-2 block self-end overflow-hidden rounded-[2px] border border-[color:var(--line-strong)] shadow-[0_22px_42px_-22px_color-mix(in_srgb,var(--background)_90%,transparent)] transition-transform hover:-translate-y-0.5 sm:row-span-1"
             viewTransition
           >
             <img src={getPosterUrl(detail.media.posterPath)} alt="" className="aspect-2/3 w-full object-cover" />
           </Link>
 
           <div className="min-w-0 self-end">
-            <p className="mono-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold uppercase text-white/85">
+            <p className="mono-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold uppercase text-foreground/85">
               <span style={{ color: "var(--review-accent)" }}>{isTv ? "TV" : "Film"}</span>
               {genres ? (
                 <>
-                  <span aria-hidden className="text-white/35">·</span>
+                  <span aria-hidden className="text-foreground/35">·</span>
                   <span>{genres}</span>
                 </>
               ) : null}
             </p>
-            <h1 className="display-1 mt-2.5 text-[34px] leading-[0.97] tracking-[-0.025em] text-white sm:mt-3 sm:text-[60px]">
+            <h1 className="display-1 mt-2.5 text-[34px] leading-[0.97] tracking-[-0.025em] text-foreground sm:mt-3 sm:text-[60px]">
               {detail.media.title}
               {detail.media.releaseYear ? (
-                <span className="ml-2 font-sans text-[0.3em] font-normal tracking-normal text-white/65">({detail.media.releaseYear})</span>
+                <span className="ml-2 font-sans text-[0.3em] font-normal tracking-normal text-foreground/65">({detail.media.releaseYear})</span>
               ) : null}
             </h1>
-            {credit ? <p className="mt-2 text-[11.5px] text-white/75 sm:mt-2.5 sm:text-[13px]">{credit}</p> : null}
+            {credit ? <p className="mt-2 text-[11.5px] text-foreground/75 sm:mt-2.5 sm:text-[13px]">{credit}</p> : null}
           </div>
 
           {showPanel ? (
-            <div className="col-start-2 flex flex-col gap-2.5 self-end rounded-[3px] border border-white/15 bg-black/60 px-3 py-2.5 backdrop-blur-md sm:col-start-auto sm:min-w-[204px] sm:max-w-[252px] sm:px-4 sm:py-3.5">
+            <div className="col-start-2 flex flex-col gap-2.5 self-end rounded-[3px] border border-[color:var(--line-strong)] bg-background/80 px-3 py-2.5 backdrop-blur-md sm:col-start-auto sm:min-w-[204px] sm:max-w-[252px] sm:px-4 sm:py-3.5">
               {detail.rating !== null ? (
                 <>
-                  <p className="mono-meta text-[9px] uppercase text-white/55">Rating</p>
+                  <p className="mono-meta text-[9px] uppercase text-foreground/60">Rating</p>
                   <div className="flex flex-col gap-2 sm:gap-2.5">
                     <RocketDisplay rating={detail.rating} size="md" />
                     <span className="font-display text-[28px] leading-none font-bold tracking-[-0.02em]" style={{ color: "var(--review-accent)" }}>
@@ -114,21 +114,21 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
               ) : null}
 
               {hasMeta ? (
-                <div className={cn("flex flex-wrap items-center gap-1.5", detail.rating !== null && "border-t border-white/10 pt-2.5")}>
+                <div className={cn("flex flex-wrap items-center gap-1.5", detail.rating !== null && "border-t border-[color:var(--line)] pt-2.5")}>
                   {detail.liked ? (
-                    <span className="inline-flex items-center gap-1 rounded-[2px] border border-white/15 bg-white/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-white/85">
+                    <span className="inline-flex items-center gap-1 rounded-[2px] border border-[color:var(--line-strong)] bg-foreground/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-foreground/85">
                       <Heart aria-hidden className="size-3 fill-[color:var(--like)] text-[color:var(--like)]" />
                       Liked
                     </span>
                   ) : null}
                   {detail.log?.rewatch ? (
-                    <span className="inline-flex items-center gap-1 rounded-[2px] border border-white/15 bg-white/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-white/85">
+                    <span className="inline-flex items-center gap-1 rounded-[2px] border border-[color:var(--line-strong)] bg-foreground/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-foreground/85">
                       <Layers aria-hidden className="size-3" style={{ color: "var(--review-accent)" }} />
                       Rewatch
                     </span>
                   ) : null}
                   {watched ? (
-                    <span className="inline-flex items-center gap-1 rounded-[2px] border border-white/15 bg-white/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-white/85">
+                    <span className="inline-flex items-center gap-1 rounded-[2px] border border-[color:var(--line-strong)] bg-foreground/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-foreground/85">
                       <CalendarDays aria-hidden className="size-3" style={{ color: "var(--review-accent)" }} />
                       {watched}
                     </span>

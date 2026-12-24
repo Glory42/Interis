@@ -36,7 +36,7 @@ export const UpNextQueueRow = memo(function UpNextQueueRow({ item }: { item: UpN
           </span>
         ) : null}
         {percent !== null ? (
-          <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-black/55">
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-background/65">
             <span className="block h-full" style={{ width: `${percent}%`, background: SERIES_MODULE_STYLES.accent }} />
           </span>
         ) : null}

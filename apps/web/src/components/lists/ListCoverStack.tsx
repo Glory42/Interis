@@ -52,7 +52,7 @@ export const ListCoverStack = ({ covers, size = "compact", emptyCount }: ListCov
           <span
             key={index}
             className={cn(
-              "absolute top-0 overflow-hidden border bg-muted/20 shadow-[-4px_2px_10px_rgba(0,0,0,0.35)] transition-transform duration-150 group-hover:-translate-y-0.5",
+              "absolute top-0 overflow-hidden border bg-muted/20 shadow-[-4px_2px_10px_color-mix(in_srgb,var(--background)_75%,transparent)] transition-transform duration-150 group-hover:-translate-y-0.5",
               layout.poster,
               layout.offsets[index],
             )}

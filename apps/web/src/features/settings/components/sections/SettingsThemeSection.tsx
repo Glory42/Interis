@@ -132,9 +132,9 @@ const ThemeCard = ({
     <span
       data-theme-preview={theme.id}
       aria-hidden
-      className="block overflow-hidden rounded-[2px] border border-white/[0.07] bg-[color:var(--background)] text-[color:var(--foreground)]"
+      className="block overflow-hidden rounded-[2px] border border-[color:var(--line)] bg-[color:var(--background)] text-[color:var(--foreground)]"
     >
-      <span className="flex items-center justify-between gap-1.5 bg-black/40 px-2.5 py-1.5 font-mono text-[6.5px] font-semibold tracking-[0.1em] text-[color:var(--muted-foreground)] uppercase">
+      <span className="flex items-center justify-between gap-1.5 bg-[color:var(--popover)] px-2.5 py-1.5 font-mono text-[6.5px] font-semibold tracking-[0.1em] text-[color:var(--muted-foreground)] uppercase">
         <span className="inline-flex items-center gap-1">
           <i className="block size-[5px] rounded-full bg-[color:var(--primary)]" />
           Interis
@@ -180,7 +180,7 @@ const ThemeCard = ({
         {(theme.preview?.swatches ?? []).map((color) => (
           <i
             key={color}
-            className="block size-3 rounded-full border border-white/15"
+            className="block size-3 rounded-full border border-[color:var(--line-strong)]"
             style={{ background: color }}
           />
         ))}

@@ -53,7 +53,7 @@ export const SettingsProfileSection = () => {
               {avatarInitial}
             </span>
           )}
-          <span className="absolute inset-0 grid place-items-center bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span className="absolute inset-0 grid place-items-center bg-background/60 text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <Camera className="size-4" aria-hidden="true" />
           </span>
         </button>

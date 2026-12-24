@@ -109,7 +109,7 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
         </div>
 
         {showDropdown && debouncedQuery.trim().length >= 2 && !isSearchPending ? (
-          <div className="surface-card absolute top-[calc(100%+5px)] right-0 left-0 z-50 overflow-hidden rounded-[3px] shadow-[0_22px_46px_-18px_rgba(0,0,0,0.85)]">
+          <div className="surface-card absolute top-[calc(100%+5px)] right-0 left-0 z-50 overflow-hidden rounded-[3px] shadow-[0_22px_46px_-18px_color-mix(in_srgb,var(--background)_90%,transparent)]">
             {searchResults.length === 0 ? (
               <p className="px-3.5 py-3 font-mono text-[10.5px] text-muted-foreground">
                 No results found.
