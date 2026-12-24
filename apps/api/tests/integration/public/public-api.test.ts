@@ -241,7 +241,7 @@ describe("public widget API (/api/public/*)", () => {
       {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ tmdbId: movie.tmdbId, itemType: "movie" }),
+        body: JSON.stringify({ tmdbId: serial.tmdbId, itemType: "serial" }),
       },
       jar,
     );
@@ -251,7 +251,7 @@ describe("public widget API (/api/public/*)", () => {
       {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ tmdbId: serial.tmdbId, itemType: "serial" }),
+        body: JSON.stringify({ tmdbId: movie.tmdbId, itemType: "movie" }),
       },
       jar,
     );
@@ -285,8 +285,8 @@ describe("public widget API (/api/public/*)", () => {
     const list = body.find((l) => l.id === publicList.id);
     expect(list?.itemCount).toBe(2);
     expect(list?.items).toEqual([
-      expect.objectContaining({ itemType: "movie", tmdbId: movie.tmdbId }),
       expect.objectContaining({ itemType: "serial", tmdbId: serial.tmdbId }),
+      expect.objectContaining({ itemType: "movie", tmdbId: movie.tmdbId }),
     ]);
   });
 
