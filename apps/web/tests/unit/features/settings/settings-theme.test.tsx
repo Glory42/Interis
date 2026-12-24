@@ -31,7 +31,7 @@ describe("theme tiles", () => {
 
     const tiles = await screen.findAllByRole("button", { pressed: false });
     const current = screen.getByRole("button", { pressed: true });
-    expect([current, ...tiles]).toHaveLength(4);
+    expect([current, ...tiles]).toHaveLength(THEME_IDS.length);
     expect(current).toHaveAccessibleName(/NULL:\/\/LOG/);
 
     for (const id of THEME_IDS) {
@@ -124,7 +124,7 @@ describe("theme tiles", () => {
     const redRoom = await screen.findByRole("button", { name: /Red Room/ });
     expect(redRoom).toBeInTheDocument();
     expect(within(redRoom).getByText("Secret")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(ALL_THEME_IDS.length - 1);
   });
 });
 
