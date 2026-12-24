@@ -99,7 +99,7 @@ const ListFormPageContent = ({
   const updateMutation = useUpdateList(listId, username);
   const addItemMutation = useAddListItem(listId, username);
   const removeItemMutation = useRemoveListItem(listId, username);
-  const reorderMutation = useReorderListItems(listId);
+  const reorderMutation = useReorderListItems(listId, username);
   const noteMutation = useUpdateListItemNote(listId);
   // List Collaborators edit entries only; the list's settings stay the owner's.
   const isCollaborator = list?.viewerRole === "collaborator";

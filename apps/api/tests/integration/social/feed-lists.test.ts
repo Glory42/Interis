@@ -8,6 +8,7 @@ import { activityItems, readFollowingFeed } from "../../support/app/following-fe
 import { seedTestFilm } from "../../support/factories/media.factory";
 import { db } from "../../../src/infrastructure/database/db";
 import { user } from "../../../src/infrastructure/database/auth.entity";
+import { films } from "../../../src/modules/films/films.entity";
 import { activities } from "../../../src/modules/social/social.entity";
 
 describe("created_list items follow the live list (#81)", () => {
@@ -107,6 +108,39 @@ describe("created_list items follow the live list (#81)", () => {
       itemCount: 5,
     });
     expect(item?.list?.coverImages).toHaveLength(4);
+  });
+
+  it("refreshes cached list cover order after a reorder", async () => {
+    const author = await signUpTestUser(getServer().baseUrl, "flreord");
+    const listId = await createList(author.jar, "Cover order", true);
+    const seededFilms = await Promise.all(
+      Array.from({ length: 4 }, (_, index) => seedTestFilm(`Cover film ${index}`)),
+    );
+    await Promise.all(
+      seededFilms.map((film, index) =>
+        db.update(films).set({ posterPath: `/cover-${index}.jpg` }).where(eq(films.id, film.id)),
+      ),
+    );
+
+    const entryIds: string[] = [];
+    for (const film of seededFilms) {
+      const added = await send(author.jar, "POST", `/api/lists/${listId}/items`, {
+        tmdbId: film.tmdbId,
+        itemType: "movie",
+      });
+      entryIds.push((added as { entry: { id: string } }).entry.id);
+    }
+
+    const covers = async () =>
+      (await listItems(author.jar))[0]?.list?.coverImages.map((cover) => cover.posterPath);
+    expect(await covers()).toEqual(["/cover-0.jpg", "/cover-1.jpg", "/cover-2.jpg", "/cover-3.jpg"]);
+
+    const reversed = [...entryIds].reverse();
+    await send(author.jar, "PATCH", `/api/lists/${listId}/reorder`, {
+      items: reversed.map((id, index) => ({ id, position: index + 1 })),
+    });
+
+    expect(await covers()).toEqual(["/cover-3.jpg", "/cover-2.jpg", "/cover-1.jpg", "/cover-0.jpg"]);
   });
 
   it("folds same-day list creations into one lists row", async () => {

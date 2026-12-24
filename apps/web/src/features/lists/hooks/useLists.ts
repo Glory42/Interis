@@ -182,13 +182,9 @@ export const useAddListItem = (listId: string, ownerUsername: string) => {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userLists(ownerUsername),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userListsForItems(ownerUsername),
-          exact: false,
-        }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userListsForItems(ownerUsername), exact: false }),
+        invalidateListActivity(queryClient, ownerUsername),
       ]);
     },
   });
@@ -201,27 +197,25 @@ export const useRemoveListItem = (listId: string, ownerUsername: string) => {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userLists(ownerUsername),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userListsForItems(ownerUsername),
-          exact: false,
-        }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userListsForItems(ownerUsername), exact: false }),
+        invalidateListActivity(queryClient, ownerUsername),
       ]);
     },
   });
 };
 
-export const useReorderListItems = (listId: string) => {
+export const useReorderListItems = (listId: string, ownerUsername: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (items: Array<{ id: string; position: number }>) =>
       reorderListItems(listId, items),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: listKeys.detail(listId),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
+        invalidateListActivity(queryClient, ownerUsername),
+      ]);
     },
   });
 };
@@ -347,10 +341,9 @@ export const useToggleListItem = (
     onSuccess: async (_data, { listId }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
-        queryClient.invalidateQueries({
-          queryKey: listKeys.userLists(ownerUsername),
-        }),
+        queryClient.invalidateQueries({ queryKey: listKeys.userLists(ownerUsername) }),
         queryClient.invalidateQueries({ queryKey }),
+        invalidateListActivity(queryClient, ownerUsername),
       ]);
     },
   });

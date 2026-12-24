@@ -161,6 +161,8 @@ export class ListsWriteService {
       return { error: "This list changed while you were editing it. Reload and try again.", status: 409 };
     }
 
+    // Feed list previews embed the first four covers in position order.
+    ActivityRecorder.invalidateFeeds(access.list.userId);
     return { success: true };
   }
 
