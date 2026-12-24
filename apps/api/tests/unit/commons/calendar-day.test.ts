@@ -1,7 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
   addDays,
-  compareCalendarDays,
   dayDiff,
   hasAired,
   resolveTimeZone,
@@ -41,12 +40,6 @@ describe("calendar-day rules", () => {
     expect(hasAired("2026-11-03", "2026-11-02")).toBe(false);
     expect(hasAired(null, "2026-11-02")).toBe(false);
     expect(hasAired("", "2026-11-02")).toBe(false);
-  });
-
-  it("orders calendar day keys", () => {
-    expect(compareCalendarDays("2026-11-01", "2026-11-02")).toBe(-1);
-    expect(compareCalendarDays("2026-11-02", "2026-11-01")).toBe(1);
-    expect(compareCalendarDays("2026-11-02", "2026-11-02")).toBe(0);
   });
 
   it("computes ISO week numbers including year boundaries", () => {

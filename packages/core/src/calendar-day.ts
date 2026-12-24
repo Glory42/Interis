@@ -52,9 +52,6 @@ export const addDays = (day: string, days: number): string => {
 export const hasAired = (airDate: string | null, today: string): boolean =>
   airDate !== null && airDate !== "" && airDate <= today;
 
-export const compareCalendarDays = (left: string, right: string): number =>
-  left < right ? -1 : left > right ? 1 : 0;
-
 const mondayOf = (date: Date) => {
   const dayFromMonday = (date.getDay() + 6) % 7;
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() - dayFromMonday);
