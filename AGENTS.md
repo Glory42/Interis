@@ -117,9 +117,10 @@ pnpm dev             # API :5000 + web :5173
 
 - **Seeds:** `apps/api/scripts/seed-local/` holds a modular, rerunnable local
   seed suite (entry `scripts/seed-local.ts`, orchestrated by `run.ts`; see
-  `apps/api/scripts/seed-local/README.md`). It deletes/recreates only
-  `@seed.interis.local` accounts (preserving other local users) and upserts 20
-  films + 8 series with synthetic TMDB ids (`88000001+` / `89000001+`), so
+  `apps/api/scripts/seed-local/README.md`). It deletes/recreates its
+  deterministic seed accounts and any `@seed.interis.local` accounts (preserving
+  other local users) and upserts 20 films + 8 series with synthetic TMDB ids
+  (`88000001+` / `89000001+`), so
   most seeded flows work with Docker’s placeholder TMDB token. It refuses Neon
   and non-local hosts.
 - **Demo login:** all seed accounts use password `interis-demo`; recovery

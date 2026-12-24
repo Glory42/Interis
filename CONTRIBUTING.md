@@ -263,8 +263,9 @@ pnpm db:seed:local                            # safe to rerun; seeds catalog + d
 Keep the database and proxy running. `db:migrate:local` is the local migration
 path; `pnpm --filter @interis/api exec drizzle-kit migrate` targets Neon and is
 for the Render pre-deploy step only. `db:seed:local` refuses Neon/non-local
-hosts, recreates only `@seed.interis.local` accounts, and preserves other local
-accounts — see [Local development workflow](#local-development-workflow).
+hosts, resets deterministic seed accounts and any `@seed.interis.local`
+accounts, and preserves other local accounts — see
+[Local development workflow](#local-development-workflow).
 
 5. Start both services:
 
@@ -338,10 +339,11 @@ How it stays safe and rerunnable:
 
 - **Local guard:** requires `DIRECT_DATABASE_URL` (or `DATABASE_URL`) and refuses
   `*.neon.tech` and non-local hosts. It never touches production.
-- **Idempotent:** each run deletes only users whose email ends with
-  `@seed.interis.local` (cascading their content/sessions), upserts the
-  synthetic catalog, and recreates seed rows with deterministic ids so links
-  stay stable. Non-seed accounts and non-seed cached titles are preserved.
+- **Idempotent:** each run deletes its deterministic seed accounts and any users
+  whose email ends with `@seed.interis.local` (cascading their content/sessions),
+  upserts the synthetic catalog, and recreates seed rows with deterministic ids
+  so links stay stable. Non-seed accounts and non-seed cached titles are
+  preserved.
 - **Restores baseline:** edit seeded accounts in the UI freely; rerun
   `pnpm db:seed:local` to reset them. Register a different email if you want a
   manual test account to survive reruns.

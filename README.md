@@ -26,7 +26,7 @@ track shows one episode at a time, and see what the people you follow are watchi
 - **TV tracking** — follow series season by season and episode by episode
 - **Social feed** — follow people and get a timeline of their logs, reviews, lists and posts
 - **Profiles** — public pages with favourites, diary, reviews, likes, watchlist, lists and stats
-- **Themes** — four hand-made themes, from a pure-black terminal to a cream cinema lobby
+- **Themes** — five hand-made themes, from a pure-black terminal to a cream cinema lobby, plus a hidden Red Room
 - **Public API** — read-only endpoints for embedding your diary in your own site
 
 ## Screenshots
@@ -41,8 +41,8 @@ track shows one episode at a time, and see what the people you follow are watchi
 
 ### Themes
 
-Rose Pine, NULL://LOG, Nitrate and This Is Cinema — pick one in settings, or
-[add your own](ADDING-THEMES.md).
+Rose Pine, NULL://LOG, Nitrate, This Is Cinema and the secret Red Room — pick
+one in settings, or [add your own](ADDING-THEMES.md).
 
 ![Theme examples from Interis](docs/screenshots/themes.webp)
 
@@ -82,7 +82,7 @@ cd Interis
 pnpm install
 
 cp apps/api/.env.example apps/api/.env   # set JWT_ACCESS_SECRET (32+ chars); TMDB token can be a placeholder
-cp apps/web/.env.example apps/web/.env   # set VITE_API_BASE_URL= (empty) for local proxy
+cp apps/web/.env.example apps/web/.env   # local proxy defaults already work
 
 docker compose up -d postgres db-proxy
 pnpm --filter @interis/api db:migrate:local
@@ -113,8 +113,9 @@ docker compose exec api bun run scripts/seed-local.ts
 
 ### Demo accounts
 
-The seed suite is safe to rerun, refuses Neon/non-local databases, and only
-recreates accounts under `@seed.interis.local` (other local accounts are kept).
+The seed suite is safe to rerun, refuses Neon/non-local databases, and resets
+its deterministic seed accounts plus any accounts under `@seed.interis.local`
+(other local accounts are kept).
 Seed accounts have onboarding complete and a recovery question set. Sign in
 with any of:
 

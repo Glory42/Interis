@@ -92,7 +92,7 @@
       <li><b>Remove:</b> per-theme <code>--radius</code>, button glow shadows, <code>--theme-shell-gradient/pattern/vignette</code>, and the modal gradient and pattern tokens.</li>
       <li><b>Keep one flourish per theme,</b> drawn only by shared components: null-log scanlines on backdrops and a phosphor glow on the primary colour; Nitrate sprocket-edged slates and heavy grain; Marquee serif titles and lighter grain. Rose Pine stays plain.</li>
       <li><b>Selection</b> becomes <code>background: var(--primary); color: var(--primary-foreground)</code>.</li>
-      <li><b>Adding a theme</b> (the <code>add-theme</code> skill and <code>ADDING-THEMES.md</code>) becomes "fill in these roles in one place". A contrast check over all four themes can run in the frontend tests, so a new theme can't ship unreadable text.</li>
+      <li><b>Adding a theme</b> (the <code>add-theme</code> skill and <code>ADDING-THEMES.md</code>) becomes "fill in these roles in one place". A contrast check over all supported themes can run in the frontend tests, so a new theme can't ship unreadable text.</li>
       <li><b>Tokyo Night → Nitrate migration.</b> Add <code>nitrate</code> to the backend theme whitelist (<code>users/constants/theme.constants.ts</code>), run one data migration that moves users from <code>tokyo-night</code> to <code>nitrate</code>, then remove <code>tokyo-night</code>. Until that migration runs, the startup script should treat an unknown saved id as the default theme rather than leaving the page unstyled. The other three ids stay the same.</li>
     </ul>
   </section>

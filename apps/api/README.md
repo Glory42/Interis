@@ -148,10 +148,11 @@ requiring a real TMDB token:
   reviews, season/episode progress and reviews, likes, watchlists, lists
   (ranked/unranked, public/private, mixed film+series, collaborators),
   follows, posts, comments, notifications and activity-feed rows.
-- **Safe and idempotent:** it deletes and recreates only accounts under
-  `@seed.interis.local` (cascading their content/sessions), leaving other local
-  accounts alone and upserting catalog rows. Rerun it after resetting or
-  changing fixtures.
+- **Safe and idempotent:** it deletes and recreates its deterministic seed
+  accounts and any accounts under `@seed.interis.local` (cascading their
+  content/sessions, including seed accounts whose email was edited), leaving
+  other local accounts alone and upserting catalog rows. Rerun it after
+  resetting or changing fixtures.
 - **Tests:** integration tests write randomized fixtures to the same local
   Postgres and do not truncate existing data, so seeded accounts survive a
   normal test run. `test:db:reset` truncates every table (and needs

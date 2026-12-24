@@ -36,7 +36,7 @@ useful. From the repo root:
 pnpm install
 docker compose up -d postgres db-proxy
 cp apps/api/.env.example apps/api/.env   # set JWT_ACCESS_SECRET; any non-empty TMDB token works with seeds
-cp apps/web/.env.example apps/web/.env   # for local dev set VITE_API_BASE_URL= (empty)
+cp apps/web/.env.example apps/web/.env   # local proxy defaults already work
 pnpm --filter @interis/api db:migrate:local
 pnpm db:seed:local
 pnpm dev                                 # or: pnpm --filter @interis/web dev
@@ -68,7 +68,7 @@ Copy `apps/web/.env.example` to `apps/web/.env`:
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `VITE_API_PROXY_TARGET` | dev only | Vite proxy target for `/api` (usually `http://localhost:5000`) |
-| `VITE_API_BASE_URL` | production usually | Absolute API base URL. Set it to **empty** in local dev so `/api` requests go through the Vite proxy (the example file shows the production placeholder `https://api.your-domain.com`). |
+| `VITE_API_BASE_URL` | production usually | Absolute API base URL. Leave it **empty** in local dev (the example file is already empty) so `/api` requests go through the Vite proxy; set an absolute URL for production builds. |
 
 ## Scripts
 

@@ -15,10 +15,11 @@ docker compose exec api bun run scripts/seed-local.ts
 
 It needs `DIRECT_DATABASE_URL` (or `DATABASE_URL`) pointing at the local
 Postgres from `docker-compose.yml`. The script fails closed on `*.neon.tech` and
-any non-local host, so it cannot touch production. It is safe to rerun: every
-account under `@seed.interis.local` is deleted (cascading their content and
-sessions) before the dataset is recreated, while non-seed accounts and cached
-titles outside the synthetic catalog range are left alone.
+any non-local host, so it cannot touch production. It is safe to rerun: its
+deterministic seed accounts and any accounts under `@seed.interis.local` are
+deleted (cascading their content and sessions) before the dataset is recreated,
+while non-seed accounts and cached titles outside the synthetic catalog range
+are left alone. Editing a seed account's email still resets it on rerun.
 
 ## Seeded accounts
 
@@ -43,11 +44,13 @@ rows and works with the placeholder TMDB token in Docker.
 
 ## Module layout
 
-`scripts/seed-local.ts` owns env validation and the DB connection. Everything
-else lives in `scripts/seed-local/`:
+`scripts/seed-local.ts` wires the CLI entrypoint to the DB connection;
+`scripts/seed-local/database-url.ts` owns env validation and the local/Neon
+host guard. Everything else lives in `scripts/seed-local/`:
 
 | File | Responsibility |
 | --- | --- |
+| `database-url.ts` | Validates `DIRECT_DATABASE_URL`/`DATABASE_URL`, rejects Neon/non-local hosts, normalizes IPv6 loopback |
 | `run.ts` | Orchestrates the steps and returns the summary printed by the entrypoint |
 | `context.ts` | Seed context (db, now, catalog, users, refs), deterministic ids, timestamps, activity/notification helpers |
 | `types.ts` | Shared types (`SeedContext`, `SeedReviewRef`, catalog types, …) |
@@ -87,8 +90,9 @@ The seeded accounts are meant for manual testing and demos:
 - Other accounts have distinct taste so follow suggestions, social feeds,
   review likes/comments and shared lists have realistic overlap.
 - You can edit seeded accounts in the UI. Rerun the seed command at any time to
-  restore the baseline; it deletes and recreates only `@seed.interis.local`
-  accounts. Any account you registered with another email is preserved.
+  restore the baseline; it resets the deterministic seed accounts (even after
+  an email edit) and deletes any other account under `@seed.interis.local`. Any
+  account you registered with another email is preserved.
 
 ### Seed data and the test suite
 
