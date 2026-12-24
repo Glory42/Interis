@@ -281,6 +281,7 @@ describe("Year in Review (GET /api/users/:username/year/:year)", () => {
         likeCount: 2,
         containsSpoilers: false,
         excerpt: "Loved every minute of it.",
+        translationFallback: false,
       },
     });
     expect(body.listsCreated).toBe(1);

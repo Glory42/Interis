@@ -10,6 +10,7 @@ export const yearReviewTitleSchema = z.object({
   posterPath: z.string().nullable(),
   backdropPath: z.string().nullable(),
   releaseYear: z.number().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const yearReviewRankedTitleSchema = yearReviewTitleSchema.extend({
@@ -115,6 +116,7 @@ export const yearReviewSchema = z.object({
         likeCount: z.number(),
         containsSpoilers: z.boolean(),
         excerpt: z.string(),
+        translationFallback: z.boolean().default(false),
       })
       .nullable(),
   }),

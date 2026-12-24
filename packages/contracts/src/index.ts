@@ -1,3 +1,4 @@
+export * from "./locale";
 export * from "./shared";
 export * from "./errors";
 export * from "./pagination";

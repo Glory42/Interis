@@ -406,6 +406,20 @@
           "themeId": {
             "type": "string"
           },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "tr"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "secretThemeUnlocked": {
             "default": false,
             "type": "boolean"
@@ -435,6 +449,37 @@
           "hasSecurityQuestion"
         ],
         "additionalProperties": {}
+      },
+      "UpdateLocaleInput": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "tr"
+            ]
+          }
+        },
+        "required": [
+          "locale"
+        ]
+      },
+      "LocaleUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "tr"
+            ]
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "additionalProperties": false
       },
       "PublicProfile": {
         "type": "object",
@@ -1113,6 +1158,10 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1122,7 +1171,8 @@
                   "backdropPath",
                   "releaseDate",
                   "releaseYear",
-                  "director"
+                  "director",
+                  "translationFallback"
                 ],
                 "additionalProperties": {}
               },
@@ -1252,6 +1302,10 @@
                 },
                 "viewerWatchlisted": {
                   "type": "boolean"
+                },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -1271,7 +1325,8 @@
                 "tmdbVoteCount",
                 "ratedLogCount",
                 "viewerHasLogged",
-                "viewerWatchlisted"
+                "viewerWatchlisted",
+                "translationFallback"
               ],
               "additionalProperties": {}
             }
@@ -1445,6 +1500,10 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1455,7 +1514,8 @@
                   "firstAirDate",
                   "firstAirYear",
                   "creator",
-                  "network"
+                  "network",
+                  "translationFallback"
                 ],
                 "additionalProperties": {}
               },
@@ -1609,6 +1669,10 @@
                 },
                 "viewerHasProgress": {
                   "type": "boolean"
+                },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -1632,7 +1696,8 @@
                 "viewerHasLogged",
                 "viewerWatchlisted",
                 "viewerFullyWatched",
-                "viewerHasProgress"
+                "viewerHasProgress",
+                "translationFallback"
               ],
               "additionalProperties": {}
             }
@@ -1766,6 +1831,10 @@
                   "string",
                   "null"
                 ]
+              },
+              "translationFallback": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -1782,7 +1851,8 @@
               "overview",
               "tagline",
               "genres",
-              "languageCode"
+              "languageCode",
+              "translationFallback"
             ],
             "additionalProperties": {}
           },
@@ -2036,13 +2106,18 @@
                       "type": "null"
                     }
                   ]
+                },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
                 "tmdbId",
                 "title",
                 "posterPath",
-                "releaseYear"
+                "releaseYear",
+                "translationFallback"
               ],
               "additionalProperties": {}
             }
@@ -2186,6 +2261,10 @@
                   ],
                   "additionalProperties": {}
                 }
+              },
+              "translationFallback": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -2203,7 +2282,8 @@
               "numberOfEpisodes",
               "status",
               "overview",
-              "genres"
+              "genres",
+              "translationFallback"
             ],
             "additionalProperties": {}
           },
@@ -2457,13 +2537,18 @@
                       "type": "null"
                     }
                   ]
+                },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
                 "tmdbId",
                 "title",
                 "posterPath",
-                "firstAirYear"
+                "firstAirYear",
+                "translationFallback"
               ],
               "additionalProperties": {}
             }
@@ -2626,6 +2711,10 @@
               "string",
               "null"
             ]
+          },
+          "translationFallback": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -2643,7 +2732,8 @@
           "reviewId",
           "reviewContent",
           "reviewContainsSpoilers",
-          "reviewCreatedAt"
+          "reviewCreatedAt",
+          "translationFallback"
         ],
         "additionalProperties": {}
       },
@@ -2852,6 +2942,10 @@
               },
               "cachedAt": {
                 "type": "string"
+              },
+              "translationFallback": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -2865,7 +2959,8 @@
               "runtime",
               "overview",
               "tagline",
-              "cachedAt"
+              "cachedAt",
+              "translationFallback"
             ],
             "additionalProperties": {}
           },
@@ -3045,6 +3140,10 @@
                   "string",
                   "null"
                 ]
+              },
+              "translationFallback": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -3054,7 +3153,8 @@
               "releaseYear",
               "genres",
               "director",
-              "creator"
+              "creator",
+              "translationFallback"
             ],
             "additionalProperties": false
           },
@@ -3471,6 +3571,10 @@
                     "string",
                     "null"
                   ]
+                },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -3484,7 +3588,8 @@
                 "posterPath",
                 "releaseYear",
                 "ownerRating",
-                "credit"
+                "credit",
+                "translationFallback"
               ],
               "additionalProperties": {}
             }
@@ -3778,6 +3883,10 @@
                                 "movie",
                                 "tv"
                               ]
+                            },
+                            "translationFallback": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -3785,7 +3894,8 @@
                             "title",
                             "posterPath",
                             "releaseYear",
-                            "mediaType"
+                            "mediaType",
+                            "translationFallback"
                           ],
                           "additionalProperties": {}
                         },
@@ -4084,6 +4194,10 @@
                                     "movie",
                                     "tv"
                                   ]
+                                },
+                                "translationFallback": {
+                                  "default": false,
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -4091,7 +4205,8 @@
                                 "title",
                                 "posterPath",
                                 "releaseYear",
-                                "mediaType"
+                                "mediaType",
+                                "translationFallback"
                               ],
                               "additionalProperties": {}
                             },
@@ -4556,6 +4671,10 @@
                               "movie",
                               "tv"
                             ]
+                          },
+                          "translationFallback": {
+                            "default": false,
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -4563,7 +4682,8 @@
                           "title",
                           "posterPath",
                           "releaseYear",
-                          "mediaType"
+                          "mediaType",
+                          "translationFallback"
                         ],
                         "additionalProperties": {}
                       }
@@ -4717,6 +4837,10 @@
                             "movie",
                             "tv"
                           ]
+                        },
+                        "translationFallback": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -4724,7 +4848,8 @@
                         "title",
                         "posterPath",
                         "releaseYear",
-                        "mediaType"
+                        "mediaType",
+                        "translationFallback"
                       ],
                       "additionalProperties": {}
                     },
@@ -4809,6 +4934,10 @@
                                   "movie",
                                   "tv"
                                 ]
+                              },
+                              "translationFallback": {
+                                "default": false,
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -4816,7 +4945,8 @@
                               "title",
                               "posterPath",
                               "releaseYear",
-                              "mediaType"
+                              "mediaType",
+                              "translationFallback"
                             ],
                             "additionalProperties": {}
                           },
@@ -5234,6 +5364,10 @@
                           "movie",
                           "tv"
                         ]
+                      },
+                      "translationFallback": {
+                        "default": false,
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -5241,7 +5375,8 @@
                       "title",
                       "posterPath",
                       "releaseYear",
-                      "mediaType"
+                      "mediaType",
+                      "translationFallback"
                     ],
                     "additionalProperties": {}
                   },
@@ -5540,6 +5675,10 @@
                               "movie",
                               "tv"
                             ]
+                          },
+                          "translationFallback": {
+                            "default": false,
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -5547,7 +5686,8 @@
                           "title",
                           "posterPath",
                           "releaseYear",
-                          "mediaType"
+                          "mediaType",
+                          "translationFallback"
                         ],
                         "additionalProperties": {}
                       },
@@ -6012,6 +6152,10 @@
                         "movie",
                         "tv"
                       ]
+                    },
+                    "translationFallback": {
+                      "default": false,
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -6019,7 +6163,8 @@
                     "title",
                     "posterPath",
                     "releaseYear",
-                    "mediaType"
+                    "mediaType",
+                    "translationFallback"
                   ],
                   "additionalProperties": {}
                 }
@@ -6173,6 +6318,10 @@
                       "movie",
                       "tv"
                     ]
+                  },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -6180,7 +6329,8 @@
                   "title",
                   "posterPath",
                   "releaseYear",
-                  "mediaType"
+                  "mediaType",
+                  "translationFallback"
                 ],
                 "additionalProperties": {}
               },
@@ -6265,6 +6415,10 @@
                             "movie",
                             "tv"
                           ]
+                        },
+                        "translationFallback": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -6272,7 +6426,8 @@
                         "title",
                         "posterPath",
                         "releaseYear",
-                        "mediaType"
+                        "mediaType",
+                        "translationFallback"
                       ],
                       "additionalProperties": {}
                     },
@@ -6852,6 +7007,10 @@
                       "null"
                     ]
                   },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "watchedDate": {
                     "type": "string"
                   }
@@ -6863,6 +7022,7 @@
                   "posterPath",
                   "backdropPath",
                   "releaseYear",
+                  "translationFallback",
                   "watchedDate"
                 ],
                 "additionalProperties": false
@@ -6908,6 +7068,10 @@
                       "null"
                     ]
                   },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "watchedDate": {
                     "type": "string"
                   }
@@ -6919,6 +7083,7 @@
                   "posterPath",
                   "backdropPath",
                   "releaseYear",
+                  "translationFallback",
                   "watchedDate"
                 ],
                 "additionalProperties": false
@@ -7011,6 +7176,10 @@
                     "number",
                     "null"
                   ]
+                },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -7019,7 +7188,8 @@
                 "title",
                 "posterPath",
                 "backdropPath",
-                "releaseYear"
+                "releaseYear",
+                "translationFallback"
               ],
               "additionalProperties": false
             }
@@ -7094,6 +7264,10 @@
                     "null"
                   ]
                 },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
+                },
                 "rating": {
                   "type": "number"
                 }
@@ -7105,6 +7279,7 @@
                 "posterPath",
                 "backdropPath",
                 "releaseYear",
+                "translationFallback",
                 "rating"
               ],
               "additionalProperties": false
@@ -7146,6 +7321,10 @@
                     "null"
                   ]
                 },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
+                },
                 "rating": {
                   "type": [
                     "number",
@@ -7166,6 +7345,7 @@
                 "posterPath",
                 "backdropPath",
                 "releaseYear",
+                "translationFallback",
                 "rating",
                 "logCount",
                 "watchedDate"
@@ -7209,6 +7389,10 @@
                     "null"
                   ]
                 },
+                "translationFallback": {
+                  "default": false,
+                  "type": "boolean"
+                },
                 "rating": {
                   "type": [
                     "number",
@@ -7229,6 +7413,7 @@
                 "posterPath",
                 "backdropPath",
                 "releaseYear",
+                "translationFallback",
                 "rating",
                 "logCount",
                 "watchedDate"
@@ -7271,6 +7456,10 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
                   },
                   "rating": {
                     "type": [
@@ -7319,6 +7508,7 @@
                   "posterPath",
                   "backdropPath",
                   "releaseYear",
+                  "translationFallback",
                   "rating",
                   "logCount",
                   "watchedDate",
@@ -7367,6 +7557,10 @@
                       "null"
                     ]
                   },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "rating": {
                     "type": [
                       "number",
@@ -7414,6 +7608,7 @@
                   "posterPath",
                   "backdropPath",
                   "releaseYear",
+                  "translationFallback",
                   "rating",
                   "logCount",
                   "watchedDate",
@@ -7462,6 +7657,10 @@
                       "null"
                     ]
                   },
+                  "translationFallback": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "logCount": {
                     "type": "number"
                   }
@@ -7473,6 +7672,7 @@
                   "posterPath",
                   "backdropPath",
                   "releaseYear",
+                  "translationFallback",
                   "logCount"
                 ],
                 "additionalProperties": false
@@ -7555,6 +7755,10 @@
                       },
                       "excerpt": {
                         "type": "string"
+                      },
+                      "translationFallback": {
+                        "default": false,
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -7565,7 +7769,8 @@
                       "posterPath",
                       "likeCount",
                       "containsSpoilers",
-                      "excerpt"
+                      "excerpt",
+                      "translationFallback"
                     ],
                     "additionalProperties": false
                   },
@@ -8315,6 +8520,10 @@
               "string",
               "null"
             ]
+          },
+          "translationFallback": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -8324,7 +8533,8 @@
           "posterPath",
           "releaseDate",
           "popularity",
-          "credit"
+          "credit",
+          "translationFallback"
         ],
         "additionalProperties": {}
       }
@@ -8545,6 +8755,51 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProfileUpdateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/me/locale": {
+      "put": {
+        "summary": "Set the signed-in user's locale",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocaleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated locale",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocaleUpdateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }

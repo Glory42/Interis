@@ -53,6 +53,7 @@ export const listItemSchema = z
     releaseYear: z.number().int().nullable(),
     ownerRating: z.number().nullable().optional().default(null),
     credit: z.string().nullable().optional().default(null),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 

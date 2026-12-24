@@ -5,6 +5,7 @@ const upNextSeriesSchema = z.object({
   title: z.string(),
   posterPath: z.string().nullable(),
   backdropPath: z.string().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 const upNextEpisodeSchema = z.object({
@@ -14,6 +15,7 @@ const upNextEpisodeSchema = z.object({
   stillPath: z.string().nullable(),
   airDate: z.string().nullable(),
   runtime: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const upNextItemSchema = z.object({

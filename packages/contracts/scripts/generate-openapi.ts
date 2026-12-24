@@ -20,6 +20,8 @@ const components: ComponentSpec[] = [
   { name: "NativeTokenResponse", schema: contracts.nativeTokenResponseSchema },
   { name: "AccountSessionsResponse", schema: contracts.accountSessionsResponseSchema },
   { name: "MeProfile", schema: contracts.meProfileSchema },
+  { name: "UpdateLocaleInput", schema: contracts.updateLocaleInputSchema, io: "input" },
+  { name: "LocaleUpdateResponse", schema: contracts.localeUpdateResponseSchema },
   { name: "PublicProfile", schema: contracts.publicProfileSchema },
   { name: "UpdateProfileInput", schema: contracts.updateProfileInputSchema, io: "input" },
   { name: "ProfileUpdateResponse", schema: contracts.profileUpdateResponseSchema },
@@ -133,6 +135,17 @@ const paths = {
       security: [{ bearerAuth: [] }, { cookieAuth: [] }],
       requestBody: jsonBody("UpdateProfileInput"),
       responses: { "200": jsonResponse("Updated profile", "ProfileUpdateResponse") },
+    },
+  },
+  "/api/users/me/locale": {
+    put: {
+      summary: "Set the signed-in user's locale",
+      security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+      requestBody: jsonBody("UpdateLocaleInput"),
+      responses: {
+        "200": jsonResponse("Updated locale", "LocaleUpdateResponse"),
+        "400": errorResponse("Validation error"),
+      },
     },
   },
   "/api/users/{username}": {

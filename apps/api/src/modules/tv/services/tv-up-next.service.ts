@@ -31,6 +31,7 @@ const toEpisode = (episode: TmdbSeasonEpisode, detail: TMDBSeriesDetail): UpNext
   stillPath: episode.still_path,
   airDate: episode.air_date || null,
   runtime: episode.runtime ?? detail.episode_run_time[0] ?? null,
+  translationFallback: false,
 });
 
 export class TvUpNextService {
@@ -77,6 +78,7 @@ export class TvUpNextService {
       title: candidate.title,
       posterPath: candidate.posterPath ?? detail.poster_path,
       backdropPath: candidate.backdropPath ?? detail.backdrop_path,
+      translationFallback: false,
     };
     const furthest =
       candidate.furthestSeasonNumber !== null && candidate.furthestEpisodeNumber !== null
