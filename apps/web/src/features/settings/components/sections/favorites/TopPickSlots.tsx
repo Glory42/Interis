@@ -100,7 +100,7 @@ const FilledSlot = ({
         aria-expanded={isOpen}
         disabled={isBusy}
         onClick={() => setIsOpen((open) => !open)}
-        className="absolute right-1.5 bottom-1.5 grid size-6 place-items-center rounded-[2px] border border-[color:var(--line-strong)] bg-[rgba(20,4,7,0.82)] text-foreground opacity-60 transition-opacity focus-visible:opacity-100 disabled:opacity-30 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+        className="absolute right-1.5 bottom-1.5 grid size-6 place-items-center rounded-[2px] border border-[color:var(--line-strong)] bg-background/85 text-foreground opacity-60 backdrop-blur-sm transition-opacity focus-visible:opacity-100 disabled:opacity-30 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
       >
         <Ellipsis aria-hidden className="size-3.5" />
       </button>
