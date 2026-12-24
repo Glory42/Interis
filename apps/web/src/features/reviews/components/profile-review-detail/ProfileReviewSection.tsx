@@ -36,7 +36,8 @@ export const ProfileReviewSection = ({
   const shareReview = async () => {
     try {
       if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(window.location.href);
+      const shareUrl = `${window.location.origin}/reviews/${encodeURIComponent(detail.author.username)}/${encodeURIComponent(detail.id)}`;
+      await navigator.clipboard.writeText(shareUrl);
       setShareStatus("copied");
     } catch {
       setShareStatus("failed");
