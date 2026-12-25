@@ -144,33 +144,6 @@ export type RecapCardSummary = Pick<
 const countOf = (count: number, one: string, many: string) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
-// Films always, Series and hours only when there are any; nothing for an empty year.
-export const recapCardStats = (recap: Pick<RecapCardSummary, "depth" | "totals">) => {
-  if (recap.depth === "empty") return [];
-  const { films, series, hoursWatched } = recap.totals;
-  return [
-    { label: films === 1 ? "Film" : "Films", value: films },
-    ...(series > 0 ? [{ label: "Series", value: series }] : []),
-    ...(hoursWatched > 0 ? [{ label: hoursWatched === 1 ? "Hour" : "Hours", value: hoursWatched }] : []),
-  ];
-};
-
-// The top director when there is one, else the top genre.
-export const recapHighlight = (
-  recap: Pick<RecapCardSummary, "topDirectors" | "topGenres">,
-): { label: string; value: string } | null => {
-  const director = recap.topDirectors[0];
-  if (director) return { label: "Top director", value: director.director };
-  const genre = recap.topGenres[0];
-  return genre ? { label: "Top genre", value: genre.genre } : null;
-};
-
-export type RecapShareTitleKind = "partial" | "full";
-
-export const recapShareTitleKind = (
-  recap: Pick<RecapShareSummary, "isPartialYear">,
-): RecapShareTitleKind => (recap.isPartialYear ? "partial" : "full");
-
 export type RecapShareCountKind = "film" | "series" | "hour";
 export type RecapShareCount = { kind: RecapShareCountKind; count: number };
 export type RecapShareHighlight = { kind: "director" | "genre"; value: string };
@@ -180,28 +153,63 @@ export type RecapShareParts = {
   highlight: RecapShareHighlight | null;
 };
 
-// Shared recap rules: films always, series and hours only when there are any;
-// top director when there is one, else top genre; nothing for an empty year.
-export const recapShareParts = (
-  recap: Pick<RecapShareSummary, "depth" | "totals" | "topDirectors" | "topGenres">,
-): RecapShareParts => {
-  if (recap.depth === "empty") {
-    return { isEmpty: true, counts: [], highlight: null };
-  }
+const recapCountParts = (recap: Pick<RecapCardSummary, "depth" | "totals">): RecapShareCount[] => {
+  if (recap.depth === "empty") return [];
   const { films, series, hoursWatched } = recap.totals;
   const counts: RecapShareCount[] = [{ kind: "film", count: films }];
   if (series > 0) counts.push({ kind: "series", count: series });
   if (hoursWatched > 0) counts.push({ kind: "hour", count: hoursWatched });
-
-  const director = recap.topDirectors[0];
-  const genre = recap.topGenres[0];
-  const highlight: RecapShareHighlight | null = director
-    ? { kind: "director", value: director.director }
-    : genre
-      ? { kind: "genre", value: genre.genre }
-      : null;
-  return { isEmpty: false, counts, highlight };
+  return counts;
 };
+
+const recapHighlightOf = (
+  recap: Pick<RecapCardSummary, "topDirectors" | "topGenres">,
+): RecapShareHighlight | null => {
+  const director = recap.topDirectors[0];
+  if (director) return { kind: "director", value: director.director };
+  const genre = recap.topGenres[0];
+  return genre ? { kind: "genre", value: genre.genre } : null;
+};
+
+// Films always, Series and hours only when there are any; nothing for an empty year.
+export const recapCardStats = (recap: Pick<RecapCardSummary, "depth" | "totals">) =>
+  recapCountParts(recap).map((part) => {
+    switch (part.kind) {
+      case "film":
+        return { label: part.count === 1 ? "Film" : "Films", value: part.count };
+      case "series":
+        return { label: "Series", value: part.count };
+      case "hour":
+        return { label: part.count === 1 ? "Hour" : "Hours", value: part.count };
+    }
+  });
+
+// The top director when there is one, else the top genre.
+export const recapHighlight = (
+  recap: Pick<RecapCardSummary, "topDirectors" | "topGenres">,
+): { label: string; value: string } | null => {
+  const highlight = recapHighlightOf(recap);
+  if (!highlight) return null;
+  return highlight.kind === "director"
+    ? { label: "Top director", value: highlight.value }
+    : { label: "Top genre", value: highlight.value };
+};
+
+export type RecapShareTitleKind = "partial" | "full";
+
+export const recapShareTitleKind = (
+  recap: Pick<RecapShareSummary, "isPartialYear">,
+): RecapShareTitleKind => (recap.isPartialYear ? "partial" : "full");
+
+// Shared recap rules: films always, series and hours only when there are any;
+// top director when there is one, else top genre; nothing for an empty year.
+export const recapShareParts = (
+  recap: Pick<RecapShareSummary, "depth" | "totals" | "topDirectors" | "topGenres">,
+): RecapShareParts => ({
+  isEmpty: recap.depth === "empty",
+  counts: recapCountParts(recap),
+  highlight: recapHighlightOf(recap),
+});
 
 export const recapShareText = (recap: RecapShareSummary): ShareText => {
   const name = recap.user.displayName;
