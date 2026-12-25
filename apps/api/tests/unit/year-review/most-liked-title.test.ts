@@ -18,21 +18,17 @@ const row = {
 };
 
 describe("most-liked Year in Review title", () => {
-  it("keeps canonical English by default and localizes generated parts for tr", () => {
+  it("keeps the cached canonical English title, season suffix and unknown fallbacks", () => {
     expect(toMostLikedReview(row)).toMatchObject({ mediaTitle: "Severance · Season 2" });
-    expect(toMostLikedReview(row, "tr")).toMatchObject({ mediaTitle: "Severance · Sezon 2" });
-    expect(toMostLikedReview({ ...row, episodeNumber: 4 }, "tr")).toMatchObject({
+    expect(toMostLikedReview({ ...row, episodeNumber: 4 })).toMatchObject({
       mediaTitle: "Severance · S2E4",
     });
-  });
-
-  it("localizes unknown media and season fallbacks", () => {
-    expect(toMostLikedReview({ ...row, mediaTitle: null }, "tr")).toMatchObject({
-      mediaTitle: "Bilinmeyen dizi · Sezon 2",
+    expect(toMostLikedReview({ ...row, mediaTitle: null })).toMatchObject({
+      mediaTitle: "Unknown series · Season 2",
     });
     expect(
-      toMostLikedReview({ ...row, mediaType: "movie", mediaTitle: null, seasonNumber: null }, "tr"),
-    ).toMatchObject({ mediaTitle: "Bilinmeyen film" });
+      toMostLikedReview({ ...row, mediaType: "movie", mediaTitle: null, seasonNumber: null }),
+    ).toMatchObject({ mediaTitle: "Unknown film" });
   });
 
   it("localizes the cached canonical title without losing the season or episode suffix", () => {

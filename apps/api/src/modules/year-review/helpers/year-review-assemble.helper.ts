@@ -128,18 +128,16 @@ export const localizeMostLikedTitle = (
 };
 
 // Season and episode Reviews read as "Title · Season 2" / "Title · S2E3", as on the review page.
-export const toMostLikedReview = (
-  row: MostLikedRow | null,
-  locale: Locale = DEFAULT_LOCALE,
-): YearReview["reviews"]["mostLiked"] => {
+// The year cache stores this canonical English title; localizeMostLikedTitle localizes on read.
+export const toMostLikedReview = (row: MostLikedRow | null): YearReview["reviews"]["mostLiked"] => {
   if (!row) return null;
   const isFilm = row.mediaType === "movie";
-  let mediaTitle = row.mediaTitle ?? unknownMostLikedTitle(isFilm, locale);
+  let mediaTitle = row.mediaTitle ?? unknownMostLikedTitle(isFilm, DEFAULT_LOCALE);
   if (!isFilm && row.seasonNumber !== null) {
     const label =
       row.episodeNumber !== null
         ? `S${row.seasonNumber}E${row.episodeNumber}`
-        : seasonFallbackName(row.seasonNumber, locale);
+        : seasonFallbackName(row.seasonNumber, DEFAULT_LOCALE);
     mediaTitle = `${mediaTitle} · ${label}`;
   }
   return {
