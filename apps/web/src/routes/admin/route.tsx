@@ -8,7 +8,7 @@ export const Route = createFileRoute("/admin")({
     await requireAdminUser({ queryClient: context.queryClient, redirectPath: location.pathname });
   },
   component: AdminLayout,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Admin unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.admin" />,
 });
 
 function AdminLayout() {

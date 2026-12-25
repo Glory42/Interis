@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { localizedKey } from "@/features/locale/query-key";
 import { searchTitles } from "@/features/search/api";
 
 export const searchKeys = {
-  titles: (query: string) => ["search", "titles", query] as const,
+  titles: (query: string) => localizedKey("search", "titles", query),
 };
 
 export const useTitleSearch = (query: string) =>

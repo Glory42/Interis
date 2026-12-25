@@ -1,9 +1,12 @@
 import { resolveTimeZone, toDayKey } from "@interis/core";
+import type { Locale } from "@interis/contracts";
+import { toIntlLocale } from "@/lib/format-locale";
 
 type RelativeTimeMaxUnit = "day" | "year";
 
 type RelativeTimeOptions = {
   maxUnit?: RelativeTimeMaxUnit;
+  locale?: Locale;
 };
 
 export const formatRelativeTime = (
@@ -18,7 +21,9 @@ export const formatRelativeTime = (
   const maxUnit = options.maxUnit ?? "day";
   const deltaSeconds = Math.round((date.getTime() - Date.now()) / 1000);
   const absSeconds = Math.abs(deltaSeconds);
-  const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const formatter = new Intl.RelativeTimeFormat(toIntlLocale(options.locale), {
+    numeric: "auto",
+  });
 
   if (absSeconds < 60) {
     return formatter.format(deltaSeconds, "second");
@@ -52,6 +57,12 @@ export const formatRelativeTime = (
   return formatter.format(deltaYears, "year");
 };
 
+const dateFormatter = (
+  options: Intl.DateTimeFormatOptions | undefined,
+  locale?: Locale,
+): Intl.DateTimeFormat =>
+  new Intl.DateTimeFormat(toIntlLocale(locale), options);
+
 export const formatDateLabel = (
   value: string,
   options: Intl.DateTimeFormatOptions = {
@@ -59,13 +70,14 @@ export const formatDateLabel = (
     month: "short",
     day: "numeric",
   },
+  locale?: Locale,
 ): string => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
     return value;
   }
 
-  return date.toLocaleDateString(undefined, options);
+  return dateFormatter(options, locale).format(date);
 };
 
 // Postgres/TMDB "date"-only values ("YYYY-MM-DD") carry no time or
@@ -93,13 +105,14 @@ export const formatDateOnlyLabel = (
     month: "short",
     day: "numeric",
   },
+  locale?: Locale,
 ): string => {
   const date = parseDateOnly(dateOnlyValue);
   if (Number.isNaN(date.getTime())) {
     return dateOnlyValue;
   }
 
-  return date.toLocaleDateString(undefined, options);
+  return dateFormatter(options, locale).format(date);
 };
 
 // The viewer's IANA time zone ("Europe/Istanbul"); the API splits feed days by it.

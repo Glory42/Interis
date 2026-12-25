@@ -3,6 +3,7 @@ import { invalidateFollowingFeed } from "@/features/feed/hooks/feed-cache";
 import { profileKeys } from "@/features/profile/hooks/useProfile";
 import { searchFilms } from "@/features/films/api/requests";
 import { searchSeries } from "@/features/tv/api/requests";
+import { localizedKey } from "@/features/locale/query-key";
 import {
   addListItem,
   createList,
@@ -20,13 +21,14 @@ import {
 
 export const listKeys = {
   all: ["lists"] as const,
-  userLists: (username: string) => ["lists", "user", username] as const,
-  userListsForItems: (username: string) => ["lists", "user", username, "item"] as const,
+  userLists: (username: string) => localizedKey("lists", "user", username),
+  userListsForItems: (username: string) =>
+    localizedKey("lists", "user", username, "item"),
   userListsForItem: (username: string, tmdbId: number, itemType: string) =>
-    ["lists", "user", username, "item", tmdbId, itemType] as const,
-  detail: (listId: string) => ["lists", "detail", listId] as const,
+    localizedKey("lists", "user", username, "item", tmdbId, itemType),
+  detail: (listId: string) => localizedKey("lists", "detail", listId),
   formSearch: (kind: "movies" | "series", query: string) =>
-    ["lists", "formSearch", kind, query] as const,
+    localizedKey("lists", "formSearch", kind, query),
 };
 
 // Feeds show a list's current title, and hide it while it's private.

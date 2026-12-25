@@ -1,0 +1,77 @@
+export const enNav = {
+  mainAria: "Main",
+  links: {
+    feed: "Feed",
+    films: "Films",
+    tv: "TV",
+  },
+  mobile: {
+    sectionsAria: "Sections",
+    you: "You",
+    signIn: "Sign in",
+  },
+  search: {
+    openAria: "Search",
+    openGlobalAria: "Open global search",
+    placeholder: "search...",
+  },
+  navbar: {
+    loading: "LOADING",
+    login: "LOGIN",
+    register: "REGISTER",
+  },
+  profileMenu: {
+    openAria: "Open profile menu",
+    menuAria: "Profile options",
+    profile: "Profile",
+    admin: "Admin",
+    theme: "Theme",
+    settings: "Settings",
+    signOut: "Sign out",
+    signingOut: "Signing out",
+    themeMenuAria: "Theme options",
+    active: "Active",
+  },
+  notifications: {
+    openAria: "Open notifications",
+    menuAria: "Notifications",
+    title: "Notifications",
+    deleteAria: "Delete notification",
+    loading: "Loading notifications",
+    empty: "No notifications yet.",
+    markAllRead: "Mark all read",
+    clearAll: "Clear all",
+    confirmClear: "Confirm clear",
+    clearAllAria: "Clear all notifications",
+    confirmClearAria: "Confirm clearing all notifications",
+    messages: {
+      follow: "started following you",
+      likeReview: "liked your review",
+      likePost: "liked your post",
+      likeActivity: "liked your activity",
+      commentReview: "commented on your review",
+      commentPost: "commented on your post",
+      listInvite: "invited you to edit a list",
+      listInviteAccepted: "joined your list",
+    },
+    listInvite: {
+      invitedWithTitle: " invited you to edit “{{title}}”",
+      invitedNoTitle: " invited you to edit a list",
+      joinedWithTitle: "joined your list “{{title}}”",
+      accept: "Accept",
+      decline: "Decline",
+    },
+    removal: {
+      removed: "A moderator removed your {{label}}",
+      fallbackLabel: "post",
+      labels: {
+        review: "review",
+        post: "post",
+        comment: "comment",
+        list: "list",
+      },
+    },
+  },
+} as const;
+
+export type EnNav = typeof enNav;

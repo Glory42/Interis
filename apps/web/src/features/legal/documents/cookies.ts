@@ -9,8 +9,8 @@ export const cookiesDocument: LegalDocumentContent = {
   title: "Cookie Policy",
   description:
     "Which cookies and browser storage Interis uses, why we use them, how long they last and how you can control them.",
-  version: "1.1",
-  effectiveDate: "2026-12-22",
+  version: "1.2",
+  effectiveDate: "2026-12-25",
   intro: [
     "This policy explains how Interis uses cookies and similar browser storage. It complements our Privacy Policy (/legal/privacy) and KVKK Aydınlatma Metni (/legal/kvkk).",
     "Short version: we use only strictly necessary authentication cookies and browser-local preferences. We do not use advertising cookies, third-party trackers or analytics, so there is no tracking to opt out of and no consent banner is needed today. If we ever add optional cookies or analytics, we will ask for consent first and update this policy.",
@@ -39,6 +39,7 @@ export const cookiesDocument: LegalDocumentContent = {
       paragraphs: ["Interis keeps the following values in your browser. None of them is used for advertising or shared with third parties."],
       bullets: [
         "tic-theme-id (localStorage) — remembers the visual theme you selected so pages load in the right colours. Local storage reads and writes also happen in the inline bootstrap script in the page head; kept until you clear site data.",
+        "interis:locale (localStorage) — remembers the interface language you chose (en or tr) so pages load in that language. Local storage reads also happen in the inline bootstrap script in the page head; kept until you clear site data.",
         "tic-secret-theme-unlocked (localStorage) — remembers that you unlocked the secret theme in this browser; kept until removed or site data is cleared.",
         "tic-secret-theme-pending-save (localStorage) — temporarily records a secret-theme unlock that still needs to be synced to your account; removed once synced or cleared.",
         "interis:goal-reached:<userId>:<year> (localStorage) — remembers that you already saw the one-time feed note for reaching a yearly watch goal; kept for that browser and year.",

@@ -39,7 +39,7 @@ export const Route = createFileRoute("/serials/$tmdbId_/season/$seasonNumber")({
     return { meta: shareHeadMeta(text, { image: shareCardUrl("serial", series.tmdbId), ogType: "video.tv_show" }) };
   },
   component: SeriesSeasonRoute,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Season unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.season" />,
 });
 
 function SeriesSeasonRoute() {

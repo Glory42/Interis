@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiRequest, ApiError, isApiError } from "@/lib/api-client";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
+import {
+  apiRequest,
+  ApiError,
+  appendLocaleQueryParam,
+  isApiError,
+} from "@/lib/api-client";
 
 // MSW works fine here too (see tests/support/environments/jsdom-native-fetch.ts
 // for why it didn't used to), but this module's own request/response
@@ -135,6 +141,7 @@ describe("apiRequest — error shapes", () => {
     await expect(apiRequest("/api/ac-test/err-nested")).rejects.toMatchObject({
       status: 400,
       message: "Nested error",
+      code: "BAD_REQUEST",
     });
   });
 
@@ -209,6 +216,7 @@ describe("apiRequest — timeout and abort", () => {
     const assertion = expect(requestPromise).rejects.toMatchObject({
       status: 408,
       message: "Request timed out. Please try again.",
+      code: "TIMEOUT",
     });
 
     await vi.advanceTimersByTimeAsync(10);
@@ -306,6 +314,44 @@ describe("apiRequest — network failure", () => {
     await expect(apiRequest("/api/ac-test/network-down")).rejects.toMatchObject({
       status: 0,
       message: "Unable to reach API server.",
+      code: "NETWORK_ERROR",
     });
+  });
+});
+
+describe("apiRequest — locale query param", () => {
+  afterEach(() => {
+    global.fetch = originalFetch;
+    setActiveLocale("en", { persist: false });
+  });
+
+  it("appends the active locale to /api paths and keeps existing params", () => {
+    expect(appendLocaleQueryParam("/api/movies?foo=1")).toBe(
+      "/api/movies?foo=1&locale=en",
+    );
+    expect(appendLocaleQueryParam("/api/public/movies?locale=tr&limit=2")).toBe(
+      "/api/public/movies?limit=2&locale=en",
+    );
+    expect(appendLocaleQueryParam("/not-api")).toBe("/not-api");
+
+    setActiveLocale("tr", { persist: false });
+    expect(appendLocaleQueryParam("/api/users/me")).toBe(
+      "/api/users/me?locale=tr",
+    );
+  });
+
+  it("sends exactly one locale param with the request", async () => {
+    setActiveLocale("tr", { persist: false });
+    const fetchMock = vi.fn(async () => jsonResponse({ ok: true }));
+    global.fetch = fetchMock;
+
+    await apiRequest("/api/ac-test/query?tz=Europe%2FIstanbul&locale=en&x=1");
+
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const parsed = new URL(url);
+    expect(parsed.pathname).toBe("/api/ac-test/query");
+    expect(parsed.searchParams.getAll("locale")).toEqual(["tr"]);
+    expect(parsed.searchParams.get("tz")).toBe("Europe/Istanbul");
+    expect(parsed.searchParams.get("x")).toBe("1");
   });
 });

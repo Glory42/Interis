@@ -40,7 +40,7 @@ export const Route = createFileRoute("/serials/$tmdbId")({
     };
   },
   component: TvDetailRoute,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Serial detail unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.serialDetail" />,
 });
 
 function TvDetailRoute() {

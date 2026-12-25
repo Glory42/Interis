@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import {
   DesktopGuestActions,
@@ -7,9 +8,11 @@ import {
   PrimaryNavLinks,
   ProfileMenu,
 } from "@/components/layout/navbar/AppNavbarParts";
+import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
 import { useAppNavbarController } from "@/components/layout/navbar/useAppNavbarController";
 
 export const AppNavbar = () => {
+  const { t } = useTranslation();
   const {
     user,
     isUserLoading,
@@ -36,11 +39,12 @@ export const AppNavbar = () => {
             <NavbarBrand />
           </div>
 
-          <nav aria-label="Main" className="relative col-start-2 hidden min-w-0 items-center justify-center gap-4 md:flex">
+          <nav aria-label={t("nav.mainAria")} className="relative col-start-2 hidden min-w-0 items-center justify-center gap-4 md:flex">
             <PrimaryNavLinks items={visiblePrimaryNavItems} />
           </nav>
 
           <div className="col-start-3 flex min-w-0 items-center justify-end gap-3 self-stretch">
+            <LanguageSwitcher />
             <DesktopSearchButton
               isSearchDialogOpen={isSearchDialogOpen}
               onOpen={openSearchDialog}
@@ -48,7 +52,7 @@ export const AppNavbar = () => {
             <button
               type="button"
               onClick={openSearchDialog}
-              aria-label="Search"
+              aria-label={t("nav.search.openAria")}
               className="inline-flex size-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground sm:hidden"
             >
               <Search className="size-4" />
@@ -56,7 +60,7 @@ export const AppNavbar = () => {
 
             {isUserLoading ? (
               <span className="hidden font-mono text-[10px] text-muted-foreground lg:inline">
-                LOADING
+                {t("nav.navbar.loading")}
               </span>
             ) : null}
 

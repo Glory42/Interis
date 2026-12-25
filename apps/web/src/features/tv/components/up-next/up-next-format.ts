@@ -1,4 +1,5 @@
 import { dayDiff } from "@interis/core";
+import { translate } from "@/features/locale/i18n";
 import { formatDateOnlyLabel } from "@/lib/time";
 import type { UpNextItem } from "@/features/tv/api";
 import { getBackdropUrl, getStillUrl } from "@/features/media/tmdb-images";
@@ -28,8 +29,8 @@ export const episodeKicker = (episode: {
 // "Today", "Tomorrow", else "Wed, Nov 18"; `today` is the API's day in the viewer's zone.
 export const airDayLabel = (date: string, today: string) => {
   const diff = dayDiff(today, date);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
+  if (diff === 0) return translate("media.airDay.today");
+  if (diff === 1) return translate("media.airDay.tomorrow");
   return formatDateOnlyLabel(date, { weekday: "short", month: "short", day: "numeric" });
 };
 
@@ -44,7 +45,12 @@ export const airDayParts = (date: string, today: string) => {
     weekday: formatDateOnlyLabel(date, { weekday: "short" }),
     day: formatDateOnlyLabel(date, { day: "numeric" }),
     month: formatDateOnlyLabel(date, { month: "short" }),
-    relative: diff <= 0 ? "Today" : diff === 1 ? "Tomorrow" : `In ${diff} days`,
+    relative:
+      diff <= 0
+        ? translate("media.airDay.today")
+        : diff === 1
+          ? translate("media.airDay.tomorrow")
+          : translate("media.airDay.inDays", { count: diff }),
     isSoon: diff <= 1,
   };
 };

@@ -44,6 +44,7 @@ describe("SettingsLayout", () => {
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
       "Profile",
       "Theme",
+      "Language",
       "Account & security",
       "Blocked & muted",
       "Your data",

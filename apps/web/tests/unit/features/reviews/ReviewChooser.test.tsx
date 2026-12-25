@@ -120,6 +120,7 @@ describe("useReviewChooser", () => {
       mediaType: "tv_season",
       tmdbId: "1399",
       seasonNumber: "2",
+      locale: "en",
     });
     expect(onWriteNew).not.toHaveBeenCalled();
 

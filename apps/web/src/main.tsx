@@ -6,6 +6,8 @@ import { routeTree } from "./routeTree.gen";
 import { queryClient } from "./lib/query-client";
 import { installSafeViewTransitions } from "./lib/view-transition";
 import { bootstrapStoredTheme } from "@/features/theme/theme-runtime";
+import { LocaleProvider } from "@/features/locale/LocaleProvider";
+import { initializeLocaleRuntime } from "@/features/locale/locale-runtime";
 import { installProjectionBoothConsoleHint } from "@/features/easter-eggs/console-hint";
 import "@fontsource-variable/sora";
 import "@fontsource-variable/space-grotesk";
@@ -38,13 +40,16 @@ if (!rootElement) {
 }
 
 bootstrapStoredTheme();
+initializeLocaleRuntime();
 installSafeViewTransitions();
 installProjectionBoothConsoleHint();
 
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <LocaleProvider>
+        <RouterProvider router={router} />
+      </LocaleProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

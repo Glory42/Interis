@@ -13,7 +13,7 @@ export const Route = createFileRoute("/settings")({
     });
   },
   component: SettingsLayoutRoute,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Settings unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.settings" />,
 });
 
 function SettingsLayoutRoute() {

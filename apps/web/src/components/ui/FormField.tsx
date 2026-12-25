@@ -1,4 +1,5 @@
 import { useState, type InputHTMLAttributes } from "react";
+import { useTranslation } from "react-i18next";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,9 @@ export const fieldInput =
 
 // A labelled input; password fields get a SHOW toggle instead of a confirm field.
 export const FormField = ({ id, label, onValueChange, isPassword = false, prefix, error, className, ...props }: FormFieldProps) => {
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
+  const normalizedLabel = label.toLowerCase();
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-foreground">
@@ -40,10 +43,14 @@ export const FormField = ({ id, label, onValueChange, isPassword = false, prefix
           <button
             type="button"
             onClick={() => setIsVisible((visible) => !visible)}
-            aria-label={isVisible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+            aria-label={
+              isVisible
+                ? t("auth.fields.hideAria", { label: normalizedLabel })
+                : t("auth.fields.showAria", { label: normalizedLabel })
+            }
             className="absolute top-1/2 right-3 -translate-y-1/2 font-mono text-[9px] tracking-[0.08em] text-muted-foreground uppercase hover:text-foreground"
           >
-            {isVisible ? "Hide" : "Show"}
+            {isVisible ? t("auth.fields.hide") : t("auth.fields.show")}
           </button>
         ) : null}
       </div>
@@ -58,6 +65,7 @@ export const FormField = ({ id, label, onValueChange, isPassword = false, prefix
 
 // Eight ticks fill up to the minimum length, like a reel counting in.
 export const PasswordLengthHint = ({ length }: { length: number }) => {
+  const { t } = useTranslation();
   const remaining = PASSWORD_MIN - length;
   return (
     <p className="mt-1.5 flex items-center gap-2 font-mono text-[9px] text-muted-foreground">
@@ -66,7 +74,13 @@ export const PasswordLengthHint = ({ length }: { length: number }) => {
           <i key={index} className={cn("block h-1.5 w-2.5 rounded-[1px]", index < length ? "bg-primary" : "bg-foreground/15")} />
         ))}
       </span>
-      {`${length} / ${PASSWORD_MAX} · ${remaining > 0 ? `${remaining} more` : "OK"}`}
+      {remaining > 0
+        ? t("auth.fields.lengthRemaining", {
+            length,
+            max: PASSWORD_MAX,
+            remaining,
+          })
+        : t("auth.fields.lengthOk", { length, max: PASSWORD_MAX })}
     </p>
   );
 };

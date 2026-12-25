@@ -74,7 +74,7 @@ export const invalidateSocialDependents = async (
 ): Promise<void> => {
   await Promise.all([
     invalidateFollowingFeed(queryClient),
-    queryClient.invalidateQueries({ queryKey: feedKeys.meSummary }),
+    queryClient.invalidateQueries({ queryKey: feedKeys.meSummary() }),
     invalidateMediaFollowing(queryClient),
   ]);
 };

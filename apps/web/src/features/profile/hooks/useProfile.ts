@@ -24,31 +24,43 @@ import {
   type UserMediaShelfType,
 } from "@/features/profile/api";
 import { authKeys, useAuth } from "@/features/auth/hooks/useAuth";
+import { localizedKey } from "@/features/locale/query-key";
 import type { MeProfile, UpdateProfileInput } from "@/types/api";
 
 // The profile overview's recent-activity length; refreshes match every limit via recentActivityRoot.
 export const PROFILE_RECENT_ACTIVITY_LIMIT = 20;
 
+const profileDiaryKey = (username: string): readonly string[] =>
+  localizedKey("profile", "diary", username);
+
 export const profileKeys = {
   all: ["profile"] as const,
   search: (query: string, limit: number) =>
-    ["profile", "search", query, limit] as const,
-  detail: (username: string) => ["profile", "detail", username] as const,
-  likes: (username: string) => ["profile", "likes", username] as const,
-  likedReviews: (username: string) => ["profile", "liked-reviews", username] as const,
-  likedLists: (username: string) => ["profile", "liked-lists", username] as const,
-  watchlist: (username: string) => ["profile", "watchlist", username] as const,
+    localizedKey("profile", "search", query, limit),
+  detail: (username: string) =>
+    localizedKey("profile", "detail", username),
+  likes: (username: string) => localizedKey("profile", "likes", username),
+  likedReviews: (username: string) =>
+    localizedKey("profile", "liked-reviews", username),
+  likedLists: (username: string) =>
+    localizedKey("profile", "liked-lists", username),
+  watchlist: (username: string) =>
+    localizedKey("profile", "watchlist", username),
   currentlyWatching: (username: string) =>
-    ["profile", "currently-watching", username] as const,
+    localizedKey("profile", "currently-watching", username),
   // Without a tag this is also the prefix of every tag-filtered diary.
-  diary: (username: string, tag?: string) =>
-    (tag ? ["profile", "diary", username, tag] : ["profile", "diary", username]) as readonly string[],
-  diaryTags: (username: string) => ["profile", "diary-tags", username] as const,
-  reviews: (username: string) => ["profile", "reviews", username] as const,
-  topPicks: (username: string) => ["profile", "top-picks", username] as const,
-  recentActivityRoot: (username: string) => ["profile", "recent-activity", username] as const,
+  diary: (username: string, tag?: string): readonly string[] =>
+    tag ? [...profileDiaryKey(username), tag] : profileDiaryKey(username),
+  diaryTags: (username: string) =>
+    localizedKey("profile", "diary-tags", username),
+  reviews: (username: string) =>
+    localizedKey("profile", "reviews", username),
+  topPicks: (username: string) =>
+    localizedKey("profile", "top-picks", username),
+  recentActivityRoot: (username: string) =>
+    localizedKey("profile", "recent-activity", username),
   recentActivity: (username: string, limit: number) =>
-    ["profile", "recent-activity", username, limit] as const,
+    localizedKey("profile", "recent-activity", username, limit),
 };
 
 const invalidateCurrentUserProfile = async (

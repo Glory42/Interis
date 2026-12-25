@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { DuotoneBackdrop } from "@/components/film/DuotoneBackdrop";
 import { useTrendingNow } from "@/features/feed/hooks/useFeed";
+import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
 import { toWeekLabel } from "@/lib/week-label";
 import { useTrendingSeries } from "@/features/tv/hooks/useTv";
 import { cn } from "@/lib/utils";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 
 const STEPS = [
-  { to: "/login", number: "01", label: "Sign in" },
-  { to: "/register", number: "02", label: "Join" },
-  { to: "/forgot-password", number: "03", label: "Recover" },
+  { to: "/login", number: "01", labelKey: "auth.shell.steps.signIn" },
+  { to: "/register", number: "02", labelKey: "auth.shell.steps.join" },
+  { to: "/forgot-password", number: "03", labelKey: "auth.shell.steps.recover" },
 ] as const;
 
 type StripItem = { key: string; title: string; posterPath: string | null; to: "/movies/$tmdbId" | "/serials/$tmdbId"; tmdbId: number; tone: "film" | "series" };
@@ -44,6 +46,7 @@ const StripFrames = ({ strip, isCopy = false }: { strip: StripItem[]; isCopy?: b
 
 // Sign in, Join and Recover share one frame, so the trending strip survives moving between them.
 export const AuthShell = ({ children }: { children: ReactNode }) => {
+  const { t } = useTranslation();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const step = STEPS.find((candidate) => pathname.startsWith(candidate.to)) ?? STEPS[0];
   const movies = useTrendingNow(STRIP_PER_KIND).data ?? [];
@@ -54,27 +57,35 @@ export const AuthShell = ({ children }: { children: ReactNode }) => {
     series.slice(0, STRIP_PER_KIND).map((show): StripItem => ({ key: `s${show.tmdbId}`, title: show.title, posterPath: show.posterPath, to: "/serials/$tmdbId", tmdbId: show.tmdbId, tone: "series" })),
   );
 
+  const stepLabel = t(step.labelKey);
+
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-8">
       <div className="overflow-hidden rounded-[3px] border border-[color:var(--line)]">
         <div className="slate mono-meta uppercase">
-          <span>{`Interis · Reel ${step.number} · ${step.label}`}</span>
-          <span className="hidden sm:inline">{`Trending · ${toWeekLabel(new Date())}`}</span>
+          <span>{t("auth.shell.header", { number: step.number, label: stepLabel })}</span>
+          <span className="hidden sm:inline">{t("auth.shell.trending", { week: toWeekLabel(new Date()) })}</span>
         </div>
 
         <div className="p-5 sm:p-8">
-          <nav aria-label="Account steps" className="mono-meta mb-6 flex gap-4 uppercase">
-            {STEPS.map((candidate) => (
-              <Link
-                key={candidate.to}
-                to={candidate.to}
-                aria-current={candidate === step ? "page" : undefined}
-                aria-label={`${candidate.number} ${candidate.label}`}
-                className={cn(candidate === step ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
-              >
-                {`${candidate.number} ${candidate.label}`}
-              </Link>
-            ))}
+          <div className="mb-4 flex justify-end">
+            <LanguageSwitcher />
+          </div>
+          <nav aria-label={t("auth.shell.accountStepsAria")} className="mono-meta mb-6 flex gap-4 uppercase">
+            {STEPS.map((candidate) => {
+              const label = t(candidate.labelKey);
+              return (
+                <Link
+                  key={candidate.to}
+                  to={candidate.to}
+                  aria-current={candidate === step ? "page" : undefined}
+                  aria-label={`${candidate.number} ${label}`}
+                  className={cn(candidate === step ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
+                >
+                  {`${candidate.number} ${label}`}
+                </Link>
+              );
+            })}
           </nav>
           <div className="max-w-md">{children}</div>
         </div>
@@ -90,7 +101,7 @@ export const AuthShell = ({ children }: { children: ReactNode }) => {
         ) : null}
 
         <div className="slate mono-meta uppercase">
-          <span>Logged, not filtered.</span>
+          <span>{t("auth.shell.loggedNotFiltered")}</span>
           <span />
         </div>
       </div>

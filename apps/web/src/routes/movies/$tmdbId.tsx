@@ -40,7 +40,7 @@ export const Route = createFileRoute("/movies/$tmdbId")({
     };
   },
   component: FilmDetailRoute,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Movie detail unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.movieDetail" />,
 });
 
 function FilmDetailRoute() {

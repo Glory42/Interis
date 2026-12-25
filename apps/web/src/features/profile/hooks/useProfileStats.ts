@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { localizedKey } from "@/features/locale/query-key";
 import { getDetailedStats } from "@/features/profile/stats-api";
 
 export const profileStatsKeys = {
-  detail: (username: string) => ["profile", "stats-detailed", username] as const,
+  detail: (username: string) =>
+    localizedKey("profile", "stats-detailed", username),
 };
 
 export const useDetailedStats = (username: string, enabled = true) =>

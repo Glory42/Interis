@@ -120,7 +120,7 @@ export const patchFeed = async (
   target: FeedTarget,
   change: FeedChange,
 ): Promise<FeedSnapshot> => {
-  const filter = { queryKey: feedKeys.groupedRoot };
+  const filter = { queryKey: feedKeys.groupedRoot() };
   // A refetch landing after the patch would overwrite it.
   await queryClient.cancelQueries(filter);
   const snapshot = queryClient.getQueriesData<GroupedFeedData>(filter);
@@ -146,4 +146,4 @@ export const restoreFeed = (queryClient: QueryClient, snapshot: FeedSnapshot | u
 
 // Refetches the Following Feed, every filter; the other feed queries are left alone.
 export const invalidateFollowingFeed = (queryClient: QueryClient): Promise<void> =>
-  queryClient.invalidateQueries({ queryKey: feedKeys.groupedRoot });
+  queryClient.invalidateQueries({ queryKey: feedKeys.groupedRoot() });

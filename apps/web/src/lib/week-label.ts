@@ -1,10 +1,19 @@
 import { toIsoWeek } from "@interis/core";
+import { translate } from "@/features/locale/i18n";
+import { toIntlLocale } from "@/lib/format-locale";
 
 export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 const mondayOf = (date: Date) => {
   const dayFromMonday = (date.getDay() + 6) % 7;
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() - dayFromMonday);
+};
+
+const monthLabel = (date: Date): string => {
+  const tag = toIntlLocale();
+  return new Intl.DateTimeFormat(tag, { month: "short" })
+    .format(date)
+    .toLocaleUpperCase(tag);
 };
 
 // "WK 45 · NOV 2–8": the ISO week holding `date`, Monday to Sunday.
@@ -15,8 +24,8 @@ export const toWeekLabel = (date: Date): string => {
 
   const range =
     monday.getMonth() === sunday.getMonth()
-      ? `${MONTHS[monday.getMonth()]} ${monday.getDate()}–${sunday.getDate()}`
-      : `${MONTHS[monday.getMonth()]} ${monday.getDate()} – ${MONTHS[sunday.getMonth()]} ${sunday.getDate()}`;
+      ? `${monthLabel(monday)} ${monday.getDate()}–${sunday.getDate()}`
+      : `${monthLabel(monday)} ${monday.getDate()} – ${monthLabel(sunday)} ${sunday.getDate()}`;
 
-  return `WK ${week} · ${range}`;
+  return translate("common.week.label", { week, range });
 };

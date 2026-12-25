@@ -12,5 +12,5 @@ export const Route = createFileRoute("/serials/up-next")({
     void context.queryClient.prefetchQuery(upNextQueryOptions());
   },
   component: UpNextPage,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Up next unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.upNext" />,
 });

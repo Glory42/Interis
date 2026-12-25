@@ -56,7 +56,7 @@ describe("ReviewOwnerEditDialog", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(sent).toEqual({ rewatch: true, containsSpoilers: true });
-    const reviewRefresh = invalidate.mock.calls.find(([filters]) => filters?.queryKey === reviewKeys.detailRoot);
+    const reviewRefresh = invalidate.mock.calls.find(([filters]) => JSON.stringify(filters?.queryKey) === JSON.stringify(reviewKeys.detailRoot()));
     expect(reviewRefresh?.[0]?.predicate?.({ queryKey: reviewKeys.detail("cinefan", "r1") } as never)).toBe(true);
     expect(reviewRefresh?.[0]?.predicate?.({ queryKey: reviewKeys.detail("cinefan", "r2") } as never)).toBe(false);
   });

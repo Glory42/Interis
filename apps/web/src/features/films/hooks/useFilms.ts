@@ -13,25 +13,36 @@ import {
   type FilmDetailReviewItem,
   type FilmDetailReviewSort,
 } from "@/features/films/api";
+import { localizedKey } from "@/features/locale/query-key";
 
 export const filmKeys = {
   all: ["movies"] as const,
-  search: (query: string) => ["movies", "search", query] as const,
-  detail: (tmdbId: number) => ["movies", "detail", tmdbId] as const,
+  search: (query: string) => localizedKey("movies", "search", query),
+  detail: (tmdbId: number) => localizedKey("movies", "detail", tmdbId),
   detailView: (tmdbId: number, reviewsSort: FilmDetailReviewSort) =>
-    ["movies", "detail-view", tmdbId, reviewsSort] as const,
+    localizedKey("movies", "detail-view", tmdbId, reviewsSort),
   // Prefix-only variant (no reviewsSort) - matches every sort variant for a
   // given movie, for invalidations that don't care which sort is cached.
-  detailViewRoot: (tmdbId: number) => ["movies", "detail-view", tmdbId] as const,
-  recent: ["movies", "recent"] as const,
-  logs: (tmdbId: number) => ["movies", "logs", tmdbId] as const,
+  detailViewRoot: (tmdbId: number) =>
+    localizedKey("movies", "detail-view", tmdbId),
+  recent: () => localizedKey("movies", "recent"),
+  logs: (tmdbId: number) => localizedKey("movies", "logs", tmdbId),
   archive: (
     genre: string,
     language: string,
     sort: FilmArchiveSort,
     period: FilmArchivePeriod,
     limit: number,
-  ) => ["movies", "archive", genre, language, sort, period, limit] as const,
+  ) =>
+    localizedKey(
+      "movies",
+      "archive",
+      genre,
+      language,
+      sort,
+      period,
+      limit,
+    ),
 };
 
 export const useFilmSearch = (query: string) =>
@@ -102,7 +113,7 @@ export const useFilmReviewsLoadMore = (
 
 export const useRecentFilms = () =>
   useQuery({
-    queryKey: filmKeys.recent,
+    queryKey: filmKeys.recent(),
     queryFn: ({ signal }) => getRecentFilms({ signal }),
   });
 

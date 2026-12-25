@@ -57,6 +57,6 @@ describe("AdminDiaryPanel", () => {
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
 
-    await expect.poll(() => deleted).toEqual(["tv-log?mediaType=tv"]);
+    await expect.poll(() => deleted).toEqual(["tv-log?mediaType=tv&locale=en"]);
   });
 });

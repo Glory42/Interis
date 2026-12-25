@@ -26,6 +26,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as SettingsThemeRouteImport } from './routes/settings/theme'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
 import { Route as SettingsNotificationsRouteImport } from './routes/settings/notifications'
+import { Route as SettingsLanguageRouteImport } from './routes/settings/language'
 import { Route as SettingsGenresRouteImport } from './routes/settings/genres'
 import { Route as SettingsFavoritesRouteImport } from './routes/settings/favorites'
 import { Route as SettingsDeleteAccountRouteImport } from './routes/settings/delete-account'
@@ -151,6 +152,11 @@ const SettingsProfileRoute = SettingsProfileRouteImport.update({
 const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsLanguageRoute = SettingsLanguageRouteImport.update({
+  id: '/language',
+  path: '/language',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsGenresRoute = SettingsGenresRouteImport.update({
@@ -402,6 +408,7 @@ export interface FileRoutesByFullPath {
   '/settings/delete-account': typeof SettingsDeleteAccountRoute
   '/settings/favorites': typeof SettingsFavoritesRoute
   '/settings/genres': typeof SettingsGenresRoute
+  '/settings/language': typeof SettingsLanguageRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
@@ -458,6 +465,7 @@ export interface FileRoutesByTo {
   '/settings/delete-account': typeof SettingsDeleteAccountRoute
   '/settings/favorites': typeof SettingsFavoritesRoute
   '/settings/genres': typeof SettingsGenresRoute
+  '/settings/language': typeof SettingsLanguageRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
@@ -520,6 +528,7 @@ export interface FileRoutesById {
   '/settings/delete-account': typeof SettingsDeleteAccountRoute
   '/settings/favorites': typeof SettingsFavoritesRoute
   '/settings/genres': typeof SettingsGenresRoute
+  '/settings/language': typeof SettingsLanguageRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
@@ -582,6 +591,7 @@ export interface FileRouteTypes {
     | '/settings/delete-account'
     | '/settings/favorites'
     | '/settings/genres'
+    | '/settings/language'
     | '/settings/notifications'
     | '/settings/profile'
     | '/settings/theme'
@@ -638,6 +648,7 @@ export interface FileRouteTypes {
     | '/settings/delete-account'
     | '/settings/favorites'
     | '/settings/genres'
+    | '/settings/language'
     | '/settings/notifications'
     | '/settings/profile'
     | '/settings/theme'
@@ -699,6 +710,7 @@ export interface FileRouteTypes {
     | '/settings/delete-account'
     | '/settings/favorites'
     | '/settings/genres'
+    | '/settings/language'
     | '/settings/notifications'
     | '/settings/profile'
     | '/settings/theme'
@@ -870,6 +882,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/settings/notifications'
       preLoaderRoute: typeof SettingsNotificationsRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/language': {
+      id: '/settings/language'
+      path: '/language'
+      fullPath: '/settings/language'
+      preLoaderRoute: typeof SettingsLanguageRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/genres': {
@@ -1200,6 +1219,7 @@ interface SettingsRouteRouteChildren {
   SettingsDeleteAccountRoute: typeof SettingsDeleteAccountRoute
   SettingsFavoritesRoute: typeof SettingsFavoritesRoute
   SettingsGenresRoute: typeof SettingsGenresRoute
+  SettingsLanguageRoute: typeof SettingsLanguageRoute
   SettingsNotificationsRoute: typeof SettingsNotificationsRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
   SettingsThemeRoute: typeof SettingsThemeRoute
@@ -1213,6 +1233,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsDeleteAccountRoute: SettingsDeleteAccountRoute,
   SettingsFavoritesRoute: SettingsFavoritesRoute,
   SettingsGenresRoute: SettingsGenresRoute,
+  SettingsLanguageRoute: SettingsLanguageRoute,
   SettingsNotificationsRoute: SettingsNotificationsRoute,
   SettingsProfileRoute: SettingsProfileRoute,
   SettingsThemeRoute: SettingsThemeRoute,

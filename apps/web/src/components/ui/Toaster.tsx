@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { dismissToast, useToasts, type ToastTone } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ const toneEdge: Record<ToastTone, string> = {
 // screen readers announce each toast without moving focus. On phones it sits
 // above the sticky bottom bar.
 export const Toaster = () => {
+  const { t } = useTranslation();
   const toasts = useToasts();
 
   return (
@@ -43,7 +45,7 @@ export const Toaster = () => {
           ) : null}
           <button
             type="button"
-            aria-label="Dismiss message"
+            aria-label={t("common.toaster.dismiss")}
             onClick={() => dismissToast(toast.id)}
             className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
           >

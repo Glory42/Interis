@@ -107,7 +107,7 @@ export const useSeriesSeasonDetail = (
   });
 
 export const trendingSeriesQueryOptions = () => ({
-  queryKey: seriesKeys.trending,
+  queryKey: seriesKeys.trending(),
   queryFn: ({ signal }: { signal: AbortSignal }) => getTrendingSeries({ signal }),
   staleTime: 15 * 60_000,
 });
@@ -116,7 +116,7 @@ export const useTrendingSeries = () => useQuery(trendingSeriesQueryOptions());
 
 export const useRecentSeries = () =>
   useQuery({
-    queryKey: seriesKeys.recent,
+    queryKey: seriesKeys.recent(),
     queryFn: ({ signal }) => getRecentSeries({ signal }),
   });
 
@@ -129,7 +129,7 @@ export const useSeriesLogs = (tmdbId: number, enabled = true) =>
 
 export const useMySeriesLogs = () =>
   useQuery({
-    queryKey: seriesKeys.myLogs,
+    queryKey: seriesKeys.myLogs(),
     queryFn: getMySeriesLogs,
   });
 

@@ -7,6 +7,6 @@ export { diaryKeys };
 // Creating, editing and deleting a log go through the Log Editor (features/media/log-editor).
 export const useMyFilmLogs = () =>
   useQuery({
-    queryKey: diaryKeys.myLogs,
+    queryKey: diaryKeys.myLogs(),
     queryFn: getMyFilmLogs,
   });

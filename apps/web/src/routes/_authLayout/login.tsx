@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { AuthPageHeader } from "@/features/auth/components/AuthPageHeader";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { requireGuestUser } from "@/lib/router/auth-guards";
@@ -21,16 +22,17 @@ export const Route = createFileRoute("/_authLayout/login")({
 });
 
 function LoginPage() {
+  const { t } = useTranslation();
   const { redirect } = Route.useSearch();
 
   return (
     <>
-      <AuthPageHeader title="Pick up where you left off." subtitle="Sign in with the email you joined with." />
+      <AuthPageHeader title={t("auth.login.title")} subtitle={t("auth.login.subtitle")} />
       <LoginForm redirectTo={redirect} />
       <p className="body-s mt-4 text-muted-foreground">
-        {"New here? "}
+        {t("auth.login.newHere")}
         <Link to="/register" className="font-semibold text-primary hover:underline">
-          Start a diary
+          {t("auth.login.startDiary")}
         </Link>
       </p>
     </>
