@@ -86,6 +86,23 @@ describe("createPublicResponseCache", () => {
     expect(run(cache, "/api/public/alice/diary?limit=10", respond).handlerCalls).toBe(1);
   });
 
+  it("keeps en and tr locale entries separated and reuses each locale", () => {
+    const cache = createPublicResponseCache({ ttlMs: 60_000, maxEntries: 10 });
+    const respond = (title: string) => (res: Response) => res.status(200).json({ title });
+
+    const en = run(cache, "/api/public/alice/activity", respond("English"));
+    const tr = run(cache, "/api/public/alice/activity?locale=tr", respond("Türkçe"));
+    const enAgain = run(cache, "/api/public/alice/activity", respond("Changed"));
+    const trAgain = run(cache, "/api/public/alice/activity?locale=tr", respond("Değişti"));
+
+    expect(en.res.sentBodies).toEqual([{ title: "English" }]);
+    expect(tr.res.sentBodies).toEqual([{ title: "Türkçe" }]);
+    expect(enAgain.handlerCalls).toBe(0);
+    expect(trAgain.handlerCalls).toBe(0);
+    expect(enAgain.res.sentBodies).toEqual([{ title: "English" }]);
+    expect(trAgain.res.sentBodies).toEqual([{ title: "Türkçe" }]);
+  });
+
   it("evicts the oldest entry once full, and is a pass-through when ttl is 0", () => {
     const cache = createPublicResponseCache({ ttlMs: 60_000, maxEntries: 1 });
     const respond = (res: Response) => res.status(200).json({});

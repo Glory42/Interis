@@ -66,37 +66,89 @@ export class PublicService {
     return SocialFeedService.getActorGroupedFeed(userId, limit, timeZone, locale);
   }
 
-  static async getActivity(username: string, limit = 30) {
+  static async getActivity(
+    username: string,
+    limit = 30,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     const userId = await UsersService.findUserIdByUsername(username);
     if (!userId) {
       return null;
     }
 
-    return SocialFeedService.getUserActivityFeed(userId, limit);
+    return SocialFeedService.getUserActivityFeed(userId, limit, locale);
   }
 
-  static async getWatchedMovies(username: string, limit = 50) {
+  static async getWatchedMovies(
+    username: string,
+    limit = 50,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     const userId = await UsersService.findUserIdByUsername(username);
     if (!userId) {
       return null;
     }
 
-    return UsersMediaInteractionsRepository.getWatchedMovies(userId, limit);
+    const rows = await UsersMediaInteractionsRepository.getWatchedMovies(userId, limit);
+    const overlays = await loadMediaOverlays(
+      locale,
+      rows.map((row) => ({ mediaType: "movie" as const, tmdbId: row.tmdbId })),
+    );
+    return rows.map((row) => {
+      const localized = localizeTitleValue({
+        locale,
+        overlays,
+        mediaType: "movie",
+        tmdbId: row.tmdbId,
+        title: row.title,
+      });
+      return {
+        ...row,
+        title: localized.title ?? row.title,
+        translationFallback: localized.translationFallback,
+      };
+    });
   }
 
-  static async getSerialsWatched(username: string, limit = 50) {
+  static async getSerialsWatched(
+    username: string,
+    limit = 50,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     const userId = await UsersService.findUserIdByUsername(username);
     if (!userId) {
       return null;
     }
 
-    const watched = await TvService.getWatchedSeries(userId, limit);
-    return watched.slice(0, limit);
+    const watched = (await TvService.getWatchedSeries(userId, limit)).slice(0, limit);
+    const overlays = await loadMediaOverlays(
+      locale,
+      watched.map((row) => ({ mediaType: "tv" as const, tmdbId: row.tmdbId })),
+    );
+    return watched.map((row) => {
+      const localized = localizeTitleValue({
+        locale,
+        overlays,
+        mediaType: "tv",
+        tmdbId: row.tmdbId,
+        title: row.title,
+      });
+      return {
+        ...row,
+        title: localized.title ?? row.title,
+        translationFallback: localized.translationFallback,
+      };
+    });
   }
 
   // The widget's likes and watchlist are the newest page of the shelf, without its totals.
-  static async getShelfItems(username: string, tab: "likes" | "watchlist", limit: unknown) {
-    const shelf = await PublicService.readTab(username, tab, { limit });
+  static async getShelfItems(
+    username: string,
+    tab: "likes" | "watchlist",
+    limit: unknown,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    const shelf = await PublicService.readTab(username, tab, { limit }, locale);
     return shelf ? shelf.items : null;
   }
 
