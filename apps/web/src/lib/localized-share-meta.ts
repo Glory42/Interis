@@ -1,6 +1,9 @@
 import {
-  shareExcerpt,
-  titleWithYear,
+  mediaShareParts,
+  personShareParts,
+  recapShareParts,
+  recapShareTitleKind,
+  seasonShareSeason,
   type RecapShareSummary,
   type ShareText,
 } from "@interis/core";
@@ -13,70 +16,78 @@ export const localizedMediaShareText = (input: {
   title: string;
   year: number | null;
   overview: string | null;
-}): ShareText => ({
-  title: titleWithYear(input.title, input.year),
-  description: input.overview?.trim()
-    ? shareExcerpt(input.overview)
-    : translate("share.mediaFallback", { title: input.title }),
-});
+}): ShareText => {
+  const { title, excerpt } = mediaShareParts(input);
+  return {
+    title,
+    description: excerpt ?? translate("share.mediaFallback", { title: input.title }),
+  };
+};
 
 export const localizedSeasonShareText = (
   input: { title: string; year: number | null; overview: string | null },
   seasonNumber: number,
-): ShareText => ({
-  title: translate("share.seasonTitle", {
-    title: input.title,
-    season:
-      seasonNumber === 0
+): ShareText => {
+  const season = seasonShareSeason(seasonNumber);
+  return {
+    title: translate("share.seasonTitle", {
+      title: input.title,
+      season: season.specials
         ? translate("share.specialsLabel")
-        : translate("share.seasonLabel", { number: seasonNumber }),
-  }),
-  description: localizedMediaShareText(input).description,
-});
+        : translate("share.seasonLabel", { number: season.number }),
+    }),
+    description: localizedMediaShareText(input).description,
+  };
+};
 
 export const localizedPersonShareText = (input: {
   name: string;
   role: "actor" | "director";
-}): ShareText => ({
-  title: input.name,
-  description: translate(
-    input.role === "actor"
-      ? "share.personActor"
-      : "share.personDirector",
-    { name: input.name },
-  ),
-});
+}): ShareText => {
+  const { title, role } = personShareParts(input);
+  return {
+    title,
+    description: translate(
+      role === "actor"
+        ? "share.personActor"
+        : "share.personDirector",
+      { name: input.name },
+    ),
+  };
+};
 
 const countOf = (
   count: number,
-  oneKey: "share.recap.filmOne" | "share.recap.seriesOne" | "share.recap.hourOne",
-  manyKey: "share.recap.filmMany" | "share.recap.seriesMany" | "share.recap.hourMany",
-): string =>
-  translate(count === 1 ? oneKey : manyKey, {
+  kind: "film" | "series" | "hour",
+): string => {
+  const keys = {
+    film: { one: "share.recap.filmOne", many: "share.recap.filmMany" },
+    series: { one: "share.recap.seriesOne", many: "share.recap.seriesMany" },
+    hour: { one: "share.recap.hourOne", many: "share.recap.hourMany" },
+  } as const;
+  const key = keys[kind];
+  return translate(count === 1 ? key.one : key.many, {
     formatted: formatNumber(count),
   });
+};
 
 export const localizedRecapShareText = (recap: RecapShareSummary): ShareText => {
   const name = recap.user.displayName;
   const title = translate(
-    recap.isPartialYear ? "share.recap.partialTitle" : "share.recap.fullTitle",
+    recapShareTitleKind(recap) === "partial"
+      ? "share.recap.partialTitle"
+      : "share.recap.fullTitle",
     { name, year: recap.year },
   );
-  if (recap.depth === "empty") {
+  const { isEmpty, counts: countParts, highlight } = recapShareParts(recap);
+  if (isEmpty) {
     return {
       title,
       description: translate("share.recap.emptyDescription", { name }),
     };
   }
 
-  const { films, series, hoursWatched } = recap.totals;
-  const parts = [countOf(films, "share.recap.filmOne", "share.recap.filmMany")];
-  if (series > 0) {
-    parts.push(countOf(series, "share.recap.seriesOne", "share.recap.seriesMany"));
-  }
-  if (hoursWatched > 0) {
-    parts.push(countOf(hoursWatched, "share.recap.hourOne", "share.recap.hourMany"));
-  }
+  const parts = countParts.map((part) => countOf(part.count, part.kind));
   const counts =
     parts.length > 1
       ? translate("share.recap.join", {
@@ -85,18 +96,16 @@ export const localizedRecapShareText = (recap: RecapShareSummary): ShareText => 
         })
       : (parts[0] ?? "");
 
-  const director = recap.topDirectors[0];
-  const genre = recap.topGenres[0];
-  const highlight = director
-    ? translate("share.recap.directorHighlight", { name: director.director })
-    : genre
-      ? translate("share.recap.genreHighlight", { genre: genre.genre })
-      : null;
+  const highlightText = highlight
+    ? highlight.kind === "director"
+      ? translate("share.recap.directorHighlight", { name: highlight.value })
+      : translate("share.recap.genreHighlight", { genre: highlight.value })
+    : null;
 
   return {
     title,
-    description: highlight
-      ? translate("share.recap.bodyWithHighlight", { counts, highlight })
+    description: highlightText
+      ? translate("share.recap.bodyWithHighlight", { counts, highlight: highlightText })
       : translate("share.recap.bodyNoHighlight", { counts }),
   };
 };

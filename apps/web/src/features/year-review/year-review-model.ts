@@ -8,6 +8,7 @@ import { translate } from "@/features/locale/i18n";
 import type { YearReview } from "@/features/year-review/api";
 import { formatDecadeLabel } from "@/lib/decade-label";
 import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
+import { goalProgressParts } from "@/lib/goal-progress";
 import { formatDateOnlyLabel } from "@/lib/time";
 
 export { YEAR_REVIEW_MIN_YEAR };
@@ -72,37 +73,25 @@ type GoalCounts = NonNullable<YearReview["goal"]>;
 
 // "142 of 100 films and 3 of 5 TV shows" / localized equivalent.
 export const localizedGoalProgress = (goal: GoalCounts): string => {
-  const filmProgress =
-    goal.targetFilms === null
-      ? null
-      : translate(
-          goal.targetFilms === 1
-            ? "yearReview.goal.progressFilmOne"
-            : "yearReview.goal.progressFilmMany",
-          {
-            watched: formatCount(goal.filmsWatched),
-            target: formatCount(goal.targetFilms),
-          },
-        );
-  const seriesProgress =
-    goal.targetSeries === null
-      ? null
-      : translate(
-          goal.targetSeries === 1
-            ? "yearReview.goal.progressSeriesOne"
-            : "yearReview.goal.progressSeriesMany",
-          {
-            watched: formatCount(goal.seriesWatched),
-            target: formatCount(goal.targetSeries),
-          },
-        );
-  if (filmProgress && seriesProgress) {
-    return translate("yearReview.goal.progressJoin", {
-      first: filmProgress,
-      second: seriesProgress,
+  const parts = goalProgressParts(goal).map((part) => {
+    const key =
+      part.kind === "film"
+        ? part.target === 1
+          ? "yearReview.goal.progressFilmOne"
+          : "yearReview.goal.progressFilmMany"
+        : part.target === 1
+          ? "yearReview.goal.progressSeriesOne"
+          : "yearReview.goal.progressSeriesMany";
+    return translate(key, {
+      watched: formatCount(part.watched),
+      target: formatCount(part.target),
     });
+  });
+  const [first, second] = parts;
+  if (first && second) {
+    return translate("yearReview.goal.progressJoin", { first, second });
   }
-  return filmProgress ?? seriesProgress ?? "";
+  return first ?? "";
 };
 
 // The heatmap draws up to "today": the real day for the current year, Dec 31 for a past one.

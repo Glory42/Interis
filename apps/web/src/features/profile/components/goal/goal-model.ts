@@ -1,4 +1,5 @@
 import type { WatchGoal, WatchGoalPace } from "@/features/profile/goal-api";
+import { goalProgressParts } from "@/lib/goal-progress";
 
 export type GoalState = "none" | "upcoming" | "in-progress" | "behind" | "reached" | "missed";
 
@@ -40,11 +41,12 @@ type GoalCounts = { targetFilms: number | null; targetSeries: number | null; fil
 
 // "11 of 10 films and 3 of 5 TV shows", naming only the targets that were set.
 export const goalProgressLabel = (goal: GoalCounts): string =>
-  [
-    goal.targetFilms !== null ? `${goal.filmsWatched.toLocaleString("en-US")} of ${filmCountLabel(goal.targetFilms)}` : null,
-    goal.targetSeries !== null ? `${goal.seriesWatched.toLocaleString("en-US")} of ${tvCountLabel(goal.targetSeries)}` : null,
-  ]
-    .filter(Boolean)
+  goalProgressParts(goal)
+    .map((part) =>
+      part.kind === "film"
+        ? `${part.watched.toLocaleString("en-US")} of ${filmCountLabel(part.target)}`
+        : `${part.watched.toLocaleString("en-US")} of ${tvCountLabel(part.target)}`,
+    )
     .join(" and ");
 
 // The pace marker only means something while the year is running.
