@@ -12,6 +12,11 @@ const PUBLIC_PAGES = [
 for (const { path, name } of PUBLIC_PAGES) {
   test(`${name} has no automatically detectable accessibility violations`, async ({ page }) => {
     await page.goto(path);
+    // The root layout fades the route in; auditing mid-animation sees lower
+    // opacity/contrast. Disable motion so axe checks the settled state.
+    await page.addStyleTag({
+      content: "*, *::before, *::after { animation: none !important; transition: none !important; }",
+    });
     // Wait for the route's content to mount before auditing; running axe
     // against the pre-hydration shell can hang its color-contrast check.
     await page.getByRole("heading").first().waitFor({ timeout: 15_000 });
