@@ -268,5 +268,3 @@ export const buildStory = (review: YearReview): StorySlide[] => {
   slides.push(endSlide(review));
   return slides;
 };
-
-export { LABEL_KEYS as storySlideLabelKeys };

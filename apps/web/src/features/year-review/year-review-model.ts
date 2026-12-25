@@ -38,9 +38,6 @@ export const formatRating = (value: number, digits = 1) =>
 export const formatRatingMeta = (rating: number, digits = 1) =>
   translate("yearReview.rating.outOfTen", { rating: formatRating(rating, digits) });
 
-export const plural = (count: number, one: string, many = `${one}s`) =>
-  `${formatCount(count)} ${count === 1 ? one : many}`;
-
 // "YYYY-MM-DD" as "Mar 10" / "10 Mar", read as a calendar date (no time zone shift).
 export const formatDay = (day: string) =>
   formatDateOnlyLabel(day, { month: "short", day: "numeric" });

@@ -10,9 +10,6 @@ export const SECTION_LABEL_KEYS = {
   users: "search.sections.users",
 } as const satisfies Record<ScopedTarget, TranslationKey>;
 
-export const getSectionLabel = (target: ScopedTarget): string =>
-  translate(SECTION_LABEL_KEYS[target]);
-
 export type SearchScope = "everything" | ScopedTarget;
 
 // Words for the scope sentence ("in everything ▾"); ⌘1–3 pick films, TV, members.
