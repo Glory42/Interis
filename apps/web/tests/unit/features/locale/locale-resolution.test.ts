@@ -20,12 +20,17 @@ const indexHtml = readFileSync(
 );
 
 const localeInlineScript = (): string => {
-  const scripts = [
-    ...indexHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi),
-  ].map((match) => match[1] ?? "");
-  const match = scripts.find((script) => script.includes("interis:locale"));
-  expect(match).toBeTruthy();
-  return match ?? "";
+  const markerIndex = indexHtml.indexOf("interis:locale");
+  expect(markerIndex).toBeGreaterThan(-1);
+  const scriptStart = indexHtml.lastIndexOf("<script", markerIndex);
+  expect(scriptStart).toBeGreaterThan(-1);
+  const contentStart = indexHtml.indexOf(">", scriptStart) + 1;
+  const scriptEnd = indexHtml.indexOf("</script", contentStart);
+  expect(contentStart).toBeGreaterThan(0);
+  expect(scriptEnd).toBeGreaterThan(contentStart);
+  const script = indexHtml.slice(contentStart, scriptEnd);
+  expect(script).toContain("interis:locale");
+  return script;
 };
 
 describe("locale resolution", () => {
