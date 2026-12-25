@@ -25,7 +25,7 @@ const season = {
   translationFallback: false,
 };
 
-const detail = (): SeriesDetailResponse => ({
+const detail = (translationFallback = false): SeriesDetailResponse => ({
   series: {
     id: 1,
     tmdbId: 1399,
@@ -65,7 +65,7 @@ const detail = (): SeriesDetailResponse => ({
     globalRatingVoteCount: 100,
     inProduction: false,
     seasons: [season],
-    translationFallback: false,
+    translationFallback,
   },
   logsCount: 0,
   reviewCount: 0,
@@ -132,13 +132,16 @@ describe("SeriesDetailPage in Turkish", () => {
   it("renders Turkish detail, seasons, episode rows, facts and formatted numbers", async () => {
     const user = userEvent.setup();
     server.use(
-      http.get("*/api/serials/1399/detail", () => HttpResponse.json(detail())),
+      http.get("*/api/serials/1399/detail", () => HttpResponse.json(detail(true))),
       http.get("*/api/serials/1399/seasons/1", () => HttpResponse.json(seasonDetailResponse)),
     );
 
     renderSeriesDetail();
 
     expect(await screen.findByRole("heading", { name: "Taht Oyunları" })).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Bu başlık için henüz Türkçe çeviri yok — İngilizce gösteriliyor.",
+    );
     expect(screen.getByRole("link", { name: "Diziler" })).toBeInTheDocument();
     expect(screen.getByText("Oluşturan")).toBeInTheDocument();
     expect(screen.getByText("Bu dizi için özet mevcut değil.")).toBeInTheDocument();
@@ -183,6 +186,23 @@ describe("SeriesDetailPage in Turkish", () => {
       null,
     );
     expect(englishRows[0]?.value).toBe("12 / 1,100");
+  });
+
+  it.each([
+    { label: "English UI", locale: "en" as const, fallback: true },
+    { label: "translated metadata", locale: "tr" as const, fallback: false },
+  ])("omits the fallback notice for $label", async ({ locale, fallback }) => {
+    setActiveLocale(locale, { persist: false });
+    server.use(
+      http.get("*/api/serials/1399/detail", () => HttpResponse.json(detail(fallback))),
+      http.get("*/api/serials/1399/seasons/1", () => HttpResponse.json(seasonDetailResponse)),
+    );
+    renderSeriesDetail();
+
+    expect(
+      await screen.findByRole("heading", { name: "Taht Oyunları" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
 });
 

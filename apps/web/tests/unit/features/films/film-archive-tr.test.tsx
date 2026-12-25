@@ -67,6 +67,7 @@ describe("FilmArchivePage in Turkish", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Filmler" })).toBeInTheDocument();
     expect(await screen.findByText("1.234 başlık · kaydedildi, filtrelenmedi.")).toBeInTheDocument();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
     expect(screen.getByText("Interis · Filmler · Popüler")).toBeInTheDocument();
     expect(screen.getByText(/^HF \d+ · /)).toBeInTheDocument();
     expect(screen.getByText("Yönetmen: David Fincher")).toBeInTheDocument();

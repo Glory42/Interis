@@ -12,7 +12,9 @@ import { useSeriesDetailView } from "@/features/tv/hooks/useTv";
 import { LetterboxHero } from "@/features/media/detail/LetterboxHero";
 import { MediaDetailActionCard } from "@/features/media/detail/MediaDetailActionCard";
 import { MediaDetailFallback } from "@/features/media/detail/MediaDetailFallback";
+import { TranslationFallbackNotice } from "@/features/media/detail/TranslationFallbackNotice";
 import { isValidTmdbId, useMediaDetail } from "@/features/media/detail/use-media-detail";
+import { useLocale } from "@/features/locale/useLocale";
 import { BELOW_MD_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { MediaSimilarSection } from "@/features/media/detail/MediaSimilarSection";
 import { MediaActionsSidebar } from "@/features/media/detail/MediaActionsSidebar";
@@ -26,6 +28,7 @@ type SeriesDetailPageProps = {
 
 export const SeriesDetailPage = ({ tmdbId }: SeriesDetailPageProps) => {
   const { t } = useTranslation();
+  const locale = useLocale();
   const isValidId = isValidTmdbId(tmdbId);
   const [reviewsSort, setReviewsSort] =
     useState<SeriesDetailReviewSort>("popular");
@@ -140,7 +143,15 @@ export const SeriesDetailPage = ({ tmdbId }: SeriesDetailPageProps) => {
             {isBelowMd ? null : actionCard}
           </MediaActionsSidebar>
 
-          <SeriesDetailsMainSection detail={detail} actionsSlot={isBelowMd ? actionCard : null} />
+          <SeriesDetailsMainSection
+            detail={detail}
+            actionsSlot={isBelowMd ? actionCard : null}
+            notice={
+              locale === "tr" && series.translationFallback ? (
+                <TranslationFallbackNotice />
+              ) : null
+            }
+          />
         </div>
 
         <SeriesReviewsSection
