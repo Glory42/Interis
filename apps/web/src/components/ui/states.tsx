@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -49,17 +50,20 @@ type ErrorStateProps = {
   className?: string;
 };
 
-export const ErrorState = ({ title, detail, onRetry, className }: ErrorStateProps) => (
-  <div
-    role="alert"
-    className={cn("flex flex-col items-start gap-2 border border-destructive/40 px-4 py-3 text-sm shadow-[inset_2px_0_var(--danger)]", className)}
-  >
-    <p className="font-semibold text-foreground">{title}</p>
-    {detail ? <p className="body-s text-muted-foreground">{detail}</p> : null}
-    {onRetry ? (
-      <Button variant="secondary" size="sm" onClick={onRetry}>
-        Try again
-      </Button>
-    ) : null}
-  </div>
-);
+export const ErrorState = ({ title, detail, onRetry, className }: ErrorStateProps) => {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="alert"
+      className={cn("flex flex-col items-start gap-2 border border-destructive/40 px-4 py-3 text-sm shadow-[inset_2px_0_var(--danger)]", className)}
+    >
+      <p className="font-semibold text-foreground">{title}</p>
+      {detail ? <p className="body-s text-muted-foreground">{detail}</p> : null}
+      {onRetry ? (
+        <Button variant="secondary" size="sm" onClick={onRetry}>
+          {t("common.states.tryAgain")}
+        </Button>
+      ) : null}
+    </div>
+  );
+};

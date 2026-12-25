@@ -43,6 +43,7 @@ describe("MediaFollowingPanel in Turkish", () => {
           summary: { count: 2, ratedCount: 2, reviewCount: 1, averageRating: 7.25 },
           people: [
             person("ana", {
+              avatarUrl: "/avatars/ana.jpg",
               rating: 8,
               liked: true,
               watchedDate: "2026-03-01",
@@ -66,6 +67,7 @@ describe("MediaFollowingPanel in Turkish", () => {
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("img", { name: "ana avatarı" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ana profili" })).toBeInTheDocument();
     expect(screen.getByText("İzledi · 1 Mar 2026")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "İnceleme" })).toHaveAttribute(

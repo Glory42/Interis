@@ -8,4 +8,13 @@ export const trReviews = {
     editOwnFrom: "{{date}} tarihli incelemeni düzenle",
     editExisting: "Mevcut bir incelemeyi düzenle ({{number}})",
   },
+  editDialog: {
+    closeAria: "İncelemeyi düzenleme penceresini kapat",
+    title: "İNCELEMEYİ DÜZENLE",
+    reviewAria: "İnceleme",
+    cancel: "iptal",
+    saving: "kaydediliyor",
+    save: "kaydet",
+    error: "İnceleme güncellenemedi.",
+  },
 } as const satisfies WidenStrings<typeof enReviews>;

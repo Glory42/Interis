@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 type UserAvatarProps = {
@@ -18,6 +19,7 @@ export const UserAvatar = ({
   style,
   shape = "circle",
 }: UserAvatarProps) => {
+  const { t } = useTranslation();
   const [isFailed, setIsFailed] = useState(false);
   const shouldShowImage = Boolean(avatarUrl && !isFailed);
 
@@ -32,7 +34,7 @@ export const UserAvatar = ({
       {shouldShowImage ? (
         <img
           src={avatarUrl ?? undefined}
-          alt={`${username} avatar`}
+          alt={t("media.avatarAlt", { username })}
           className="h-full w-full object-cover"
           onError={() => {
             setIsFailed(true);

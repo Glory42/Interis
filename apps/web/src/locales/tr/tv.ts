@@ -9,6 +9,7 @@ export const trTv = {
     seasonFallback: "Sezon {{number}}",
     episodeFallback: "Bölüm {{number}}",
     episodeOf: "{{total}} bölümden {{number}}. bölüm",
+    episodesWatchedAria: "{{total}} bölümden {{watched}} bölüm izlendi",
   },
   actions: {
     like: "Beğen",

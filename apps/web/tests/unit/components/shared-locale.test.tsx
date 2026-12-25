@@ -3,9 +3,13 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LaunchTrack } from "@/components/film/rating/LaunchTrack";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
+import { ReelCells } from "@/components/film/ReelCells";
 import { LikeMark } from "@/components/ui/LikeMark";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CalendarPicker } from "@/components/ui/CalendarPicker";
+import { StatsSkeleton } from "@/components/ui/PageSkeletons";
+import { ErrorState } from "@/components/ui/states";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { renderWithProviders } from "../../support/render/render-with-providers";
 
@@ -63,5 +67,44 @@ describe("shared primitives in Turkish", () => {
 
     await user.click(screen.getByRole("button", { name: "Sonraki ay" }));
     expect(screen.getAllByRole("button", { name: /Şubat 2026/ }).length).toBeGreaterThan(0);
+  });
+
+  it("localizes shared reel progress, avatar alt, error retry and stats loading", async () => {
+    setActiveLocale("tr", { persist: false });
+    renderWithProviders(
+      <>
+        <ReelCells total={20} watched={17} tone="series" />
+        <UserAvatar
+          avatarUrl="/avatars/ana.jpg"
+          username="ana"
+          initial="A"
+        />
+        <ErrorState title="Bir hata" onRetry={() => {}} />
+        <StatsSkeleton />
+      </>,
+    );
+
+    expect(
+      await screen.findByRole("img", { name: "20 bölümden 17 bölüm izlendi" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "ana avatarı" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tekrar dene" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "İstatistikler yükleniyor" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the established two-letter English weekday labels", async () => {
+    setActiveLocale("en", { persist: false });
+    const user = userEvent.setup();
+    renderWithProviders(
+      <CalendarPicker value="2026-01-15" onChange={() => {}} variant="inline" />,
+    );
+
+    const trigger = await screen.findByRole("button", { name: /15 Jan 2026/ });
+    await user.click(trigger);
+    for (const label of ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
   });
 });

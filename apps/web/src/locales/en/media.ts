@@ -36,6 +36,9 @@ export const enMedia = {
     avatar: "User",
   },
   spoilers: "Spoilers",
+  toasts: {
+    filmError: "Couldn't update this movie",
+  },
   logCount: {
     one: "log",
     other: "logs",

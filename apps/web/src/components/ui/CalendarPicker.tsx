@@ -24,11 +24,13 @@ const monthNames = (locale: string): string[] =>
 
 const weekdayLabels = (locale: string): string[] =>
   // 2026-01-05 is a Monday; walk Mon..Sun.
-  Array.from({ length: 7 }, (_, index) =>
-    new Intl.DateTimeFormat(locale, { weekday: "short" }).format(
+  Array.from({ length: 7 }, (_, index) => {
+    const label = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(
       new Date(2026, 0, 5 + index),
-    ),
-  );
+    );
+    // Keep the established two-letter English labels; other locales use their short form.
+    return locale.startsWith("en") ? label.slice(0, 2) : label;
+  });
 
 const formatDateLabel = (dateStr: string, locale: string): string => {
   if (!dateStr) return "";

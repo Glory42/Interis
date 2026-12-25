@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
@@ -6,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SpoilerSwitch } from "@/features/media/log-editor/SpoilerSwitch";
 import { useUpdateReview } from "@/features/reviews/hooks/useReviews";
 import { runDialogSubmit } from "@/lib/fire-and-forget";
+import { formatNumber } from "@/lib/format-locale";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { REVIEW_MAX_LENGTH } from "@/types/api";
 
@@ -34,6 +36,7 @@ const ReviewEditDialogContent = ({
   containsSpoilers,
   onSaved,
 }: ReviewEditDialogContentProps) => {
+  const { t } = useTranslation();
   const [draftContent, setDraftContent] = useState(initialContent);
   const [draftSpoilers, setDraftSpoilers] = useState(containsSpoilers);
   const updateReviewMutation = useUpdateReview(reviewId);
@@ -59,13 +62,22 @@ const ReviewEditDialogContent = ({
     });
 
   return (
-    <ModalShell onClose={onClose} containerClassName="max-w-2xl" ariaCloseLabel="Close review edit dialog">
+    <ModalShell
+      onClose={onClose}
+      containerClassName="max-w-2xl"
+      ariaCloseLabel={t("reviews.editDialog.closeAria")}
+    >
       <section className="theme-modal-panel relative w-full overflow-hidden border border-border/80 bg-card/95 p-0 animate-fade-up">
-        <ModalHeader title="EDIT REVIEW" onClose={onClose} closeAriaLabel="Close edit review dialog" align="start" />
+        <ModalHeader
+          title={t("reviews.editDialog.title")}
+          onClose={onClose}
+          closeAriaLabel={t("reviews.editDialog.closeAria")}
+          align="start"
+        />
 
         <div className="space-y-3 px-4 py-4">
             <Textarea
-              aria-label="Review"
+              aria-label={t("reviews.editDialog.reviewAria")}
               value={draftContent}
               onChange={(event) => {
                 if (event.target.value.length <= REVIEW_MAX_LENGTH) {
@@ -78,7 +90,7 @@ const ReviewEditDialogContent = ({
             <div className="flex items-center justify-between gap-2">
               <SpoilerSwitch checked={draftSpoilers} onChange={setDraftSpoilers} />
               <span className="font-mono text-[10px] text-muted-foreground">
-                {draftContent.length}/{REVIEW_MAX_LENGTH}
+                {formatNumber(draftContent.length)}/{formatNumber(REVIEW_MAX_LENGTH)}
               </span>
             </div>
 
@@ -89,7 +101,7 @@ const ReviewEditDialogContent = ({
                   onClick={onClose}
                   className="rounded-full border border-border/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground"
                 >
-                  cancel
+                  {t("reviews.editDialog.cancel")}
                 </button>
                 <button
                   type="button"
@@ -101,10 +113,10 @@ const ReviewEditDialogContent = ({
                 >
                   {updateReviewMutation.isPending ? (
                     <span className="inline-flex items-center gap-1">
-                      <TickLoader /> saving
+                      <TickLoader /> {t("reviews.editDialog.saving")}
                     </span>
                   ) : (
-                    "save"
+                    t("reviews.editDialog.save")
                   )}
                 </button>
               </div>
@@ -114,7 +126,7 @@ const ReviewEditDialogContent = ({
               <p className="font-mono text-[11px] text-destructive">
                 {updateReviewMutation.error instanceof Error
                   ? updateReviewMutation.error.message
-                  : "Could not update review."}
+                  : t("reviews.editDialog.error")}
               </p>
             ) : null}
         </div>

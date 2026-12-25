@@ -6,6 +6,7 @@ export const enTv = {
     seasonFallback: "Season {{number}}",
     episodeFallback: "Episode {{number}}",
     episodeOf: "Episode {{number}} of {{total}}",
+    episodesWatchedAria: "{{watched}} of {{total}} episodes watched",
   },
   actions: {
     like: "Like",

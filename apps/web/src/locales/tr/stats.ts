@@ -2,6 +2,7 @@ import type { WidenStrings } from "../types";
 import type { enStats } from "../en/stats";
 
 export const trStats = {
+  loading: "İstatistikler yükleniyor",
   logs: {
     one: "{{formatted}} kayıt",
     many: "{{formatted}} kayıt",

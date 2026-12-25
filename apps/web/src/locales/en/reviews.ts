@@ -5,6 +5,15 @@ export const enReviews = {
     editOwnFrom: "Edit your review from {{date}}",
     editExisting: "Edit an existing review ({{number}})",
   },
+  editDialog: {
+    closeAria: "Close review edit dialog",
+    title: "EDIT REVIEW",
+    reviewAria: "Review",
+    cancel: "cancel",
+    saving: "saving",
+    save: "save",
+    error: "Could not update review.",
+  },
 } as const;
 
 export type EnReviews = typeof enReviews;

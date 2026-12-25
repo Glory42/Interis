@@ -1,4 +1,5 @@
 export const enStats = {
+  loading: "Loading stats",
   logs: {
     one: "{{formatted}} log",
     many: "{{formatted}} logs",

@@ -5,6 +5,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../support/msw/server";
 import { Toaster } from "@/components/ui/Toaster";
+import { useUpdateFilmInteraction } from "@/features/interactions/hooks/useInteractions";
 import { useUpdateSeasonInteraction } from "@/features/tv/hooks/tv/use-season-episode-interactions";
 import { showMutationErrorToast } from "@/lib/mutation-error-toast";
 import { clearToasts, showToast, useToasts } from "@/lib/toast";
@@ -24,6 +25,15 @@ const SeasonWatchedButton = () => {
       onClick={() => mutation.mutate({ seasonNumber: 1, input: { watched: true } })}
     >
       Mark watched
+    </button>
+  );
+};
+
+const FilmLikeButton = () => {
+  const mutation = useUpdateFilmInteraction(550);
+  return (
+    <button type="button" onClick={() => mutation.mutate({ liked: true })}>
+      Like film
     </button>
   );
 };
@@ -73,6 +83,25 @@ describe("mutation error toast", () => {
     const toast = await screen.findByRole("status");
     expect(toast.textContent).toContain("Couldn't update this season");
     expect(toast.textContent).toContain("Couldn't load this season's episodes right now.");
+  });
+
+  it("localizes the film interaction error toast in Turkish", async () => {
+    const user = userEvent.setup();
+    setActiveLocale("tr", { persist: false });
+    server.use(
+      http.put("*/api/interactions/550", () =>
+        HttpResponse.json(
+          { error: { message: "English server detail", code: "SERVER_ERROR" } },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderWithToaster(<FilmLikeButton />);
+
+    await user.click(screen.getByRole("button", { name: "Like film" }));
+
+    const toast = await screen.findByRole("status");
+    expect(toast.textContent).toContain("Bu film güncellenemedi");
   });
 
   it("stays quiet for mutations that handle their own errors", async () => {

@@ -5,6 +5,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../support/msw/server";
 import { ReviewEditDialog } from "@/components/reviews/ReviewEditDialog";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 
 const renderDialog = (onClose: () => void = () => {}) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
@@ -72,6 +73,20 @@ describe("ReviewEditDialog", () => {
     await waitFor(() =>
       expect(sent).toEqual({ content: "original content", containsSpoilers: true }),
     );
+  });
+
+  it("renders its chrome, fields and actions in Turkish", () => {
+    setActiveLocale("tr", { persist: false });
+    renderDialog();
+
+    expect(screen.getByRole("textbox", { name: "İnceleme" })).toHaveValue("original content");
+    expect(screen.getByText("İNCELEMEYİ DÜZENLE")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "İncelemeyi düzenleme penceresini kapat" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Spoiler içeriyor" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "iptal" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "kaydet" })).toBeDisabled();
   });
 
   it("does not close and does not throw an unhandled rejection when the save fails", async () => {

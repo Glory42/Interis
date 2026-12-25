@@ -39,6 +39,9 @@ export const trMedia = {
     avatar: "Kullanıcı",
   },
   spoilers: "Spoiler",
+  toasts: {
+    filmError: "Bu film güncellenemedi",
+  },
   logCount: {
     one: "kayıt",
     other: "kayıt",

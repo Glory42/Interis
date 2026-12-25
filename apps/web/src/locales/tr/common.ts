@@ -63,6 +63,9 @@ export const trCommon = {
   toaster: {
     dismiss: "Bildirimi kapat",
   },
+  states: {
+    tryAgain: "Tekrar dene",
+  },
   toast: {
     languageErrorTitle: "Dil değiştirilemedi",
     languageErrorDetail: "Dil tercihin kaydedilemedi. Lütfen tekrar dene.",
