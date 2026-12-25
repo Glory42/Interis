@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TMDBTranslationsBlockSchema } from "./translations-response.dto";
 
 export const TMDBSearchSeriesSchema = z.object({
   id: z.number(),
@@ -7,6 +8,9 @@ export const TMDBSearchSeriesSchema = z.object({
   first_air_date: z.string().nullable().default(null),
   overview: z.string().default(""),
   popularity: z.number().default(0),
+  original_name: z.string().optional(),
+  original_language: z.string().optional(),
+  translations: TMDBTranslationsBlockSchema.optional(),
 });
 
 export const TMDBSeriesGenreSchema = z.object({
@@ -30,6 +34,8 @@ export const TMDBDiscoverSeriesSchema = z.object({
   overview: z.string().default(""),
   genre_ids: z.array(z.number()).default([]),
   popularity: z.number().default(0),
+  original_name: z.string().optional(),
+  translations: TMDBTranslationsBlockSchema.optional(),
 });
 
 export const TMDBDiscoverSeriesListSchema = z.object({
@@ -101,6 +107,7 @@ export const TMDBSeriesDetailSchema = z.object({
       }),
     )
     .default([]),
+  translations: TMDBTranslationsBlockSchema.optional(),
 });
 
 export const TMDBSeriesSeasonDetailSchema = z.object({
@@ -173,7 +180,7 @@ export type TMDBSearchSeries = z.infer<typeof TMDBSearchSeriesSchema>;
 export type TMDBSeriesGenre = z.infer<typeof TMDBSeriesGenreSchema>;
 export type TMDBDiscoverSeries = z.infer<typeof TMDBDiscoverSeriesSchema>;
 export type TMDBDiscoverSeriesList = z.infer<typeof TMDBDiscoverSeriesListSchema>;
-export type TMDBSeriesDetail = z.infer<typeof TMDBSeriesDetailSchema>;
+export type TMDBSeriesDetail = Omit<z.infer<typeof TMDBSeriesDetailSchema>, "translations">;
 export type TMDBSeriesSeasonDetail = z.infer<typeof TMDBSeriesSeasonDetailSchema>;
 
 export type TMDBSeriesAggregateCredits = z.infer<typeof TMDBSeriesAggregateCreditsSchema>;

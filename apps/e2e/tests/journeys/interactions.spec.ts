@@ -1,8 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { buildTestUser, deleteTestUser, registerUser } from "../support/register-user";
 
 const KNOWN_MOVIE_TMDB_ID = 550; // Fight Club
 const KNOWN_MOVIE_TITLE = "Fight Club";
+
+// Mutations update the UI optimistically, so wait for the server write before
+// navigating/reloading - otherwise the reload can cancel the in-flight PUT.
+const waitForInteractionSave = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.url().includes(`/api/interactions/${KNOWN_MOVIE_TMDB_ID}`) &&
+      response.request().method() === "PUT",
+  );
 
 test("toggling watchlist/watch/like/rating on a movie reflects on the profile tabs", async ({
   page,
@@ -21,7 +30,9 @@ test("toggling watchlist/watch/like/rating on a movie reflects on the profile ta
     });
 
     await test.step("toggles watchlist", async () => {
+      const saved = waitForInteractionSave(page);
       await page.getByRole("button", { name: "Watchlist", exact: true }).click();
+      expect((await saved).ok()).toBe(true);
       await expect(page.getByRole("button", { name: "Watchlisted", exact: true })).toBeVisible({
         timeout: 10_000,
       });
@@ -41,7 +52,9 @@ test("toggling watchlist/watch/like/rating on a movie reflects on the profile ta
     // packages/core/src/interaction-rules.ts) - watching, liking, or rating
     // something means it's no longer "to watch".
     await test.step("toggles watched, which clears the watchlist", async () => {
+      const saved = waitForInteractionSave(page);
       await page.getByRole("button", { name: "Watch", exact: true }).click();
+      expect((await saved).ok()).toBe(true);
       await expect(page.getByRole("button", { name: "Watched" })).toBeVisible({
         timeout: 10_000,
       });
@@ -51,7 +64,9 @@ test("toggling watchlist/watch/like/rating on a movie reflects on the profile ta
     });
 
     await test.step("toggles like", async () => {
+      const saved = waitForInteractionSave(page);
       await page.getByRole("button", { name: "Like", exact: true }).click();
+      expect((await saved).ok()).toBe(true);
       await expect(page.getByRole("button", { name: "Liked" })).toBeVisible({ timeout: 10_000 });
     });
 
@@ -96,7 +111,9 @@ test("toggling watchlist/watch/like/rating on a movie reflects on the profile ta
         timeout: 10_000,
       });
 
+      const saved = waitForInteractionSave(page);
       await page.getByRole("button", { name: "Liked", exact: true }).click();
+      expect((await saved).ok()).toBe(true);
       await expect(page.getByRole("button", { name: "Like", exact: true })).toBeVisible({
         timeout: 10_000,
       });
@@ -114,15 +131,19 @@ test("toggling watchlist/watch/like/rating on a movie reflects on the profile ta
 
       await page.getByRole("button", { name: "Watched", exact: true }).click();
       await page.getByRole("checkbox", { name: /remove your like and rating/i }).check();
+      const saved = waitForInteractionSave(page);
       await page.getByRole("button", { name: "Mark not watched" }).click();
+      expect((await saved).ok()).toBe(true);
       await expect(page.getByRole("button", { name: "Watch", exact: true })).toBeVisible({
         timeout: 10_000,
       });
 
       await page.reload();
-      await expect(page.getByRole("button", { name: "Watch", exact: true })).toBeVisible({
-        timeout: 15_000,
-      });
+      const watchButton = page.getByRole("button", { name: "Watch", exact: true });
+      await expect(watchButton).toBeVisible({ timeout: 15_000 });
+      // The idle label shows before the interaction query answers, so wait for
+      // the controls to enable before asserting the persisted rating cleared.
+      await expect(watchButton).toBeEnabled({ timeout: 15_000 });
       await expect(slider).not.toHaveAttribute("aria-valuenow", "8", { timeout: 10_000 });
     });
   } finally {

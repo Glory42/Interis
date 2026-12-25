@@ -1,5 +1,5 @@
 {
-  "lastReviewed": "2026-12-22",
+  "lastReviewed": "2026-12-25",
   "processors": [
     {
       "id": "neon",
@@ -35,7 +35,7 @@
       "id": "tmdb",
       "name": "TMDB",
       "role": "Film and TV metadata and images",
-      "data": "Catalog search queries, title and person identifiers and watch-region code; no Interis account identifiers are sent",
+      "data": "Catalog search queries, title and person identifiers, watch-region code and requested content language code; no Interis account identifiers are sent",
       "location": "United States",
       "envKeys": ["TMDB_ACCESS_TOKEN"]
     },

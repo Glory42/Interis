@@ -1,6 +1,6 @@
 # Compliance register — Interis
 
-Last reviewed: 2026-12-22
+Last reviewed: 2026-12-25
 Maintained by: Görkem Karyol (`me@gorkemkaryol.dev`)
 Baseline: KVKK (Türkiye) + GDPR-aware, English policies + Turkish KVKK notice
 
@@ -34,7 +34,7 @@ Personal data categories processed by Interis, derived from the Drizzle entities
 | Signup attestation | `acceptedTerms: true` required by the signup contract/schema and the signup checkbox ("I am at least 16 years old and accept the Terms of Service") | `packages/contracts/src/auth.ts`, `apps/web/src/features/auth/components/RegisterForm.tsx` | Self-attestation only (no ID/age verification, matching Letterboxd); acceptance version/timestamp is not stored yet — see open questions |
 | Authentication secrets | password hash, security question and hashed answer | `auth.entity.ts`, `modules/auth` | argon2id hashes; PBKDF2 legacy verify path re-hashes |
 | Sessions | session id, refresh token hash, previous refresh token hash, IP address, user-agent, expiry, revoke/created/updated timestamps | `auth.entity.ts`, `modules/auth/services/session.service.ts` | Refresh rotation + reuse detection; cookies are httpOnly |
-| Profile | bio (≤300 chars), location (optional free text ≤100 chars), avatar URL, favourite genres, theme, top picks, onboarding completion, optional social links (platform handles/URLs validated to http/https) | `apps/api/src/modules/users/users.entity.ts`, `packages/core/src/profile-social-catalog.ts` | Bio/location/avatar/top picks/social links shown publicly |
+| Profile | bio (≤300 chars), location (optional free text ≤100 chars), avatar URL, favourite genres, interface language preference (`locale`: `en` or `tr`, nullable until chosen), theme, top picks, onboarding completion, optional social links (platform handles/URLs validated to http/https) | `apps/api/src/modules/users/users.entity.ts`, `packages/contracts/src/locale.ts`, `packages/core/src/profile-social-catalog.ts` | Bio/location/avatar/top picks/social links shown publicly; language preference is private account setting |
 | Uploaded images | avatar image file and public URL | `modules/uploads`, `infrastructure/r2/client.ts` | Stored in Cloudflare R2; deleted on replace/account deletion |
 | Diary & reviews | watched date, rating (0.5–10), rewatch, tags, private note (≤1000 chars), review text, spoiler flag, likes | `modules/diary`, `modules/reviews`, `modules/interactions`, `modules/media-interactions` | Private notes are only returned to their owner; diary/reviews can be public |
 | Social content | posts, comments, list titles/descriptions/entries/notes, collaborators/invites, watch goals, follows, blocks/mutes, activity records, notification inbox | `modules/posts`, `modules/lists`, `modules/social`, `modules/moderation`, `modules/notifications`, `modules/watch-goals` | Public content is exposed on profiles and the read-only public API |
@@ -78,7 +78,7 @@ processor or to the internal allowlist, and that no stale keys remain.
 | Neon | Managed PostgreSQL database | All stored application data | United States (project region to confirm) |
 | Render | API hosting | API request/response data, IP and request logs | United States (service region to confirm) |
 | Cloudflare | Web/docs hosting, CDN/edge security, R2 avatar storage | HTTP metadata, edge logs, avatar images | Global edge; R2 bucket location to confirm |
-| TMDB | Film/TV metadata and images | Search queries, title/person IDs, watch-region code; no account IDs | United States |
+| TMDB | Film/TV metadata and images | Search queries, title/person IDs, watch-region code and requested content language code; no account IDs | United States |
 | Web Push services | Browser push delivery | Subscription endpoint/keys, encrypted notification payload | Browser-vendor dependent |
 
 No data is sold, shared with ad networks, or disclosed to other third parties
@@ -205,3 +205,7 @@ so the register stays factual. Summary:
   user-provided and shown on the public profile like bio/location. An optional
   WhatsApp link may include a phone number; free-text fields still should not be
   used for other special-category data.
+- **2026-12-25 — v1.0.3:** Added nullable `profile.locale` language preference
+  (`en`/`tr`) to the data inventory and published Privacy Policy / KVKK notice
+  (both v1.2); TMDB now also receives the requested content language code. No
+  new processor, retention change or storage key in this step.

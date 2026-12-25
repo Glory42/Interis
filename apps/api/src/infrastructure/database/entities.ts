@@ -5,6 +5,7 @@ export * from "./auth.entity";
 // movies/serials → diary/reviews/interactions/lists → social/users
 export * from "../../modules/films/films.entity";
 export * from "../../modules/tv/tv.entity";
+export * from "../../modules/media/media-translation.entity";
 export * from "../../modules/people/people.entity";
 export * from "../../modules/users/users.entity";
 export * from "../../modules/diary/diary.entity";

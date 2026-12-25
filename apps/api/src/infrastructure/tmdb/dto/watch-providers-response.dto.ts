@@ -22,6 +22,10 @@ export const TMDBWatchProvidersSchema = z.object({
   results: z.record(z.string(), TMDBWatchProvidersRegionSchema).default({}),
 });
 
+export const TMDBWatchProviderCatalogSchema = z.object({
+  results: z.array(TMDBWatchProviderSchema).default([]),
+});
+
 export type TMDBWatchProvider = z.infer<typeof TMDBWatchProviderSchema>;
 export type TMDBWatchProvidersRegion = z.infer<typeof TMDBWatchProvidersRegionSchema>;
 export type TMDBWatchProviders = z.infer<typeof TMDBWatchProvidersSchema>;

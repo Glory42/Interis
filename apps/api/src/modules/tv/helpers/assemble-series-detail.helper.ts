@@ -10,7 +10,7 @@ import {
   toTmdbRatingOutOfTen,
 } from "./tv-normalization.helper";
 import { resolveSeriesReviewItems } from "./tv-review-context.helper";
-import type { getSeriesDetails, getSimilarSeries } from "../../../infrastructure/tmdb/tv";
+import type { getSimilarSeries, TMDBSeriesDetail } from "../../../infrastructure/tmdb/tv";
 import type { PersonLinkItem } from "../../people/types/people.types";
 import type { TvCacheService } from "../services/tv-cache.service";
 import type { TvReviewsRepository } from "../repositories/tv-reviews.repository";
@@ -34,7 +34,7 @@ import type { WatchLogRow } from "../../media/types/watch-log.types";
 // integration path can't reach.
 
 type SeriesRow = NonNullable<Awaited<ReturnType<typeof TvCacheService.findForRead>>>;
-type TmdbSeriesDetail = NonNullable<Awaited<ReturnType<typeof getSeriesDetails>>>;
+type TmdbSeriesDetail = TMDBSeriesDetail;
 type TmdbSimilarSeries = Awaited<ReturnType<typeof getSimilarSeries>>;
 type SeriesReviewRow = Awaited<
   ReturnType<typeof TvReviewsRepository.getReviewRowsBySeriesId>

@@ -10,8 +10,8 @@ export const privacyDocument: LegalDocumentContent = {
   title: "Privacy Policy",
   description:
     "What personal data Interis processes, why we process it, who we share it with, and the choices and rights you have.",
-  version: "1.1",
-  effectiveDate: "2026-12-22",
+  version: "1.2",
+  effectiveDate: "2026-12-25",
   intro: [
     `Interis (${site}) is a social film and TV journal operated by ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, based in the ${LEGAL_CONTROLLER.jurisdiction}. We are the data controller for the personal data described in this policy.`,
     `This policy explains how we handle personal data and is written to meet the transparency expectations of the EU/UK GDPR and the Turkish Personal Data Protection Law (KVKK). Turkish readers can find the KVKK aydınlatma metni at /legal/kvkk. If you have questions or want to exercise a right, email ${email}.`,
@@ -25,7 +25,7 @@ export const privacyDocument: LegalDocumentContent = {
       ],
       bullets: [
         "Account data: username, display name, email address, password hash, and a security question and hashed answer used for account recovery.",
-        "Profile data: bio, optional location text, avatar image, favourite genres, optional social links (platform handles or profile URLs you choose to add), selected theme, top picks and onboarding status. Bio, location, avatar, social links and profile content you save are shown on your public profile unless stated otherwise; social links open external platforms we do not control.",
+        "Profile data: bio, optional location text, avatar image, favourite genres, optional social links (platform handles or profile URLs you choose to add), selected interface language, selected theme, top picks and onboarding status. Bio, location, avatar, social links and profile content you save are shown on your public profile unless stated otherwise; social links open external platforms we do not control.",
         "Journal and content data: diary entries (watched date, rating, rewatch flag, tags, optional private note), reviews, comments, posts, lists and list entries, watch goals, season/episode progress, likes, watchlist items and other interactions.",
         "Social data: who you follow and who follows you, activity feed records, blocks and mutes, and notification inbox records.",
         "Push notification data: if you turn on browser push notifications, we store the subscription endpoint, encryption keys, browser user-agent string, delivery status and your notification category preferences.",
@@ -75,7 +75,7 @@ export const privacyDocument: LegalDocumentContent = {
         "Neon — managed PostgreSQL database hosting. Stores all application data described above.",
         "Render — hosts the Interis API. Processes API requests and may keep request logs containing IP addresses and error metadata.",
         "Cloudflare — hosts the web app and documentation, provides CDN/edge security and bot protection, and stores uploaded avatar images in R2 object storage.",
-        "TMDB — provides film and TV metadata and images. Interis sends search queries, title/person identifiers and a watch-region code; we do not send your account identifiers.",
+        "TMDB — provides film and TV metadata and images. Interis sends search queries, title/person identifiers, a watch-region code and the requested content language; we do not send your account identifiers.",
         "Web Push services — browser push providers (depending on your browser, for example Google, Mozilla, Apple or Microsoft) deliver push notifications to your device using the subscription you enabled.",
       ],
     },

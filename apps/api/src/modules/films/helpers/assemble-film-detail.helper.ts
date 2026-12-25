@@ -5,7 +5,7 @@ import {
   sortReviewsByEngagement,
   type ReviewEngagementIndex,
 } from "../../media/helpers/review-engagement.helper";
-import type { getFilmDetails, getSimilarFilms } from "../../../infrastructure/tmdb/films";
+import type { getSimilarFilms, TMDBFilmDetail } from "../../../infrastructure/tmdb/films";
 import type { PersonLinkItem } from "../../people/types/people.types";
 import type { FilmsCacheService } from "../services/films-cache.service";
 import type { FilmsRepository } from "../repositories/films.repository";
@@ -26,7 +26,7 @@ import type { WatchLogRow } from "../../media/types/watch-log.types";
 // the TMDB-present branches the integration test can't reach).
 
 type FilmRow = NonNullable<Awaited<ReturnType<typeof FilmsCacheService.findForRead>>>;
-type TmdbFilmDetail = NonNullable<Awaited<ReturnType<typeof getFilmDetails>>>;
+type TmdbFilmDetail = TMDBFilmDetail;
 type TmdbSimilarFilms = Awaited<ReturnType<typeof getSimilarFilms>>;
 type FilmReviewRow = Awaited<
   ReturnType<typeof FilmsReviewsRepository.getReviewRowsByMovieId>
