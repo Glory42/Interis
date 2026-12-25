@@ -33,6 +33,46 @@
     <script src="/theme-registry.js"></script>
     <script>
       (function () {
+        var storageKey = "interis:locale";
+        var storedLocale = null;
+        try {
+          storedLocale = window.localStorage.getItem(storageKey);
+        } catch (_error) {
+          storedLocale = null;
+        }
+
+        var locale =
+          typeof storedLocale === "string"
+            ? storedLocale.trim().toLowerCase()
+            : "";
+
+        if (locale !== "en" && locale !== "tr") {
+          locale = "en";
+          var tags = [];
+          if (typeof navigator !== "undefined") {
+            if (Array.isArray(navigator.languages)) {
+              tags = tags.concat(navigator.languages);
+            }
+            if (typeof navigator.language === "string") {
+              tags.push(navigator.language);
+            }
+          }
+
+          for (var index = 0; index < tags.length; index += 1) {
+            var rawTag = String(tags[index] || "").trim().toLowerCase();
+            var primary = rawTag.split(/[-_]/, 1)[0];
+            if (primary === "en" || primary === "tr") {
+              locale = primary;
+              break;
+            }
+          }
+        }
+
+        document.documentElement.lang = locale;
+      })();
+    </script>
+    <script>
+      (function () {
         var storageKey = "tic-theme-id";
         var registry = window.__THIS_IS_CINEMA_THEME_REGISTRY__ || {};
         var configuredDefault = window.__THIS_IS_CINEMA_DEFAULT_THEME_ID__;

@@ -1,5 +1,5 @@
 {
-  "lastReviewed": "2026-12-22",
+  "lastReviewed": "2026-12-25",
   "cookies": [
     {
       "name": "interis_access_token",
@@ -38,8 +38,14 @@
     {
       "path": "apps/web/index.html",
       "types": ["localStorage"],
-      "keys": ["tic-theme-id"],
-      "purpose": "Applies the saved theme before first paint in the inline bootstrap script"
+      "keys": ["tic-theme-id", "interis:locale"],
+      "purpose": "Applies the saved theme and interface language before first paint in inline bootstrap scripts"
+    },
+    {
+      "path": "apps/web/src/features/locale/locale-storage.ts",
+      "types": ["localStorage"],
+      "keys": ["interis:locale"],
+      "purpose": "Reads and saves the chosen interface language"
     },
     {
       "path": "apps/web/src/features/theme/theme-runtime.ts",

@@ -1,5 +1,5 @@
 import type { Mutation } from "@tanstack/react-query";
-import { isApiError } from "./api-client";
+import { localizedApiErrorMessage } from "./api-error-message";
 import { showToast } from "./toast";
 
 declare module "@tanstack/react-query" {
@@ -24,5 +24,5 @@ export const showMutationErrorToast = (
     return;
   }
 
-  showToast(title, isApiError(error) ? error.message : null, { tone: "danger" });
+  showToast(title, localizedApiErrorMessage(error), { tone: "danger" });
 };

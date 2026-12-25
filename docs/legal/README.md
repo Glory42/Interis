@@ -17,8 +17,9 @@ and `audit:legal` guard keep it aligned with the code.
   Contact: `me@gorkemkaryol.dev`.
 - **Baseline:** Turkish KVKK (6698) + GDPR-aware, with English published
   policies and a Turkish KVKK aydınlatma metni.
-- **Audience:** the site and app copy are English; Turkish data subjects are
-  pointed to the KVKK notice.
+- **Audience:** the site and app interface can be used in English or Turkish;
+  published legal policies are in English and Turkish data subjects are pointed
+  to the Turkish KVKK notice.
 - **No optional tracking:** only essential auth cookies and browser-local
   preferences. If analytics, ads, trackers or optional cookies are added, the
   cookie policy, storage inventory and consent flow must be updated in the same

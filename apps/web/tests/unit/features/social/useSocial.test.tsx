@@ -94,7 +94,7 @@ describe("useFollowUser", () => {
       isFollowing: false,
     } satisfies FollowState);
     queryClient.setQueryData(feedKeys.grouped("all"), { pages: [], pageParams: [] });
-    queryClient.setQueryData(feedKeys.meSummary, {});
+    queryClient.setQueryData(feedKeys.meSummary(), {});
 
     const { result } = renderHook(() => useFollowUser("target"), {
       wrapper: wrapperFor(queryClient),
@@ -107,7 +107,7 @@ describe("useFollowUser", () => {
       true,
     );
     expect(queryClient.getQueryState(feedKeys.grouped("all"))?.isInvalidated).toBe(true);
-    expect(queryClient.getQueryState(feedKeys.meSummary)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(feedKeys.meSummary())?.isInvalidated).toBe(true);
 
     expect(
       queryClient.getQueryState(socialKeys.followState("someone-else"))?.isInvalidated,

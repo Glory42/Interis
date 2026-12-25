@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useUpdateMyTheme } from "@/features/theme/hooks/useTheme";
 import { listThemes, resolveThemeId } from "@/features/theme/theme-registry";
@@ -6,6 +7,7 @@ import { useSecretThemeUnlocked } from "@/features/theme/secret-theme";
 import { applyAndPersistTheme } from "@/features/theme/theme-runtime";
 
 export const NavbarThemeSubmenu = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const updateThemeMutation = useUpdateMyTheme();
   const resolvedThemeId = resolveThemeId(user?.themeId);
@@ -35,7 +37,7 @@ export const NavbarThemeSubmenu = () => {
     <div
       className="border-t border-border/40 pt-1 mt-1 animate-fade-up"
       role="menu"
-      aria-label="Theme options"
+      aria-label={t("nav.profileMenu.themeMenuAria")}
     >
       {themes.map((theme) => {
         const isActive = theme.id === activeThemeId;
@@ -72,7 +74,7 @@ export const NavbarThemeSubmenu = () => {
 
             {isActive ? (
               <span className="shrink-0 border border-border/70 px-1 py-px font-mono text-[8px] uppercase tracking-[0.12em] text-primary">
-                Active
+                {t("nav.profileMenu.active")}
               </span>
             ) : null}
           </button>

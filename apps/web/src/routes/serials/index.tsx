@@ -4,7 +4,7 @@ import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 
 export const Route = createFileRoute("/serials/")({
   component: TvPage,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Serial archive unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.serialArchive" />,
 });
 
 function TvPage() {

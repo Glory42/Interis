@@ -30,7 +30,7 @@ export const Route = createFileRoute("/profile/$username")({
     };
   },
   component: ProfileRouteLayout,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Profile unavailable" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.profile" />,
 });
 
 function ProfileRouteLayout() {

@@ -8,15 +8,16 @@ import {
 } from "@/features/onboarding/api";
 import { viewerStatusKeys } from "@/features/viewer-status/hooks/useViewerStatuses";
 import { socialKeys } from "@/features/social/hooks/useSocial";
+import { localizedKey } from "@/features/locale/query-key";
 import type { MeProfile } from "@/types/api";
 
 export const onboardingKeys = {
-  titles: ["onboarding", "titles"] as const,
+  titles: () => localizedKey("onboarding", "titles"),
 };
 
 export const useOnboardingTitles = () =>
   useQuery({
-    queryKey: onboardingKeys.titles,
+    queryKey: onboardingKeys.titles(),
     queryFn: ({ signal }) => getOnboardingTitles({ signal }),
     staleTime: 5 * 60_000,
   });

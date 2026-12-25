@@ -10,18 +10,19 @@ import type {
   CreditRoleTab,
   PersonRouteRole,
 } from "@/features/people/shared";
+import { localizedKey } from "@/features/locale/query-key";
 
 export const peopleKeys = {
   all: ["people"] as const,
   detail: (role: PersonRouteRole, slug: string) =>
-    ["people", "detail", role, slug] as const,
+    localizedKey("people", "detail", role, slug),
   credits: (
     role: PersonRouteRole,
     slug: string,
     media: CreditMediaTab,
     type: CreditRoleTab,
     order: CreditOrder,
-  ) => ["people", "credits", role, slug, media, type, order] as const,
+  ) => localizedKey("people", "credits", role, slug, media, type, order),
 };
 
 // TMDB person data, no viewer state: changes far less often than a session lasts.

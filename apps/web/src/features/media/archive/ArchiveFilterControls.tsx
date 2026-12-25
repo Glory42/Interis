@@ -1,4 +1,5 @@
 import { SentenceSelect, type SentenceOption } from "@/components/ui/SentenceSelect";
+import { formatNumber } from "@/lib/format-locale";
 import type { ArchiveCardModuleStyles } from "@/features/media/types";
 
 type ArchiveFilterOption<TValue extends string> = {
@@ -54,7 +55,7 @@ export const ArchiveFilterControls = <TSort extends string, TPeriod extends stri
       value: genre.name,
       word: genre.name,
       label: genre.name,
-      hint: typeof genre.count === "number" ? genre.count.toLocaleString("en-US") : undefined,
+      hint: typeof genre.count === "number" ? formatNumber(genre.count) : undefined,
     })),
   ]);
   const languageSentenceOptions = withSelected(

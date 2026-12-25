@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { LEGAL_CONTROLLER } from "../controller";
 import { getLegalDocument } from "../registry";
@@ -7,15 +8,22 @@ type LegalDocumentPageProps = {
   document: LegalDocument;
 };
 
-const languageLabel = (document: LegalDocument) =>
-  document.language === "tr" ? "Türkçe" : "English";
-
 export const LegalDocumentPage = ({ document }: LegalDocumentPageProps) => {
+  const { t } = useTranslation();
+  const languageLabel =
+    document.language === "tr"
+      ? t("legal.page.languageTurkish")
+      : t("legal.page.languageEnglish");
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
       <header className="border-b border-[color:var(--line)] pb-6">
         <p className="mono-meta uppercase text-muted-foreground">
-          {`${languageLabel(document)} · Legal · Version ${document.version} · Effective ${document.effectiveDate}`}
+          {t("legal.page.metaLine", {
+            language: languageLabel,
+            version: document.version,
+            effectiveDate: document.effectiveDate,
+          })}
         </p>
         <h1 className="display-2 mt-2 text-foreground">{document.title}</h1>
         <p className="body mt-3 max-w-2xl text-muted-foreground">{document.description}</p>
@@ -29,8 +37,8 @@ export const LegalDocumentPage = ({ document }: LegalDocumentPageProps) => {
         ))}
       </div>
 
-      <nav aria-label="Contents" className="surface-card mt-8 p-4">
-        <p className="mono-meta uppercase text-muted-foreground">Contents</p>
+      <nav aria-label={t("legal.page.contents")} className="surface-card mt-8 p-4">
+        <p className="mono-meta uppercase text-muted-foreground">{t("legal.page.contents")}</p>
         <ol className="mt-2 grid gap-1 sm:grid-cols-2">
           {document.sections.map((section) => (
             <li key={section.id}>
@@ -66,7 +74,7 @@ export const LegalDocumentPage = ({ document }: LegalDocumentPageProps) => {
 
       <footer className="surface-card mt-10 space-y-4 p-5">
         <div>
-          <p className="mono-meta uppercase text-muted-foreground">Contact</p>
+          <p className="mono-meta uppercase text-muted-foreground">{t("legal.page.contact")}</p>
           <p className="body-s mt-1 text-foreground">
             {`${LEGAL_CONTROLLER.name} · `}
             <a href={`mailto:${LEGAL_CONTROLLER.email}`} className="text-primary hover:underline">
@@ -75,7 +83,7 @@ export const LegalDocumentPage = ({ document }: LegalDocumentPageProps) => {
           </p>
         </div>
         <div>
-          <p className="mono-meta uppercase text-muted-foreground">Related documents</p>
+          <p className="mono-meta uppercase text-muted-foreground">{t("legal.page.related")}</p>
           <ul className="mt-2 space-y-1.5">
             {document.related.map((related) => {
               const target = getLegalDocument(related.id);

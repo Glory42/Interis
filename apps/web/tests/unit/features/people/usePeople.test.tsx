@@ -22,6 +22,7 @@ describe("peopleKeys", () => {
   it("scopes a detail key by role and slug", () => {
     expect(peopleKeys.detail("director", "greta-gerwig")).toEqual([
       "people",
+      "en",
       "detail",
       "director",
       "greta-gerwig",

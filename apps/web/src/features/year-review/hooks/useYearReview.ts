@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { localizedKey } from "@/features/locale/query-key";
 import { getYearReview } from "@/features/year-review/api";
 
 export const yearReviewKeys = {
-  detail: (username: string, year: number) => ["year-review", username, year] as const,
+  detail: (username: string, year: number) =>
+    localizedKey("year-review", username, year),
 };
 
 export const useYearReview = (username: string, year: number) =>

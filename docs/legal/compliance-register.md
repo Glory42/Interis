@@ -121,9 +121,10 @@ must be added to the inventory and disclosed in the Cookie Policy.
   `interis_refresh_token`, httpOnly, Secure in production, default names can be
   overridden by env) plus Cloudflare edge security cookies (`__cf_bm`,
   `cf_clearance`) when its managed challenge runs.
-- **Browser storage:** theme state (`tic-theme-id`, secret-theme flags), feed
-  goal/recap banners per user+year, review drafts, watch region, recent searches,
-  recap sound preference, and onboarding taste draft (sessionStorage).
+- **Browser storage:** theme state (`tic-theme-id`, secret-theme flags), interface
+  language preference (`interis:locale`), feed goal/recap banners per user+year,
+  review drafts, watch region, recent searches, recap sound preference, and
+  onboarding taste draft (sessionStorage).
 - **PWA cache:** the service worker caches only the app shell and static assets,
   never `/api/*` responses (Workbox config in `apps/web/vite.config.ts`).
 - **No analytics/advertising/third-party trackers** and no consent banner is
@@ -209,3 +210,7 @@ so the register stays factual. Summary:
   (`en`/`tr`) to the data inventory and published Privacy Policy / KVKK notice
   (both v1.2); TMDB now also receives the requested content language code. No
   new processor, retention change or storage key in this step.
+- **2026-12-25 — v1.0.4:** Added browser storage key `interis:locale` for the
+  interface language preference (`en`/`tr`), used by the web runtime and the
+  inline page-head bootstrap script; disclosed in Cookie Policy v1.2. No new
+  processor or retention change.

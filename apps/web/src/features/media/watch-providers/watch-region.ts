@@ -1,3 +1,5 @@
+import { getDisplayName } from "@/lib/format-locale";
+
 const STORAGE_KEY = "interis:watch-region";
 const FALLBACK_REGION = "US";
 const REGION_PATTERN = /^[A-Z]{2}$/;
@@ -33,20 +35,6 @@ export const storeWatchRegion = (region: string) => {
   }
 };
 
-let regionNames: Intl.DisplayNames | null | undefined;
-
 // "GB" → "United Kingdom", falling back to the code where Intl can't name it.
-export const regionLabel = (region: string): string => {
-  if (regionNames === undefined) {
-    try {
-      regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-    } catch {
-      regionNames = null;
-    }
-  }
-  try {
-    return regionNames?.of(region) ?? region;
-  } catch {
-    return region;
-  }
-};
+export const regionLabel = (region: string): string =>
+  getDisplayName("region", region);

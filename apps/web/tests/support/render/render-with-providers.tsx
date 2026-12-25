@@ -9,6 +9,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { LocaleProvider } from "@/features/locale/LocaleProvider";
 
 const createTestQueryClient = (): QueryClient => {
   return new QueryClient({
@@ -39,7 +40,9 @@ export const renderWithProviders = (
   const rootRoute = createRootRoute({
     component: () => (
       <QueryClientProvider client={queryClient}>
-        <Outlet />
+        <LocaleProvider>
+          <Outlet />
+        </LocaleProvider>
       </QueryClientProvider>
     ),
   });

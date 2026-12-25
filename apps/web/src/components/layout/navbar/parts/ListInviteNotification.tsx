@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { NotificationItem } from "@/features/notifications/api";
@@ -11,6 +12,7 @@ const action = "rounded-full border px-2.5 py-1 font-mono text-[9px] uppercase t
 
 // A List Collaborator invite, answered right in the bell; answering resolves the notification.
 export const ListInviteNotification = ({ notification, onNavigate }: { notification: NotificationItem; onNavigate: () => void }) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const acceptMutation = useAcceptListInvite(user?.username);
   const declineMutation = useDeclineListInvite(user?.id, user?.username);
@@ -34,7 +36,9 @@ export const ListInviteNotification = ({ notification, onNavigate }: { notificat
           className="block font-mono text-[11px] text-foreground hover:underline"
         >
           <span className="font-semibold">{actorName}</span>
-          {listTitle ? ` invited you to edit “${listTitle}”` : " invited you to edit a list"}
+          {listTitle
+            ? t("nav.notifications.listInvite.invitedWithTitle", { title: listTitle })
+            : t("nav.notifications.listInvite.invitedNoTitle")}
         </Link>
         <span className="block font-mono text-[9px] text-muted-foreground">
           {formatRelativeTime(notification.createdAt.toISOString())}
@@ -46,7 +50,7 @@ export const ListInviteNotification = ({ notification, onNavigate }: { notificat
             onClick={() => acceptMutation.mutate(notification.entityId)}
             className={cn(action, "border-primary/45 bg-primary/10 text-primary")}
           >
-            Accept
+            {t("nav.notifications.listInvite.accept")}
           </button>
           <button
             type="button"
@@ -54,7 +58,7 @@ export const ListInviteNotification = ({ notification, onNavigate }: { notificat
             onClick={() => declineMutation.mutate(notification.entityId)}
             className={cn(action, "border-border/70 text-muted-foreground hover:text-foreground")}
           >
-            Decline
+            {t("nav.notifications.listInvite.decline")}
           </button>
         </span>
       </span>

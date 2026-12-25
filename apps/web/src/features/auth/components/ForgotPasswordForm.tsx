@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useRequestPasswordReset, useResetPassword } from "@/features/auth/hooks/useAuth";
 import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/lib/password";
 import { FormField, PasswordLengthHint } from "@/components/ui/FormField";
 import { maskEmail } from "@/lib/mask-email";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 
-const errorOf = (error: unknown) => (isApiError(error) ? error.message : "Unexpected error. Please try again.");
-
-const StepLabel = ({ step }: { step: 1 | 2 | 3 }) => <p className="mono-meta mb-3 uppercase text-muted-foreground">{`Step ${step} of 3`}</p>;
+const StepLabel = ({ step }: { step: 1 | 2 | 3 }) => {
+  const { t } = useTranslation();
+  return <p className="mono-meta mb-3 uppercase text-muted-foreground">{t("auth.forgot.step", { step })}</p>;
+};
 
 const FormError = ({ message }: { message: string | null }) =>
   message ? (
@@ -20,6 +22,7 @@ const FormError = ({ message }: { message: string | null }) =>
 
 // Email → question and new password → done.
 export const ForgotPasswordForm = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { mutateAsync: requestReset, isPending: isLookupPending } = useRequestPasswordReset();
   const { mutateAsync: resetPassword, isPending: isResetPending } = useResetPassword();
@@ -30,6 +33,9 @@ export const ForgotPasswordForm = () => {
   const [newPassword, setNewPassword] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
+
+  const errorOf = (error: unknown) =>
+    localizedApiErrorMessage(error) ?? t("auth.errors.unexpected");
 
   const handleLookup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -56,10 +62,10 @@ export const ForgotPasswordForm = () => {
     return (
       <div className="space-y-4">
         <StepLabel step={3} />
-        <h2 className="display-3 text-foreground">Password updated</h2>
-        <p className="body-s text-muted-foreground">You've been signed out everywhere. Sign in with the new password.</p>
+        <h2 className="display-3 text-foreground">{t("auth.forgot.updatedTitle")}</h2>
+        <p className="body-s text-muted-foreground">{t("auth.forgot.updatedBody")}</p>
         <Button className="w-full" size="md" onClick={() => void navigate({ to: "/login" })}>
-          Go to sign in
+          {t("auth.forgot.goSignIn")}
         </Button>
       </div>
     );
@@ -74,28 +80,28 @@ export const ForgotPasswordForm = () => {
           {" · "}
           <button
             type="button"
-            aria-label="Change email"
+            aria-label={t("auth.forgot.changeEmailAria")}
             onClick={() => {
               setQuestion(null);
               setFormError(null);
             }}
             className="text-primary hover:underline"
           >
-            change
+            {t("auth.forgot.change")}
           </button>
         </p>
         <div>
-          <p className="kicker mb-1 text-muted-foreground">Your question</p>
+          <p className="kicker mb-1 text-muted-foreground">{t("auth.forgot.yourQuestion")}</p>
           <p className="body text-foreground">{`“${question}”`}</p>
         </div>
         {/* Saves the new password against the right account in password managers. */}
         <input type="email" name="email" autoComplete="username" value={email.trim()} readOnly hidden />
-        <FormField id="forgot-password-answer" name="answer" label="Answer" autoComplete="off" maxLength={200} value={answer} onValueChange={setAnswer} required />
+        <FormField id="forgot-password-answer" name="answer" label={t("auth.forgot.answer")} autoComplete="off" maxLength={200} value={answer} onValueChange={setAnswer} required />
         <div>
           <FormField
             id="forgot-password-new-password"
             name="newPassword"
-            label="New password"
+            label={t("auth.forgot.newPassword")}
             isPassword
             autoComplete="new-password"
             maxLength={PASSWORD_MAX}
@@ -108,9 +114,9 @@ export const ForgotPasswordForm = () => {
         </div>
         <FormError message={formError} />
         <Button className="w-full" size="md" type="submit" disabled={isResetPending || !answer.trim() || newPassword.length < PASSWORD_MIN}>
-          {isResetPending ? "Updating…" : "Set new password"}
+          {isResetPending ? t("auth.forgot.updating") : t("auth.forgot.setPassword")}
         </Button>
-        <p className="body-s text-muted-foreground">This signs you out on every device.</p>
+        <p className="body-s text-muted-foreground">{t("auth.forgot.signsOutEverywhere")}</p>
       </form>
     );
   }
@@ -121,7 +127,7 @@ export const ForgotPasswordForm = () => {
       <FormField
         id="forgot-password-email"
         name="email"
-        label="Email"
+        label={t("auth.forgot.email")}
         type="email"
         inputMode="email"
         autoComplete="username"
@@ -131,7 +137,7 @@ export const ForgotPasswordForm = () => {
       />
       <FormError message={formError} />
       <Button className="w-full" size="md" type="submit" disabled={isLookupPending || !email.trim()}>
-        {isLookupPending ? "Looking up…" : "Continue"}
+        {isLookupPending ? t("auth.forgot.lookingUp") : t("auth.forgot.continue")}
       </Button>
     </form>
   );

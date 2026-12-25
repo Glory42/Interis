@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { getLegalDocument } from "../registry";
 
@@ -7,6 +8,7 @@ type LegalConsentNoticeProps = {
 };
 
 export const LegalConsentNotice = ({ accepted, onAcceptedChange }: LegalConsentNoticeProps) => {
+  const { t } = useTranslation();
   const terms = getLegalDocument("terms");
   const privacy = getLegalDocument("privacy");
   const kvkk = getLegalDocument("kvkk");
@@ -21,10 +23,10 @@ export const LegalConsentNotice = ({ accepted, onAcceptedChange }: LegalConsentN
           className="mt-0.5 size-3.5 accent-[color:var(--primary)]"
           required
         />
-        <span>I am at least 16 years old and accept the Terms of Service.</span>
+        <span>{t("auth.legalConsent.checkbox")}</span>
       </label>
       <p className="body-s text-muted-foreground">
-        {"Read our "}
+        {t("auth.legalConsent.readOur")}
         <Link to={terms.path} className="text-primary hover:underline">
           {terms.title}
         </Link>
@@ -32,11 +34,11 @@ export const LegalConsentNotice = ({ accepted, onAcceptedChange }: LegalConsentN
         <Link to={privacy.path} className="text-primary hover:underline">
           {privacy.title}
         </Link>
-        {" and "}
+        {t("auth.legalConsent.and")}
         <Link to={kvkk.path} className="text-primary hover:underline">
           {kvkk.title}
         </Link>
-        {"."}
+        {t("auth.legalConsent.period")}
       </p>
     </div>
   );

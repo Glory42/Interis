@@ -7,7 +7,7 @@ import {
 
 export type PrimaryNavItem = {
   to: "/" | "/movies" | "/serials";
-  label: string;
+  labelKey: "nav.links.feed" | "nav.links.films" | "nav.links.tv";
   icon: LucideIcon;
   exact?: boolean;
   activeColor?: string;
@@ -16,20 +16,20 @@ export type PrimaryNavItem = {
 export const primaryNavItems: PrimaryNavItem[] = [
   {
     to: "/",
-    label: "Feed",
+    labelKey: "nav.links.feed",
     icon: Rss,
     exact: true,
     activeColor: "var(--fg)",
   },
   {
     to: "/movies",
-    label: "Films",
+    labelKey: "nav.links.films",
     icon: Film,
     activeColor: "var(--film)",
   },
   {
     to: "/serials",
-    label: "TV",
+    labelKey: "nav.links.tv",
     icon: Tv,
     activeColor: "var(--series)",
   },

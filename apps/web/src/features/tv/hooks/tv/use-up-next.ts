@@ -8,7 +8,7 @@ const UP_NEXT_STALE_TIME_MS = 5 * 60_000;
 
 export const upNextQueryOptions = () =>
   queryOptions({
-    queryKey: seriesKeys.upNext,
+    queryKey: seriesKeys.upNext(),
     queryFn: ({ signal }) => getUpNext({ signal }),
     staleTime: UP_NEXT_STALE_TIME_MS,
     refetchOnWindowFocus: true,

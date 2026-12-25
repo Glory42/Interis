@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/Toaster";
 import { useUpdateSeasonInteraction } from "@/features/tv/hooks/tv/use-season-episode-interactions";
 import { showMutationErrorToast } from "@/lib/mutation-error-toast";
 import { clearToasts, showToast, useToasts } from "@/lib/toast";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 
 const createTestQueryClient = (): QueryClient =>
   new QueryClient({
@@ -81,6 +82,33 @@ describe("mutation error toast", () => {
     await user.click(screen.getByRole("button", { name: "Fail quietly" }));
 
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+  });
+
+  it("renders the localized Turkish error detail when locale is tr", async () => {
+    const user = userEvent.setup();
+    setActiveLocale("tr", { persist: false });
+    server.use(
+      http.put("*/api/serials/1399/seasons/1/interaction", () =>
+        HttpResponse.json(
+          {
+            error: {
+              message: "English server detail",
+              code: "TOO_MANY_REQUESTS",
+            },
+          },
+          { status: 429 },
+        ),
+      ),
+    );
+    renderWithToaster(<SeasonWatchedButton />);
+
+    await user.click(screen.getByRole("button", { name: "Mark watched" }));
+
+    const toast = await screen.findByRole("status");
+    expect(toast.textContent).toContain("Couldn't update this season");
+    expect(toast.textContent).toContain(
+      "Çok fazla istek gönderildi. Biraz bekleyip tekrar dene.",
+    );
   });
 });
 

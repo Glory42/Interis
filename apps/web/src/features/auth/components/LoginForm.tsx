@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/FormField";
 import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import { normalizeInternalRedirectPath } from "@/lib/router/redirect";
 import { authQueryOptions, useAuth } from "@/features/auth/hooks/useAuth";
 
@@ -12,6 +14,7 @@ type LoginFormProps = {
 };
 
 export const LoginForm = ({ redirectTo }: LoginFormProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { login, isLoginPending } = useAuth();
@@ -48,11 +51,11 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
         return;
       }
       if (isApiError(error)) {
-        setFormError(error.message);
+        setFormError(localizedApiErrorMessage(error) ?? error.message);
         return;
       }
 
-      setFormError("Unexpected error. Please try again.");
+      setFormError(t("auth.errors.unexpected"));
     }
   };
 
@@ -61,7 +64,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
       <FormField
         id="login-email"
         name="email"
-        label="Email"
+        label={t("auth.login.email")}
         type="email"
         inputMode="email"
         autoComplete="username"
@@ -73,7 +76,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
         <FormField
           id="login-password"
           name="password"
-          label="Password"
+          label={t("auth.login.password")}
           isPassword
           autoComplete="current-password"
           value={password}
@@ -81,15 +84,15 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
           required
         />
         <Link to="/forgot-password" className="body-s mt-1 inline-block text-muted-foreground hover:text-primary">
-          Forgot it?
+          {t("auth.login.forgot")}
         </Link>
       </div>
 
       {isMismatch ? (
         <p role="alert" className="body-s text-[color:var(--danger)]">
-          {"That email and password don't match. "}
+          {t("auth.login.mismatch")}
           <Link to="/forgot-password" className="underline underline-offset-2">
-            Recover your password
+            {t("auth.login.recover")}
           </Link>
         </p>
       ) : formError ? (
@@ -99,7 +102,7 @@ export const LoginForm = ({ redirectTo }: LoginFormProps) => {
       ) : null}
 
       <Button className="w-full" size="md" type="submit" disabled={isLoginPending}>
-        {isLoginPending ? "Signing in…" : "Sign in"}
+        {isLoginPending ? t("auth.login.submitting") : t("auth.login.submit")}
       </Button>
     </form>
   );

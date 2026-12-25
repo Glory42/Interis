@@ -29,7 +29,7 @@ const titleQueries = (kind: MediaKind): Record<string, QueryKey> =>
         "title.logs": filmKeys.logs(FILM),
         "title.interaction": interactionKeys.detail(FILM),
         "title.myReviews": reviewKeys.mineForTitle({ mediaType: "movie", tmdbId: FILM }),
-        myLogs: diaryKeys.myLogs,
+        myLogs: diaryKeys.myLogs(),
       }
     : {
         "title.detail": seriesKeys.detail(SERIES),
@@ -45,13 +45,13 @@ const titleQueries = (kind: MediaKind): Record<string, QueryKey> =>
           seasonNumber: 1,
           episodeNumber: 2,
         }),
-        myLogs: seriesKeys.myLogs,
+        myLogs: seriesKeys.myLogs(),
       };
 
 const sharedQueries: Record<string, QueryKey> = {
   feed: feedKeys.grouped("all"),
-  "feed.meSummary": feedKeys.meSummary,
-  "feed.trending": feedKeys.trending,
+  "feed.meSummary": feedKeys.meSummary(),
+  "feed.trending": feedKeys.trending(),
   "profile.detail": profileKeys.detail(VIEWER),
   "profile.diary": profileKeys.diary(VIEWER),
   "profile.reviews": profileKeys.reviews(VIEWER),

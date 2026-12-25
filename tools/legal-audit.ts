@@ -415,8 +415,25 @@ const validateFooterAndSignup = (rootDir: string): string[] => {
         errors.push(`${noticePath} does not link to ${id} through the legal catalog`);
       }
     }
-    if (!notice.includes('type="checkbox"') || !/at least 16/i.test(notice)) {
-      errors.push(`${noticePath} must include the required 16+ / Terms checkbox`);
+    const enAuthCatalogue = read(rootDir, "apps/web/src/locales/en/auth.ts");
+    const trAuthCatalogue = read(rootDir, "apps/web/src/locales/tr/auth.ts");
+    if (
+      !notice.includes('type="checkbox"') ||
+      !notice.includes('t("auth.legalConsent.checkbox")')
+    ) {
+      errors.push(
+        `${noticePath} must render a checkbox using the auth.legalConsent.checkbox copy`,
+      );
+    }
+    if (
+      !/at least 16/i.test(enAuthCatalogue) ||
+      !/accept the Terms of Service/i.test(enAuthCatalogue) ||
+      !/16/.test(trAuthCatalogue) ||
+      !/Koşulları/.test(trAuthCatalogue)
+    ) {
+      errors.push(
+        "auth locale catalogues must include the required 16+ / Terms acceptance attestation in English and Turkish",
+      );
     }
   }
   if (!registerForm.includes("acceptedTerms")) {

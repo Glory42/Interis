@@ -31,7 +31,7 @@ export const Route = createFileRoute("/")({
     void context.queryClient.prefetchQuery(upNextQueryOptions());
   },
   component: HomeRoute,
-  errorComponent: (props) => <RouteErrorBoundary {...props} title="Could not load home feed" />,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.home" />,
 });
 
 function HomeRoute() {

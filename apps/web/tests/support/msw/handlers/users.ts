@@ -115,6 +115,10 @@ export const usersHandlers = [
       updatedAt: "2026-01-02T00:00:00.000Z",
     });
   }),
+  http.put("*/api/users/me/locale", async ({ request }) => {
+    const payload = (await request.json()) as { locale?: string };
+    return HttpResponse.json({ locale: payload.locale ?? "en" });
+  }),
   http.put("*/api/users/me/theme", async ({ request }) => {
     const payload = (await request.json()) as { themeId?: string; theme?: string };
     return HttpResponse.json({

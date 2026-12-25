@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -6,20 +7,13 @@ import { RESERVED_USERNAMES, USERNAME_MAX_LENGTH, normalizeUsername, validateUse
 import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/lib/password";
 import { FormField, PasswordLengthHint } from "@/components/ui/FormField";
 import { LegalConsentNotice } from "@/features/legal/components/LegalConsentNotice";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const usernameError = (raw: string) => {
-  const username = normalizeUsername(raw);
-  if (RESERVED_USERNAMES.has(username)) return `"${username}" is reserved. Try another.`;
-  return validateUsernameInput(username);
-};
-
-const emailError = (email: string) => (EMAIL_SHAPE.test(email.trim()) ? null : "That doesn't look like an email.");
-
 // Fields are checked when you leave them; errors sit under the field, not in one box after submit.
 export const RegisterForm = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { register, isRegisterPending } = useAuth();
 
@@ -29,6 +23,16 @@ export const RegisterForm = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [touched, setTouched] = useState({ username: false, email: false });
   const [formError, setFormError] = useState<string | null>(null);
+
+  const usernameError = (raw: string) => {
+    const normalized = normalizeUsername(raw);
+    if (RESERVED_USERNAMES.has(normalized)) {
+      return t("auth.register.reserved", { username: normalized });
+    }
+    return validateUsernameInput(normalized);
+  };
+  const emailError = (value: string) =>
+    EMAIL_SHAPE.test(value.trim()) ? null : t("auth.register.emailInvalid");
 
   const errors = {
     username: touched.username && username ? usernameError(username) : null,
@@ -56,7 +60,9 @@ export const RegisterForm = () => {
       // Every new account sets up its recovery question next.
       await navigate({ to: "/setup-security-question" });
     } catch (error) {
-      setFormError(isApiError(error) ? error.message : "Unexpected error. Please try again.");
+      setFormError(
+        localizedApiErrorMessage(error) ?? t("auth.errors.unexpected"),
+      );
     }
   };
 
@@ -65,7 +71,7 @@ export const RegisterForm = () => {
       <FormField
         id="register-username"
         name="username"
-        label="Username"
+        label={t("auth.register.username")}
         prefix="/profile/"
         autoComplete="off"
         autoCapitalize="none"
@@ -79,7 +85,7 @@ export const RegisterForm = () => {
       <FormField
         id="register-email"
         name="email"
-        label="Email"
+        label={t("auth.register.email")}
         type="email"
         inputMode="email"
         autoComplete="username"
@@ -92,7 +98,7 @@ export const RegisterForm = () => {
         <FormField
           id="register-password"
           name="password"
-          label="Password"
+          label={t("auth.register.password")}
           isPassword
           autoComplete="new-password"
           maxLength={PASSWORD_MAX}
@@ -110,7 +116,7 @@ export const RegisterForm = () => {
       ) : null}
 
       <Button className="w-full" size="md" type="submit" disabled={!canSubmit || isRegisterPending}>
-        {isRegisterPending ? "Creating account…" : "Create account"}
+        {isRegisterPending ? t("auth.register.submitting") : t("auth.register.submit")}
       </Button>
       <LegalConsentNotice accepted={acceptedTerms} onAcceptedChange={setAcceptedTerms} />
     </form>

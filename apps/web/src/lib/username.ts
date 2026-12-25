@@ -1,3 +1,5 @@
+import { translate } from "@/features/locale/i18n";
+
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 20;
 export const USERNAME_PATTERN = /^[a-z0-9_]+$/;
@@ -28,15 +30,18 @@ export const validateUsernameInput = (rawUsername: string): string | null => {
     username.length < USERNAME_MIN_LENGTH ||
     username.length > USERNAME_MAX_LENGTH
   ) {
-    return `Username must be ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters.`;
+    return translate("auth.register.validation.usernameLength", {
+      min: USERNAME_MIN_LENGTH,
+      max: USERNAME_MAX_LENGTH,
+    });
   }
 
   if (!USERNAME_PATTERN.test(username)) {
-    return "Username can only contain lowercase letters, numbers, and underscores.";
+    return translate("auth.register.validation.usernameChars");
   }
 
   if (RESERVED_USERNAMES.has(username)) {
-    return "This username is reserved. Choose another one.";
+    return translate("auth.register.validation.usernameReserved");
   }
 
   return null;

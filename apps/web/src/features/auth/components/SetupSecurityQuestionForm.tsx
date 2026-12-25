@@ -1,20 +1,22 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useSetSecurityQuestion } from "@/features/auth/hooks/useAuth";
 import { FormField } from "@/components/ui/FormField";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 
 const ANSWER_MAX = 200;
 
 // Prompts only fill the field; the person still owns the wording.
 const PROMPTS = [
-  { chip: "First film in a cinema?", question: "What was the first film you watched in a cinema?" },
-  { chip: "Most rewatched film?", question: "Which film have you rewatched the most?" },
-  { chip: "Street you grew up on?", question: "What street did you grow up on?" },
-];
+  { chipKey: "auth.setupQuestion.prompts.firstCinemaChip", questionKey: "auth.setupQuestion.prompts.firstCinemaQuestion" },
+  { chipKey: "auth.setupQuestion.prompts.mostRewatchedChip", questionKey: "auth.setupQuestion.prompts.mostRewatchedQuestion" },
+  { chipKey: "auth.setupQuestion.prompts.streetChip", questionKey: "auth.setupQuestion.prompts.streetQuestion" },
+] as const;
 
 export const SetupSecurityQuestionForm = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { mutateAsync: setSecurityQuestion, isPending } = useSetSecurityQuestion();
 
@@ -29,39 +31,44 @@ export const SetupSecurityQuestionForm = () => {
       await setSecurityQuestion({ question: question.trim(), answer });
       await navigate({ to: "/" });
     } catch (error) {
-      setFormError(isApiError(error) ? error.message : "Unexpected error. Please try again.");
+      setFormError(
+        localizedApiErrorMessage(error) ?? t("auth.errors.unexpected"),
+      );
     }
   };
 
   return (
     <div>
-      <h1 className="display-2 leading-tight text-foreground">Set a question only you can answer.</h1>
+      <h1 className="display-2 leading-tight text-foreground">{t("auth.setupQuestion.title")}</h1>
       <p className="body mt-2 text-muted-foreground">
-        Interis doesn't send reset emails. If you forget your password, this question is how you get back in.
+        {t("auth.setupQuestion.subtitle")}
       </p>
 
       <form className="mt-6 space-y-4" onSubmit={(event) => void handleSubmit(event)}>
         <div>
-          <p className="kicker mb-1.5 text-muted-foreground">Pick one or write your own</p>
+          <p className="kicker mb-1.5 text-muted-foreground">{t("auth.setupQuestion.pickOne")}</p>
           <div className="flex flex-wrap gap-2">
-            {PROMPTS.map((prompt) => (
-              <button
-                key={prompt.chip}
-                type="button"
-                aria-pressed={question === prompt.question}
-                onClick={() => setQuestion(prompt.question)}
-                className="body-s rounded-[2px] border border-[color:var(--line)] px-2.5 py-1 text-muted-foreground hover:text-foreground aria-pressed:border-[color:var(--primary)] aria-pressed:text-foreground"
-              >
-                {prompt.chip}
-              </button>
-            ))}
+            {PROMPTS.map((prompt) => {
+              const questionText = t(prompt.questionKey);
+              return (
+                <button
+                  key={prompt.chipKey}
+                  type="button"
+                  aria-pressed={question === questionText}
+                  onClick={() => setQuestion(questionText)}
+                  className="body-s rounded-[2px] border border-[color:var(--line)] px-2.5 py-1 text-muted-foreground hover:text-foreground aria-pressed:border-[color:var(--primary)] aria-pressed:text-foreground"
+                >
+                  {t(prompt.chipKey)}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         <FormField
           id="security-question-question"
           name="question"
-          label="Your question"
+          label={t("auth.setupQuestion.questionLabel")}
           autoComplete="off"
           minLength={4}
           maxLength={200}
@@ -73,7 +80,7 @@ export const SetupSecurityQuestionForm = () => {
           <FormField
             id="security-question-answer"
             name="answer"
-            label="Your answer"
+            label={t("auth.setupQuestion.answerLabel")}
             autoComplete="off"
             maxLength={ANSWER_MAX}
             value={answer}
@@ -81,7 +88,7 @@ export const SetupSecurityQuestionForm = () => {
             required
           />
           <p className="mono-meta mt-1 flex justify-between text-muted-foreground">
-            <span>Capitals and spaces at either end don't matter when you answer later.</span>
+            <span>{t("auth.setupQuestion.answerHint")}</span>
             <span>{`${answer.length} / ${ANSWER_MAX}`}</span>
           </p>
         </div>
@@ -93,7 +100,7 @@ export const SetupSecurityQuestionForm = () => {
         ) : null}
 
         <Button className="w-full" size="md" type="submit" disabled={isPending || question.trim().length < 4 || !answer.trim()}>
-          {isPending ? "Saving…" : "Save and open my diary"}
+          {isPending ? t("auth.setupQuestion.saving") : t("auth.setupQuestion.submit")}
         </Button>
       </form>
     </div>

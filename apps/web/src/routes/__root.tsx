@@ -13,6 +13,9 @@ import { MobileTabBar } from "@/components/layout/navbar/parts/MobileTabBar";
 import { Toaster } from "@/components/ui/Toaster";
 import { EasterEggProvider } from "@/features/easter-eggs/EasterEggProvider";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useLocale } from "@/features/locale/useLocale";
+import { translate } from "@/features/locale/i18n";
+import { useLocaleAccountSync } from "@/features/locale/hooks/useLocaleAccountSync";
 import { usePushMessages } from "@/features/push/hooks/usePushMessages";
 import { useSecretThemeAccountSync } from "@/features/theme/useSecretThemeAccountSync";
 import { useThemeFavicon } from "@/features/theme/useThemeFavicon";
@@ -25,8 +28,10 @@ type RouterContext = {
 };
 
 const RootLayout = () => {
+  const locale = useLocale();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user } = useAuth();
+  useLocaleAccountSync();
   usePushMessages();
   useSecretThemeAccountSync();
   useThemeFavicon();
@@ -39,7 +44,7 @@ const RootLayout = () => {
     return (
       <>
         <HeadContent />
-        <main className="app-shell relative z-10 min-h-screen">
+        <main key={locale} className="app-shell relative z-10 min-h-screen">
           <Outlet />
         </main>
         <Toaster />
@@ -56,7 +61,7 @@ const RootLayout = () => {
           <div className="app-shell relative z-10 flex min-h-screen flex-col">
             <AppNavbar />
             <main className={cn("min-w-0 flex-1 pb-10", showTabBar && "pb-24 md:pb-10")}>
-              <div className="animate-route-enter motion-reduce:animate-none">
+              <div key={locale} className="animate-route-enter motion-reduce:animate-none">
                 <Outlet />
               </div>
             </main>
@@ -74,19 +79,17 @@ const RootLayout = () => {
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     meta: [
-      { title: "Interis" },
+      { title: translate("common.meta.title") },
       {
         name: "description",
-        content:
-          "Log watches, write reviews, follow friends, and browse a movie and TV archive.",
+        content: translate("common.meta.description"),
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Interis" },
-      { property: "og:title", content: "Interis" },
+      { property: "og:title", content: translate("common.meta.title") },
       {
         property: "og:description",
-        content:
-          "Log watches, write reviews, follow friends, and browse a movie and TV archive.",
+        content: translate("common.meta.description"),
       },
       { property: "og:image", content: "/og-image.png" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -95,6 +98,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
   notFoundComponent: NotFoundPage,
   errorComponent: (props) => (
-    <RouteErrorBoundary {...props} title="Application shell failed to load" />
+    <RouteErrorBoundary {...props} titleKey="common.routeError.titles.shell" />
   ),
 });

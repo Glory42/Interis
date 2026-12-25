@@ -1,6 +1,8 @@
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
+import type { TranslationKey } from "@/features/locale/i18n";
 import { Bell, X } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -17,29 +19,35 @@ import { formatRelativeTime } from "@/lib/time";
 import { ListInviteNotification } from "@/components/layout/navbar/parts/ListInviteNotification";
 import { listTitleFrom } from "@/lib/list-notification-metadata";
 
-const messageByType: Record<NotificationType, string> = {
-  follow: "started following you",
-  like_review: "liked your review",
-  like_post: "liked your post",
-  like_activity: "liked your activity",
-  comment_review: "commented on your review",
-  comment_post: "commented on your post",
-  content_removed: "",
-  list_invite: "invited you to edit a list",
-  list_invite_accepted: "joined your list",
+const messageKeyByType: Record<NotificationType, TranslationKey | null> = {
+  follow: "nav.notifications.messages.follow",
+  like_review: "nav.notifications.messages.likeReview",
+  like_post: "nav.notifications.messages.likePost",
+  like_activity: "nav.notifications.messages.likeActivity",
+  comment_review: "nav.notifications.messages.commentReview",
+  comment_post: "nav.notifications.messages.commentPost",
+  content_removed: null,
+  list_invite: "nav.notifications.messages.listInvite",
+  list_invite_accepted: "nav.notifications.messages.listInviteAccepted",
 };
 
-const REMOVED_LABEL: Record<string, string> = { review: "review", post: "post", comment: "comment", post_comment: "comment", list: "list" };
+const REMOVAL_LABEL_KEYS: Record<string, TranslationKey> = {
+  review: "nav.notifications.removal.labels.review",
+  post: "nav.notifications.removal.labels.post",
+  comment: "nav.notifications.removal.labels.comment",
+  post_comment: "nav.notifications.removal.labels.comment",
+  list: "nav.notifications.removal.labels.list",
+};
 
 const parseRemoval = (metadata: string | null) => {
   try {
     const parsed = JSON.parse(metadata ?? "{}") as { targetType?: string; reason?: string | null; excerpt?: string };
     return {
-      label: REMOVED_LABEL[parsed.targetType ?? ""] ?? "post",
+      labelKey: REMOVAL_LABEL_KEYS[parsed.targetType ?? ""] ?? "nav.notifications.removal.labels.post",
       detail: [parsed.excerpt ? `“${parsed.excerpt}”` : null, parsed.reason || null].filter(Boolean).join(" · "),
     };
   } catch {
-    return { label: "post", detail: "" };
+    return { labelKey: "nav.notifications.removal.labels.post" as const, detail: "" };
   }
 };
 
@@ -50,28 +58,35 @@ const headerAction =
 
 // Sits beside the row's link, not inside it, so it never navigates. Shown on
 // hover/focus with a mouse, always on touch screens.
-const DeleteNotificationButton = ({ onDelete }: { onDelete: () => void }) => (
-  <button
-    type="button"
-    onClick={onDelete}
-    aria-label="Delete notification"
-    title="Delete notification"
-    className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/[0.06] hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 group-hover/notification:opacity-100 group-focus-within/notification:opacity-100 [@media(hover:none)]:opacity-100"
-  >
-    <X aria-hidden className="size-3.5" />
-  </button>
-);
+const DeleteNotificationButton = ({ onDelete }: { onDelete: () => void }) => {
+  const { t } = useTranslation();
+  const label = t("nav.notifications.deleteAria");
+  return (
+    <button
+      type="button"
+      onClick={onDelete}
+      aria-label={label}
+      title={label}
+      className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/[0.06] hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 group-hover/notification:opacity-100 group-focus-within/notification:opacity-100 [@media(hover:none)]:opacity-100"
+    >
+      <X aria-hidden className="size-3.5" />
+    </button>
+  );
+};
 
 // Moderation notices have no actor to show and nothing left to link to.
 const RemovalNotice = ({ notification, onRead }: { notification: NotificationItem; onRead: () => void }) => {
-  const { label, detail } = parseRemoval(notification.metadata);
+  const { t } = useTranslation();
+  const { labelKey, detail } = parseRemoval(notification.metadata);
   return (
     <button
       type="button"
       onClick={onRead}
       className={"block w-full py-2.5 pl-3 pr-9 text-left " + (notification.isRead ? "" : "bg-primary/5")}
     >
-      <span className="block font-mono text-[11px] text-foreground">{`A moderator removed your ${label}`}</span>
+      <span className="block font-mono text-[11px] text-foreground">
+        {t("nav.notifications.removal.removed", { label: t(labelKey) })}
+      </span>
       {detail ? <span className="user-text block font-mono text-[10px] text-muted-foreground">{detail}</span> : null}
       <span className="block font-mono text-[9px] text-muted-foreground">
         {formatRelativeTime(notification.createdAt.toISOString())}
@@ -110,6 +125,7 @@ const resolveNotificationLink = (
 };
 
 export const NotificationsBell = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -163,7 +179,7 @@ export const NotificationsBell = () => {
         className="relative flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        aria-label="Open notifications"
+        aria-label={t("nav.notifications.openAria")}
       >
         <Bell className="h-3.5 w-3.5" aria-hidden="true" />
         {unreadCount > 0 ? (
@@ -178,11 +194,11 @@ export const NotificationsBell = () => {
           className="absolute right-0 top-[calc(100%-1px)] z-50 w-72 rounded-xl border bg-popover/95 backdrop-blur-md animate-fade-up overflow-hidden"
           style={{ borderColor: "color-mix(in srgb, var(--primary) 30%, transparent)" }}
           role="menu"
-          aria-label="Notifications"
+          aria-label={t("nav.notifications.menuAria")}
         >
           <div className="flex items-center justify-between border-b border-border/70 px-3 py-2">
             <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-              Notifications
+              {t("nav.notifications.title")}
             </p>
             <div className="flex items-center gap-3">
               {unreadCount > 0 ? (
@@ -192,7 +208,7 @@ export const NotificationsBell = () => {
                   onClick={() => markAllReadMutation.mutate()}
                   className={`${headerAction} text-muted-foreground hover:text-foreground`}
                 >
-                  Mark all read
+                  {t("nav.notifications.markAllRead")}
                 </button>
               ) : null}
               {notifications.length > 0 ? (
@@ -203,10 +219,16 @@ export const NotificationsBell = () => {
                     setIsConfirmingClear(!isConfirmingClear);
                     if (isConfirmingClear) clearMutation.mutate();
                   }}
-                  aria-label={isConfirmingClear ? "Confirm clearing all notifications" : "Clear all notifications"}
+                  aria-label={
+                    isConfirmingClear
+                      ? t("nav.notifications.confirmClearAria")
+                      : t("nav.notifications.clearAllAria")
+                  }
                   className={`${headerAction} ${isConfirmingClear ? "text-destructive" : "text-muted-foreground hover:text-foreground"}`}
                 >
-                  {isConfirmingClear ? "Confirm clear" : "Clear all"}
+                  {isConfirmingClear
+                    ? t("nav.notifications.confirmClear")
+                    : t("nav.notifications.clearAll")}
                 </button>
               ) : null}
             </div>
@@ -214,12 +236,12 @@ export const NotificationsBell = () => {
 
           <div className="max-h-96 overflow-y-auto">
             {listQuery.isPending ? (
-              <LoadingRegion label="Loading notifications" className="px-3">
+              <LoadingRegion label={t("nav.notifications.loading")} className="px-3">
                 <LineRowsSkeleton count={4} />
               </LoadingRegion>
             ) : notifications.length === 0 ? (
               <p className="py-8 text-center font-mono text-xs text-muted-foreground">
-                No notifications yet.
+                {t("nav.notifications.empty")}
               </p>
             ) : (
               <ul>
@@ -253,6 +275,7 @@ export const NotificationsBell = () => {
                     notification.actorAvatarUrl ?? notification.actorImage ?? null;
                   const listTitle =
                     notification.type === "list_invite_accepted" ? listTitleFrom(notification.metadata) : null;
+                  const messageKey = messageKeyByType[notification.type];
                   const link = resolveNotificationLink(notification, user.username);
 
                   return (
@@ -282,7 +305,11 @@ export const NotificationsBell = () => {
                             <span className="font-semibold">
                               {notification.actorDisplayUsername ?? notification.actorUsername}
                             </span>{" "}
-                            {listTitle ? `joined your list “${listTitle}”` : messageByType[notification.type]}
+                            {listTitle
+                              ? t("nav.notifications.listInvite.joinedWithTitle", { title: listTitle })
+                              : messageKey
+                                ? t(messageKey)
+                                : ""}
                           </span>
                           <span className="block font-mono text-[9px] text-muted-foreground">
                             {formatRelativeTime(notification.createdAt.toISOString())}

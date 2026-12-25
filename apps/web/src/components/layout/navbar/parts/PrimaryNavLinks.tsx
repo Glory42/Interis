@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import {
   navLinkActiveOptions,
   type PrimaryNavItem,
@@ -14,6 +15,7 @@ const linkClass =
   "relative inline-flex h-14 items-center px-2 font-mono text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase transition-colors duration-300 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary";
 
 export const PrimaryNavLinks = ({ items }: PrimaryNavLinksProps) => {
+  const { t } = useTranslation();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const activeItem = items.find((item) => isSectionActive(pathname, item.to, item.exact)) ?? null;
   const { markerRef, register } = useSlidingMarker(activeItem?.to ?? null);
@@ -30,7 +32,7 @@ export const PrimaryNavLinks = ({ items }: PrimaryNavLinksProps) => {
           activeProps={{ style: { color: item.activeColor ?? "var(--fg)" } }}
           activeOptions={item.exact ? { ...navLinkActiveOptions, exact: true } : navLinkActiveOptions}
         >
-          {item.label}
+          {t(item.labelKey)}
         </Link>
       ))}
       <span

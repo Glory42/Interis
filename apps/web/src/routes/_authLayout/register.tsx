@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { AuthPageHeader } from "@/features/auth/components/AuthPageHeader";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
 import { requireGuestUser } from "@/lib/router/auth-guards";
@@ -11,14 +12,16 @@ export const Route = createFileRoute("/_authLayout/register")({
 });
 
 function RegisterPage() {
+  const { t } = useTranslation();
+
   return (
     <>
-      <AuthPageHeader title="Start your diary." subtitle="Pick a username once; your profile is ready straight away." />
+      <AuthPageHeader title={t("auth.register.title")} subtitle={t("auth.register.subtitle")} />
       <RegisterForm />
       <p className="body-s mt-4 text-muted-foreground">
-        {"Have one? "}
+        {t("auth.register.haveOne")}
         <Link to="/login" className="font-semibold text-primary hover:underline">
-          Sign in
+          {t("auth.register.signIn")}
         </Link>
       </p>
     </>

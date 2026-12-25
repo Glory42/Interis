@@ -20,7 +20,7 @@ const wrapperFor = (queryClient: QueryClient) => {
 
 describe("searchKeys", () => {
   it("keys titles by the raw query string", () => {
-    expect(searchKeys.titles("dune")).toEqual(["search", "titles", "dune"]);
+    expect(searchKeys.titles("dune")).toEqual(["search", "en", "titles", "dune"]);
   });
 });
 

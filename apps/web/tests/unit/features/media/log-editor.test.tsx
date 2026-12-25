@@ -125,7 +125,7 @@ describe("LogEditor", () => {
     expect(sent).toEqual([
       {
         method: "POST",
-        path: "/api/diary",
+        path: "/api/diary?locale=en",
         body: {
           tmdbId: 550,
           watchedDate: todayAsLocalDateInput(),
@@ -146,7 +146,7 @@ describe("LogEditor", () => {
     const sent = recordRequests();
     server.use(
       http.post("*/api/serials/:tmdbId/log", async ({ request }) => {
-        sent.push({ method: "POST", path: "/api/serials/1399/log", body: await request.json() });
+        sent.push({ method: "POST", path: "/api/serials/1399/log?locale=en", body: await request.json() });
         return HttpResponse.json({
           entry: { id: "log-9", userId: "user-1", seriesId: 1, watchedDate: "2026-01-01", rating: null, rewatch: false, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" },
           series: { id: 1, tmdbId: 1399, title: "Game of Thrones", posterPath: null, firstAirYear: 2011 },
@@ -162,8 +162,8 @@ describe("LogEditor", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(sent).toEqual(
       expect.arrayContaining([
-        { method: "POST", path: "/api/serials/1399/log", body: { watchedDate: todayAsLocalDateInput(), rewatch: false } },
-        { method: "PUT", path: "/api/serials/1399/interaction", body: { liked: true } },
+        { method: "POST", path: "/api/serials/1399/log?locale=en", body: { watchedDate: todayAsLocalDateInput(), rewatch: false } },
+        { method: "PUT", path: "/api/serials/1399/interaction?locale=en", body: { liked: true } },
       ]),
     );
     expect(sent).toHaveLength(2);
@@ -187,7 +187,7 @@ describe("LogEditor", () => {
     expect(sent).toEqual([
       {
         method: "PUT",
-        path: "/api/diary/entry-1",
+        path: "/api/diary/entry-1?locale=en",
         body: { rewatch: true, review: "Better the second time", containsSpoilers: true },
       },
     ]);
@@ -202,7 +202,7 @@ describe("LogEditor", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(sent).toEqual([{ method: "PUT", path: "/api/serials/logs/log-1", body: { review: null } }]);
+    expect(sent).toEqual([{ method: "PUT", path: "/api/serials/logs/log-1?locale=en", body: { review: null } }]);
     expect(events()).toEqual([{ type: "log-edited", kind: "tv", tmdbId: 1399, goalYears: [2026] }]);
   });
 
@@ -233,7 +233,7 @@ describe("LogEditor", () => {
     await user.click(screen.getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(sent).toEqual([{ method: "DELETE", path: "/api/serials/logs/log-1?unwatch=true", body: null }]);
+    expect(sent).toEqual([{ method: "DELETE", path: "/api/serials/logs/log-1?unwatch=true&locale=en", body: null }]);
     expect(events()).toEqual([{ type: "log-deleted", kind: "tv", tmdbId: 1399, unwatch: true, goalYears: [2026] }]);
   });
 
@@ -278,7 +278,7 @@ describe("LogEditor", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(sent).toEqual([{ method: "PUT", path: "/api/diary/entry-1", body: { tags: ["new"] } }]);
+    expect(sent).toEqual([{ method: "PUT", path: "/api/diary/entry-1?locale=en", body: { tags: ["new"] } }]);
   });
 
   it("uses the note and tags it was opened with and clears an emptied note", async () => {
@@ -297,7 +297,7 @@ describe("LogEditor", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(sent).toEqual([{ method: "PUT", path: "/api/serials/logs/log-1", body: { note: null } }]);
+    expect(sent).toEqual([{ method: "PUT", path: "/api/serials/logs/log-1?locale=en", body: { note: null } }]);
     expect(fetched).not.toHaveBeenCalled();
   });
 });
