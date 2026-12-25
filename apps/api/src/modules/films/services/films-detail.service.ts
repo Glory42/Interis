@@ -158,26 +158,37 @@ export class FilmsDetailService {
     // A title nobody has saved yet has no logs, reviews or ratings to query.
     const isSaved = movie.id !== UNSAVED_MEDIA_ID;
 
-    const [tmdbDetail, tmdbCredits, logsCount, reviewsPage, tmdbSimilar, communityRatings] =
-      await Promise.all([
-        tmdbClient.getDetails(input.tmdbId, locale).catch(() => null),
-        tmdbClient.getCredits(input.tmdbId, locale).catch(() => null),
-        isSaved ? FilmsRepository.getLogsCountByMovieId(movie.id) : 0,
-        isSaved
-          ? FilmsReviewsRepository.getReviewRowsByMovieId(movie.id, {
-              sort: input.reviewsSort,
-              limit: input.reviewsLimit,
-              offset: reviewsOffset,
-              viewerUserId,
-            })
-          : { rows: [], totalCount: 0 },
-        tmdbClient.getSimilar(input.tmdbId, locale).catch(() => []),
-        isSaved ? YourRatingService.communityRatings("movie", movie.id) : [],
-      ]);
+    const [
+      tmdbDetail,
+      tmdbCredits,
+      logsCount,
+      reviewsPage,
+      tmdbSimilar,
+      communityRatings,
+      localizedGenres,
+    ] = await Promise.all([
+      tmdbClient.getDetails(input.tmdbId, locale).catch(() => null),
+      tmdbClient.getCredits(input.tmdbId, locale).catch(() => null),
+      isSaved ? FilmsRepository.getLogsCountByMovieId(movie.id) : 0,
+      isSaved
+        ? FilmsReviewsRepository.getReviewRowsByMovieId(movie.id, {
+            sort: input.reviewsSort,
+            limit: input.reviewsLimit,
+            offset: reviewsOffset,
+            viewerUserId,
+          })
+        : { rows: [], totalCount: 0 },
+      tmdbClient.getSimilar(input.tmdbId, locale).catch(() => []),
+      isSaved ? YourRatingService.communityRatings("movie", movie.id) : [],
+      MediaTranslationService.getLocalizedGenres(
+        "movie",
+        locale,
+        normalizeFilmGenres(movie.genres),
+      ),
+    ]);
     const { rows: reviewRows, totalCount: reviewsTotalCount } = reviewsPage;
 
-    const [localizedText, localizedGenres] = await Promise.all([
-      MediaDetailLocalizationService.resolve({
+    const localizedText = await MediaDetailLocalizationService.resolve({
         mediaType: "movie",
         tmdbId: input.tmdbId,
         locale,
@@ -205,13 +216,7 @@ export class FilmsDetailService {
                 : null;
             }
           : undefined,
-      }),
-      MediaTranslationService.getLocalizedGenres(
-        "movie",
-        locale,
-        normalizeFilmGenres(movie.genres),
-      ),
-    ]);
+    });
 
     const uniqueDirectorCredits = dedupeDirectorCredits(tmdbCredits);
 

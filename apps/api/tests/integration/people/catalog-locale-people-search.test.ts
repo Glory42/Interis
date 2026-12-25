@@ -274,6 +274,7 @@ describe("people and unified search with ?locale=tr", () => {
     const missingCredits = (await (
       await apiRequest(baseUrl(), `/api/people/actor/${missing.slug}/credits?locale=tr`)
     ).json()) as { items: Array<{ title: string; translationFallback: boolean }> };
+    expect(missingCredits.items.length).toBeGreaterThan(0);
     expect(missingCredits.items.every((item) => item.translationFallback === true)).toBe(true);
 
     const rows = await db

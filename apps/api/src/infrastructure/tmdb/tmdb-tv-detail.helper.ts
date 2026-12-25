@@ -56,6 +56,11 @@ export const mergeLocalizedSeasonNames = (input: {
   }
 
   const originalLanguage = normalizeLanguageCode(input.originalLanguage);
+  if (originalLanguage === null) {
+    // Without the series original_language a localized season name cannot be
+    // verified as real Turkish instead of an original-language fallback.
+    return englishSeriesSeasonsWithFallback(input.englishSeasons, true);
+  }
   const requiresOriginalVerification =
     getOriginalLanguageVerificationCode(originalLanguage, input.locale) !== null;
   const localizedBySeasonNumber = new Map(

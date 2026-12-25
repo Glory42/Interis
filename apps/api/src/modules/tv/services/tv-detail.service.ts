@@ -216,6 +216,7 @@ export class TvDetailService {
       tmdbSimilar,
       communityRatings,
       seasonEpisodeReviewRows,
+      localizedGenres,
     ] = await Promise.all([
       tmdbClient.getDetails(input.tmdbId, locale).catch(() => null),
       tmdbClient.getAggregateCredits(input.tmdbId, locale).catch(() => null),
@@ -234,11 +235,15 @@ export class TvDetailService {
         sort: input.reviewsSort,
         viewerUserId,
       }),
+      MediaTranslationService.getLocalizedGenres(
+        "tv",
+        locale,
+        normalizeSeriesGenres(cachedSeries.genres),
+      ),
     ]);
     const { rows: reviewRows, totalCount: reviewsTotalCount } = reviewsPage;
 
-    const [localizedText, localizedGenres] = await Promise.all([
-      MediaDetailLocalizationService.resolve({
+    const localizedText = await MediaDetailLocalizationService.resolve({
         mediaType: "tv",
         tmdbId: input.tmdbId,
         locale,
@@ -267,13 +272,7 @@ export class TvDetailService {
                 : null;
             }
           : undefined,
-      }),
-      MediaTranslationService.getLocalizedGenres(
-        "tv",
-        locale,
-        normalizeSeriesGenres(cachedSeries.genres),
-      ),
-    ]);
+    });
 
     const reviewIds = [
       ...reviewRows.map((reviewRow) => reviewRow.id),

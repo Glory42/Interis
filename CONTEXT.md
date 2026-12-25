@@ -71,7 +71,7 @@ A user's standing relationship to one Film or Series — liked, watchlisted, wat
 _Avoid_: reaction, status
 
 **Up Next**:
-For each Series the viewer is watching, the episode after the furthest regular-season episode they've watched, once it has aired; specials (season 0) never count. A Series whose next episode hasn't aired yet is caught up and only shows in Airing Soon. Read-only, from one DB query plus cached TMDB lookups (`TvUpNextService`, `/serials/up-next`).
+For each Series the viewer is watching, the episode after the furthest regular-season episode they've watched, once it has aired; specials (season 0) never count. A Series whose next episode hasn't aired yet is caught up and only shows in Airing Soon. Read-only, from candidate + locale overlay queries plus cached TMDB lookups (`TvUpNextService`, `/serials/up-next`).
 _Avoid_: continue watching (a section title on the page, not the concept), next episode
 
 **Airing Soon**:

@@ -124,22 +124,26 @@ export const getArchiveFromLocalCatalog = async (
       translationFallback: false,
     };
   });
-  const { items: catalogItems, localizedCatalog, englishCatalog } =
-    await localizeLocalArchiveItems(locale, "movie", allItems);
-
   const shouldHydrateTmdbSignals =
     input.selectedLanguage !== null || input.sortBy === "rating_tmdb_desc";
-
-  const tmdbSignalsByTmdbId = shouldHydrateTmdbSignals
-    ? await getTmdbSignalsByTmdbIds(catalogItems.map((item) => item.tmdbId))
-    : new Map<
-        number,
-        {
-          languageCode: string | null;
-          tmdbRatingOutOfTen: number | null;
-          tmdbVoteCount: number | null;
-        }
-      >();
+  const [
+    { items: catalogItems, localizedCatalog, englishCatalog },
+    tmdbSignalsByTmdbId,
+  ] = await Promise.all([
+    localizeLocalArchiveItems(locale, "movie", allItems),
+    shouldHydrateTmdbSignals
+      ? getTmdbSignalsByTmdbIds(allItems.map((item) => item.tmdbId))
+      : Promise.resolve(
+          new Map<
+            number,
+            {
+              languageCode: string | null;
+              tmdbRatingOutOfTen: number | null;
+              tmdbVoteCount: number | null;
+            }
+          >(),
+        ),
+  ]);
 
   const itemsWithSignals = shouldHydrateTmdbSignals
     ? catalogItems.map((item) => {
