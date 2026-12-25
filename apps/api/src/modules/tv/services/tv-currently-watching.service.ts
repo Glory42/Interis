@@ -24,11 +24,15 @@ export class TvCurrentlyWatchingService {
       return [];
     }
 
-    const [tmdbDetails, watchedEpisodes] = await Promise.all([
+    const [tmdbDetails, watchedEpisodes, overlays] = await Promise.all([
       Promise.all(candidates.map((candidate) => tmdbGetDetails(candidate.tmdbId).catch(() => null))),
       TvEpisodeInteractionsRepository.getWatchedRegularEpisodesForSeries(
         viewerUserId,
         candidates.map((candidate) => candidate.seriesId),
+      ),
+      loadMediaOverlays(
+        locale,
+        candidates.map((candidate) => ({ mediaType: "tv" as const, tmdbId: candidate.tmdbId })),
       ),
     ]);
 
@@ -42,10 +46,6 @@ export class TvCurrentlyWatchingService {
       keys.add(`${episode.seasonNumber}:${episode.episodeNumber}`);
     }
 
-    const overlays = await loadMediaOverlays(
-      locale,
-      candidates.map((candidate) => ({ mediaType: "tv" as const, tmdbId: candidate.tmdbId })),
-    );
     return candidates.map((candidate, index) => {
       const numberOfEpisodes = candidate.numberOfEpisodes ?? 0;
       const progressPercent =

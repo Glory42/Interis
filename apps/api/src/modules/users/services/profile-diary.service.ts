@@ -104,9 +104,11 @@ export class ProfileDiaryService {
       )
       .slice(offset, offset + limit);
 
-    const localizedPage = await localizeProfileDiaryItems(page, locale);
-    // Tags for this page only, in one query.
-    const tagsOf = await DiaryTagsService.lookupForEntries(page);
+    // Tags and localization both read only this page, so run together.
+    const [localizedPage, tagsOf] = await Promise.all([
+      localizeProfileDiaryItems(page, locale),
+      DiaryTagsService.lookupForEntries(page),
+    ]);
     return localizedPage.map((item) => ({
       ...item,
       tags: tagsOf(item.mediaType, item.id),

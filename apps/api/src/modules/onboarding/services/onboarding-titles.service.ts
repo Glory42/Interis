@@ -77,14 +77,17 @@ const localizeStaples = async (
 
 export class OnboardingTitlesService {
   static async getTitles(locale: Locale = DEFAULT_LOCALE): Promise<OnboardingTitle[]> {
-    const [films, series, [rawStapleFilms, rawStapleSeries]] = await Promise.all([
+    const localizedStaples = getCachedStaples().then(async ([films, series]) => {
+      const [stapleFilms, stapleSeries] = await Promise.all([
+        localizeStaples(films, locale),
+        localizeStaples(series, locale),
+      ]);
+      return [stapleFilms, stapleSeries] as const;
+    });
+    const [films, series, [stapleFilms, stapleSeries]] = await Promise.all([
       trendingFilms(locale),
       trendingSeries(locale),
-      getCachedStaples(),
-    ]);
-    const [stapleFilms, stapleSeries] = await Promise.all([
-      localizeStaples(rawStapleFilms, locale),
-      localizeStaples(rawStapleSeries, locale),
+      localizedStaples,
     ]);
     return interleaveTitles([stapleFilms, films, stapleSeries, series], ONBOARDING_MAX_TITLES);
   }

@@ -12,6 +12,10 @@ import type {
 import { TvProgressService } from "../tv/services/tv-progress.service";
 import { TvService } from "../tv/tv.service";
 import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
+import {
+  loadMediaOverlays,
+  localizeTitleValue,
+} from "../media/helpers/media-nested-localization.helper";
 
 type WidgetQuery = Record<string, unknown>;
 
@@ -96,7 +100,11 @@ export class PublicService {
     return shelf ? shelf.items : null;
   }
 
-  static async getLists(username: string, limit = 20): Promise<PublicList[] | null> {
+  static async getLists(
+    username: string,
+    limit = 20,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<PublicList[] | null> {
     const userId = await UsersService.findUserIdByUsername(username);
     if (!userId) {
       return null;
@@ -111,6 +119,16 @@ export class PublicService {
     const listIds = listRows.map((listRow) => listRow.id);
 
     const entryRows = await PublicRepository.findListEntriesByListIds(listIds);
+    const overlays = await loadMediaOverlays(
+      locale,
+      entryRows.map((entryRow) => {
+        const isSerial = entryRow.itemType === "serial";
+        return {
+          mediaType: isSerial ? ("tv" as const) : ("movie" as const),
+          tmdbId: isSerial ? entryRow.serialTmdbId : entryRow.movieTmdbId,
+        };
+      }),
+    );
 
     const entriesByListId = new Map<string, PublicListEntry[]>();
 
@@ -119,6 +137,13 @@ export class PublicService {
       const tmdbId = isSerial ? entryRow.serialTmdbId : entryRow.movieTmdbId;
       const title = isSerial ? entryRow.serialTitle : entryRow.movieTitle;
       if (tmdbId === null || title === null) continue;
+      const localized = localizeTitleValue({
+        locale,
+        overlays,
+        mediaType: isSerial ? "tv" : "movie",
+        tmdbId,
+        title,
+      });
 
       const existingEntries = entriesByListId.get(entryRow.listId) ?? [];
       existingEntries.push({
@@ -126,9 +151,10 @@ export class PublicService {
         note: entryRow.note,
         itemType: isSerial ? "serial" : "movie",
         tmdbId,
-        title,
+        title: localized.title ?? title,
         posterPath: isSerial ? entryRow.serialPosterPath : entryRow.moviePosterPath,
         releaseYear: isSerial ? entryRow.serialReleaseYear : entryRow.movieReleaseYear,
+        translationFallback: localized.translationFallback,
       });
 
       entriesByListId.set(entryRow.listId, existingEntries);

@@ -63,9 +63,22 @@ export class ProfileTop4Service {
       )
       .map((row) => Number(row.mediaSourceId));
 
-    const [movieRows, serialRows] = await Promise.all([
+    const overlayRefs = topPickRows.map((row) => {
+      const parsedSourceId = Number(row.mediaSourceId);
+      return {
+        mediaType: row.mediaType === "tv" || row.mediaType === "serial" ? ("tv" as const) : ("movie" as const),
+        tmdbId:
+          row.mediaSource === "tmdb" && Number.isInteger(parsedSourceId)
+            ? parsedSourceId
+            : null,
+      };
+    });
+    const [movieRows, serialRows, overlays] = await Promise.all([
       UsersTopPicksRepository.getMoviesByTmdbIds([...new Set(movieTmdbIds)]),
       UsersTopPicksRepository.getSeriesByTmdbIds([...new Set(serialTmdbIds)]),
+      locale === DEFAULT_LOCALE
+        ? Promise.resolve(new Map<string, never>())
+        : loadMediaOverlays(locale, overlayRefs),
     ]);
 
     const movieByTmdbId = new Map(movieRows.map((row) => [row.tmdbId, row]));
@@ -126,14 +139,6 @@ export class ProfileTop4Service {
     }
 
     if (locale !== DEFAULT_LOCALE) {
-      const items = [...categoriesById.values()].flatMap((category) => category.items);
-      const overlays = await loadMediaOverlays(
-        locale,
-        items.map((item) => ({
-          mediaType: item.mediaType === "tv" || item.mediaType === "serial" ? "tv" : "movie",
-          tmdbId: item.tmdbId,
-        })),
-      );
       for (const category of categoriesById.values()) {
         category.items = category.items.map((item) => {
           const localized = localizeTitleValue({

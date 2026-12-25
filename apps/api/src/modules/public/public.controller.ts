@@ -97,7 +97,11 @@ export class PublicController {
     res: Response,
   ): Promise<void> {
     const limit = normalizePublicCollectionLimit(req.query.limit);
-    const data = await PublicService.getLists(req.params.username, limit);
+    const data = await PublicService.getLists(
+      req.params.username,
+      limit,
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);

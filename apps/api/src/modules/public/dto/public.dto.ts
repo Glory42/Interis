@@ -75,6 +75,7 @@ export type PublicListEntry = {
   title: string;
   posterPath: string | null;
   releaseYear: number | null;
+  translationFallback: boolean;
 };
 
 export type PublicList = {

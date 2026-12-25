@@ -40,7 +40,7 @@ describe("list detail localization", () => {
     );
 
   it("localizes item titles with fallback flags and leaves list text and notes unchanged", async () => {
-    const { jar } = await signUpTestUser(baseUrl(), "listloc");
+    const { jar, username } = await signUpTestUser(baseUrl(), "listloc");
     const [translatedFilm, missingFilm, translatedSeries] = await Promise.all([
       seedTestFilm("List Locale Film"),
       seedTestFilm("List Missing Film", { translated: false }),
@@ -50,6 +50,7 @@ describe("list detail localization", () => {
       await send(jar, "POST", "/api/lists", {
         title: "Yaz Listem",
         description: "Kullanıcı açıklaması",
+        isPublic: true,
       })
     ).json()) as { id: string };
 
@@ -98,6 +99,33 @@ describe("list detail localization", () => {
     expect(invalid.items.find((item) => item.tmdbId === translatedFilm.tmdbId)?.title).toBe(
       "List Locale Film",
     );
+
+    const publicLists = (await (
+      await send(jar, "GET", `/api/public/${username}/lists?locale=tr`)
+    ).json()) as Array<{
+      title: string;
+      items: Array<{ tmdbId: number; title: string; translationFallback: boolean }>;
+    }>;
+    const publicList = publicLists.find((entry) => entry.title === "Yaz Listem");
+    expect(publicList?.items.find((item) => item.tmdbId === translatedFilm.tmdbId)).toMatchObject({
+      title: "List Locale Film (TR)",
+      translationFallback: false,
+    });
+    expect(publicList?.items.find((item) => item.tmdbId === missingFilm.tmdbId)).toMatchObject({
+      title: "List Missing Film",
+      translationFallback: true,
+    });
+    const publicListEn = (await (
+      await send(jar, "GET", `/api/public/${username}/lists`)
+    ).json()) as Array<{
+      title: string;
+      items: Array<{ tmdbId: number; title: string; translationFallback: boolean }>;
+    }>;
+    expect(
+      publicListEn.find((entry) => entry.title === "Yaz Listem")?.items.find(
+        (item) => item.tmdbId === translatedFilm.tmdbId,
+      ),
+    ).toMatchObject({ title: "List Locale Film", translationFallback: false });
 
     const rows = await db
       .select({ id: mediaTranslations.id })
