@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import FocusLock from "react-focus-lock";
 import type { MouseEvent, PointerEvent, ReactNode } from "react";
 import { StoryControls } from "./story-controls";
@@ -31,6 +32,7 @@ export const StoryPlayer = ({
   onExit,
   renderSlide,
 }: StoryPlayerProps) => {
+  const { t } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
   const reduced = reducedMotion ?? prefersReducedMotion;
   const player = useStoryPlayer({
@@ -152,8 +154,8 @@ export const StoryPlayer = ({
           ref={cardRef}
           tabIndex={-1}
           role="region"
-          aria-roledescription="carousel"
-          aria-label="Year in review story"
+          aria-roledescription={t("yearReviewStory.player.carouselRole")}
+          aria-label={t("yearReviewStory.player.carouselLabel")}
           data-testid="story-stage"
         >
         <div className="recap-grain" aria-hidden />
@@ -177,9 +179,13 @@ export const StoryPlayer = ({
             {content}
           </StorySlideFrame>
         </div>
-        <p className="recap-hint">Tap right to advance · tap left to go back</p>
+        <p className="recap-hint">{t("yearReviewStory.player.hint")}</p>
         <p className="sr-only" aria-live="polite">
-          Slide {index + 1} of {slides.length}: {current.label}
+          {t("yearReviewStory.player.slideProgress", {
+            index: index + 1,
+            total: slides.length,
+            label: t(current.labelKey),
+          })}
         </p>
         </div>
       </FocusLock>

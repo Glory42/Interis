@@ -17,6 +17,7 @@ const credit = (overrides: Partial<PersonCreditItem> = {}): PersonCreditItem => 
   episodeCount: null,
   voteAverage: 7.6,
   voteCount: 1000,
+  translationFallback: false,
   ...overrides,
 });
 

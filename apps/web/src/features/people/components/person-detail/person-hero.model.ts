@@ -1,6 +1,6 @@
+import { translate, type TranslationKey } from "@/features/locale/i18n";
 import type { PersonDetailResponse } from "@/features/people/api";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+import { formatDateOnlyLabel } from "@/lib/time";
 
 const parse = (value: string | null) => {
   if (!value) return null;
@@ -10,8 +10,12 @@ const parse = (value: string | null) => {
 
 // "Jun 12 1964" from a date-only TMDB value; null when missing or malformed.
 export const toLifeDate = (value: string | null): string | null => {
-  const date = parse(value);
-  return date ? `${MONTHS[date.getMonth()]} ${date.getDate()} ${date.getFullYear()}` : null;
+  if (!value || !parse(value)) return null;
+  return formatDateOnlyLabel(value, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).replace(/,/g, "");
 };
 
 // Age today, or at death; null without a birthday.
@@ -25,13 +29,13 @@ export const toAge = (birthday: string | null, deathday: string | null, now: Dat
 };
 
 // What to call each job in the stat line ("25 directed").
-const STAT_VERBS: Record<string, string> = {
-  Director: "directed",
-  Screenplay: "screenplays",
-  Writer: "written",
-  Producer: "produced",
-  "Director of Photography": "shot",
-  Editor: "edited",
+const STAT_VERB_KEYS: Record<string, TranslationKey> = {
+  Director: "people.hero.stats.verbs.directed",
+  Screenplay: "people.hero.stats.verbs.screenplays",
+  Writer: "people.hero.stats.verbs.written",
+  Producer: "people.hero.stats.verbs.produced",
+  "Director of Photography": "people.hero.stats.verbs.shot",
+  Editor: "people.hero.stats.verbs.edited",
 };
 
 export type PersonStat = { value: number; label: string };
@@ -44,11 +48,14 @@ export const toWorkedJobs = (detail: PersonDetailResponse) =>
 export const toPersonStats = (detail: PersonDetailResponse, role: "actor" | "director"): PersonStat[] => {
   if (role === "actor") {
     return [
-      { value: detail.credits.counts.movies.cast, label: "films" },
-      { value: detail.credits.counts.tv.cast, label: "TV" },
+      { value: detail.credits.counts.movies.cast, label: translate("people.hero.stats.films") },
+      { value: detail.credits.counts.tv.cast, label: translate("people.hero.stats.tv") },
     ].filter((stat) => stat.value > 0);
   }
   return toWorkedJobs(detail)
     .slice(0, 3)
-    .map((row) => ({ value: row.count, label: STAT_VERBS[row.job] ?? row.job.toLowerCase() }));
+    .map((row) => {
+      const key = STAT_VERB_KEYS[row.job];
+      return { value: row.count, label: key ? translate(key) : row.job.toLowerCase() };
+    });
 };

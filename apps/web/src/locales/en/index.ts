@@ -1,19 +1,55 @@
 import { enAuth } from "./auth";
 import { enCommon } from "./common";
+import { enDataTransfer } from "./dataTransfer";
+import { enFilms } from "./films";
 import { enLanding } from "./landing";
 import { enLegal } from "./legal";
 import { enMedia } from "./media";
+import { enMediaArchive } from "./mediaArchive";
+import { enMediaDetail } from "./mediaDetail";
+import { enMediaFollowing } from "./mediaFollowing";
+import { enMediaLogEditor } from "./mediaLogEditor";
 import { enNav } from "./nav";
+import { enOnboarding } from "./onboarding";
+import { enPeople } from "./people";
+import { enSearch } from "./search";
 import { enSettings } from "./settings";
+import { enShare } from "./share";
+import { enShared } from "./shared";
+import { enTv } from "./tv";
+import { enTvArchive } from "./tvArchive";
+import { enTvDetail } from "./tvDetail";
+import { enTvUpNext } from "./tvUpNext";
+import { enWatchProviders } from "./watchProviders";
+import { enYearReview } from "./yearReview";
+import { enYearReviewStory } from "./yearReviewStory";
 
 export const en = {
   common: enCommon,
   media: enMedia,
+  mediaArchive: enMediaArchive,
+  mediaDetail: enMediaDetail,
+  mediaLogEditor: enMediaLogEditor,
+  mediaFollowing: enMediaFollowing,
+  watchProviders: enWatchProviders,
   nav: enNav,
   auth: enAuth,
   settings: enSettings,
   legal: enLegal,
   landing: enLanding,
+  films: enFilms,
+  tv: enTv,
+  tvArchive: enTvArchive,
+  tvDetail: enTvDetail,
+  tvUpNext: enTvUpNext,
+  search: enSearch,
+  people: enPeople,
+  onboarding: enOnboarding,
+  dataTransfer: enDataTransfer,
+  yearReview: enYearReview,
+  yearReviewStory: enYearReviewStory,
+  share: enShare,
+  shared: enShared,
 } as const;
 
 export type EnglishCatalogue = typeof en;

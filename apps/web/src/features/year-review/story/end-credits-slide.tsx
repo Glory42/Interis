@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { formatCount } from "../year-review-model";
 import type { EndSlide as EndSlideData } from "./story.types";
 
 type EndCreditsSlideProps = {
@@ -11,15 +13,6 @@ type EndCreditsSlideProps = {
   onReplay: () => void;
 };
 
-const goalText = (slide: EndSlideData) => {
-  const goal = slide.goal;
-  if (!goal) return null;
-  const parts: string[] = [];
-  if (goal.targetFilms !== null) parts.push(`${goal.filmsWatched}/${goal.targetFilms} F`);
-  if (goal.targetSeries !== null) parts.push(`${goal.seriesWatched}/${goal.targetSeries} TV`);
-  return parts.length > 0 ? parts.join(" · ") : null;
-};
-
 export const EndCreditsSlide = ({
   slide,
   username,
@@ -29,25 +22,71 @@ export const EndCreditsSlide = ({
   onShare,
   onReplay,
 }: EndCreditsSlideProps) => {
-  const goal = goalText(slide);
+  const { t } = useTranslation();
+  const goal = (() => {
+    const value = slide.goal;
+    if (!value) return null;
+    const parts: string[] = [];
+    if (value.targetFilms !== null) {
+      parts.push(
+        t("yearReviewStory.end.goalFilms", {
+          watched: formatCount(value.filmsWatched),
+          target: formatCount(value.targetFilms),
+        }),
+      );
+    }
+    if (value.targetSeries !== null) {
+      parts.push(
+        t("yearReviewStory.end.goalSeries", {
+          watched: formatCount(value.seriesWatched),
+          target: formatCount(value.targetSeries),
+        }),
+      );
+    }
+    return parts.length > 0 ? parts.join(" · ") : null;
+  })();
 
   return (
     <div className="recap-end">
-      <p className="recap-kicker">End credits</p>
-      <h2 className="recap-statement recap-end-title">That's a wrap.</h2>
+      <p className="recap-kicker">{t("yearReviewStory.slides.end")}</p>
+      <h2 className="recap-statement recap-end-title">{t("yearReviewStory.end.title")}</h2>
       <div className="recap-credits">
-        <div><span>Films</span><i /><b>{slide.totals.films.toLocaleString("en-US")}</b></div>
-        <div><span>Series</span><i /><b>{slide.totals.series.toLocaleString("en-US")}</b></div>
-        <div><span>Episodes</span><i /><b>{slide.totals.episodes.toLocaleString("en-US")}</b></div>
-        <div><span>Hours</span><i /><b>{slide.totals.hoursWatched.toLocaleString("en-US")}</b></div>
-        {goal ? <div><span>Goal</span><i /><b>{goal}</b></div> : null}
+        <div>
+          <span>{t("yearReviewStory.end.films")}</span>
+          <i />
+          <b>{formatCount(slide.totals.films)}</b>
+        </div>
+        <div>
+          <span>{t("yearReviewStory.end.series")}</span>
+          <i />
+          <b>{formatCount(slide.totals.series)}</b>
+        </div>
+        <div>
+          <span>{t("yearReviewStory.end.episodes")}</span>
+          <i />
+          <b>{formatCount(slide.totals.episodes)}</b>
+        </div>
+        <div>
+          <span>{t("yearReviewStory.end.hours")}</span>
+          <i />
+          <b>{formatCount(slide.totals.hoursWatched)}</b>
+        </div>
+        {goal ? (
+          <div>
+            <span>{t("yearReviewStory.end.goal")}</span>
+            <i />
+            <b>{goal}</b>
+          </div>
+        ) : null}
       </div>
       <p className="recap-serif recap-end-line">
-        {slide.isPartialYear ? "The year isn't over. Keep logging." : `See you in ${year + 1}.`}
+        {slide.isPartialYear
+          ? t("yearReviewStory.end.partialLine")
+          : t("yearReviewStory.end.seeYou", { year: year + 1 })}
       </p>
       <div className="recap-end-actions">
         <button type="button" className="recap-primary" data-story-control onClick={onShare}>
-          Share your year
+          {t("yearReviewStory.end.share")}
         </button>
         {isOwner ? (
           <>
@@ -56,23 +95,23 @@ export const EndCreditsSlide = ({
               params={{ username, year: String(year) }}
               className="recap-secondary"
             >
-              Full breakdown
+              {t("yearReviewStory.end.breakdown")}
             </Link>
             <Link to="/movies" className="recap-secondary">
-              Log a film
+              {t("yearReviewStory.actions.logFilm")}
             </Link>
           </>
         ) : isLoggedIn ? (
           <Link to="/profile/$username" params={{ username }} className="recap-secondary">
-            Back to profile
+            {t("yearReviewStory.end.backToProfile")}
           </Link>
         ) : (
           <Link to="/" className="recap-secondary">
-            Start your journal
+            {t("yearReviewStory.actions.startJournal")}
           </Link>
         )}
         <button type="button" className="recap-secondary" data-story-control onClick={onReplay}>
-          Replay
+          {t("yearReviewStory.end.replay")}
         </button>
       </div>
     </div>

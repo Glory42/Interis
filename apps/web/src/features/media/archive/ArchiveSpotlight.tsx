@@ -1,10 +1,12 @@
 import { LoadingRegion } from "@/components/ui/PageSkeletons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { DuotoneBackdrop } from "@/components/film/DuotoneBackdrop";
 import { OutlinedRank } from "@/components/film/OutlinedRank";
 import { toWeekLabel } from "@/lib/week-label";
+import { formatNumber, toIntlLocale } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 export type SpotlightItem = {
@@ -20,7 +22,7 @@ export type SpotlightItem = {
 };
 
 type ArchiveSpotlightProps = {
-  kindLabel: "Films" | "TV";
+  kindLabel: string;
   modeLabel: string;
   tone: "film" | "series";
   detailRoute: "/movies/$tmdbId" | "/serials/$tmdbId";
@@ -36,11 +38,25 @@ const pad = (value: number) => String(value).padStart(2, "0");
 const prefersReducedMotion = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const oneDecimal = (value: number): string =>
+  formatNumber(value, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
 // The archive's opening reel: a letterboxed duotone frame that steps through the top titles.
 export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, items, isLoading = false, now }: ArchiveSpotlightProps) => {
+  const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const count = items.length;
+  const lowerKind = kindLabel.toLocaleLowerCase(toIntlLocale());
+  const lowerMode = modeLabel.toLocaleLowerCase(toIntlLocale());
+  const slateLabel = t("mediaArchive.spotlight.slate", {
+    app: t("common.appName"),
+    kind: kindLabel,
+    mode: modeLabel,
+  });
 
   useEffect(() => {
     if (count < 2 || isPaused || prefersReducedMotion()) return;
@@ -51,9 +67,12 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
   if (count === 0) {
     if (!isLoading) return null;
     return (
-      <LoadingRegion label={`Loading ${modeLabel.toLowerCase()} ${kindLabel.toLowerCase()}`} className="mb-5 overflow-hidden rounded-[2px]">
+      <LoadingRegion
+        label={t("mediaArchive.spotlight.loading", { mode: lowerMode, kind: lowerKind })}
+        className="mb-5 overflow-hidden rounded-[2px]"
+      >
         <div className="slate mono-meta uppercase">
-          <span>{`Interis · ${kindLabel} · ${modeLabel}`}</span>
+          <span>{slateLabel}</span>
           <span>{toWeekLabel(now ?? new Date())}</span>
         </div>
         <div className="relative aspect-video overflow-hidden md:aspect-auto md:h-[clamp(340px,30vw,460px)]">
@@ -76,13 +95,23 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
   }
   const activeIndex = index % count;
   const active = items[activeIndex];
-  const reelLabel = `Reel ${pad(activeIndex + 1)}/${pad(count)}${
-    active.tmdbRating !== null ? ` · TMDB ${active.tmdbRating.toFixed(1)}` : ""
-  }`;
+  const position = pad(activeIndex + 1);
+  const total = pad(count);
+  const reelLabel =
+    active.tmdbRating !== null
+      ? t("mediaArchive.spotlight.reelWithRating", {
+          position,
+          total,
+          rating: oneDecimal(active.tmdbRating),
+        })
+      : t("mediaArchive.spotlight.reel", { position, total });
 
   return (
     <section
-      aria-label={`${modeLabel} ${kindLabel.toLowerCase()}`}
+      aria-label={t("mediaArchive.spotlight.regionLabel", {
+        mode: modeLabel,
+        kind: lowerKind,
+      })}
       className="mb-5 overflow-hidden rounded-[2px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -90,7 +119,7 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
       onBlur={() => setIsPaused(false)}
     >
       <div className="slate mono-meta uppercase">
-        <span>{`Interis · ${kindLabel} · ${modeLabel}`}</span>
+        <span>{slateLabel}</span>
         <span>{toWeekLabel(now ?? new Date())}</span>
       </div>
 
@@ -139,7 +168,10 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
             <button
               key={item.tmdbId}
               type="button"
-              aria-label={`Show ${itemIndex + 1} of ${count}`}
+              aria-label={t("mediaArchive.spotlight.showItem", {
+                index: itemIndex + 1,
+                count,
+              })}
               aria-current={itemIndex === activeIndex}
               onClick={() => setIndex(itemIndex)}
               className={cn("h-2.5 w-4 rounded-[1px] transition-colors", itemIndex > activeIndex && "bg-white/20")}

@@ -1,5 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { SentenceSelect, type SentenceOption } from "@/components/ui/SentenceSelect";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, toIntlLocale } from "@/lib/format-locale";
 import type { ArchiveCardModuleStyles } from "@/features/media/types";
 
 type ArchiveFilterOption<TValue extends string> = {
@@ -25,8 +26,13 @@ type ArchiveFilterControlsProps<TSort extends string, TPeriod extends string> = 
 };
 
 // The word in the sentence is the lower-cased menu label ("Newest release" → "newest release").
-const toSentenceOptions = <T extends string>(options: ReadonlyArray<ArchiveFilterOption<T>>): SentenceOption<T>[] =>
-  options.map((option) => ({ ...option, word: option.label.toLowerCase() }));
+const toSentenceOptions = <T extends string>(
+  options: ReadonlyArray<ArchiveFilterOption<T>>,
+): SentenceOption<T>[] =>
+  options.map((option) => ({
+    ...option,
+    word: option.label.toLocaleLowerCase(toIntlLocale()),
+  }));
 
 // A genre or language from the URL still reads correctly before its list has loaded.
 const withSelected = (selected: string, options: SentenceOption<string>[]): SentenceOption<string>[] =>
@@ -48,9 +54,14 @@ export const ArchiveFilterControls = <TSort extends string, TPeriod extends stri
   onSelectPeriod,
   moduleStyles,
 }: ArchiveFilterControlsProps<TSort, TPeriod>) => {
+  const { t } = useTranslation();
   const accent = moduleStyles.accent;
   const genreOptions = withSelected(selectedGenre, [
-    { value: "all", word: "every genre", label: "Every genre" },
+    {
+      value: "all",
+      word: t("mediaArchive.filters.everyGenreWord"),
+      label: t("mediaArchive.filters.everyGenreLabel"),
+    },
     ...(availableGenres ?? []).map((genre) => ({
       value: genre.name,
       word: genre.name,
@@ -60,19 +71,25 @@ export const ArchiveFilterControls = <TSort extends string, TPeriod extends stri
   ]);
   const languageSentenceOptions = withSelected(
     selectedLanguage,
-    languageOptions.map((option) => ({ ...option, word: option.value === "all" ? "any language" : option.label })),
+    languageOptions.map((option) => ({
+      ...option,
+      word:
+        option.value === "all"
+          ? t("mediaArchive.filters.anyLanguageWord")
+          : option.label,
+    })),
   );
 
   // "Showing every genre, trending, in any language." Each underlined word opens its menu.
   return (
     <div className="body mb-6 text-muted-foreground">
-      {"Showing "}
+      {t("mediaArchive.filters.showingPrefix")}
       <SentenceSelect value={selectedGenre} options={genreOptions} onChange={onSelectGenre} accent={accent} />
-      {", "}
+      {t("mediaArchive.filters.separator")}
       <SentenceSelect value={selectedSort} options={toSentenceOptions(sortOptions)} onChange={onSelectSort} accent={accent} />
       {isPeriodDisabled ? null : (
         <>
-          {", "}
+          {t("mediaArchive.filters.separator")}
           <SentenceSelect
             value={selectedPeriod}
             options={toSentenceOptions(periodOptions)}
@@ -81,9 +98,9 @@ export const ArchiveFilterControls = <TSort extends string, TPeriod extends stri
           />
         </>
       )}
-      {", in "}
+      {t("mediaArchive.filters.languagePrefix")}
       <SentenceSelect value={selectedLanguage} options={languageSentenceOptions} onChange={onSelectLanguage} accent={accent} />
-      {"."}
+      {t("mediaArchive.filters.sentenceEnd")}
     </div>
   );
 };

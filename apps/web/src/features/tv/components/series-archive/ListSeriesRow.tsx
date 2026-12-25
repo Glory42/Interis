@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BookText, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { SeriesArchiveItem } from "@/features/tv/api";
 import { SERIES_MODULE_STYLES } from "@/features/tv/components/series-archive/constants";
@@ -9,6 +10,7 @@ import {
   getRoundedStars,
 } from "@/features/tv/components/series-archive/utils";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import type { ArchiveRatingSource } from "@/features/media/types";
 
@@ -23,8 +25,16 @@ export const ListSeriesRow = ({
   rank,
   ratingSource,
 }: ListSeriesRowProps) => {
+  const { t } = useTranslation();
   const rating = getRating(series, ratingSource);
   const roundedStars = getRoundedStars(rating);
+  const ratingLabel =
+    rating !== null
+      ? formatNumber(rating, {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })
+      : null;
 
   return (
     <Link
@@ -46,7 +56,7 @@ export const ListSeriesRow = ({
 
       <img
         src={getPosterUrl(series.posterPath)}
-        alt={`${series.title} poster`}
+        alt={t("tv.media.posterAlt", { title: series.title })}
         className="h-14 w-10 shrink-0 rounded-md object-cover"
         loading="lazy"
       />
@@ -82,11 +92,11 @@ export const ListSeriesRow = ({
           ))}
         </span>
         <span className="font-mono text-[10px]" style={{ color: SERIES_MODULE_STYLES.faint }}>
-          {rating !== null
+          {ratingLabel !== null
             ? ratingSource === "tmdb"
-              ? `TMDB ${rating.toFixed(1)}`
-              : rating.toFixed(1)
-            : "No rating"}
+              ? t("tvArchive.tmdbRating", { rating: ratingLabel })
+              : ratingLabel
+            : t("tvArchive.noRating")}
         </span>
       </div>
 
@@ -95,7 +105,7 @@ export const ListSeriesRow = ({
         style={{ color: SERIES_MODULE_STYLES.faint }}
       >
         <BookText className="h-3 w-3" />
-        {series.logCount.toLocaleString()}
+        {formatNumber(series.logCount)}
       </span>
 
       <ChevronRight className="h-3.5 w-3.5" style={{ color: SERIES_MODULE_STYLES.faint }} />

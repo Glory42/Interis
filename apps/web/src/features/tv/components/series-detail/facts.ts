@@ -1,5 +1,6 @@
 import type { SeriesDetailResponse } from "@/features/tv/api";
 import type { MediaFactRow } from "@/features/media/detail/MediaDetailsMainSection";
+import { translate } from "@/features/locale/i18n";
 
 // Runtime, language and network sit on the hero slate; these round out the credits.
 export const buildSeriesFactRows = (
@@ -13,11 +14,11 @@ export const buildSeriesFactRows = (
 
   return [
     {
-      label: "Seasons / Episodes",
+      label: translate("tvDetail.facts.seasonsEpisodes"),
       value: seasons || episodes ? `${seasons ?? "—"} / ${episodes ?? "—"}` : null,
     },
-    { label: "First aired", value: firstAirDateLabel },
-    { label: "Last aired", value: series.inProduction ? null : lastAirDateLabel },
-    { label: "Status", value: series.status || null },
+    { label: translate("tvDetail.facts.firstAired"), value: firstAirDateLabel },
+    { label: translate("tvDetail.facts.lastAired"), value: series.inProduction ? null : lastAirDateLabel },
+    { label: translate("tvDetail.facts.status"), value: series.status || null },
   ];
 };

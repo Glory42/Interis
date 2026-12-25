@@ -1,14 +1,22 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import type { UpNextItem } from "@/features/tv/api";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
+import { formatNumber } from "@/lib/format-locale";
 import { episodeKicker, stillFor } from "./up-next-format";
 import { MarkWatchedButton } from "./MarkWatchedButton";
 
 // A wide Up next row: the Up next page's list, and Home's when one or two shows would leave a strip looking empty.
 export const UpNextRow = memo(function UpNextRow({ item }: { item: UpNextItem }) {
+  const { t } = useTranslation();
   const { series, episode } = item;
-  const progress = item.numberOfEpisodes ? `${item.watchedEpisodesCount}/${item.numberOfEpisodes} ep` : null;
+  const progress = item.numberOfEpisodes
+    ? t("tvUpNext.progress", {
+        watched: formatNumber(item.watchedEpisodesCount),
+        total: formatNumber(item.numberOfEpisodes),
+      })
+    : null;
   const percent = item.numberOfEpisodes ? Math.min(100, (item.watchedEpisodesCount / item.numberOfEpisodes) * 100) : null;
 
   return (
@@ -29,7 +37,9 @@ export const UpNextRow = memo(function UpNextRow({ item }: { item: UpNextItem })
             className="mono-meta absolute top-1.5 left-1.5 rounded-[2px] px-1.5 py-0.5 uppercase"
             style={{ background: SERIES_MODULE_STYLES.accent, color: "var(--bg)" }}
           >
-            {`${item.newEpisodesCount} new`}
+            {t("tvUpNext.newBadge", {
+              formattedCount: formatNumber(item.newEpisodesCount),
+            })}
           </span>
         ) : null}
         {percent !== null ? (

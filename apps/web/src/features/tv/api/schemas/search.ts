@@ -6,6 +6,7 @@ export const tmdbSearchSeriesSchema = z.object({
   poster_path: z.string().nullable(),
   first_air_date: z.string(),
   overview: z.string(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const tmdbSearchSeriesListSchema = z.array(tmdbSearchSeriesSchema);

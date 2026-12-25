@@ -14,6 +14,7 @@ const seriesDetailSeasonSchema = z
     posterPath: z.string().nullable(),
     viewerInteraction: viewerInteractionSchema,
     watchedEpisodeCount: z.number().int().nonnegative().optional(),
+    translationFallback: z.boolean().default(false),
   })
   .transform(({ watchedEpisodeCount, ...season }) => ({
     ...season,
@@ -48,6 +49,7 @@ const seriesDetailSeriesSchema = z.object({
   globalRatingVoteCount: z.number().int().nullable(),
   inProduction: z.boolean().nullable(),
   seasons: z.array(seriesDetailSeasonSchema),
+  translationFallback: z.boolean().default(false),
 });
 
 export const seriesDetailReviewSortSchema = z.enum(["popular", "recent", "following"]);
@@ -85,6 +87,7 @@ const seriesDetailReviewSchema = z.object({
       seasonNumber: z.number().int(),
       episodeNumber: z.number().int().nullable(),
       episodeName: z.string().nullable(),
+      translationFallback: z.boolean().default(false),
     })
     .nullable(),
 });
@@ -100,6 +103,7 @@ const similarSeriesItemSchema = z.object({
   title: z.string(),
   posterPath: z.string().nullable(),
   firstAirYear: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 const seriesDetailViewerTrackingSchema = z

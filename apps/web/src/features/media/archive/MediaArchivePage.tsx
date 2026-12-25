@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ArchiveFilterControls } from "@/features/media/archive/ArchiveFilterControls";
 import { ArchiveSkeletonGrid } from "@/features/media/archive/ArchiveSkeletonGrid";
 import type { MediaModuleStyles } from "@/features/media/styles";
@@ -73,6 +74,7 @@ export function MediaArchivePage<TItem, TSort extends string, TPeriod extends st
   loadingMoreSlot,
   renderCard,
 }: MediaArchivePageProps<TItem, TSort, TPeriod>) {
+  const { t } = useTranslation();
   const [hasStaggeredInitialLoad, setHasStaggeredInitialLoad] = useState(false);
 
   // Latches one frame after the first non-empty result set has painted, so
@@ -103,7 +105,9 @@ export function MediaArchivePage<TItem, TSort extends string, TPeriod extends st
             <h1 className="display-1 text-foreground">{heading}</h1>
             {headingAction}
           </div>
-          <p className="mono-meta text-muted-foreground">{`${archiveCountLabel} · logged, not filtered.`}</p>
+          <p className="mono-meta text-muted-foreground">
+            {t("mediaArchive.page.countLine", { countLabel: archiveCountLabel })}
+          </p>
         </div>
 
         {spotlight}
@@ -162,7 +166,9 @@ export function MediaArchivePage<TItem, TSort extends string, TPeriod extends st
                   className="theme-kicker border border-border/60 px-5 py-2 text-[10px] uppercase text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
                   onClick={onFetchNextPage}
                 >
-                  {isFetchingNextPage ? "Loading…" : "Show more"}
+                  {isFetchingNextPage
+                    ? t("mediaArchive.page.loadingMore")
+                    : t("mediaArchive.page.showMore")}
                 </button>
               </div>
             ) : (

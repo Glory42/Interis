@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LoadingRegion } from "@/components/ui/PageSkeletons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { ArchiveCardModuleStyles } from "@/features/media/types";
@@ -7,8 +8,13 @@ type ArchiveSkeletonGridProps = {
 };
 
 export const ArchiveSkeletonGrid = ({ moduleStyles }: ArchiveSkeletonGridProps) => {
+  const { t } = useTranslation();
+
   return (
-    <LoadingRegion label="Loading titles" className="grid grid-cols-2 gap-4 md:gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+    <LoadingRegion
+      label={t("mediaArchive.loadingTitles")}
+      className="grid grid-cols-2 gap-4 md:gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+    >
       {Array.from({ length: 12 }).map((_, index) => (
         <div key={`archive-skeleton-${index}`}>
           <Skeleton

@@ -8,6 +8,7 @@ const onboardingTitleSchema = z.object({
   title: z.string(),
   posterPath: z.string().nullable(),
   year: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 const saveTasteResponseSchema = z.object({

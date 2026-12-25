@@ -1,7 +1,7 @@
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/lib/format-locale";
 import type { GenreSlide as GenreSlideData } from "./story.types";
 import { StoryPosterStrip } from "./story-poster-strip";
-
-const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 type GenreSlideProps = {
   slide: GenreSlideData;
@@ -9,14 +9,19 @@ type GenreSlideProps = {
 };
 
 export const GenreSlide = ({ slide, posterPaths = [] }: GenreSlideProps) => {
+  const { t } = useTranslation();
   const top = slide.genres[0];
   if (!top) return null;
+  const percent = (share: number) =>
+    formatNumber(share, { style: "percent", maximumFractionDigits: 0 });
 
   return (
     <div className="recap-genre">
-      <p className="recap-kicker">The type</p>
+      <p className="recap-kicker">{t("yearReviewStory.slides.genre")}</p>
       <h2 className="recap-genre-word">{top.genre}</h2>
-      <p className="recap-statement">{percent(top.share)} of everything you watched.</p>
+      <p className="recap-statement">
+        {t("yearReviewStory.genre.statement", { percent: percent(top.share) })}
+      </p>
       <StoryPosterStrip posterPaths={posterPaths} />
       <div className="recap-genre-rows">
         {slide.genres.slice(0, 3).map((genre) => (

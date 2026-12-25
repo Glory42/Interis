@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { type SeriesDetailReviewSort } from "@/features/tv/api";
@@ -24,6 +25,7 @@ type SeriesDetailPageProps = {
 };
 
 export const SeriesDetailPage = ({ tmdbId }: SeriesDetailPageProps) => {
+  const { t } = useTranslation();
   const isValidId = isValidTmdbId(tmdbId);
   const [reviewsSort, setReviewsSort] =
     useState<SeriesDetailReviewSort>("popular");
@@ -97,8 +99,8 @@ export const SeriesDetailPage = ({ tmdbId }: SeriesDetailPageProps) => {
       <LetterboxHero
         backdropUrl={backdropUrl}
         slateLeft={[
-          "Interis",
-          "TV",
+          t("common.appName"),
+          t("tv.kindLabel"),
           ...(series.firstAirYear
             ? [
                 series.lastAirDate && !series.inProduction
@@ -121,7 +123,7 @@ export const SeriesDetailPage = ({ tmdbId }: SeriesDetailPageProps) => {
           viewTransition
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>TV</span>
+          <span>{t("tv.kindLabel")}</span>
         </Link>
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[220px_1fr]">
@@ -130,7 +132,7 @@ export const SeriesDetailPage = ({ tmdbId }: SeriesDetailPageProps) => {
             posterSlot={
               <img
                 src={getPosterUrl(series.posterPath)}
-                alt={`${series.title} poster`}
+                alt={t("tv.media.posterAlt", { title: series.title })}
                 className="h-full w-full object-cover"
               />
             }
@@ -159,7 +161,7 @@ export const SeriesDetailPage = ({ tmdbId }: SeriesDetailPageProps) => {
         />
 
         <MediaSimilarSection
-          heading="Similar Shows"
+          heading={t("tvDetail.similarHeading")}
           items={detail.similar.map((item) => ({
             ...item,
             year: item.firstAirYear,

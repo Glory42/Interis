@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, type ReactNode } from "react";
 import type { PersonLink } from "@/features/people/shared";
 import { PersonRouteLink } from "@/features/people/components/PersonRouteLink";
@@ -70,14 +71,20 @@ export const MediaDetailsMainSection = ({
   actionsSlot,
   followingSlot,
 }: MediaDetailsMainSectionProps) => {
+  const { t } = useTranslation();
   const [isCastExpanded, setIsCastExpanded] = useState(false);
   const visibleCast = isCastExpanded ? cast : cast.slice(0, VISIBLE_CAST);
   const hiddenCastCount = cast.length - VISIBLE_CAST;
+  const logsLabel = formatCountLabel(
+    logsCount,
+    t("media.logCount.one"),
+    t("media.logCount.other"),
+  );
 
   const creditRows: CreditRow[] = [
     ...visibleCast.map((member) => ({
       key: `cast-${member.tmdbPersonId}-${member.character ?? ""}`,
-      label: member.character ?? "Cast",
+      label: member.character ?? t("mediaDetail.main.castFallback"),
       value: <PersonRouteLink person={member} className="hover:underline" />,
     })),
     ...factRows.map((fact) => ({
@@ -125,7 +132,7 @@ export const MediaDetailsMainSection = ({
       </div>
 
       <ul
-        aria-label="At a glance"
+        aria-label={t("mediaDetail.main.atAGlanceAria")}
         className="mt-5 mb-6 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-[color:var(--line)] pb-5"
       >
         <li className="flex items-baseline gap-1.5">
@@ -133,19 +140,26 @@ export const MediaDetailsMainSection = ({
             {communityRatingLabel}
           </span>
           <span className="mono-meta text-muted-foreground uppercase">
-            Interis · {formatCountLabel(logsCount, "log")}
+            {t("mediaDetail.main.logsLine", {
+              app: t("common.appName"),
+              logs: logsLabel,
+            })}
           </span>
         </li>
         <li className="flex items-baseline gap-1.5">
           <span className="mono-num text-muted-foreground">
             {tmdbRatingLabel}
           </span>
-          <span className="mono-meta text-muted-foreground">TMDB</span>
+          <span className="mono-meta text-muted-foreground">
+            {t("mediaDetail.main.tmdb")}
+          </span>
         </li>
         {runtimeLabel ? (
           <li className="flex items-baseline gap-1.5">
             <span className="mono-num text-foreground">{runtimeLabel}</span>
-            <span className="mono-meta text-muted-foreground uppercase">Runtime</span>
+            <span className="mono-meta text-muted-foreground uppercase">
+              {t("mediaDetail.main.runtime")}
+            </span>
           </li>
         ) : null}
         {genres.length > 0 ? (
@@ -168,7 +182,9 @@ export const MediaDetailsMainSection = ({
 
       {creditRows.some((row) => row.value) ? (
         <div className="mb-8">
-          <p className="kicker mb-2 text-muted-foreground">Credits</p>
+          <p className="kicker mb-2 text-muted-foreground">
+            {t("mediaDetail.main.credits")}
+          </p>
           <CreditsList rows={creditRows} />
           {hiddenCastCount > 0 ? (
             <button
@@ -176,7 +192,9 @@ export const MediaDetailsMainSection = ({
               onClick={() => setIsCastExpanded((current) => !current)}
               className="mono-meta mt-2 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
-              {isCastExpanded ? "Show less" : `+ ${hiddenCastCount} more cast`}
+              {isCastExpanded
+                ? t("mediaDetail.main.showLess")
+                : t("mediaDetail.main.moreCast", { count: hiddenCastCount })}
             </button>
           ) : null}
         </div>

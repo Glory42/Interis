@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import FocusLock from "react-focus-lock";
 import { cn } from "@/lib/utils";
 
@@ -41,13 +42,16 @@ export const ModalShell = ({
   children,
   overlayClassName,
   containerClassName,
-  ariaCloseLabel = "Close dialog",
+  ariaCloseLabel,
   closeOnEscape = true,
   closeOnBackdropClick = true,
   portal = true,
   layout = "dialog",
 }: ModalShellProps) => {
+  const { t } = useTranslation();
   const [isClosing, setIsClosing] = useState(false);
+  const resolvedCloseLabel =
+    ariaCloseLabel ?? t("shared.modal.closeDefault");
 
   const requestClose = () => {
     setIsClosing(true);
@@ -87,7 +91,7 @@ export const ModalShell = ({
         overlayClassName,
       )}
       data-layout={layout}
-      aria-label={closeOnBackdropClick ? ariaCloseLabel : undefined}
+      aria-label={closeOnBackdropClick ? resolvedCloseLabel : undefined}
       onClick={closeOnBackdropClick ? requestClose : undefined}
     >
       <div

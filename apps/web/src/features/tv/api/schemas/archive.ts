@@ -22,6 +22,7 @@ export const seriesArchiveItemSchema = z.object({
   viewerWatchlisted: z.boolean(),
   viewerFullyWatched: z.boolean(),
   viewerHasProgress: z.boolean(),
+  translationFallback: z.boolean().default(false),
 });
 
 const seriesArchiveFeaturedSchema = z.object({
@@ -33,6 +34,7 @@ const seriesArchiveFeaturedSchema = z.object({
   firstAirYear: z.number().int().nullable(),
   creator: z.string().nullable(),
   network: z.string().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 const seriesArchiveGenreCountSchema = z.object({

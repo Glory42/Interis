@@ -1,3 +1,6 @@
+import { translate } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
+
 export const toReleaseYear = (
   releaseDate: string | null | undefined,
 ): string | null => {
@@ -25,12 +28,19 @@ export const formatRuntimeLabel = (
   const minutes = normalizedMinutes % 60;
 
   if (hours === 0) {
-    return `${minutes} min`;
+    return translate("films.detail.runtime.minutes", {
+      minutes: formatNumber(minutes),
+    });
   }
 
   if (minutes === 0) {
-    return `${hours}h`;
+    return translate("films.detail.runtime.hours", {
+      hours: formatNumber(hours),
+    });
   }
 
-  return `${hours}h ${minutes} min`;
+  return translate("films.detail.runtime.hoursMinutes", {
+    hours: formatNumber(hours),
+    minutes: formatNumber(minutes),
+  });
 };

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { usePersonCredits, usePersonDetail } from "@/features/people/hooks/usePeople";
 import type { PersonRouteRole } from "@/features/people/shared";
 import { PersonFilmography } from "./person-detail/PersonFilmography";
@@ -13,6 +14,7 @@ type PersonDetailPageProps = {
 };
 
 export const PersonDetailPage = ({ role, slug }: PersonDetailPageProps) => {
+  const { t } = useTranslation();
   const isValidSlug = slug.trim().length > 0;
 
   const [mediaTab, setMediaTab] = useState<CreditMediaTab>("combined");
@@ -32,14 +34,14 @@ export const PersonDetailPage = ({ role, slug }: PersonDetailPageProps) => {
   if (!isValidSlug) {
     return (
       <main className="mx-auto w-full max-w-5xl px-4 py-10">
-        <p className="body-s text-muted-foreground">Invalid person slug.</p>
+        <p className="body-s text-muted-foreground">{t("people.page.invalidSlug")}</p>
       </main>
     );
   }
 
   if (detailQuery.isPending) {
     return (
-      <DocumentSkeleton label="Loading person">
+      <DocumentSkeleton label={t("people.page.loading")}>
         <PosterGridSkeleton count={12} />
       </DocumentSkeleton>
     );
@@ -48,7 +50,7 @@ export const PersonDetailPage = ({ role, slug }: PersonDetailPageProps) => {
   if (detailQuery.isError || !detailQuery.data) {
     return (
       <main className="mx-auto w-full max-w-5xl px-4 py-10">
-        <p className="body-s text-muted-foreground">Could not load this person right now.</p>
+        <p className="body-s text-muted-foreground">{t("people.page.loadError")}</p>
       </main>
     );
   }
@@ -62,8 +64,8 @@ export const PersonDetailPage = ({ role, slug }: PersonDetailPageProps) => {
       <PersonHero role={role} detail={detail} />
       <PersonKnownFor credits={detail.knownFor} />
 
-      <section aria-label="Filmography">
-        <h2 className="display-3 mb-3 text-foreground">Filmography</h2>
+      <section aria-label={t("people.page.filmographyAria")}>
+        <h2 className="display-3 mb-3 text-foreground">{t("people.page.filmographyTitle")}</h2>
         <PersonFilmography
           counts={counts}
           mediaTab={mediaTab}

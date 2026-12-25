@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CircleCheck, CircleDot, CirclePlus, Heart } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useFilmInteraction, useUpdateFilmInteraction } from "@/features/interactions/hooks/useInteractions";
@@ -34,6 +35,7 @@ export const isValidTmdbId = (tmdbId: number) => Number.isInteger(tmdbId) && tmd
 
 // The viewer's Interaction with one Film or Series, as its detail page shows and edits it.
 export const useMediaDetail = (kind: MediaKind, tmdbId: number, userRating: DetailUserRating): MediaDetailState => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const enabled = Boolean(user) && isValidTmdbId(tmdbId);
   const filmQuery = useFilmInteraction(tmdbId, enabled && kind === "film");
@@ -68,8 +70,8 @@ export const useMediaDetail = (kind: MediaKind, tmdbId: number, userRating: Deta
       isActive: watched,
       activeIcon: <CircleDot />,
       inactiveIcon: <CircleDot />,
-      activeLabel: "Watched",
-      inactiveLabel: "Watch",
+      activeLabel: t("media.actions.watched"),
+      inactiveLabel: t("media.actions.watch"),
       onToggle: toggleWatched,
     },
     {
@@ -77,8 +79,8 @@ export const useMediaDetail = (kind: MediaKind, tmdbId: number, userRating: Deta
       isActive: liked,
       activeIcon: <Heart className="fill-current" />,
       inactiveIcon: <Heart />,
-      activeLabel: "Liked",
-      inactiveLabel: "Like",
+      activeLabel: t("media.actions.liked"),
+      inactiveLabel: t("media.actions.like"),
       onToggle: () => write({ liked: !liked }),
     },
     {
@@ -86,8 +88,8 @@ export const useMediaDetail = (kind: MediaKind, tmdbId: number, userRating: Deta
       isActive: watchlisted,
       activeIcon: <CircleCheck />,
       inactiveIcon: <CirclePlus />,
-      activeLabel: "Watchlisted",
-      inactiveLabel: "Watchlist",
+      activeLabel: t("media.actions.watchlisted"),
+      inactiveLabel: t("media.actions.watchlist"),
       onToggle: () => write({ watchlisted: !watchlisted }),
     },
   ];

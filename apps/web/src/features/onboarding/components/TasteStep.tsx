@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/button";
 import type { OnboardingTitle } from "@/features/onboarding/api";
@@ -8,6 +9,7 @@ import { TasteTile } from "@/features/onboarding/components/TasteTile";
 import { useOnboardingTitles, useSaveTaste } from "@/features/onboarding/hooks/useOnboarding";
 import { useTasteDraft } from "@/features/onboarding/hooks/useTasteDraft";
 import { toTasteChanges } from "@/features/onboarding/taste-draft";
+import { formatNumber } from "@/lib/format-locale";
 import { toViewerStatusParam, useViewerStatuses } from "@/features/viewer-status/hooks/useViewerStatuses";
 
 const NO_TITLES: OnboardingTitle[] = [];
@@ -21,6 +23,7 @@ type TasteStepProps = {
 
 // Step 1: tap the posters you've seen, rate any you like, save them in one request.
 export const TasteStep = ({ userId, onContinue, onSkip }: TasteStepProps) => {
+  const { t } = useTranslation();
   const titlesQuery = useOnboardingTitles();
   const titles = titlesQuery.data ?? NO_TITLES;
   const statuses = useViewerStatuses(titles, titles.length > 0);
@@ -56,21 +59,20 @@ export const TasteStep = ({ userId, onContinue, onSkip }: TasteStepProps) => {
 
   return (
     <div>
-      <h1 className="display-3 text-foreground">What have you watched?</h1>
+      <h1 className="display-3 text-foreground">{t("onboarding.taste.title")}</h1>
       <p className="body-s mt-1 max-w-xl text-muted-foreground">
-        Tap the films and series you've seen. We'll use them to find people with your taste. Nothing here posts to anyone's
-        feed.
+        {t("onboarding.taste.description")}
       </p>
 
       {titlesQuery.isPending ? (
-        <div role="status" aria-label="Loading titles" className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+        <div role="status" aria-label={t("onboarding.taste.loading")} className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
           {Array.from({ length: 12 }, (_, index) => (
             <Skeleton key={index} shape="poster" />
           ))}
         </div>
       ) : titles.length === 0 ? (
         <p className="body-s mt-5 border-l-2 border-[color:var(--line)] pl-4 text-muted-foreground">
-          Couldn't load titles right now. You can skip this step and log films later.
+          {t("onboarding.taste.loadError")}
         </p>
       ) : (
         <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-6">
@@ -101,18 +103,18 @@ export const TasteStep = ({ userId, onContinue, onSkip }: TasteStepProps) => {
         />
         {saveTaste.isError ? (
           <p role="alert" className="text-xs text-[color:var(--danger)]">
-            Couldn't save your picks. Try again.
+            {t("onboarding.taste.saveError")}
           </p>
         ) : null}
         <div className="flex items-center gap-3">
           <Button type="button" variant="ghost" onClick={onSkip} disabled={saveTaste.isPending}>
-            Skip
+            {t("onboarding.taste.skip")}
           </Button>
           <span className="ml-auto font-mono text-[11px] text-muted-foreground" aria-live="polite">
-            {markedCount} marked
+            {t("onboarding.taste.marked", { total: formatNumber(markedCount) })}
           </span>
           <Button type="button" onClick={() => void handleContinue()} loading={saveTaste.isPending}>
-            Continue
+            {t("onboarding.taste.continue")}
           </Button>
         </div>
       </OnboardingFooter>

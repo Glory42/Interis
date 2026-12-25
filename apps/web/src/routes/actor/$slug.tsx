@@ -4,7 +4,8 @@ import { PersonDetailPage } from "@/features/people/components/PersonDetailPage"
 import { peopleKeys } from "@/features/people/hooks/usePeople";
 import { getPersonShareImageUrl } from "@/features/media/tmdb-images";
 import { parseSlugParam } from "@/lib/router/params";
-import { personShareText } from "@interis/core";
+import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
+import { localizedPersonShareText } from "@/lib/localized-share-meta";
 import { shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/actor/$slug")({
@@ -39,13 +40,14 @@ export const Route = createFileRoute("/actor/$slug")({
     if (!loaderData) return {};
     const { person } = loaderData;
     return {
-      meta: shareHeadMeta(personShareText({ name: person.name, role: "actor" }), {
+      meta: shareHeadMeta(localizedPersonShareText({ name: person.name, role: "actor" }), {
         image: getPersonShareImageUrl(person.profilePath),
         ogType: "profile",
       }),
     };
   },
   component: ActorDetailRoute,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="people.routeError.actor" />,
 });
 
 function ActorDetailRoute() {

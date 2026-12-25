@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useIsOwnProfile } from "@/features/profile/hooks/useProfile";
 import { getYearReview } from "@/features/year-review/api";
@@ -9,9 +10,11 @@ import { StoryPlayer } from "@/features/year-review/story/story-player";
 import { StorySlideRenderer } from "@/features/year-review/story/story-slide-renderer";
 import { shareStoryCard } from "@/features/year-review/story/story-share";
 import type { StoryActions, StorySlide } from "@/features/year-review/story/story.types";
-import { parseYearReviewYearParam, recapShareText } from "@interis/core";
+import { parseYearReviewYearParam } from "@interis/core";
+import { localizedRecapShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
+import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 
 export const Route = createFileRoute("/recap/$username/$year")({
   validateSearch: (search: Record<string, unknown>): { slide?: string } => ({
@@ -30,16 +33,20 @@ export const Route = createFileRoute("/recap/$username/$year")({
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
     return {
-      meta: shareHeadMeta(recapShareText(loaderData), {
+      meta: shareHeadMeta(localizedRecapShareText(loaderData), {
         image: shareCardUrl("recap", `${loaderData.user.username}/${params.year}`),
         ogType: "website",
       }),
     };
   },
   component: RecapStoryRoute,
+  errorComponent: (props) => (
+    <RouteErrorBoundary {...props} titleKey="yearReview.routeError.recap" />
+  ),
 });
 
 function RecapStoryRoute() {
+  const { t } = useTranslation();
   const { username, year } = Route.useParams();
   const { slide } = Route.useSearch();
   const review = Route.useLoaderData();
@@ -82,9 +89,12 @@ function RecapStoryRoute() {
     await shareStoryCard({
       username: review.user.username,
       year: review.year,
-      title: `${review.user.displayName}'s ${review.year} recap`,
+      title: t("yearReview.recapStoryTitle", {
+        name: review.user.displayName,
+        year: review.year,
+      }),
     });
-  }, [review]);
+  }, [review, t]);
 
   const renderSlide = useCallback(
     (next: StorySlide, actions: StoryActions) => (
@@ -104,7 +114,7 @@ function RecapStoryRoute() {
 
   if (!review) {
     return (
-      <p className="body-s text-muted-foreground">This year in review isn't available.</p>
+      <p className="body-s text-muted-foreground">{t("yearReview.page.unavailable")}</p>
     );
   }
 

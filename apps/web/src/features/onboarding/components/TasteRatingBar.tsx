@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LaunchTrack } from "@/components/film/rating/LaunchTrack";
 import type { OnboardingTitle } from "@/features/onboarding/api";
 
@@ -10,10 +11,11 @@ type TasteRatingBarProps = {
 
 // Rating is optional: the bar offers it for the last title you tapped.
 export const TasteRatingBar = ({ title, rating, onRate }: TasteRatingBarProps) => {
+  const { t } = useTranslation();
   if (!title) {
     return (
       <p className="body-s text-muted-foreground">
-        Tap what you've seen. You can rate each one too, if you like.
+        {t("onboarding.rating.prompt")}
       </p>
     );
   }
@@ -21,15 +23,16 @@ export const TasteRatingBar = ({ title, rating, onRate }: TasteRatingBarProps) =
   return (
     <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
       <p className="min-w-0 truncate text-xs text-muted-foreground sm:w-48 sm:shrink-0 sm:self-start sm:pt-2.5">
-        Rate <span className="font-semibold text-foreground">{title.title}</span>
-        <span className="font-mono"> · optional</span>
+        {t("onboarding.rating.prefix")}
+        <span className="font-semibold text-foreground">{title.title}</span>
+        <span className="font-mono">{t("onboarding.rating.optional")}</span>
       </p>
       <LaunchTrack
         key={`${title.mediaType}:${title.tmdbId}`}
         value={rating}
         onCommit={onRate}
         accentColor={title.mediaType === "movie" ? "var(--film)" : "var(--series)"}
-        ariaLabel={`Your rating for ${title.title}, out of 10`}
+        ariaLabel={t("onboarding.rating.aria", { title: title.title })}
         className="min-w-0 flex-1"
       />
     </div>

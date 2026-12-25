@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Award } from "lucide-react";
 import { type FilmDetailReviewSort } from "@/features/films/api";
@@ -22,6 +23,7 @@ type FilmDetailPageProps = {
 };
 
 export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
+  const { t } = useTranslation();
   const isValidId = isValidTmdbId(tmdbId);
   const [reviewsSort, setReviewsSort] =
     useState<FilmDetailReviewSort>("popular");
@@ -63,8 +65,8 @@ export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
       <LetterboxHero
         backdropUrl={backdropUrl}
         slateLeft={[
-          "Interis",
-          "Film",
+          t("common.appName"),
+          t("media.kinds.film"),
           ...(movie.releaseYear ? [String(movie.releaseYear)] : []),
         ]}
         slateRight={[
@@ -81,7 +83,7 @@ export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
           viewTransition
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Films</span>
+          <span>{t("films.archive.heading")}</span>
         </Link>
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[220px_1fr]">
@@ -91,7 +93,7 @@ export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
               movie.posterPath ? (
                 <img
                   src={getPosterUrl(movie.posterPath)}
-                  alt={`${movie.title} poster`}
+                  alt={t("media.posterAlt", { title: movie.title })}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -112,7 +114,7 @@ export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
                     className="font-mono text-[8px] uppercase tracking-[0.22em]"
                     style={{ color: FILM_MODULE_STYLES.faint }}
                   >
-                    No Art
+                    {t("media.noArt")}
                   </span>
                 </div>
               )
@@ -135,7 +137,7 @@ export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
         />
 
         <MediaSimilarSection
-          heading="Similar Movies"
+          heading={t("films.detail.similarHeading")}
           items={detail.similar.map((item) => ({
             ...item,
             year: item.releaseYear,

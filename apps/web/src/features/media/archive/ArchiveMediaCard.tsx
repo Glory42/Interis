@@ -1,7 +1,9 @@
 import { memo, type CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Award } from "lucide-react";
 import type { ArchiveCardModuleStyles, ArchiveRatingSource } from "@/features/media/types";
+import { formatNumber } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 type ArchiveMediaCardProps = {
@@ -22,6 +24,12 @@ type ArchiveMediaCardProps = {
   style?: CSSProperties;
 };
 
+const oneDecimal = (value: number): string =>
+  formatNumber(value, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
 // Memoized because the archive grid re-renders on unrelated local state
 // (e.g. a filter dropdown opening) - this skips re-rendering every card
 // in a potentially large grid when only `openMenu` etc. changed. Props are
@@ -41,6 +49,7 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
   className,
   style,
 }: ArchiveMediaCardProps) {
+  const { t } = useTranslation();
   const to = kind === "movie" ? "/movies/$tmdbId" : "/serials/$tmdbId";
 
   return (
@@ -61,7 +70,7 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
         {posterPath ? (
           <img
             src={getPosterUrl(posterPath)}
-            alt={`${title} poster`}
+            alt={t("media.posterAlt", { title })}
             className="h-full w-full object-cover"
             loading="lazy"
           />
@@ -80,7 +89,7 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
               className="font-mono text-[8px] uppercase tracking-[0.22em]"
               style={{ color: moduleStyles.faint }}
             >
-              No Art
+              {t("media.noArt")}
             </span>
           </div>
         )}
@@ -111,8 +120,8 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
               }}
             >
               {ratingSource === "tmdb"
-                ? `TMDB ${rating.toFixed(1)}`
-                : rating.toFixed(1)}
+                ? t("mediaArchive.card.tmdbRating", { rating: oneDecimal(rating) })
+                : oneDecimal(rating)}
             </span>
           </div>
         ) : null}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CheckCheck, Ellipsis, Heart, PenLine } from "lucide-react";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { SeriesSeasonDetailResponse } from "@/features/tv/api";
@@ -8,6 +9,7 @@ import { RatingSelect } from "@/features/tv/components/series-detail/RatingSelec
 import { WatchTick } from "@/features/tv/components/series-detail/WatchTick";
 import { EpisodeSheet, type EpisodeActions } from "@/features/tv/components/series-detail/EpisodeSheet";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
 import { getStillUrl } from "@/features/media/tmdb-images";
 import { LikeMark } from "@/components/ui/LikeMark";
 
@@ -31,6 +33,7 @@ export const EpisodeRow = ({
   onMarkWatchedThrough,
   layout = "line",
 }: EpisodeRowProps) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const interaction = episode.viewerInteraction;
@@ -51,7 +54,7 @@ export const EpisodeRow = ({
       <article className="flex items-center gap-2.5 border-b border-[color:var(--line)] py-1.5 last:border-b-0">
         {showInteractions && interaction ? (
           <WatchTick
-            label="Watched"
+            label={t("tv.actions.watched")}
             size="lg"
             pressed={watched}
             onClick={() => onToggleWatched(episode.episodeNumber, watched)}
@@ -73,8 +76,14 @@ export const EpisodeRow = ({
             {interaction?.rating != null ? (
               <>
                 {" · "}
-                <span aria-label={`Rated ${interaction.rating}`} className="text-primary">
-                  <RatingGlyph className="inline size-2.5 align-[-1px]" /> {interaction.rating}
+                <span
+                  aria-label={t("tvDetail.ratedAria", {
+                    rating: formatNumber(interaction.rating),
+                  })}
+                  className="text-primary"
+                >
+                  <RatingGlyph className="inline size-2.5 align-[-1px]" />{" "}
+                  {formatNumber(interaction.rating)}
                 </span>
               </>
             ) : null}
@@ -83,7 +92,7 @@ export const EpisodeRow = ({
         {showInteractions && interaction ? (
           <button
             type="button"
-            aria-label={`More for ${code}`}
+            aria-label={t("tvDetail.moreAria", { code })}
             onClick={() => setIsSheetOpen(true)}
             className="flex size-11 shrink-0 items-center justify-center text-muted-foreground"
           >
@@ -109,7 +118,7 @@ export const EpisodeRow = ({
     <article className="group/episode border-b border-[color:var(--line)] py-2 last:border-b-0">
       <div className="flex items-center gap-3">
         {showInteractions && interaction ? (
-          <WatchTick label="Watched" pressed={watched} onClick={() => onToggleWatched(episode.episodeNumber, watched)} />
+          <WatchTick label={t("tv.actions.watched")} pressed={watched} onClick={() => onToggleWatched(episode.episodeNumber, watched)} />
         ) : null}
         <img
           alt=""
@@ -142,7 +151,7 @@ export const EpisodeRow = ({
                 style={{ color: SERIES_MODULE_STYLES.accent }}
               >
                 <CheckCheck aria-hidden className="size-3" />
-                Mark up to here
+                {t("tvDetail.markUpToHere")}
               </button>
             )}
             <RatingSelect
@@ -152,7 +161,7 @@ export const EpisodeRow = ({
             />
             <button
               type="button"
-              aria-label="Like"
+              aria-label={t("tv.actions.like")}
               aria-pressed={liked}
               onClick={() => onToggleLiked(episode.episodeNumber, liked)}
               className={liked ? "text-[color:var(--like)]" : "text-muted-foreground hover:text-foreground"}
@@ -166,7 +175,7 @@ export const EpisodeRow = ({
               style={{ color: interaction.hasReview ? SERIES_MODULE_STYLES.accent : "var(--muted-foreground)" }}
             >
               <PenLine aria-hidden className="size-3" />
-              Review
+              {t("tv.actions.review")}
             </button>
           </div>
         ) : null}
@@ -176,7 +185,7 @@ export const EpisodeRow = ({
 
       {isExpanded ? (
         <p className="body-s mt-2 pl-8 text-muted-foreground sm:pl-[104px]">
-          {episode.overview || "No synopsis for this episode yet."}
+          {episode.overview || t("tvDetail.episodeNoSynopsis")}
         </p>
       ) : null}
     </article>

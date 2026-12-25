@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { memo, useState, type MouseEvent, type ReactNode } from "react";
@@ -8,6 +9,7 @@ import { formatRatingLabel } from "@/lib/rating";
 import { useLikeReview, useUnlikeReview } from "@/features/reviews/hooks/useReviews";
 import type { ReviewCardModuleStyles } from "@/features/media/types";
 import { TickLoader } from "@/components/ui/tick-loader";
+import { formatNumber } from "@/lib/format-locale";
 
 export type MediaReview = {
   id: string;
@@ -40,6 +42,7 @@ export const MediaReviewCard = memo(function MediaReviewCard({
   formatRelativeTime,
   renderContextLabel,
 }: MediaReviewCardProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const authorName = review.author.displayUsername ?? review.author.username;
@@ -111,7 +114,7 @@ export const MediaReviewCard = memo(function MediaReviewCard({
             {avatarUrl ? (
               <img
                 src={avatarUrl}
-                alt={`${review.author.username} avatar`}
+                alt={t("media.avatarAlt", { username: review.author.username })}
                 className="h-9 w-9 rounded-full border object-cover"
                 style={{ borderColor: moduleStyles.border }}
               />
@@ -145,7 +148,7 @@ export const MediaReviewCard = memo(function MediaReviewCard({
             <div className="mt-0.5 flex items-center gap-2">
               <RocketDisplay rating={review.rating} size="sm" />
               <span className="font-mono text-[10px]" style={{ color: moduleStyles.faint }}>
-                {formatRatingLabel(review.rating) ?? "Unrated"}
+                {formatRatingLabel(review.rating) ?? t("mediaDetail.reviews.unrated")}
               </span>
               <span className="font-mono text-[10px]" style={{ color: moduleStyles.faint }}>
                 {formatRelativeTime(review.createdAt)}
@@ -171,7 +174,7 @@ export const MediaReviewCard = memo(function MediaReviewCard({
           ) : (
             <Heart className={viewerHasLiked ? "h-3 w-3 fill-current" : "h-3 w-3"} />
           )}
-          {likeCount}
+          {formatNumber(likeCount)}
         </button>
       </div>
 
@@ -189,7 +192,7 @@ export const MediaReviewCard = memo(function MediaReviewCard({
             setIsSpoilerRevealed(true);
           }}
         >
-          Spoilers · show
+          {t("mediaDetail.reviews.spoilersShow")}
         </button>
       ) : (
         <>
@@ -202,7 +205,7 @@ export const MediaReviewCard = memo(function MediaReviewCard({
                 background: moduleStyles.badge,
               }}
             >
-              Spoilers
+              {t("media.spoilers")}
             </p>
           ) : null}
 

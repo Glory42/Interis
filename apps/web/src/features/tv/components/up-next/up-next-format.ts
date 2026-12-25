@@ -1,5 +1,6 @@
 import { dayDiff } from "@interis/core";
 import { translate } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
 import { formatDateOnlyLabel } from "@/lib/time";
 import type { UpNextItem } from "@/features/tv/api";
 import { getBackdropUrl, getStillUrl } from "@/features/media/tmdb-images";
@@ -20,7 +21,11 @@ export const episodeKicker = (episode: {
   [
     `S${pad(episode.seasonNumber)}`,
     `E${pad(episode.episodeNumber)}`,
-    episode.runtime ? `${episode.runtime}M` : null,
+    episode.runtime
+      ? translate("tvUpNext.episodeKicker.runtime", {
+          runtime: formatNumber(episode.runtime),
+        })
+      : null,
     episode.airDate ? formatDateOnlyLabel(episode.airDate, { month: "short", day: "numeric" }) : null,
   ]
     .filter(Boolean)

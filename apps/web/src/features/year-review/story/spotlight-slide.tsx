@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
+import { formatCount, formatRating } from "../year-review-model";
 import type { SpotlightSlide as SpotlightSlideData } from "./story.types";
 import { StoryPoster } from "./story-poster";
 import { StoryTitleLink } from "./story-title-link";
@@ -10,11 +12,15 @@ type SpotlightSlideProps = {
 };
 
 export const SpotlightSlide = ({ slide, username }: SpotlightSlideProps) => {
+  const { t } = useTranslation();
   const title = slide.title;
   const still = tmdbImageUrl(title.backdropPath ?? title.posterPath, "w780");
-  const score = title.rating === null ? null : title.rating.toFixed(1);
+  const score = title.rating === null ? null : formatRating(title.rating);
   const review = title.review;
-  const kind = title.mediaType === "movie" ? "Feature" : "Series";
+  const kind =
+    title.mediaType === "movie"
+      ? t("yearReviewStory.spotlight.feature")
+      : t("yearReviewStory.spotlight.series");
 
   return (
     <div className="recap-spotlight">
@@ -28,7 +34,7 @@ export const SpotlightSlide = ({ slide, username }: SpotlightSlideProps) => {
       <div className="recap-spotlight-beam" aria-hidden />
       <div className="recap-spotlight-scrim" />
       <div className="recap-spotlight-body">
-        <p className="recap-kicker recap-kicker-film">The one</p>
+        <p className="recap-kicker recap-kicker-film">{t("yearReviewStory.slides.spotlight")}</p>
         <StoryTitleLink title={title} className="recap-spotlight-link">
           <StoryPoster title={title} size="hero" priority />
         </StoryTitleLink>
@@ -38,7 +44,7 @@ export const SpotlightSlide = ({ slide, username }: SpotlightSlideProps) => {
         <div className="recap-spotlight-facts">
           {score ? (
             <p className="recap-spotlight-rating">
-              {score} <span>/ 10</span>
+              {score} <span>{t("yearReviewStory.spotlight.ratingSuffix")}</span>
             </p>
           ) : null}
           <span className="recap-spotlight-fact">{kind}</span>
@@ -46,7 +52,9 @@ export const SpotlightSlide = ({ slide, username }: SpotlightSlideProps) => {
             <span className="recap-spotlight-fact">{title.releaseYear}</span>
           ) : null}
           {title.logCount > 1 ? (
-            <span className="recap-spotlight-fact">{`${title.logCount} logs`}</span>
+            <span className="recap-spotlight-fact">
+              {t("yearReviewStory.spotlight.logs", { formatted: formatCount(title.logCount) })}
+            </span>
           ) : null}
         </div>
         {review ? (
@@ -56,12 +64,14 @@ export const SpotlightSlide = ({ slide, username }: SpotlightSlideProps) => {
               params={{ username, reviewId: review.id }}
               className="recap-text-link"
             >
-              Contains spoilers — read it on Interis →
+              {t("yearReviewStory.spotlight.spoilersLink")}
             </Link>
           ) : (
             <figure className="recap-spotlight-quote-card">
-              <blockquote className="recap-serif">“{review.excerpt}”</blockquote>
-              <figcaption>The one that made your year</figcaption>
+              <blockquote className="recap-serif">
+                {t("yearReviewStory.spotlight.quote", { excerpt: review.excerpt })}
+              </blockquote>
+              <figcaption>{t("yearReviewStory.spotlight.quoteCaption")}</figcaption>
             </figure>
           )
         ) : null}

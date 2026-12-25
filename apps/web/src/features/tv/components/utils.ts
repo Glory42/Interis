@@ -1,3 +1,6 @@
+import { translate } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
+
 export const formatEpisodeRuntimeLabel = (
   runtimeMinutes: number | null | undefined,
 ): string | null => {
@@ -10,5 +13,7 @@ export const formatEpisodeRuntimeLabel = (
     return null;
   }
 
-  return `${Math.floor(runtimeMinutes)} min / ep`;
+  return translate("tvDetail.runtime", {
+    minutes: formatNumber(Math.floor(runtimeMinutes)),
+  });
 };

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { CoverSlide as CoverSlideData, StoryActions } from "./story.types";
 import { StoryPosterPath } from "./story-poster";
 
@@ -7,6 +8,7 @@ type CoverSlideProps = {
 };
 
 export const CoverSlide = ({ slide, actions }: CoverSlideProps) => {
+  const { t } = useTranslation();
   const posters = slide.posterPaths.slice(0, 16);
   return (
     <div className="recap-cover">
@@ -19,17 +21,25 @@ export const CoverSlide = ({ slide, actions }: CoverSlideProps) => {
       ) : null}
       <div className="recap-cover-scrim" />
       <div className="recap-cover-body">
-        <p className="recap-kicker recap-kicker-film">Interis presents</p>
+        <p className="recap-kicker recap-kicker-film">{t("yearReviewStory.cover.presents")}</p>
         <h1 className="recap-cover-title">
-          {slide.depth === "thin" ? "A short film" : "A year in the dark"}
+          {slide.depth === "thin"
+            ? t("yearReviewStory.cover.titleThin")
+            : t("yearReviewStory.cover.titleFull")}
         </h1>
         <p className="recap-serif">
-          {`A private screening for ${slide.user.displayName} · ${slide.year}${
-            slide.isPartialYear ? " so far" : ""
-          }`}
+          {slide.isPartialYear
+            ? t("yearReviewStory.cover.screeningPartial", {
+                name: slide.user.displayName,
+                year: slide.year,
+              })
+            : t("yearReviewStory.cover.screening", {
+                name: slide.user.displayName,
+                year: slide.year,
+              })}
         </p>
         <button type="button" className="recap-primary" data-story-control onClick={actions.begin}>
-          Begin
+          {t("yearReviewStory.cover.begin")}
         </button>
       </div>
       <div className="recap-leader" aria-hidden>

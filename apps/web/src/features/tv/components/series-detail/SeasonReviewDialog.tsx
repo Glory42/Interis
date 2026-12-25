@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { LogEditorDialog } from "@/features/media/log-editor/LogEditorDialog";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import type { MyTitleReview } from "@/features/reviews/api";
 import type { SeriesDetailResponse } from "@/features/tv/api";
+import type { TranslationKey } from "@/features/locale/i18n";
 import {
   useDeleteEpisodeReview,
   useDeleteSeasonReview,
@@ -46,9 +48,10 @@ export const SeasonReviewDialog = ({
   interaction,
   onClose,
 }: SeasonReviewDialogProps) => {
+  const { t } = useTranslation();
   const [text, setText] = useState(editingReview?.content ?? "");
   const [containsSpoilers, setContainsSpoilers] = useState(editingReview?.containsSpoilers ?? false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<TranslationKey | null>(null);
   const upsertSeasonReview = useUpsertSeasonReview(tmdbId, season.seasonNumber);
   const deleteSeasonReview = useDeleteSeasonReview(tmdbId, season.seasonNumber);
   const upsertEpisodeReview = useUpsertEpisodeReview(tmdbId, season.seasonNumber);
@@ -61,7 +64,7 @@ export const SeasonReviewDialog = ({
   const save = async () => {
     const content = text.trim();
     if (!content) {
-      setFormError("Please write a review before saving.");
+      setFormError("tvDetail.reviewEmptyError");
       return;
     }
     setFormError(null);
@@ -74,7 +77,7 @@ export const SeasonReviewDialog = ({
         : upsertSeasonReview.mutateAsync(input));
       onClose();
     } catch {
-      setFormError("Failed to save the review. Please try again.");
+      setFormError("tvDetail.reviewSaveError");
     }
   };
 
@@ -86,21 +89,23 @@ export const SeasonReviewDialog = ({
         : deleteSeasonReview.mutateAsync(reviewId));
       onClose();
     } catch {
-      setFormError("Could not delete the review. Please try again.");
+      setFormError("tvDetail.reviewDeleteError");
     }
   };
 
   const seasonCode = `S${pad(season.seasonNumber)}`;
+  const mediaTitle =
+    target.type === "episode"
+      ? target.episodeName ||
+        t("tv.media.episodeFallback", { number: target.episodeNumber })
+      : season.name || t("tv.media.seasonFallback", { number: season.seasonNumber });
 
   return createPortal(
     <LogEditorDialog
       mode="review"
       media={{
         kind: "tv",
-        title:
-          target.type === "episode"
-            ? target.episodeName || `Episode ${target.episodeNumber}`
-            : season.name || `Season ${season.seasonNumber}`,
+        title: mediaTitle,
         subtitle: target.type === "episode" ? `${seasonCode} · E${pad(target.episodeNumber)}` : seasonCode,
         posterUrl: getPosterUrl(season.posterPath),
       }}
@@ -112,11 +117,15 @@ export const SeasonReviewDialog = ({
       review={{
         text,
         containsSpoilers,
-        placeholder: `Share your thoughts about this ${isEpisode ? "episode" : "season"}...`,
+        placeholder: t(
+          isEpisode
+            ? "tvDetail.reviewPlaceholderEpisode"
+            : "tvDetail.reviewPlaceholderSeason",
+        ),
         onTextChange: setText,
         onContainsSpoilersChange: setContainsSpoilers,
       }}
-      formError={formError}
+      formError={formError ? t(formError) : null}
       isSubmitting={isSubmitting}
       onSubmit={() => {
         void save();
@@ -125,7 +134,7 @@ export const SeasonReviewDialog = ({
       deleteAction={
         editingReview
           ? {
-              label: "Delete review",
+              label: t("tv.actions.deleteReview"),
               onClick: () => {
                 void remove(editingReview.id);
               },

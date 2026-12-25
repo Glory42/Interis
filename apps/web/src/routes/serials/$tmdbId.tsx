@@ -4,7 +4,7 @@ import { SeriesDetailPage } from "@/features/tv/components/SeriesDetailPage";
 import { seriesKeys } from "@/features/tv/hooks/tv/query-keys";
 import { parsePositiveIntParam } from "@/lib/router/params";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { mediaShareText } from "@interis/core";
+import { localizedMediaShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/serials/$tmdbId")({
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/serials/$tmdbId")({
     }
 
     const { series } = loaderData;
-    const text = mediaShareText({ title: series.title, year: series.firstAirYear, overview: series.overview });
+    const text = localizedMediaShareText({ title: series.title, year: series.firstAirYear, overview: series.overview });
 
     return {
       meta: shareHeadMeta(text, { image: shareCardUrl("serial", series.tmdbId), ogType: "video.tv_show" }),

@@ -25,6 +25,7 @@ export const cachedSeriesSchema = z
     languageCode: z.string().nullable(),
     genres: z.array(seriesGenreSchema).nullish(),
     cachedAt: z.string(),
+    translationFallback: z.boolean().default(false),
   })
   .passthrough();
 
@@ -33,6 +34,7 @@ export const trendingSeriesSchema = z.object({
   title: z.string(),
   posterPath: z.string().nullable(),
   firstAirYear: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const trendingSeriesListSchema = z.array(trendingSeriesSchema);
@@ -53,6 +55,7 @@ export const seriesDiaryEntrySchema = z.object({
   reviewContent: z.string().nullable(),
   reviewContainsSpoilers: z.boolean().nullable(),
   reviewCreatedAt: z.string().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const seriesDiaryListSchema = z.array(seriesDiaryEntrySchema);
@@ -81,6 +84,7 @@ export const seriesLogSchema = z.object({
   reviewContent: z.string().nullable(),
   reviewContainsSpoilers: z.boolean().nullable(),
   reviewUpdatedAt: z.string().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const seriesLogsListSchema = z.array(seriesLogSchema);

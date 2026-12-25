@@ -1,26 +1,38 @@
+import { useTranslation } from "react-i18next";
+import { formatCount, formatRating } from "../year-review-model";
 import type { RankedTitlesSlide as RankedTitlesSlideData } from "./story.types";
 import { StoryPoster } from "./story-poster";
 import { StoryTitleLink } from "./story-title-link";
-
-const headingFor = (scope: RankedTitlesSlideData["scope"]) =>
-  scope === "series" ? "And the one you binged." : scope === "mixed" ? "The year in titles." : "The five that stayed.";
-
-const kickerFor = (scope: RankedTitlesSlideData["scope"]) =>
-  scope === "series" ? "The series" : scope === "mixed" ? "The year" : "The five";
-
-const unitFor = (scope: RankedTitlesSlideData["scope"]) =>
-  scope === "series" ? "series" : scope === "mixed" ? "titles" : "films";
-
-const scoreOf = (title: RankedTitlesSlideData["titles"][number]) =>
-  title.rating === null ? null : title.rating.toFixed(1);
 
 type RankedTitlesSlideProps = {
   slide: RankedTitlesSlideData;
 };
 
 export const RankedTitlesSlide = ({ slide }: RankedTitlesSlideProps) => {
+  const { t } = useTranslation();
   const [hero, ...rest] = slide.titles;
   if (!hero) return null;
+
+  const heading =
+    slide.scope === "series"
+      ? t("yearReviewStory.ranked.headingSeries")
+      : slide.scope === "mixed"
+        ? t("yearReviewStory.ranked.headingMixed")
+        : t("yearReviewStory.ranked.headingFilms");
+  const kicker =
+    slide.scope === "series"
+      ? t("yearReviewStory.ranked.kickerSeries")
+      : slide.scope === "mixed"
+        ? t("yearReviewStory.ranked.kickerMixed")
+        : t("yearReviewStory.ranked.kickerFilms");
+  const unit =
+    slide.scope === "series"
+      ? t("yearReviewStory.ranked.unitSeries")
+      : slide.scope === "mixed"
+        ? t("yearReviewStory.ranked.unitMixed")
+        : t("yearReviewStory.ranked.unitFilms");
+  const scoreOf = (title: RankedTitlesSlideData["titles"][number]) =>
+    title.rating === null ? null : formatRating(title.rating);
 
   return (
     <div className="recap-ranked">
@@ -29,9 +41,9 @@ export const RankedTitlesSlide = ({ slide }: RankedTitlesSlideProps) => {
           slide.scope === "series" ? "recap-kicker-series" : "recap-kicker-film"
         }`}
       >
-        {kickerFor(slide.scope)}
+        {kicker}
       </p>
-      <h2 className="recap-statement">{headingFor(slide.scope)}</h2>
+      <h2 className="recap-statement">{heading}</h2>
       <div className="recap-ranked-layout">
         <StoryTitleLink title={hero} className="recap-ranked-hero">
           <StoryPoster title={hero} size="hero" priority />
@@ -67,7 +79,10 @@ export const RankedTitlesSlide = ({ slide }: RankedTitlesSlideProps) => {
         ) : null}
       </div>
       <p className="recap-receipt">
-        {`Ranked by your rating · ${slide.totalWatched.toLocaleString("en-US")} ${unitFor(slide.scope)} watched`}
+        {t("yearReviewStory.ranked.receipt", {
+          formatted: formatCount(slide.totalWatched),
+          unit,
+        })}
       </p>
     </div>
   );

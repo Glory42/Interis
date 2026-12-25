@@ -1,10 +1,13 @@
 import { RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { TranslationKey } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
 import { MIN_QUERY_LENGTH } from "./constants";
 import { viewerStatusKey } from "@/features/viewer-status/api";
 import { SearchSecretCard } from "./SearchSecretCard";
 import { SearchResultRow } from "./SearchResultRow";
 import { getSearchSecret } from "./search-secrets";
-import type { SearchResultEntry, SearchSectionOffset } from "./types";
+import type { SearchResultEntry, SearchSection, SearchSectionOffset } from "./types";
 import { useSearchViewerMarks } from "./useSearchViewerMarks";
 
 type GlobalSearchResultsProps = {
@@ -21,6 +24,12 @@ type GlobalSearchResultsProps = {
   onHoverIndex: (index: number) => void;
   onSelectEntry: (entry: SearchResultEntry) => void;
   onShowIntermission: () => void;
+};
+
+const SECTION_ERROR_KEYS: Record<SearchSection["target"], TranslationKey> = {
+  movie: "search.results.sectionErrorMovie",
+  serials: "search.results.sectionErrorSerials",
+  users: "search.results.sectionErrorUsers",
 };
 
 const Divider = ({ label, action }: { label: string; action?: React.ReactNode }) => (
@@ -54,6 +63,7 @@ export const GlobalSearchResults = ({
   onSelectEntry,
   onShowIntermission,
 }: GlobalSearchResultsProps) => {
+  const { t } = useTranslation();
   const { statuses, followedIds } = useSearchViewerMarks(sectionOffsets);
   const secret = getSearchSecret(normalizedQuery);
 
@@ -61,10 +71,10 @@ export const GlobalSearchResults = ({
     return recentSearches.length > 0 ? (
       <div>
         <Divider
-          label="Recent"
+          label={t("search.results.recent")}
           action={
             <button type="button" onClick={onClearRecent} className="hover:text-foreground">
-              Clear
+              {t("search.results.clear")}
             </button>
           }
         />
@@ -84,12 +94,16 @@ export const GlobalSearchResults = ({
         </ul>
       </div>
     ) : (
-      <p className="body-s px-4 py-3 text-muted-foreground">Search films, TV and members.</p>
+      <p className="body-s px-4 py-3 text-muted-foreground">{t("search.results.emptyPrompt")}</p>
     );
   }
 
   if (!hasMinQueryLength) {
-    return <p className="body-s px-4 py-3 text-muted-foreground">{`Type at least ${MIN_QUERY_LENGTH} characters to search.`}</p>;
+    return (
+      <p className="body-s px-4 py-3 text-muted-foreground">
+        {t("search.results.minQuery", { minimum: formatNumber(MIN_QUERY_LENGTH) })}
+      </p>
+    );
   }
 
   const visibleSections = sectionOffsets.filter(({ section }) => section.items.length > 0 || section.isError);
@@ -98,7 +112,7 @@ export const GlobalSearchResults = ({
     <div className="pb-1">
       {isAnyLoading && suggestionsCount === 0 ? (
         <>
-          <Divider label="Searching TMDB" />
+          <Divider label={t("search.results.searching")} />
           <SkeletonRows />
         </>
       ) : null}
@@ -107,7 +121,7 @@ export const GlobalSearchResults = ({
 
       {visibleSections.map(({ section, startIndex }) => (
         <section key={section.target} role="group" aria-label={section.label}>
-          <Divider label={section.label} action={<span>{section.items.length}</span>} />
+          <Divider label={section.label} action={<span>{formatNumber(section.items.length)}</span>} />
           {section.items.length > 0 ? (
             <ul role="listbox" aria-label={section.label}>
               {section.items.map((entry, index) => (
@@ -129,15 +143,19 @@ export const GlobalSearchResults = ({
               ))}
             </ul>
           ) : (
-            <p className="body-s px-4 py-2 text-[color:var(--danger)]">{`Could not load ${section.label.toLowerCase()} right now.`}</p>
+            <p className="body-s px-4 py-2 text-[color:var(--danger)]">
+              {t(SECTION_ERROR_KEYS[section.target])}
+            </p>
           )}
         </section>
       ))}
 
       {!isAnyLoading && visibleSections.length === 0 && secret === null ? (
         <div className="px-4 py-3">
-          <p className="display-4 text-foreground">{`Nothing in the reel for “${normalizedQuery}”.`}</p>
-          <p className="body-s mt-1 text-muted-foreground">Titles come from TMDB. Check the spelling, or try the original title.</p>
+          <p className="display-4 text-foreground">
+            {t("search.results.nothingTitle", { query: normalizedQuery })}
+          </p>
+          <p className="body-s mt-1 text-muted-foreground">{t("search.results.nothingHint")}</p>
         </div>
       ) : null}
     </div>

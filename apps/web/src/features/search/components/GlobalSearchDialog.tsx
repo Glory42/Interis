@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { SentenceSelect } from "@/components/ui/SentenceSelect";
-import { scopeOptions, type SearchScope } from "@/features/search/components/global-search/constants";
+import { getScopeOptions, type SearchScope } from "@/features/search/components/global-search/constants";
 import { GlobalSearchResults } from "@/features/search/components/global-search/GlobalSearchResults";
 import { openSearchEntry } from "@/features/search/components/global-search/navigation";
 import type { SearchResultEntry } from "@/features/search/components/global-search/types";
@@ -11,6 +12,7 @@ import { useGlobalSearchState } from "@/features/search/components/global-search
 import { useEasterEggs } from "@/features/easter-eggs/easter-eggs-context";
 import { clearRecentSearches, pushRecentSearch, readRecentSearches } from "@/features/search/recent-searches";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { formatNumber } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 import { navigateWithViewTransitionFallback } from "@/lib/view-transition";
 
@@ -22,6 +24,7 @@ type GlobalSearchDialogProps = {
 const SCOPE_BY_KEY: Record<string, SearchScope> = { "1": "movie", "2": "serials", "3": "users" };
 
 export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -30,6 +33,7 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
   const state = useGlobalSearchState();
   const { showIntermission } = useEasterEggs();
   const scope: SearchScope = state.scopedTarget ?? "everything";
+  const scopeOptions = getScopeOptions();
   const recentSearches = isOpen && state.normalizedQuery.length === 0 ? readRecentSearches() : [];
 
   const closeDialog = () => {
@@ -126,12 +130,12 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
       layout={isPhone ? "fullscreen" : "dialog"}
       overlayClassName="z-120"
       containerClassName={isPhone ? undefined : "max-w-2xl items-start px-4 pt-16 sm:pt-20"}
-      ariaCloseLabel="Close search"
+      ariaCloseLabel={t("search.dialog.closeAria")}
     >
       <section
         role="dialog"
         aria-modal="true"
-        aria-label="Search"
+        aria-label={t("search.dialog.aria")}
         className={cn(
           "flex w-full flex-col overflow-hidden bg-background animate-fade-up",
           isPhone ? "h-dvh" : "max-h-[min(80dvh,40rem)] rounded-[3px] border border-[color:var(--line-strong)] shadow-2xl",
@@ -148,7 +152,7 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
               state.setHighlightedIndex(0);
             }}
             onKeyDown={handleInputKeyDown}
-            placeholder="Films, shows, members"
+            placeholder={t("search.dialog.placeholder")}
             className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-sm"
             autoComplete="off"
             role="combobox"
@@ -161,18 +165,18 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
           />
           {isPhone ? (
             <button type="button" onClick={closeDialog} className="body-s shrink-0 text-foreground">
-              Cancel
+              {t("search.dialog.cancel")}
             </button>
           ) : (
             <span className="body-s shrink-0 text-muted-foreground">
-              {"in "}
+              {`${t("search.dialog.inScope")} `}
               <SentenceSelect value={scope} options={scopeOptions} onChange={setScope} />
             </span>
           )}
         </div>
         {isPhone ? (
           <p className="body-s px-4 pt-2 text-muted-foreground">
-            {"in "}
+            {`${t("search.dialog.inScope")} `}
             <SentenceSelect value={scope} options={scopeOptions} onChange={setScope} />
           </p>
         ) : null}
@@ -203,8 +207,12 @@ export const GlobalSearchDialog = ({ isOpen, onOpenChange }: GlobalSearchDialogP
 
         {isPhone ? null : (
           <div className="slate mono-meta uppercase">
-            <span>↑↓ move · ↵ open · ⇥ next section · ⌘1–3 scope</span>
-            {state.hasMinQueryLength ? <span>{`${state.suggestionsCount} results`}</span> : <span>esc</span>}
+            <span>{t("search.dialog.hint")}</span>
+            {state.hasMinQueryLength ? (
+              <span>{t("search.dialog.results", { total: formatNumber(state.suggestionsCount) })}</span>
+            ) : (
+              <span>{t("search.dialog.esc")}</span>
+            )}
           </div>
         )}
       </section>

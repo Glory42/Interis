@@ -105,7 +105,7 @@ describe("mutation error toast", () => {
     await user.click(screen.getByRole("button", { name: "Mark watched" }));
 
     const toast = await screen.findByRole("status");
-    expect(toast.textContent).toContain("Couldn't update this season");
+    expect(toast.textContent).toContain("Bu sezon güncellenemedi");
     expect(toast.textContent).toContain(
       "Çok fazla istek gönderildi. Biraz bekleyip tekrar dene.",
     );

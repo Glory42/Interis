@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { recapPath } from "@/features/year-review/year-review-model";
 
@@ -10,6 +11,7 @@ const prefersNativeShare = () =>
 
 // The share sheet on phones (Web Share API), a copied link everywhere else.
 export const RecapShareButton = ({ username, year, title }: RecapShareButtonProps) => {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   const share = async () => {
@@ -35,7 +37,11 @@ export const RecapShareButton = ({ username, year, title }: RecapShareButtonProp
   return (
     <Button variant="secondary" size="md" onClick={() => void share()} aria-live="polite">
       {status === "copied" ? <Check aria-hidden className="size-3.5" /> : <Share2 aria-hidden className="size-3.5" />}
-      {status === "copied" ? "Link copied" : status === "failed" ? "Couldn't copy" : "Share"}
+      {status === "copied"
+        ? t("yearReview.share.copied")
+        : status === "failed"
+          ? t("yearReview.share.failed")
+          : t("yearReview.share.button")}
     </Button>
   );
 };

@@ -1,3 +1,5 @@
+import { translate } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
 import { formatDateOnlyLabel } from "@/lib/time";
 
 // firstAirDate/lastAirDate/episode.airDate are all date-only TMDB values
@@ -16,7 +18,7 @@ export const toEpisodeCodeLabel = (episodeNumber: number): string => {
 
 export const toYearFromDateLabel = (value: string | null): string => {
   if (!value || value.length < 4) {
-    return "Year unknown";
+    return translate("tv.yearUnknown");
   }
 
   return value.slice(0, 4);
@@ -32,7 +34,22 @@ export const toReelCounterLabel = (
   totalEpisodes: number | null,
   nextUp: NextUp,
 ): string | null => {
-  if (watchedEpisodes === 0) return totalEpisodes ? `${totalEpisodes} episodes` : null;
-  const progress = nextUp ? `Next up S${pad2(nextUp.seasonNumber)}E${pad2(nextUp.episodeNumber)}` : "Completed";
-  return `${watchedEpisodes}/${totalEpisodes ?? "?"} episodes · ${progress}`;
+  if (watchedEpisodes === 0) {
+    return totalEpisodes
+      ? translate("tvDetail.reel.episodeCount", {
+          formattedCount: formatNumber(totalEpisodes),
+        })
+      : null;
+  }
+  const progress = nextUp
+    ? translate("tvDetail.reel.nextUp", {
+        season: pad2(nextUp.seasonNumber),
+        episode: pad2(nextUp.episodeNumber),
+      })
+    : translate("tvDetail.reel.completed");
+  return translate("tvDetail.reel.progress", {
+    watched: formatNumber(watchedEpisodes),
+    total: totalEpisodes !== null ? formatNumber(totalEpisodes) : "?",
+    progress,
+  });
 };

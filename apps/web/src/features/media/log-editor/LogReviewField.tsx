@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/ui/textarea";
 import { SpoilerSwitch } from "@/features/media/log-editor/SpoilerSwitch";
+import { formatNumber } from "@/lib/format-locale";
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +23,7 @@ type LogReviewFieldProps = {
 
 // Review box with the spoilers switch and count; on phones that bar rides above the keyboard.
 export const LogReviewField = ({ isPhone, review, maxLength, onWritingChange }: LogReviewFieldProps) => {
+  const { t } = useTranslation();
   const { text, containsSpoilers, onContainsSpoilersChange } = review;
   const [isFocused, setIsFocused] = useState(false);
   const keyboardInset = useKeyboardInset();
@@ -33,9 +36,9 @@ export const LogReviewField = ({ isPhone, review, maxLength, onWritingChange }: 
 
   return (
     <section className={cn("flex min-h-0 flex-col", !isPhone && "flex-1")}>
-      <p className="kicker mb-1.5">Review</p>
+      <p className="kicker mb-1.5">{t("mediaLogEditor.review.label")}</p>
       <Textarea
-        aria-label="Review"
+        aria-label={t("mediaLogEditor.review.label")}
         maxLength={maxLength}
         value={text}
         onChange={(event) => review.onTextChange(event.target.value)}
@@ -57,7 +60,7 @@ export const LogReviewField = ({ isPhone, review, maxLength, onWritingChange }: 
       >
         <SpoilerSwitch checked={containsSpoilers} onChange={onContainsSpoilersChange} />
         <span className="font-mono text-[10px] tabular-nums text-[color:var(--faint)]">
-          {`${text.length} / ${maxLength}`}
+          {`${formatNumber(text.length)} / ${formatNumber(maxLength)}`}
         </span>
       </div>
     </section>

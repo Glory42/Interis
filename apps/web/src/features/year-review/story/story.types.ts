@@ -1,3 +1,4 @@
+import type { TranslationKey } from "@/features/locale/i18n";
 import type { YearReview } from "../api";
 
 export type StoryPersona = NonNullable<YearReview["persona"]>;
@@ -36,7 +37,7 @@ export type StorySlideId =
 
 type StorySlideBase = {
   id: StorySlideId;
-  label: string;
+  labelKey: TranslationKey;
 };
 
 export type CoverSlide = StorySlideBase & {
@@ -129,6 +130,14 @@ export type PersonaSlide = StorySlideBase & {
   persona: StoryPersona;
   totals: StoryTotals;
   posterPaths: string[];
+  viewingAge: YearReview["viewingAge"];
+  pre1980Share: YearReview["pre1980Share"];
+  longestStreak: StoryStreak;
+  distinctGenres: number;
+  distinctDirectors: number;
+  reviewsCount: number;
+  listsCreated: number;
+  ratings: YearReview["ratings"];
 };
 
 export type EmptySlide = StorySlideBase & {

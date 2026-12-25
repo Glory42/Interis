@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { X, CheckCircle, ArrowRight, XCircle } from "lucide-react";
 import { ModalShell } from "@/components/ui/ModalShell";
+import { formatNumber } from "@/lib/format-locale";
 import type { ImportStreamState, TerminalLine } from "../hooks/useImportStream";
 
 type ImportDialogProps = {
@@ -16,6 +18,7 @@ export const ImportDialog = ({
   onBackground,
   onClose,
 }: ImportDialogProps) => {
+  const { t } = useTranslation();
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,6 +49,11 @@ export const ImportDialog = ({
     state.phase === "running" || state.phase === "done" ? state.total : 0;
   const processed = state.phase === "running" ? state.processed : total;
   const summary = state.phase === "done" ? state.summary : null;
+  const statusLabel = isDone
+    ? t("dataTransfer.dialog.statusDone")
+    : isError
+      ? t("dataTransfer.dialog.statusError")
+      : t("dataTransfer.dialog.statusImporting");
 
   return (
     <ModalShell
@@ -59,7 +67,7 @@ export const ImportDialog = ({
           <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                {isDone ? "import complete" : isError ? "import failed" : "importing"}
+                {statusLabel}
               </span>
               {format && (
                 <>
@@ -75,7 +83,7 @@ export const ImportDialog = ({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close import dialog"
+                aria-label={t("dataTransfer.dialog.closeAria")}
                 className="text-muted-foreground/60 hover:text-muted-foreground"
               >
                 <X className="h-4 w-4" />
@@ -100,13 +108,13 @@ export const ImportDialog = ({
           >
             {(isRunning || isDone) && total > 0 && (
               <p className="mb-3 text-muted-foreground/70">
-                {`> Starting import (${total} entries)…`}
+                {t("dataTransfer.dialog.starting", { total: formatNumber(total) })}
               </p>
             )}
 
             {isError && (
               <p className="text-destructive">
-                {`> Error: ${state.message}`}
+                {t("dataTransfer.dialog.errorLine", { message: state.message })}
               </p>
             )}
 
@@ -118,13 +126,20 @@ export const ImportDialog = ({
 
             {isRunning && (
               <p className="mt-2 animate-pulse text-muted-foreground/50">
-                {`> Processing ${processed} / ${total}…`}
+                {t("dataTransfer.dialog.processing", {
+                  processed: formatNumber(processed),
+                  total: formatNumber(total),
+                })}
               </p>
             )}
 
             {isDone && summary && (
               <p className="mt-3 text-muted-foreground/70">
-                {`> Done — ${summary.imported} imported · ${summary.skipped} skipped · ${summary.failed} failed`}
+                {t("dataTransfer.dialog.done", {
+                  imported: formatNumber(summary.imported),
+                  skipped: formatNumber(summary.skipped),
+                  failed: formatNumber(summary.failed),
+                })}
               </p>
             )}
           </div>
@@ -134,10 +149,10 @@ export const ImportDialog = ({
             <div className="grid grid-cols-4 border-t border-border/60">
               {(
                 [
-                  { label: "Total", value: summary.total },
-                  { label: "Imported", value: summary.imported, green: true },
-                  { label: "Skipped", value: summary.skipped },
-                  { label: "Failed", value: summary.failed, red: summary.failed > 0 },
+                  { label: t("dataTransfer.dialog.stats.total"), value: summary.total },
+                  { label: t("dataTransfer.dialog.stats.imported"), value: summary.imported, green: true },
+                  { label: t("dataTransfer.dialog.stats.skipped"), value: summary.skipped },
+                  { label: t("dataTransfer.dialog.stats.failed"), value: summary.failed, red: summary.failed > 0 },
                 ] as const
               ).map((s) => (
                 <div key={s.label} className="border-r border-border/40 px-4 py-3 last:border-r-0">
@@ -150,7 +165,7 @@ export const ImportDialog = ({
                           : "text-foreground"
                     }`}
                   >
-                    {s.value}
+                    {formatNumber(s.value)}
                   </p>
                   <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground/60">
                     {s.label}
@@ -168,7 +183,7 @@ export const ImportDialog = ({
                 onClick={onBackground}
                 className="rounded-full border border-border/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
               >
-                Work in background
+                {t("dataTransfer.dialog.workInBackground")}
               </button>
             )}
             {(isDone || isError) && (
@@ -177,7 +192,7 @@ export const ImportDialog = ({
                 onClick={onClose}
                 className="rounded-full border border-border/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
               >
-                Close
+                {t("dataTransfer.dialog.close")}
               </button>
             )}
           </div>
@@ -187,7 +202,8 @@ export const ImportDialog = ({
 };
 
 function TerminalRow({ line }: { line: TerminalLine }) {
-  const label = line.year ? `${line.title} (${line.year})` : line.title;
+  const { t } = useTranslation();
+  const label = line.year ? `${line.title} (${formatNumber(line.year, { useGrouping: false })})` : line.title;
 
   if (line.status === "imported") {
     return (
@@ -216,7 +232,7 @@ function TerminalRow({ line }: { line: TerminalLine }) {
     <li className="flex items-baseline gap-2 text-destructive/70">
       <XCircle className="mt-0.5 h-3 w-3 shrink-0" />
       <span>
-        {label || "—"}
+        {label || t("dataTransfer.dialog.emptyTitle")}
         {line.reason && (
           <span className="text-destructive/50"> · {line.reason}</span>
         )}

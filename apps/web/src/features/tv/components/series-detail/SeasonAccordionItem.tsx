@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
 import { useEffect, useRef, useState } from "react";
 import type { SeriesDetailResponse } from "@/features/tv/api";
@@ -21,6 +22,7 @@ import { EpisodeRow } from "@/features/tv/components/series-detail/EpisodeRow";
 import { ReelCells } from "@/components/film/ReelCells";
 import { BELOW_MD_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
 
 type SeasonAccordionItemProps = {
   tmdbId: number;
@@ -38,6 +40,7 @@ export const SeasonAccordionItem = ({
   onToggle,
   variant = "accordion",
 }: SeasonAccordionItemProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const isPhone = useMediaQuery(BELOW_MD_QUERY);
   const showEpisodes = variant === "screen" || (variant === "accordion" && isOpen);
@@ -157,6 +160,8 @@ export const SeasonAccordionItem = ({
   const seasonWatched = season.viewerInteraction?.watched ?? false;
   const seasonLiked = season.viewerInteraction?.liked ?? false;
   const seasonRating = season.viewerInteraction?.rating ?? null;
+  const seasonLabel =
+    season.name || t("tv.media.seasonFallback", { number: season.seasonNumber });
 
   const reviewInteraction = (target: SeasonReviewTarget): SeasonReviewInteraction => {
     if (target.type === "season") {
@@ -182,7 +187,7 @@ export const SeasonAccordionItem = ({
   };
 
   return (
-    <section aria-label={season.name || `Season ${season.seasonNumber}`}>
+    <section aria-label={seasonLabel}>
       {variant === "screen" ? (
         <ReelCells total={season.episodeCount ?? 0} watched={season.watchedEpisodeCount} className="py-2" />
       ) : (
@@ -202,13 +207,15 @@ export const SeasonAccordionItem = ({
       {showEpisodes ? (
         <div className={cn("border-t border-[color:var(--line)]", variant === "accordion" && "mb-3 ml-[46px]")}>
           {seasonDetailQuery.isPending ? (
-            <LoadingRegion label="Loading episodes">
+            <LoadingRegion label={t("tvDetail.loadingEpisodes")}>
               <LineRowsSkeleton count={4} withAvatar={false} />
             </LoadingRegion>
           ) : seasonDetailQuery.isError ? (
-            <p className="body-s py-3 text-[color:var(--danger)]">Could not load episodes for this season.</p>
+            <p className="body-s py-3 text-[color:var(--danger)]">
+              {t("tvDetail.episodesLoadError")}
+            </p>
           ) : episodes.length === 0 ? (
-            <p className="body-s py-3 text-muted-foreground">No episodes for this season yet.</p>
+            <p className="body-s py-3 text-muted-foreground">{t("tvDetail.noEpisodes")}</p>
           ) : (
             episodes.map((episode) => (
               <EpisodeRow
@@ -244,10 +251,12 @@ export const SeasonAccordionItem = ({
         reviews={reviewChooser.reviews}
         title={
           chooserSubject?.type === "episode"
-            ? `Episode ${chooserSubject.episodeNumber} reviews`
-            : `${season.name || `Season ${season.seasonNumber}`} reviews`
+            ? t("tvDetail.episodeReviewsTitle", {
+                number: formatNumber(chooserSubject.episodeNumber),
+              })
+            : t("tvDetail.seasonReviewsTitle", { season: seasonLabel })
         }
-        writeNewLabel="Write a new review"
+        writeNewLabel={t("tvDetail.writeNewReview")}
         onWriteNew={reviewChooser.writeNew}
         onEdit={(review) => {
           reviewChooser.close();

@@ -1,3 +1,4 @@
+import { translate } from "@/features/locale/i18n";
 import type { WatchProvider, WatchProviders } from "./api";
 
 export type WatchProviderGroup = {
@@ -20,8 +21,20 @@ const mergeProviders = (lists: WatchProvider[][]): WatchProvider[] => {
 export const groupWatchProviders = (data: WatchProviders): WatchProviderGroup[] =>
   (
     [
-      { key: "stream", label: "Stream", providers: mergeProviders([data.flatrate, data.free, data.ads]) },
-      { key: "rent", label: "Rent", providers: mergeProviders([data.rent]) },
-      { key: "buy", label: "Buy", providers: mergeProviders([data.buy]) },
+      {
+        key: "stream",
+        label: translate("watchProviders.groups.stream"),
+        providers: mergeProviders([data.flatrate, data.free, data.ads]),
+      },
+      {
+        key: "rent",
+        label: translate("watchProviders.groups.rent"),
+        providers: mergeProviders([data.rent]),
+      },
+      {
+        key: "buy",
+        label: translate("watchProviders.groups.buy"),
+        providers: mergeProviders([data.buy]),
+      },
     ] satisfies WatchProviderGroup[]
   ).filter((group) => group.providers.length > 0);

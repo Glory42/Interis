@@ -1,4 +1,5 @@
 import { shareCardUrl } from "@/lib/share-meta";
+import { translate } from "@/features/locale/i18n";
 
 export type StoryShareResult = "shared" | "downloaded" | "failed";
 
@@ -24,7 +25,7 @@ export const shareStoryCard = async ({
 
   try {
     const response = await fetch(storyCardUrl(username, year));
-    if (!response.ok) throw new Error("Story card render failed");
+    if (!response.ok) throw new Error("story-card-render-failed");
     const blob = await response.blob();
     const file = new File([blob], `interis-${year}-recap.jpg`, {
       type: blob.type || "image/jpeg",
@@ -38,7 +39,7 @@ export const shareStoryCard = async ({
       await navigator.share({
         files: [file],
         title,
-        text: "My year in review on Interis.",
+        text: translate("yearReviewStory.share.text"),
         url: pageUrl,
       });
       return "shared";

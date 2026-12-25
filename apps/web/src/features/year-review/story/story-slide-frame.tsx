@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import type { StorySlide } from "./story.types";
 
@@ -6,14 +7,17 @@ type StorySlideFrameProps = {
   children: ReactNode;
 };
 
-export const StorySlideFrame = ({ slide, children }: StorySlideFrameProps) => (
-  <section
-    className="recap-slide"
-    role="group"
-    aria-roledescription="slide"
-    aria-label={slide.label}
-    data-slide-id={slide.id}
-  >
-    {children}
-  </section>
-);
+export const StorySlideFrame = ({ slide, children }: StorySlideFrameProps) => {
+  const { t } = useTranslation();
+  return (
+    <section
+      className="recap-slide"
+      role="group"
+      aria-roledescription={t("yearReviewStory.player.slideRole")}
+      aria-label={t(slide.labelKey)}
+      data-slide-id={slide.id}
+    >
+      {children}
+    </section>
+  );
+};

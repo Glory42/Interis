@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -6,6 +7,7 @@ import type { MediaKind } from "@/features/media/media-cache";
 import { FollowingPersonRow } from "@/features/media/following/components/FollowingPersonRow";
 import { roundAverage, toFollowingSummaryLabel } from "@/features/media/following/following-labels";
 import { useMediaFollowing } from "@/features/media/following/hooks/useMediaFollowing";
+import { formatNumber } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 const STACKED_AVATARS = 5;
@@ -15,6 +17,7 @@ type MediaFollowingPanelProps = { kind: MediaKind; tmdbId: number };
 // "From people you follow": a one-line summary that opens into the list.
 // Renders nothing signed out, while loading, or when no followee has seen it.
 export const MediaFollowingPanel = ({ kind, tmdbId }: MediaFollowingPanelProps) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const { data } = useMediaFollowing(kind, tmdbId);
 
@@ -24,7 +27,10 @@ export const MediaFollowingPanel = ({ kind, tmdbId }: MediaFollowingPanelProps) 
   const hiddenCount = summary.count - people.length;
 
   return (
-    <section aria-label="From people you follow" className="mb-8 border-y border-[color:var(--line)] py-3">
+    <section
+      aria-label={t("mediaFollowing.panel.aria")}
+      className="mb-8 border-y border-[color:var(--line)] py-3"
+    >
       <button
         type="button"
         aria-expanded={isOpen}
@@ -50,7 +56,7 @@ export const MediaFollowingPanel = ({ kind, tmdbId }: MediaFollowingPanelProps) 
           {summary.averageRating !== null ? (
             <>
               <span aria-hidden>·</span>
-              <span>avg</span>
+              <span>{t("mediaFollowing.panel.avg")}</span>
               <RocketDisplay rating={roundAverage(summary.averageRating)} variant="compact" size="sm" />
             </>
           ) : null}
@@ -69,7 +75,9 @@ export const MediaFollowingPanel = ({ kind, tmdbId }: MediaFollowingPanelProps) 
         </ul>
       ) : null}
       {isOpen && hiddenCount > 0 ? (
-        <p className="mono-meta pt-2 text-muted-foreground">+ {hiddenCount} more</p>
+        <p className="mono-meta pt-2 text-muted-foreground">
+          {t("mediaFollowing.panel.more", { formattedCount: formatNumber(hiddenCount) })}
+        </p>
       ) : null}
     </section>
   );

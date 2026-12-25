@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { formatRelativeTime } from "@/lib/time";
 import type { MediaModuleStyles } from "@/features/media/styles";
@@ -5,12 +6,6 @@ import { MediaReviewCard, type MediaReview } from "@/features/media/detail/Media
 import { MediaReviewsEmptyState } from "@/features/media/detail/MediaReviewsEmptyState";
 
 type ReviewSort = "popular" | "recent" | "following";
-
-const SORT_LABELS: Record<ReviewSort, string> = {
-  popular: "Popular",
-  recent: "Recent",
-  following: "Following",
-};
 
 type MediaReviewsSectionProps = {
   moduleStyles: MediaModuleStyles;
@@ -40,9 +35,15 @@ export const MediaReviewsSection = ({
   onLoadMore,
   renderContextLabel,
 }: MediaReviewsSectionProps) => {
+  const { t } = useTranslation();
   const allReviews = [...reviews, ...extraItems];
   const sorts: ReviewSort[] =
     showFollowingSort || reviewsSort === "following" ? ["popular", "recent", "following"] : ["popular", "recent"];
+  const sortLabels: Record<ReviewSort, string> = {
+    popular: t("mediaDetail.reviews.sort.popular"),
+    recent: t("mediaDetail.reviews.sort.recent"),
+    following: t("mediaDetail.reviews.sort.following"),
+  };
 
   return (
     <section className="mt-10">
@@ -51,7 +52,7 @@ export const MediaReviewsSection = ({
         style={{ borderColor: moduleStyles.borderSoft }}
       >
         <h2 className="font-mono text-lg font-bold" style={{ color: moduleStyles.text }}>
-          Reviews
+          {t("mediaDetail.reviews.heading")}
         </h2>
 
         <div className="flex gap-2">
@@ -71,7 +72,7 @@ export const MediaReviewsSection = ({
               }}
               onClick={() => onSortChange(sort)}
             >
-              {SORT_LABELS[sort]}
+              {sortLabels[sort]}
             </button>
           ))}
         </div>
@@ -79,7 +80,11 @@ export const MediaReviewsSection = ({
 
       {allReviews.length === 0 ? (
         <MediaReviewsEmptyState
-          message={reviewsSort === "following" ? "No reviews from people you follow yet." : emptyMessage}
+          message={
+            reviewsSort === "following"
+              ? t("mediaDetail.reviews.followingEmpty")
+              : emptyMessage
+          }
           moduleStyles={moduleStyles}
         />
       ) : (
@@ -110,7 +115,9 @@ export const MediaReviewsSection = ({
             onClick={() => onLoadMore()}
             disabled={isLoadingMore}
           >
-            {isLoadingMore ? "Loading..." : "Load more reviews"}
+            {isLoadingMore
+              ? t("mediaDetail.reviews.loadMoreLoading")
+              : t("mediaDetail.reviews.loadMore")}
           </button>
         </div>
       )}

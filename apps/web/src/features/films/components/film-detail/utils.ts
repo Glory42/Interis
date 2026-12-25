@@ -1,12 +1,14 @@
+import { formatNumber } from "@/lib/format-locale";
+
 export const formatMoneyLabel = (value: number | null): string | null => {
   if (value === null || !Number.isFinite(value) || value <= 0) {
     return null;
   }
 
-  return new Intl.NumberFormat("en-US", {
+  return formatNumber(value, {
     style: "currency",
     currency: "USD",
     notation: "compact",
     maximumFractionDigits: 1,
-  }).format(value);
+  });
 };

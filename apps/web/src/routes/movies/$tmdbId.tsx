@@ -4,7 +4,7 @@ import { FilmDetailPage } from "@/features/films/components/FilmDetailPage";
 import { filmKeys } from "@/features/films/hooks/useFilms";
 import { parsePositiveIntParam } from "@/lib/router/params";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { mediaShareText } from "@interis/core";
+import { localizedMediaShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/movies/$tmdbId")({
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/movies/$tmdbId")({
     }
 
     const { movie } = loaderData;
-    const text = mediaShareText({ title: movie.title, year: movie.releaseYear, overview: movie.overview });
+    const text = localizedMediaShareText({ title: movie.title, year: movie.releaseYear, overview: movie.overview });
 
     return {
       meta: shareHeadMeta(text, { image: shareCardUrl("movie", movie.tmdbId), ogType: "video.movie" }),

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { importDiaryStream } from "../api";
 import type { ImportStreamEvent } from "../api";
 import { diaryKeys } from "@/features/diary/hooks/useDiary";
+import { translate } from "@/features/locale/i18n";
 
 export type TerminalLine = {
   id: number;
@@ -44,7 +45,7 @@ export function useImportStream() {
     } catch (err) {
       setState({
         phase: "error",
-        message: err instanceof Error ? err.message : "Import failed.",
+        message: err instanceof Error ? err.message : translate("dataTransfer.errors.importFailedFallback"),
       });
       return;
     }

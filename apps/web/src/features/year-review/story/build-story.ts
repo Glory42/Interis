@@ -17,28 +17,28 @@ import type {
   WordsSlide,
 } from "./story.types";
 
-const LABELS = {
-  cover: "Cover",
-  volume: "The volume",
-  topFilms: "The five",
-  topSeries: "The series",
-  titles: "The year in titles",
-  spotlight: "The one",
-  genre: "The type",
-  director: "The director",
-  timeMachine: "The time machine",
-  rhythm: "The rhythm",
-  taste: "The taste",
-  words: "The words",
-  persona: "The verdict",
-  empty: "A quiet year",
-  end: "End credits",
+const LABEL_KEYS = {
+  cover: "yearReviewStory.slides.cover",
+  volume: "yearReviewStory.slides.volume",
+  topFilms: "yearReviewStory.slides.topFilms",
+  topSeries: "yearReviewStory.slides.topSeries",
+  titles: "yearReviewStory.slides.titles",
+  spotlight: "yearReviewStory.slides.spotlight",
+  genre: "yearReviewStory.slides.genre",
+  director: "yearReviewStory.slides.director",
+  timeMachine: "yearReviewStory.slides.timeMachine",
+  rhythm: "yearReviewStory.slides.rhythm",
+  taste: "yearReviewStory.slides.taste",
+  words: "yearReviewStory.slides.words",
+  persona: "yearReviewStory.slides.persona",
+  empty: "yearReviewStory.slides.empty",
+  end: "yearReviewStory.slides.end",
 } as const;
 
 const coverSlide = (review: YearReview): CoverSlide => ({
   kind: "cover",
   id: "cover",
-  label: LABELS.cover,
+  labelKey: LABEL_KEYS.cover,
   depth: review.depth,
   year: review.year,
   isPartialYear: review.isPartialYear,
@@ -49,7 +49,7 @@ const coverSlide = (review: YearReview): CoverSlide => ({
 const volumeSlide = (review: YearReview): VolumeSlide => ({
   kind: "volume",
   id: "volume",
-  label: LABELS.volume,
+  labelKey: LABEL_KEYS.volume,
   year: review.year,
   depth: review.depth,
   totals: review.totals,
@@ -62,7 +62,7 @@ const spotlightSlide = (review: YearReview): SpotlightSlide | null =>
     ? {
         kind: "spotlight",
         id: "spotlight",
-        label: LABELS.spotlight,
+        labelKey: LABEL_KEYS.spotlight,
         title: review.topFilm,
       }
     : null;
@@ -72,7 +72,7 @@ const genreSlide = (review: YearReview): GenreSlide => {
   return {
     kind: "genre",
     id: "genre",
-    label: LABELS.genre,
+    labelKey: LABEL_KEYS.genre,
     totalTitles,
     genres: review.topGenres.map((genre) => ({
       ...genre,
@@ -87,7 +87,7 @@ const directorSlide = (review: YearReview): DirectorSlide | null => {
   return {
     kind: "director",
     id: "director",
-    label: LABELS.director,
+    labelKey: LABEL_KEYS.director,
     director,
     titles: review.directorTitles,
   };
@@ -98,7 +98,7 @@ const timeMachineSlide = (review: YearReview): TimeMachineSlide | null => {
   return {
     kind: "time-machine",
     id: "time-machine",
-    label: LABELS.timeMachine,
+    labelKey: LABEL_KEYS.timeMachine,
     viewingAge: review.viewingAge,
     pre1980Share: review.pre1980Share,
     decades: review.decades,
@@ -108,7 +108,7 @@ const timeMachineSlide = (review: YearReview): TimeMachineSlide | null => {
 const rhythmSlide = (review: YearReview): RhythmSlide => ({
   kind: "rhythm",
   id: "rhythm",
-  label: LABELS.rhythm,
+  labelKey: LABEL_KEYS.rhythm,
   months: review.months,
   busiestMonth: review.busiestMonth,
   busiestDay: review.busiestDay,
@@ -118,7 +118,7 @@ const rhythmSlide = (review: YearReview): RhythmSlide => ({
 const tasteSlide = (review: YearReview): TasteSlide => ({
   kind: "taste",
   id: "taste",
-  label: LABELS.taste,
+  labelKey: LABEL_KEYS.taste,
   average: review.ratings.average,
   communityAverage: review.ratings.communityAverage,
   ratedLogs: review.ratings.ratedLogs,
@@ -129,7 +129,7 @@ const tasteSlide = (review: YearReview): TasteSlide => ({
 const wordsSlide = (review: YearReview): WordsSlide => ({
   kind: "words",
   id: "words",
-  label: LABELS.words,
+  labelKey: LABEL_KEYS.words,
   count: review.reviews.count,
   mostLiked: review.reviews.mostLiked,
   listsCreated: review.listsCreated,
@@ -141,17 +141,25 @@ const personaSlide = (review: YearReview): PersonaSlide | null =>
     ? {
         kind: "persona",
         id: "persona",
-        label: LABELS.persona,
+        labelKey: LABEL_KEYS.persona,
         persona: review.persona,
         totals: review.totals,
         posterPaths: review.posterPaths,
+        viewingAge: review.viewingAge,
+        pre1980Share: review.pre1980Share,
+        longestStreak: review.longestStreak,
+        distinctGenres: review.distinctGenres,
+        distinctDirectors: review.distinctDirectors,
+        reviewsCount: review.reviews.count,
+        listsCreated: review.listsCreated,
+        ratings: review.ratings,
       }
     : null;
 
 const emptySlide = (review: YearReview): EmptySlide => ({
   kind: "empty",
   id: "empty",
-  label: LABELS.empty,
+  labelKey: LABEL_KEYS.empty,
   year: review.year,
   isPartialYear: review.isPartialYear,
   user: review.user,
@@ -160,7 +168,7 @@ const emptySlide = (review: YearReview): EmptySlide => ({
 const endSlide = (review: YearReview): EndSlide => ({
   kind: "end",
   id: "end",
-  label: LABELS.end,
+  labelKey: LABEL_KEYS.end,
   totals: review.totals,
   goal: review.goal,
   isPartialYear: review.isPartialYear,
@@ -208,7 +216,7 @@ export const buildStory = (review: YearReview): StorySlide[] => {
       slides.push({
         kind: "ranked-titles",
         id: "titles",
-        label: LABELS.titles,
+        labelKey: LABEL_KEYS.titles,
         scope: "mixed",
         titles,
         totalWatched: review.totals.films + review.totals.series,
@@ -224,7 +232,7 @@ export const buildStory = (review: YearReview): StorySlide[] => {
     slides.push({
       kind: "ranked-titles",
       id: "top-films",
-      label: LABELS.topFilms,
+      labelKey: LABEL_KEYS.topFilms,
       scope: "films",
       titles: review.topFilms,
       totalWatched: review.totals.films,
@@ -236,7 +244,7 @@ export const buildStory = (review: YearReview): StorySlide[] => {
     slides.push({
       kind: "ranked-titles",
       id: "top-series",
-      label: LABELS.topSeries,
+      labelKey: LABEL_KEYS.topSeries,
       scope: "series",
       titles: review.topSeries,
       totalWatched: review.totals.series,
@@ -261,4 +269,4 @@ export const buildStory = (review: YearReview): StorySlide[] => {
   return slides;
 };
 
-export { LABELS as storySlideLabels };
+export { LABEL_KEYS as storySlideLabelKeys };

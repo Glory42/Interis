@@ -1,5 +1,7 @@
 import type { SeriesArchiveItem } from "@/features/tv/api";
 import type { ArchiveRatingSource } from "@/features/media/types";
+import { translate } from "@/features/locale/i18n";
+
 export const getFirstAirYearLabel = (series: SeriesArchiveItem): string => {
   if (series.firstAirYear !== null) {
     return String(series.firstAirYear);
@@ -9,12 +11,15 @@ export const getFirstAirYearLabel = (series: SeriesArchiveItem): string => {
     return series.firstAirDate.slice(0, 4);
   }
 
-  return "Year unknown";
+  return translate("tv.yearUnknown");
 };
 
 export const getCreatorYearLine = (series: SeriesArchiveItem): string => {
-  const creator = series.creator ?? "Unknown creator";
-  return `${creator} · ${getFirstAirYearLabel(series)}`;
+  const creator = series.creator ?? translate("tvArchive.unknownCreator");
+  return translate("tvArchive.creatorYear", {
+    creator,
+    year: getFirstAirYearLabel(series),
+  });
 };
 
 export const getRating = (
@@ -35,19 +40,17 @@ export const getRoundedStars = (rating: number | null): number => {
   return Math.max(0, Math.min(10, Math.round(rating)));
 };
 
-export const getSeriesStateLabel = (
-  series: SeriesArchiveItem,
-): "Watched" | "Watching" | "Queued" | null => {
+export const getSeriesStateLabel = (series: SeriesArchiveItem): string | null => {
   if (series.viewerFullyWatched) {
-    return "Watched";
+    return translate("tvArchive.states.watched");
   }
 
   if (series.viewerHasProgress) {
-    return "Watching";
+    return translate("tvArchive.states.watching");
   }
 
   if (series.viewerWatchlisted) {
-    return "Queued";
+    return translate("tvArchive.states.queued");
   }
 
   return null;

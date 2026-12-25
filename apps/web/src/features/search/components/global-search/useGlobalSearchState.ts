@@ -4,6 +4,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useFilmSearch } from "@/features/films/hooks/useFilms";
 import { useUserSearch } from "@/features/profile/hooks/useProfile";
 import { useTitleSearch } from "@/features/search/hooks/useSearch";
@@ -11,7 +12,7 @@ import { useSeriesSearch } from "@/features/tv/hooks/useTv";
 import {
   MAX_RESULTS_PER_SECTION,
   MIN_QUERY_LENGTH,
-  SECTION_LABEL,
+  SECTION_LABEL_KEYS,
 } from "./constants";
 import { toFilmEntry, toSeriesEntry, toTitleEntry, toUserEntry } from "./mappers";
 import type {
@@ -46,6 +47,7 @@ export type GlobalSearchState = {
 };
 
 export const useGlobalSearchState = (): GlobalSearchState => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<SearchMode>("home");
   const [scopedTarget, setScopedTarget] = useState<ScopedTarget | null>(null);
   const [queryInput, setQueryInput] = useState("");
@@ -100,7 +102,7 @@ export const useGlobalSearchState = (): GlobalSearchState => {
     const order: TitleTarget[] = [...new Set(results.map((result) => targetOf(result.mediaType)))];
     return (order.length > 0 ? order : (["movie", "serials"] as TitleTarget[])).map((target): SearchSection => ({
       target,
-      label: SECTION_LABEL[target],
+      label: t(SECTION_LABEL_KEYS[target]),
       items: results
         .filter((result) => targetOf(result.mediaType) === target)
         .slice(0, MAX_RESULTS_PER_SECTION)
@@ -108,7 +110,7 @@ export const useGlobalSearchState = (): GlobalSearchState => {
       isLoading: titlesQuery.isFetching,
       isError: titlesQuery.isError,
     }));
-  }, [titlesQuery.data, titlesQuery.isFetching, titlesQuery.isError]);
+  }, [titlesQuery.data, titlesQuery.isFetching, titlesQuery.isError, t]);
 
   const sections = useMemo<SearchSection[]>(() => {
     if (!shouldRunSearch) {
@@ -116,20 +118,20 @@ export const useGlobalSearchState = (): GlobalSearchState => {
     }
 
     if (isScopedMode && scopedTarget === "users") {
-      return [{ target: "users", label: SECTION_LABEL.users, items: userEntries, isLoading: usersQuery.isFetching, isError: usersQuery.isError }];
+      return [{ target: "users", label: t(SECTION_LABEL_KEYS.users), items: userEntries, isLoading: usersQuery.isFetching, isError: usersQuery.isError }];
     }
 
     if (isScopedMode && scopedTarget === "movie") {
-      return [{ target: "movie", label: SECTION_LABEL.movie, items: movieEntries, isLoading: movieQuery.isFetching, isError: movieQuery.isError }];
+      return [{ target: "movie", label: t(SECTION_LABEL_KEYS.movie), items: movieEntries, isLoading: movieQuery.isFetching, isError: movieQuery.isError }];
     }
 
     if (isScopedMode && scopedTarget === "serials") {
-      return [{ target: "serials", label: SECTION_LABEL.serials, items: serialEntries, isLoading: serialsQuery.isFetching, isError: serialsQuery.isError }];
+      return [{ target: "serials", label: t(SECTION_LABEL_KEYS.serials), items: serialEntries, isLoading: serialsQuery.isFetching, isError: serialsQuery.isError }];
     }
 
     return [
       ...titleSections,
-      { target: "users", label: SECTION_LABEL.users, items: userEntries, isLoading: usersQuery.isFetching, isError: usersQuery.isError },
+      { target: "users", label: t(SECTION_LABEL_KEYS.users), items: userEntries, isLoading: usersQuery.isFetching, isError: usersQuery.isError },
     ];
   }, [
     shouldRunSearch,
@@ -145,6 +147,7 @@ export const useGlobalSearchState = (): GlobalSearchState => {
     movieQuery.isError,
     serialsQuery.isFetching,
     serialsQuery.isError,
+    t,
   ]);
 
   const sectionOffsets = useMemo(() => {
