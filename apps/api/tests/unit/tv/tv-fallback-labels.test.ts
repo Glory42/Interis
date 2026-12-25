@@ -30,7 +30,7 @@ describe("localized TV fallback labels", () => {
           overview: null,
           air_date: null,
           still_path: null,
-          runtime: null,
+          runtime: 45,
         },
       ],
     } as unknown as Parameters<typeof toNormalizedSeasonDetail>[1];
@@ -38,9 +38,11 @@ describe("localized TV fallback labels", () => {
     const turkish = toNormalizedSeasonDetail(1399, seasonDetail, "tr");
     expect(turkish.season.name).toBe("Sezon 2");
     expect(turkish.episodes[0]?.name).toBe("Bölüm 5");
+    expect(turkish.episodes[0]?.runtimeLabel).toBe("45 dk");
 
     const english = toNormalizedSeasonDetail(1399, seasonDetail, "en");
     expect(english.season.name).toBe("Season 2");
     expect(english.episodes[0]?.name).toBe("Episode 5");
+    expect(english.episodes[0]?.runtimeLabel).toBe("45 min");
   });
 });

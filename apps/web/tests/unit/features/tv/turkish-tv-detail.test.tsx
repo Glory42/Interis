@@ -12,6 +12,7 @@ import { EpisodeRow } from "@/features/tv/components/series-detail/EpisodeRow";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import { setActiveLocale } from "@/features/locale/locale-runtime";
 import type { SeriesDetailResponse } from "@/features/tv/api";
+import { buildSeriesFactRows } from "@/features/tv/components/series-detail/facts";
 
 const season = {
   id: 1,
@@ -108,7 +109,7 @@ const seasonDetailResponse = {
       airDate: "2011-04-17",
       stillPath: null,
       runtimeMinutes: 60,
-      runtimeLabel: null,
+      runtimeLabel: "45 dk",
       viewerInteraction: null,
       translationFallback: false,
     },
@@ -152,6 +153,7 @@ describe("SeriesDetailPage in Turkish", () => {
     expect(screen.getByText("1. Sezon")).toBeInTheDocument();
     expect(screen.getByText("10 BÖL · 2011")).toBeInTheDocument();
     expect(await screen.findByText("E01")).toBeInTheDocument();
+    expect(screen.getByText(/45 dk · 17 Nis 2011/)).toBeInTheDocument();
 
     const episodeToggle = await screen.findByRole("button", { name: /Kış Geliyor/ });
     await user.click(episodeToggle);
@@ -159,6 +161,28 @@ describe("SeriesDetailPage in Turkish", () => {
 
     expect(screen.getByRole("heading", { name: "Benzer Diziler" })).toBeInTheDocument();
     expect(screen.getByText("Bu dizi için henüz inceleme yok.")).toBeInTheDocument();
+  });
+  it("formats episode and season fact counts with locale grouping", () => {
+    const rows = buildSeriesFactRows(
+      {
+        ...detail(),
+        series: { ...detail().series, numberOfSeasons: 12, numberOfEpisodes: 1100 },
+      },
+      null,
+      null,
+    );
+    expect(rows[0]?.value).toBe("12 / 1.100");
+
+    setActiveLocale("en", { persist: false });
+    const englishRows = buildSeriesFactRows(
+      {
+        ...detail(),
+        series: { ...detail().series, numberOfSeasons: 12, numberOfEpisodes: 1100 },
+      },
+      null,
+      null,
+    );
+    expect(englishRows[0]?.value).toBe("12 / 1,100");
   });
 });
 

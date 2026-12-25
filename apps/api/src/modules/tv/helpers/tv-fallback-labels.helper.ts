@@ -10,3 +10,8 @@ export const seasonFallbackName = (
   seasonNumber: number,
   locale: Locale = DEFAULT_LOCALE,
 ): string => (locale === "tr" ? `Sezon ${seasonNumber}` : `Season ${seasonNumber}`);
+
+export const episodeRuntimeLabel = (
+  runtimeMinutes: number,
+  locale: Locale = DEFAULT_LOCALE,
+): string => (locale === "tr" ? `${runtimeMinutes} dk` : `${runtimeMinutes} min`);

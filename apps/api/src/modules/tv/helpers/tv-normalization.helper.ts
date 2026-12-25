@@ -4,7 +4,7 @@ import type {
 } from "../../../infrastructure/tmdb/tv";
 import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { normalizeVoteAverage } from "../../media/helpers/media-vote-average.helper";
-import { episodeFallbackName, seasonFallbackName } from "./tv-fallback-labels.helper";
+import { episodeFallbackName, episodeRuntimeLabel, seasonFallbackName } from "./tv-fallback-labels.helper";
 import type {
   SeriesDetailEpisode,
   SeriesDetailSeason,
@@ -175,7 +175,10 @@ export const toTmdbRatingOutOfTen = (input: {
 };
 
 
-const toEpisodeRuntimeLabel = (runtimeMinutes: number | null | undefined): string | null => {
+const toEpisodeRuntimeLabel = (
+  runtimeMinutes: number | null | undefined,
+  locale: Locale = DEFAULT_LOCALE,
+): string | null => {
   if (
     runtimeMinutes === null ||
     runtimeMinutes === undefined ||
@@ -185,7 +188,7 @@ const toEpisodeRuntimeLabel = (runtimeMinutes: number | null | undefined): strin
     return null;
   }
 
-  return `${Math.floor(runtimeMinutes)} min`;
+  return episodeRuntimeLabel(Math.floor(runtimeMinutes), locale);
 };
 
 type LocalizedSeasonDetailLike = Omit<TMDBSeriesSeasonDetail, "episodes"> & {
@@ -211,7 +214,7 @@ export const toNormalizedSeasonEpisodeItems = (
       airDate: toIsoDate(episode.air_date),
       stillPath: episode.still_path,
       runtimeMinutes: toNonNegativeIntegerOrNull(episode.runtime ?? null),
-      runtimeLabel: toEpisodeRuntimeLabel(episode.runtime),
+      runtimeLabel: toEpisodeRuntimeLabel(episode.runtime, locale),
       viewerInteraction: null,
       translationFallback: episode.translationFallback ?? false,
     }))

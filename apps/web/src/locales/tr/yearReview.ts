@@ -130,7 +130,7 @@ export const trYearReview = {
     partial: "Şimdiye kadar",
     fullYear: "Tam yıl",
     title: "{{year}} yıl özetin",
-    description: "Yılının özel gösterimi: filmler, saatler, seriler, bir karakter ve paylaşacak bir kart.",
+    description: "Yılının özel gösterimi: filmler, saatler, diziler, bir karakter ve paylaşacak bir kart.",
     play: "Oynat →",
   },
   yearSelector: {
