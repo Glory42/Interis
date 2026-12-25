@@ -1,4 +1,6 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { TvEpisodeInteractionsRepository } from "../repositories/tv-episode-interactions.repository";
+import { episodeFallbackName } from "./tv-fallback-labels.helper";
 import { toNormalizedSeasonItems } from "./tv-normalization.helper";
 import { filterWatchedNonSpecialEpisodes, toWatchedEpisodeKeySet } from "./tv-episode-filter.helper";
 import { isNonSpecialSeasonNumber, SPECIALS_SEASON_NUMBER } from "../constants/tv-season.constants";
@@ -10,6 +12,7 @@ import type { SeriesDetailViewerTracking } from "../types/tv.types";
 export function findNextUnwatchedEpisode(
   tmdbDetail: TMDBSeriesDetail | null,
   watchedKeys: Set<string>,
+  locale: Locale = DEFAULT_LOCALE,
 ): { seasonNumber: number; episodeNumber: number; name: string } | null {
   const sortedSeasons = (tmdbDetail ? toNormalizedSeasonItems(tmdbDetail) : [])
     .filter((s) => isNonSpecialSeasonNumber(s.seasonNumber))
@@ -19,7 +22,11 @@ export function findNextUnwatchedEpisode(
     const episodeCount = s.episodeCount ?? 0;
     for (let ep = 1; ep <= episodeCount; ep++) {
       if (!watchedKeys.has(`${s.seasonNumber}:${ep}`)) {
-        return { seasonNumber: s.seasonNumber, episodeNumber: ep, name: `Episode ${ep}` };
+        return {
+          seasonNumber: s.seasonNumber,
+          episodeNumber: ep,
+          name: episodeFallbackName(ep, locale),
+        };
       }
     }
   }
@@ -45,6 +52,7 @@ export async function calculateViewerTracking(
   seriesTmdbId: number,
   tmdbDetail: TMDBSeriesDetail | null,
   userSeasonInteractions: { rating: number | null; liked: boolean; hasReview: boolean }[],
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<SeriesDetailViewerTracking> {
   const userEpisodeInteractions =
     await TvEpisodeInteractionsRepository.getAllViewerEpisodeInteractions(
@@ -60,7 +68,7 @@ export async function calculateViewerTracking(
   }));
   const watchedKeys = toWatchedEpisodeKeySet(userEpisodeInteractions);
 
-  const currentEpisode = findNextUnwatchedEpisode(tmdbDetail, watchedKeys);
+  const currentEpisode = findNextUnwatchedEpisode(tmdbDetail, watchedKeys, locale);
 
   const seasonRatingsCount = userSeasonInteractions.filter((i) => i.rating !== null).length;
   const seasonLikesCount = userSeasonInteractions.filter((i) => i.liked).length;

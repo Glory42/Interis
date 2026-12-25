@@ -21,6 +21,7 @@ import {
   type TmdbSeasonEpisode,
 } from "../helpers/tv-up-next.helper";
 import { isNonSpecialSeasonNumber } from "../constants/tv-season.constants";
+import { episodeFallbackName } from "../helpers/tv-fallback-labels.helper";
 import type { AiringSoonEpisode, UpNextEpisode, UpNextItem, UpNextResponse, UpNextSeries } from "../types/tv-up-next.types";
 
 // Bounds the TMDB fan-out: at most this many series, this many in flight at once.
@@ -30,10 +31,14 @@ export const AIRING_SOON_DAYS = 14;
 
 type SeriesResult = { upNext: UpNextItem | null; airingSoon: AiringSoonEpisode[] };
 
-const toEpisode = (episode: TmdbSeasonEpisode, detail: TMDBSeriesDetail): UpNextEpisode => ({
+const toEpisode = (
+  episode: TmdbSeasonEpisode,
+  detail: TMDBSeriesDetail,
+  locale: Locale,
+): UpNextEpisode => ({
   seasonNumber: episode.season_number,
   episodeNumber: episode.episode_number,
-  name: episode.name || `Episode ${episode.episode_number}`,
+  name: episode.name || episodeFallbackName(episode.episode_number, locale),
   stillPath: episode.still_path,
   airDate: episode.air_date || null,
   runtime: episode.runtime ?? detail.episode_run_time[0] ?? null,
@@ -136,7 +141,7 @@ export class TvUpNextService {
       )
       .map((episode) => ({
         series,
-        episode: toEpisode(episode, detail),
+        episode: toEpisode(episode, detail, locale),
         source: candidate.isWatching ? ("watching" as const) : ("watchlist" as const),
       }));
 
@@ -162,7 +167,7 @@ export class TvUpNextService {
       const next = { seasonNumber: episode.season_number, episodeNumber: episode.episode_number };
       return {
         series,
-        episode: toEpisode(episode, detail),
+        episode: toEpisode(episode, detail, locale),
         seasonEpisodeCount: season.episodes.length || null,
         watchedEpisodesCount: candidate.watchedEpisodesCount,
         numberOfEpisodes: detail.number_of_episodes ?? candidate.numberOfEpisodes,

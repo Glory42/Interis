@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { getSeriesSeasonDetails as tmdbGetSeasonDetails } from "../../../infrastructure/tmdb/tv";
+import { episodeFallbackName } from "./tv-fallback-labels.helper";
 import type { SeriesSeasonEpisodeReviewRow } from "../repositories/tv-season-episode-reviews.repository";
 import type { SeriesDetailReviewItem } from "../types/tv.types";
 
@@ -70,7 +71,7 @@ export const resolveSeasonEpisodeReviewItems = async (
   distinctEpisodeReviewSeasons.forEach((seasonNumber, index) => {
     for (const episode of episodeReviewSeasonDetails[index]?.episodes ?? []) {
       episodeBySeasonAndEpisode.set(`${seasonNumber}:${episode.episode_number}`, {
-        name: episode.name || `Episode ${episode.episode_number}`,
+        name: episode.name || episodeFallbackName(episode.episode_number, locale),
         translationFallback: episode.translationFallback ?? false,
       });
     }

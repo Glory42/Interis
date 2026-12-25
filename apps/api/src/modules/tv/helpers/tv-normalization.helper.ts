@@ -2,7 +2,9 @@ import type {
   TMDBSeriesDetail,
   TMDBSeriesSeasonDetail,
 } from "../../../infrastructure/tmdb/tv";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { normalizeVoteAverage } from "../../media/helpers/media-vote-average.helper";
+import { episodeFallbackName, seasonFallbackName } from "./tv-fallback-labels.helper";
 import type {
   SeriesDetailEpisode,
   SeriesDetailSeason,
@@ -195,13 +197,16 @@ type LocalizedSeasonDetailLike = Omit<TMDBSeriesSeasonDetail, "episodes"> & {
 
 export const toNormalizedSeasonEpisodeItems = (
   seasonDetail: LocalizedSeasonDetailLike,
+  locale: Locale = DEFAULT_LOCALE,
 ): SeriesDetailEpisode[] => {
   return seasonDetail.episodes
     .map((episode) => ({
       id: episode.id,
       seasonNumber: episode.season_number,
       episodeNumber: episode.episode_number,
-      name: toNullableTrimmedTextFromNullable(episode.name) ?? `Episode ${episode.episode_number}`,
+      name:
+        toNullableTrimmedTextFromNullable(episode.name) ??
+        episodeFallbackName(episode.episode_number, locale),
       overview: toNullableTrimmedTextFromNullable(episode.overview),
       airDate: toIsoDate(episode.air_date),
       stillPath: episode.still_path,
@@ -216,20 +221,23 @@ export const toNormalizedSeasonEpisodeItems = (
 export const toNormalizedSeasonDetail = (
   tmdbId: number,
   seasonDetail: LocalizedSeasonDetailLike,
+  locale: Locale = DEFAULT_LOCALE,
 ): SeriesSeasonDetailResponse => {
   return {
     tmdbId,
     season: {
       id: seasonDetail.id,
       seasonNumber: seasonDetail.season_number,
-      name: toNullableTrimmedTextFromNullable(seasonDetail.name) ?? `Season ${seasonDetail.season_number}`,
+      name:
+        toNullableTrimmedTextFromNullable(seasonDetail.name) ??
+        seasonFallbackName(seasonDetail.season_number, locale),
       overview: toNullableTrimmedTextFromNullable(seasonDetail.overview),
       airDate: toIsoDate(seasonDetail.air_date),
       posterPath: seasonDetail.poster_path,
       episodeCount: seasonDetail.episodes.length,
       translationFallback: seasonDetail.translationFallback ?? false,
     },
-    episodes: toNormalizedSeasonEpisodeItems(seasonDetail),
+    episodes: toNormalizedSeasonEpisodeItems(seasonDetail, locale),
   };
 };
 

@@ -62,6 +62,7 @@ export class TvCurrentlyWatchingService {
       const currentEpisode = findNextUnwatchedEpisode(
         tmdbDetails[index] ?? null,
         watchedKeysBySeriesId.get(candidate.seriesId) ?? new Set(),
+        locale,
       );
 
       return {

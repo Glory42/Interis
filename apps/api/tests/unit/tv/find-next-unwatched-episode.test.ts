@@ -33,6 +33,14 @@ describe("findNextUnwatchedEpisode", () => {
     });
   });
 
+  it("uses the Turkish generated label when the locale is tr", () => {
+    expect(findNextUnwatchedEpisode(detail, new Set(["1:1", "1:2", "2:1"]), "tr")).toEqual({
+      seasonNumber: 2,
+      episodeNumber: 2,
+      name: "Bölüm 2",
+    });
+  });
+
   it("returns null when every regular episode is watched or TMDB detail is missing", () => {
     expect(findNextUnwatchedEpisode(detail, new Set(["1:1", "1:2", "2:1", "2:2"]))).toBeNull();
     expect(findNextUnwatchedEpisode(null, new Set())).toBeNull();

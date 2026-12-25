@@ -319,6 +319,7 @@ export class TvDetailService {
           cachedSeries.tmdbId,
           tmdbDetail,
           userSeasonInteractions,
+          locale,
         )
       : null;
 
@@ -370,7 +371,11 @@ export class TvDetailService {
       return null;
     }
 
-    const normalizedSeasonDetail = toNormalizedSeasonDetail(input.tmdbId, tmdbSeasonDetail);
+    const normalizedSeasonDetail = toNormalizedSeasonDetail(
+      input.tmdbId,
+      tmdbSeasonDetail,
+      input.locale ?? DEFAULT_LOCALE,
+    );
 
     const viewerUserId = input.viewerUserId ?? null;
     const userEpisodeInteractions = viewerUserId
