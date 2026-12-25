@@ -136,3 +136,20 @@ export const applyLocalizedGenreNames = <TGenre extends StoredGenre>(
     return localizedName ? { ...genre, name: localizedName } : genre;
   });
 };
+
+// Title-only localization for user-content surfaces (diary, lists, feed, shelves).
+// Missing overlays keep the canonical title and flag the fallback only for real text.
+export const applyTitleTranslation = (
+  title: string,
+  translation: MediaTranslationFields | null | undefined,
+  locale: Locale,
+): { title: string; translationFallback: boolean } => {
+  if (locale === DEFAULT_LOCALE) {
+    return { title, translationFallback: false };
+  }
+  const translatedTitle = trimTranslatedText(translation?.title);
+  if (translatedTitle !== null) {
+    return { title: translatedTitle, translationFallback: false };
+  }
+  return { title, translationFallback: trimTranslatedText(title) !== null };
+};

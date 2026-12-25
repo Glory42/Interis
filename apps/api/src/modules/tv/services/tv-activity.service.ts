@@ -1,4 +1,9 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { MediaInteractionService } from "../../media-interactions/services/media-interaction.service";
+import {
+  loadMediaOverlays,
+  localizeTitleValue,
+} from "../../media/helpers/media-nested-localization.helper";
 import { TvInteractionsRepository } from "../repositories/tv-interactions.repository";
 import { TvEpisodeInteractionsRepository } from "../repositories/tv-episode-interactions.repository";
 import { TvSeasonInteractionsRepository } from "../repositories/tv-season-interactions.repository";
@@ -53,8 +58,31 @@ export class TvActivityService {
     );
   }
 
-  static async getMyLogs(userId: string, limit?: number, offset?: number) {
-    return TvInteractionsRepository.findAllDiaryByUser(userId, limit, offset);
+  static async getMyLogs(
+    userId: string,
+    limit?: number,
+    offset?: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    const rows = await TvInteractionsRepository.findAllDiaryByUser(userId, limit, offset);
+    const overlays = await loadMediaOverlays(
+      locale,
+      rows.map((row) => ({ mediaType: "tv" as const, tmdbId: row.seriesTmdbId })),
+    );
+    return rows.map((row) => {
+      const localized = localizeTitleValue({
+        locale,
+        overlays,
+        mediaType: "tv",
+        tmdbId: row.seriesTmdbId,
+        title: row.seriesTitle,
+      });
+      return {
+        ...row,
+        seriesTitle: localized.title ?? row.seriesTitle,
+        translationFallback: localized.translationFallback,
+      };
+    });
   }
 
   // The same end state as the sidebar "Watch" toggle turned off: no season or

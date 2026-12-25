@@ -2,8 +2,10 @@ import { DiaryRepository } from "../../diary/repositories/diary.repository";
 import { normalizeDiaryTag } from "../../media/helpers/diary-tag.helper";
 import { DiaryTagsService } from "../../media/services/diary-tags.service";
 import type { PublicDiaryItem } from "../../public/dto/public.dto";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { ProfileTabPage } from "../helpers/profile-tab-page.helper";
 import { UsersDiaryRepository } from "../repositories/users-diary.repository";
+import { localizeProfileDiaryItems } from "./profile-media-localization.service";
 
 type DiaryReviewRow = {
   createdAt: Date;
@@ -27,16 +29,19 @@ const toReview = (entry: DiaryReviewRow): PublicDiaryItem["review"] =>
     : null;
 
 // The private note is only present when the owner reads their own diary.
-export type ProfileDiaryItem = PublicDiaryItem & { note?: string | null };
+export type ProfileDiaryItem = Omit<PublicDiaryItem, "media"> & {
+  media: PublicDiaryItem["media"] & { translationFallback?: boolean };
+  note?: string | null;
+};
 
-type DiaryTabOptions = { isOwner: boolean; tag?: unknown };
+type DiaryTabOptions = { isOwner: boolean; tag?: unknown; locale?: Locale };
 
 // The Diary tab: Film and Series Diary Entries merged newest-watched first.
 export class ProfileDiaryService {
   static async getDiary(
     userId: string,
     { limit, offset }: ProfileTabPage,
-    { isOwner, tag: rawTag }: DiaryTabOptions = { isOwner: false },
+    { isOwner, tag: rawTag, locale = DEFAULT_LOCALE }: DiaryTabOptions = { isOwner: false },
   ): Promise<ProfileDiaryItem[]> {
     const tag = typeof rawTag === "string" && rawTag.length > 0 ? normalizeDiaryTag(rawTag) : undefined;
     // A tag that can't exist matches nothing.
@@ -99,8 +104,14 @@ export class ProfileDiaryService {
       )
       .slice(offset, offset + limit);
 
-    // Tags for this page only, in one query.
-    const tagsOf = await DiaryTagsService.lookupForEntries(page);
-    return page.map((item) => ({ ...item, tags: tagsOf(item.mediaType, item.id) }));
+    // Tags and localization both read only this page, so run together.
+    const [localizedPage, tagsOf] = await Promise.all([
+      localizeProfileDiaryItems(page, locale),
+      DiaryTagsService.lookupForEntries(page),
+    ]);
+    return localizedPage.map((item) => ({
+      ...item,
+      tags: tagsOf(item.mediaType, item.id),
+    }));
   }
 }

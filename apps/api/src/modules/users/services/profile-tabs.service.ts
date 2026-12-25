@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { AppError } from "../../../commons/errors/app-error";
 import { GetUserListsQuerySchema } from "../../lists/dto/lists.dto";
 import { ListsReadService } from "../../lists/services/lists-read.service";
@@ -23,9 +24,13 @@ import { UsersProfileRepository } from "../repositories/users-profile.repository
 import { UsersReviewsListRepository } from "../repositories/users-reviews-list.repository";
 import { ProfileDiaryService } from "./profile-diary.service";
 import { ProfileTop4Service } from "./profile-top4.service";
+import {
+  localizeLikedReviewItems,
+  localizeTitledMediaItems,
+} from "./profile-media-localization.service";
 
 type TabQuery = Record<string, unknown>;
-type TabContext = { userId: string; viewerId: string | null; query: TabQuery };
+type TabContext = { userId: string; viewerId: string | null; query: TabQuery; locale: Locale };
 type PagedTabContext = TabContext & { page: ProfileTabPage };
 type TabRules = { app: ProfileTabPageRule; widget?: ProfileTabPageRule };
 
@@ -49,43 +54,56 @@ const CURRENTLY_WATCHING_PAGE = { defaultLimit: 10, maxLimit: 30, acceptsOffset:
 
 const loadShelf =
   (flag: MediaInteractionFlag) =>
-  async ({ userId, page, query }: PagedTabContext) => {
+  async ({ userId, page, query, locale }: PagedTabContext) => {
     const { type, sort } = ProfileShelfQuerySchema.parse(query);
     const [items, counts] = await Promise.all([
       UsersMediaInteractionsRepository.getMediaByFlag(userId, flag, { type, sort, ...page }),
       UsersMediaInteractionsRepository.countMediaByFlag(userId, flag),
     ]);
     const total = type === "all" ? counts.movie + counts.tv : counts[type];
-    return { items, total, counts };
+    return { items: await localizeTitledMediaItems(items, locale), total, counts };
   };
 
 const TABS = {
   // Viewer-aware: the owner also gets each entry's private note. ?tag= filters by a Diary Tag.
   diary: paged(
     { app: DIARY_PAGE, widget: DIARY_PAGE },
-    ({ userId, viewerId, page, query }) =>
-      ProfileDiaryService.getDiary(userId, page, { isOwner: viewerId === userId, tag: query.tag }),
+    ({ userId, viewerId, page, query, locale }) =>
+      ProfileDiaryService.getDiary(userId, page, {
+        isOwner: viewerId === userId,
+        tag: query.tag,
+        locale,
+      }),
     true,
   ),
   "diary-tags": paged({ app: DIARY_TAGS_PAGE }, ({ userId, page }) =>
     DiaryTagsService.topForUser(userId, page.limit),
   ),
-  top4: unpaged(({ userId }) => ProfileTop4Service.getTop4(userId)),
+  top4: unpaged(({ userId, locale }) => ProfileTop4Service.getTop4(userId, locale)),
   goal: unpaged(({ userId, query }) => WatchGoalsService.readForProfile(userId, query)),
-  recent: paged({ app: RECENT_PAGE, widget: RECENT_PAGE }, ({ userId, page }) =>
-    SocialFeedService.getUserActivityFeed(userId, page.limit),
+  recent: paged({ app: RECENT_PAGE, widget: RECENT_PAGE }, ({ userId, page, locale }) =>
+    SocialFeedService.getUserActivityFeed(userId, page.limit, locale),
   ),
   "currently-watching": paged(
     { app: CURRENTLY_WATCHING_PAGE, widget: CURRENTLY_WATCHING_PAGE },
-    ({ userId, page }) => TvCurrentlyWatchingService.getCurrentlyWatching(userId, page.limit),
+    ({ userId, page, locale }) =>
+      TvCurrentlyWatchingService.getCurrentlyWatching(userId, page.limit, locale),
   ),
-  reviews: paged({ app: LIST_PAGE, widget: WIDGET_COLLECTION }, ({ userId, page }) =>
-    UsersReviewsListRepository.getReviewsWithMovies(userId, page.limit, page.offset),
+  reviews: paged(
+    { app: LIST_PAGE, widget: WIDGET_COLLECTION },
+    async ({ userId, page, locale }) =>
+      localizeTitledMediaItems(
+        await UsersReviewsListRepository.getReviewsWithMovies(userId, page.limit, page.offset),
+        locale,
+      ),
   ),
   likes: paged({ app: LIST_PAGE, widget: WIDGET_COLLECTION }, loadShelf("liked")),
   watchlist: paged({ app: LIST_PAGE, widget: WIDGET_COLLECTION }, loadShelf("watchlisted")),
-  "liked-reviews": paged({ app: LIST_PAGE }, ({ userId, page }) =>
-    UsersLikesRepository.getLikedReviews(userId, page.limit, page.offset),
+  "liked-reviews": paged({ app: LIST_PAGE }, async ({ userId, page, locale }) =>
+    localizeLikedReviewItems(
+      await UsersLikesRepository.getLikedReviews(userId, page.limit, page.offset),
+      locale,
+    ),
   ),
   "liked-lists": paged({ app: LIST_PAGE }, async ({ userId, page }) => {
     const refs = await UsersLikesRepository.getLikedListRefs(userId, page.limit, page.offset);
@@ -151,6 +169,7 @@ export type ProfileTabRead<T extends ProfileTab> = {
 
 export type ProfileTabReadOptions = {
   surface?: ProfileTabSurface;
+  locale?: Locale;
   // Called only for tabs whose visibility depends on the viewer.
   resolveViewerId?: () => Promise<string | null>;
 };
@@ -161,7 +180,7 @@ export class ProfileTabsService {
     username: string,
     tab: T,
     query: TabQuery,
-    { surface = "app", resolveViewerId }: ProfileTabReadOptions = {},
+    { surface = "app", locale = DEFAULT_LOCALE, resolveViewerId }: ProfileTabReadOptions = {},
   ): Promise<ProfileTabRead<T> | null> {
     const definition: TabDefinition = TABS[tab];
     const { page, load } = prepare(tab, definition, query, surface);
@@ -174,7 +193,7 @@ export class ProfileTabsService {
       return null;
     }
 
-    const data = await load({ userId, viewerId, query });
+    const data = await load({ userId, viewerId, query, locale });
 
     return {
       ownerId: userId,

@@ -1,19 +1,55 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { CreateDiaryDto, DeleteDiaryQueryDto, UpdateDiaryDto } from "./dto/diary.dto";
 import { DiaryRepository } from "./repositories/diary.repository";
 import { filmWatchLog } from "./services/film-watch-log.adapter";
 import { WatchLogService } from "../media/services/watch-log.service";
 import { NotFoundError } from "../../commons/errors/app-error";
+import {
+  loadMediaOverlays,
+  localizeCachedMediaObject,
+  localizeTitleValue,
+} from "../media/helpers/media-nested-localization.helper";
 
 export class DiaryService {
-  static async create(userId: string, input: CreateDiaryDto) {
+  static async create(
+    userId: string,
+    input: CreateDiaryDto,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     const { tmdbId, ...log } = input;
     const created = await WatchLogService.create(filmWatchLog, userId, tmdbId, log);
     if (!created) throw new NotFoundError("Movie not found");
-    return created;
+    return {
+      ...created,
+      movie: await localizeCachedMediaObject(created.movie, "movie", locale),
+    };
   }
 
-  static async findAllByUser(userId: string, limit?: number, offset?: number) {
-    return DiaryRepository.findAllByUser(userId, limit, offset);
+  static async findAllByUser(
+    userId: string,
+    limit?: number,
+    offset?: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    const rows = await DiaryRepository.findAllByUser(userId, limit, offset);
+    const overlays = await loadMediaOverlays(
+      locale,
+      rows.map((row) => ({ mediaType: "movie" as const, tmdbId: row.movieTmdbId })),
+    );
+    return rows.map((row) => {
+      const localized = localizeTitleValue({
+        locale,
+        overlays,
+        mediaType: "movie",
+        tmdbId: row.movieTmdbId,
+        title: row.movieTitle,
+      });
+      return {
+        ...row,
+        movieTitle: localized.title ?? row.movieTitle,
+        translationFallback: localized.translationFallback,
+      };
+    });
   }
 
   static async findMine(entryId: string, userId: string) {

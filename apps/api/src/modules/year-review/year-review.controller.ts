@@ -18,7 +18,7 @@ export class YearReviewController {
     }
 
     const { username, year } = params.data;
-    const review = await YearReviewService.read(username, year);
+    const review = await YearReviewService.read(username, year, req.locale);
     if (!review) {
       res.setHeader("Cache-Control", NOT_FOUND_CACHE_CONTROL);
       sendNotFound(res, "User not found");

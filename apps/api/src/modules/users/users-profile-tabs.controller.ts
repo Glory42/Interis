@@ -17,6 +17,7 @@ export class UsersProfileTabsController {
     return async (req: Request<{ username: string }>, res: Response): Promise<void> => {
       const read = await UsersService.readProfileTab(req.params.username, tab, req.query, {
         resolveViewerId: () => resolveViewerUserIdFromHeaders(req.headers),
+        locale: req.locale,
       });
       if (!read) {
         sendNotFound(res, "User not found");
@@ -55,7 +56,12 @@ export class UsersProfileTabsController {
     const limit = normalizePublicRecentLimit(req.query.limit);
     const timeZone = resolveTimeZone(req.query.tz);
     await UsersProfileTabsController.send(req, res, (userId) =>
-      PublicService.getRecentActivityGroupedByUserId(userId, limit, timeZone),
+      PublicService.getRecentActivityGroupedByUserId(
+        userId,
+        limit,
+        timeZone,
+        req.locale,
+      ),
     );
   }
 }

@@ -12,6 +12,11 @@ import {
   type GroupedFeedSource,
 } from "./grouped-feed.service";
 import type { ActivityRow, FeedItem, FeedRow } from "../types/social-feed.types";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
+import {
+  localizeFeedItems,
+  localizeFeedRows,
+} from "../helpers/social-feed-localization.helper";
 
 // Feed rows/engagement counts change quickly, so the TTL stays short — this
 // only exists to absorb request bursts (e.g. React Query refetch-on-focus,
@@ -104,17 +109,36 @@ export class SocialFeedService {
     viewerId: string,
     options: GroupedFeedPageOptions,
   ): Promise<GroupedFeedPage> {
-    return cachedGetGroupedFollowingFeed(viewerId, options);
+    const page = await cachedGetGroupedFollowingFeed(viewerId, options);
+    const locale = options.locale ?? DEFAULT_LOCALE;
+    if (locale === DEFAULT_LOCALE) {
+      return page;
+    }
+    return {
+      ...page,
+      rows: await localizeFeedRows(page.rows, locale),
+    };
   }
 
   // The profile overview: one actor's newest `limit` rows, no cursor.
-  static async getActorGroupedFeed(actorId: string, limit: number, timeZone: string): Promise<FeedRow[]> {
-    return cachedGetActorGroupedFeed(actorId, limit, timeZone);
+  static async getActorGroupedFeed(
+    actorId: string,
+    limit: number,
+    timeZone: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<FeedRow[]> {
+    const rows = await cachedGetActorGroupedFeed(actorId, limit, timeZone);
+    return localizeFeedRows(rows, locale);
   }
 
   // The public widget's flat activity list.
-  static async getUserActivityFeed(userId: string, limit?: number): Promise<FeedItem[]> {
-    return cachedGetUserActivityFeed(userId, limit);
+  static async getUserActivityFeed(
+    userId: string,
+    limit?: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<FeedItem[]> {
+    const items = await cachedGetUserActivityFeed(userId, limit);
+    return localizeFeedItems(items, locale);
   }
 
   // Follow/unfollow changes who belongs in a user's following feed, which

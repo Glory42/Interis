@@ -8,7 +8,12 @@ import { parseDiaryPagination } from "./helpers/diary-pagination.helper";
 export class DiaryController {
   static async getMyDiary(req: Request, res: Response): Promise<void> {
     const { limit, offset } = parseDiaryPagination(req.query);
-    const entries = await DiaryService.findAllByUser(req.user.id, limit, offset);
+    const entries = await DiaryService.findAllByUser(
+      req.user.id,
+      limit,
+      offset,
+      req.locale,
+    );
     res.status(200).json(entries);
   }
 
@@ -29,7 +34,7 @@ export class DiaryController {
       return;
     }
 
-    const result = await DiaryService.create(req.user.id, parsed.data);
+    const result = await DiaryService.create(req.user.id, parsed.data, req.locale);
     res.status(201).json(result);
   }
 

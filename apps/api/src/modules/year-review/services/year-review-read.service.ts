@@ -1,4 +1,11 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { DIRECTOR_TITLES_MIN_WATCHES } from "@interis/core";
+import {
+  loadMediaOverlays,
+  localizeTitleValue,
+  type MediaOverlayMap,
+} from "../../media/helpers/media-nested-localization.helper";
+import type { MediaType } from "../../media/constants/media-type.constant";
 import { isSuspensionInEffect } from "../../../commons/auth/suspension.helper";
 import { createTtlCache } from "../../../infrastructure/cache/ttl-cache.helper";
 import { WatchGoalsService } from "../../watch-goals/watch-goals.service";
@@ -150,11 +157,114 @@ const ownerCache = createTtlCache(findOwner, { ttlMs: OWNER_TTL_MS, maxEntries: 
 const currentYearCache = createTtlCache(loadYear, { keyFn: yearKey, ttlMs: CURRENT_YEAR_TTL_MS, maxEntries: 200 });
 const pastYearCache = createTtlCache(loadYear, { keyFn: yearKey, ttlMs: PAST_YEAR_TTL_MS, maxEntries: 300 });
 
+type LocalizableYearTitle = {
+  mediaType: MediaType;
+  tmdbId: number;
+  title: string;
+  translationFallback?: boolean;
+};
+
+const localizeYearTitle = <T extends LocalizableYearTitle>(
+  title: T,
+  locale: Locale,
+  overlays: MediaOverlayMap,
+): T & { translationFallback: boolean } => {
+  const localized = localizeTitleValue({
+    locale,
+    overlays,
+    mediaType: title.mediaType,
+    tmdbId: title.tmdbId,
+    title: title.title,
+  });
+  return {
+    ...title,
+    title: localized.title ?? title.title,
+    translationFallback: localized.translationFallback,
+  };
+};
+
+const collectYearTitleRefs = (review: YearReview) => {
+  const titles: Array<Pick<LocalizableYearTitle, "mediaType" | "tmdbId">> = [];
+  const add = (title: { mediaType: MediaType; tmdbId: number } | null | undefined) => {
+    if (title) titles.push({ mediaType: title.mediaType, tmdbId: title.tmdbId });
+  };
+  add(review.firstWatch);
+  add(review.lastWatch);
+  for (const title of review.directorTitles) add(title);
+  for (const title of review.topRated) add(title);
+  for (const title of review.topFilms) add(title);
+  for (const title of review.topSeries) add(title);
+  add(review.topFilm);
+  add(review.topSeriesSpotlight);
+  add(review.mostRewatched);
+  if (review.reviews.mostLiked?.tmdbId) {
+    add({
+      mediaType: review.reviews.mostLiked.mediaType,
+      tmdbId: review.reviews.mostLiked.tmdbId,
+    });
+  }
+  return titles;
+};
+
+const localizeYearReview = async (
+  review: YearReview,
+  locale: Locale,
+): Promise<YearReview> => {
+  const overlays = await loadMediaOverlays(locale, collectYearTitleRefs(review));
+  const localize = <T extends LocalizableYearTitle>(title: T) =>
+    localizeYearTitle(title, locale, overlays);
+  const localizeNullable = <T extends LocalizableYearTitle>(title: T | null) =>
+    title ? localize(title) : null;
+
+  let mostLiked = review.reviews.mostLiked;
+  if (mostLiked) {
+    const match = /^(.*?)( · (?:S\d+E\d+|Season \d+))$/.exec(mostLiked.mediaTitle);
+    const baseTitle = match?.[1] ?? mostLiked.mediaTitle;
+    const suffix = match?.[2] ?? "";
+    const localized = mostLiked.tmdbId
+      ? localizeTitleValue({
+          locale,
+          overlays,
+          mediaType: mostLiked.mediaType,
+          tmdbId: mostLiked.tmdbId,
+          title: baseTitle,
+        })
+      : { title: baseTitle, translationFallback: false };
+    mostLiked = {
+      ...mostLiked,
+      mediaTitle: `${localized.title ?? baseTitle}${suffix}`,
+      translationFallback: localized.translationFallback,
+    };
+  }
+
+  return {
+    ...review,
+    firstWatch: localizeNullable(review.firstWatch),
+    lastWatch: localizeNullable(review.lastWatch),
+    directorTitles: review.directorTitles.map(localize),
+    topRated: review.topRated.map(localize),
+    topFilms: review.topFilms.map(localize),
+    topSeries: review.topSeries.map(localize),
+    topFilm: localizeNullable(review.topFilm),
+    topSeriesSpotlight: localizeNullable(review.topSeriesSpotlight),
+    mostRewatched: localizeNullable(review.mostRewatched),
+    reviews: { ...review.reviews, mostLiked },
+  };
+};
+
 // Viewer-independent, so cached in-process per user and year; never writes.
 export class YearReviewReadService {
-  static async read(username: string, year: number): Promise<YearReview | null> {
+  static async read(
+    username: string,
+    year: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<YearReview | null> {
     const owner = await ownerCache(username);
     if (!owner) return null;
-    return year === currentYearReviewYear() ? currentYearCache(owner, year) : pastYearCache(owner, year);
+    const review =
+      year === currentYearReviewYear()
+        ? await currentYearCache(owner, year)
+        : await pastYearCache(owner, year);
+    return localizeYearReview(review, locale);
   }
 }

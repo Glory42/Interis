@@ -23,6 +23,7 @@ const profileSelect = {
   avatarUrl: profiles.avatarUrl,
   favoriteGenres: profiles.favoriteGenres,
   socials: profiles.socials,
+  locale: profiles.locale,
   themeId: profiles.themeId,
   isAdmin: profiles.isAdmin,
   createdAt: profiles.createdAt,
@@ -156,6 +157,16 @@ export class UsersProfileRepository {
       .limit(1);
 
     return existing ?? null;
+  }
+
+  static async updateLocale(userId: string, locale: string) {
+    const [updated] = await db
+      .update(profiles)
+      .set({ locale })
+      .where(eq(profiles.userId, userId))
+      .returning({ locale: profiles.locale });
+
+    return updated ?? null;
   }
 
   static async updateTheme(userId: string, themeId: ThemeId) {

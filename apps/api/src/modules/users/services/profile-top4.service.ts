@@ -5,7 +5,12 @@ import {
   type TopPickCategoryId,
   type TopPickCategoryKey,
 } from "../constants/top-picks.constants";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { UsersTopPicksRepository } from "../repositories/users-top-picks.repository";
+import {
+  loadMediaOverlays,
+  localizeTitleValue,
+} from "../../media/helpers/media-nested-localization.helper";
 
 type Top4Item = {
   slot: number;
@@ -17,6 +22,7 @@ type Top4Item = {
   title: string | null;
   posterPath: string | null;
   releaseYear: number | null;
+  translationFallback?: boolean;
 };
 
 type Top4Category = {
@@ -31,7 +37,10 @@ type ProfileTop4 = {
 };
 
 export class ProfileTop4Service {
-  static async getTop4(userId: string): Promise<ProfileTop4> {
+  static async getTop4(
+    userId: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<ProfileTop4> {
     const topPickRows = await UsersTopPicksRepository.getTopPicksByUserId(userId);
 
     const movieTmdbIds = topPickRows
@@ -54,9 +63,22 @@ export class ProfileTop4Service {
       )
       .map((row) => Number(row.mediaSourceId));
 
-    const [movieRows, serialRows] = await Promise.all([
+    const overlayRefs = topPickRows.map((row) => {
+      const parsedSourceId = Number(row.mediaSourceId);
+      return {
+        mediaType: row.mediaType === "tv" || row.mediaType === "serial" ? ("tv" as const) : ("movie" as const),
+        tmdbId:
+          row.mediaSource === "tmdb" && Number.isInteger(parsedSourceId)
+            ? parsedSourceId
+            : null,
+      };
+    });
+    const [movieRows, serialRows, overlays] = await Promise.all([
       UsersTopPicksRepository.getMoviesByTmdbIds([...new Set(movieTmdbIds)]),
       UsersTopPicksRepository.getSeriesByTmdbIds([...new Set(serialTmdbIds)]),
+      locale === DEFAULT_LOCALE
+        ? Promise.resolve(new Map<string, never>())
+        : loadMediaOverlays(locale, overlayRefs),
     ]);
 
     const movieByTmdbId = new Map(movieRows.map((row) => [row.tmdbId, row]));
@@ -108,11 +130,31 @@ export class ProfileTop4Service {
         title: movie?.title ?? series?.title ?? row.title ?? null,
         posterPath: movie?.posterPath ?? series?.posterPath ?? row.posterPath ?? null,
         releaseYear: movie?.releaseYear ?? series?.releaseYear ?? row.releaseYear ?? null,
+        translationFallback: false,
       });
     }
 
     for (const category of categoriesById.values()) {
       category.items.sort((left, right) => left.slot - right.slot);
+    }
+
+    if (locale !== DEFAULT_LOCALE) {
+      for (const category of categoriesById.values()) {
+        category.items = category.items.map((item) => {
+          const localized = localizeTitleValue({
+            locale,
+            overlays,
+            mediaType: item.mediaType === "tv" || item.mediaType === "serial" ? "tv" : "movie",
+            tmdbId: item.tmdbId,
+            title: item.title,
+          });
+          return {
+            ...item,
+            title: localized.title,
+            translationFallback: localized.translationFallback,
+          };
+        });
+      }
     }
 
     return {

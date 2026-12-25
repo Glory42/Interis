@@ -30,6 +30,7 @@ router.get("/me", requireAuth, asyncHandler(UsersController.getMe));
 router.get("/me/summary", requireAuth, asyncHandler(UsersController.getMeSummary));
 router.put("/me", requireAuth, asyncHandler(UsersController.updateMe));
 router.put("/me/theme", requireAuth, asyncHandler(UsersController.updateTheme));
+router.put("/me/locale", requireAuth, asyncHandler(UsersController.updateLocale));
 // username update → POST /api/auth/update-user (Better Auth)
 
 // ── Public — profile tabs ─────────────────────────────────────────────────────

@@ -38,7 +38,7 @@ export class ReviewsController {
       return;
     }
 
-    const result = await ReviewsService.create(req.user.id, parsed.data);
+    const result = await ReviewsService.create(req.user.id, parsed.data, req.locale);
     res.status(201).json(result);
   }
 
