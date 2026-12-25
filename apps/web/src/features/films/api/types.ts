@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Film, TmdbSearchFilm } from "@/types/api";
+import type { Film, FilmLog, TmdbSearchFilm } from "@/types/api";
 import {
   archiveFilmSchema,
   archivePeriodSchema,
@@ -7,11 +7,10 @@ import {
   filmArchiveResponseSchema,
   filmDetailResponseSchema,
   filmDetailReviewSortSchema,
-  filmLogSchema,
   filmReviewsPageResponseSchema,
 } from "./schemas";
 
-export type { Film, TmdbSearchFilm };
+export type { Film, FilmLog, TmdbSearchFilm };
 
 export type FilmArchiveSort = z.infer<typeof archiveSortSchema>;
 export type FilmArchivePeriod = z.infer<typeof archivePeriodSchema>;
@@ -20,7 +19,6 @@ export type FilmDetailReviewSort = z.infer<typeof filmDetailReviewSortSchema>;
 export type ArchiveFilm = z.infer<typeof archiveFilmSchema>;
 export type FilmArchiveResponse = z.infer<typeof filmArchiveResponseSchema>;
 export type FilmDetailResponse = z.infer<typeof filmDetailResponseSchema>;
-export type FilmLog = z.infer<typeof filmLogSchema>;
 export type FilmReviewsPageResponse = z.infer<typeof filmReviewsPageResponseSchema>;
 export type FilmDetailReviewItem = FilmDetailResponse["reviews"][number];
 

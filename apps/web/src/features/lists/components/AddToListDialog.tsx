@@ -1,6 +1,7 @@
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
 import { LIST_TITLE_MAX_LENGTH } from "@/types/api";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Check, List, Plus } from "lucide-react";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
@@ -25,6 +26,7 @@ export const AddToListDialog = ({
   triggerStyle,
   triggerClassName,
 }: AddToListDialogProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -67,26 +69,26 @@ export const AddToListDialog = ({
         style={triggerStyle}
       >
         <List className="h-3 w-3" />
-        <span>Lists</span>
+        <span>{t("lists.addToList.trigger")}</span>
       </button>
 
       {isOpen ? (
         <ModalShell onClose={() => setIsOpen(false)} containerClassName="max-w-sm">
           <section className="theme-modal-panel relative w-full overflow-hidden border border-border/80 bg-card/95 p-0 animate-fade-up">
-            <ModalHeader title="Add to list" onClose={() => setIsOpen(false)} />
+            <ModalHeader title={t("lists.addToList.title")} onClose={() => setIsOpen(false)} />
 
             <div className="max-h-[360px] overflow-y-auto">
                     {listsQuery.isPending ? (
-                      <LoadingRegion label="Loading your lists" className="px-4">
+                      <LoadingRegion label={t("lists.addToList.loading")} className="px-4">
                         <LineRowsSkeleton count={4} withAvatar={false} />
                       </LoadingRegion>
                     ) : listsQuery.isError ? (
                       <p className="py-8 text-center font-mono text-xs text-muted-foreground">
-                        Could not load lists.
+                        {t("lists.addToList.error")}
                       </p>
                     ) : listsQuery.data?.length === 0 ? (
                       <p className="py-6 text-center font-mono text-xs text-muted-foreground">
-                        No lists yet. Create one below.
+                        {t("lists.addToList.empty")}
                       </p>
                     ) : (
                       <ul>
@@ -139,7 +141,7 @@ export const AddToListDialog = ({
                           type="text"
                           value={newTitle}
                           onChange={(e) => setNewTitle(e.target.value.slice(0, LIST_TITLE_MAX_LENGTH))}
-                          placeholder="List title..."
+                          placeholder={t("lists.addToList.titlePlaceholder")}
                           className="flex-1 border border-border/75 bg-background/45 px-2 py-1 font-mono text-[10px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/45"
                           autoFocus
                         />
@@ -149,7 +151,7 @@ export const AddToListDialog = ({
                           onClick={() => void handleCreateAndAdd()}
                           className="rounded-full border border-primary/45 bg-primary/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-primary disabled:opacity-50"
                         >
-                          Create
+                          {t("lists.addToList.create")}
                         </button>
                         <button
                           type="button"
@@ -159,7 +161,7 @@ export const AddToListDialog = ({
                           }}
                           className="rounded-full border border-border/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground"
                         >
-                          Cancel
+                          {t("lists.addToList.cancel")}
                         </button>
                       </div>
                     ) : (
@@ -169,7 +171,7 @@ export const AddToListDialog = ({
                         className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
                       >
                         <Plus className="h-3.5 w-3.5" />
-                        New list
+                        {t("lists.addToList.newList")}
                       </button>
                     )}
                   </div>

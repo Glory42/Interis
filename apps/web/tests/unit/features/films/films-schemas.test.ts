@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   filmArchiveResponseSchema,
   filmDetailResponseSchema,
-  filmLogsResponseSchema,
   filmSearchResponseSchema,
 } from "@/features/films/api/schemas";
 
@@ -105,23 +104,6 @@ describe("films API translationFallback schema support", () => {
       },
     ]);
     expect(search[0]?.translationFallback).toBe(false);
-
-    const logs = filmLogsResponseSchema.parse([
-      {
-        diaryEntryId: "entry-1",
-        watchedDate: "2026-01-15",
-        rating: 8,
-        rewatch: false,
-        createdAt: "2026-01-15T00:00:00.000Z",
-        username: "cinefan",
-        userDisplayName: "Cinefan",
-        avatarUrl: null,
-        reviewContent: null,
-        reviewContainsSpoilers: null,
-        reviewUpdatedAt: null,
-      },
-    ]);
-    expect(logs[0]?.translationFallback).toBe(false);
   });
 
   it("exposes translationFallback when localized payloads include it", () => {
@@ -152,23 +134,5 @@ describe("films API translationFallback schema support", () => {
       },
     ]);
     expect(search[0]?.translationFallback).toBe(true);
-
-    const logs = filmLogsResponseSchema.parse([
-      {
-        diaryEntryId: "entry-1",
-        watchedDate: "2026-01-15",
-        rating: 8,
-        rewatch: false,
-        createdAt: "2026-01-15T00:00:00.000Z",
-        username: "cinefan",
-        userDisplayName: "Cinefan",
-        avatarUrl: null,
-        reviewContent: null,
-        reviewContainsSpoilers: null,
-        reviewUpdatedAt: null,
-        translationFallback: true,
-      },
-    ]);
-    expect(logs[0]?.translationFallback).toBe(true);
   });
 });

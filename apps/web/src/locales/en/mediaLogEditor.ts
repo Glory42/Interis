@@ -31,6 +31,14 @@ export const enMediaLogEditor = {
     notePlaceholder: "Only you can see this.",
     addNote: "Add a private note",
   },
+  tagInput: {
+    invalid: "Tags are up to {{max}} letters, numbers, spaces, - _ or '.",
+    full: "Up to {{max}} tags per log.",
+    remove: "Remove tag {{tag}}",
+    aria: "Add a tag",
+    placeholderEmpty: "cinema, with mom, rewatch-night…",
+    placeholderMore: "Add a tag",
+  },
   closeReviewModal: "Close review modal",
   deleteConfirm: {
     title: "Delete this log?",

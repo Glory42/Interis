@@ -5,10 +5,9 @@ import { UpNextButton } from "@/features/tv/components/up-next/UpNextButton";
 import {
   ARCHIVE_PAGE_SIZE,
   SERIES_MODULE_STYLES,
-  getLanguageOptions,
-  getPeriodOptions,
   getSortOptions,
 } from "@/features/tv/components/series-archive/constants";
+import { languageOptions, periodOptions } from "@/features/media/constants";
 import { ArchiveLoadingMoreRow } from "@/features/tv/components/series-archive/ArchiveLoadingMoreRow";
 import {
   getCreatorYearLine,
@@ -88,8 +87,6 @@ export const TvArchivePage = () => {
     [firstPage, t],
   );
   const sortOptions = getSortOptions();
-  const periodOptions = getPeriodOptions();
-  const languageOptions = getLanguageOptions();
   const modeLabel =
     sortOptions.find((option) => option.value === selectedSort)?.label ??
     t("tvArchive.sort.trending");

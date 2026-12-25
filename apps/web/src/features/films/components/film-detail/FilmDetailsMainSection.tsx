@@ -10,18 +10,12 @@ import type { ReactNode } from "react";
 import { formatRuntimeLabel } from "@/features/films/components/utils";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { MediaFollowingPanel } from "@/features/media/following/components/MediaFollowingPanel";
-import { formatNumber } from "@/lib/format-locale";
+import { formatOneDecimal } from "@/lib/format-locale";
 
 type FilmDetailsMainSectionProps = {
   detail: FilmDetailResponse;
   actionsSlot?: ReactNode;
 };
-
-const oneDecimal = (value: number): string =>
-  formatNumber(value, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
 
 // Language and country sit on the hero slate; money rounds out the credits.
 const buildFactRows = (
@@ -44,9 +38,9 @@ export const FilmDetailsMainSection = ({ detail, actionsSlot }: FilmDetailsMainS
   const movie = detail.movie;
   const communityRatingLabel =
     detail.ratingBreakdown.averageRating !== null
-      ? oneDecimal(detail.ratingBreakdown.averageRating)
+      ? formatOneDecimal(detail.ratingBreakdown.averageRating)
       : "--";
-  const tmdbRatingLabel = movie.globalRating !== null ? oneDecimal(movie.globalRating) : "--";
+  const tmdbRatingLabel = movie.globalRating !== null ? formatOneDecimal(movie.globalRating) : "--";
 
   return (
     <MediaDetailsMainSection

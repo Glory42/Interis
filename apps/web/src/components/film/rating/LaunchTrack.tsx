@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { cssVariables } from "@/lib/css-variables";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import { useIsRedRoomTheme } from "@/features/theme/useIsRedRoomTheme";
 import { cn } from "@/lib/utils";
@@ -147,13 +147,7 @@ export const LaunchTrack = ({
   const fill = draft === null ? 0 : (draft / MAX) * 100;
   const isSmall = size === "sm";
   const draftLabel = draft === null ? null : formatNumber(draft);
-  const draftOneDecimal =
-    draft === null
-      ? null
-      : formatNumber(draft, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        });
+  const draftOneDecimal = draft === null ? null : formatOneDecimal(draft);
 
   return (
     <div

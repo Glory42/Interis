@@ -1,7 +1,7 @@
 import { translate, type TranslationKey } from "@/features/locale/i18n";
 import type { YearReview } from "@/features/year-review/api";
 import { formatDecade } from "../year-review-model";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 
 type PersonaId = NonNullable<YearReview["persona"]>["id"];
 
@@ -89,9 +89,6 @@ const whole = (value: number) => formatNumber(value);
 const percent = (share: number) =>
   formatNumber(share, { style: "percent", maximumFractionDigits: 0 });
 
-const decimal = (value: number) =>
-  formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
 const curatorClauses = (source: PersonaCopySource) => ({
   reviews: translate(
     source.reviewsCount === 1
@@ -135,7 +132,7 @@ const describePersona = (source: PersonaCopySource): string => {
     case "critic": {
       const delta = Math.abs((ratings.average ?? 0) - (ratings.communityAverage ?? 0));
       return translate("yearReviewStory.persona.personas.critic.description", {
-        delta: decimal(delta),
+        delta: formatOneDecimal(delta),
       });
     }
     case "romantic":
@@ -143,8 +140,8 @@ const describePersona = (source: PersonaCopySource): string => {
         return translate("yearReviewStory.persona.personas.romantic.fallback");
       }
       return translate("yearReviewStory.persona.personas.romantic.description", {
-        average: decimal(ratings.average),
-        community: decimal(ratings.communityAverage),
+        average: formatOneDecimal(ratings.average),
+        community: formatOneDecimal(ratings.communityAverage),
       });
     case "explorer":
       return translate("yearReviewStory.persona.personas.explorer.description", {
@@ -177,7 +174,7 @@ const localizeTrait = (trait: string): string => {
   const average = AVERAGE_TRAIT.exec(trait);
   if (average?.[1]) {
     return translate("yearReviewStory.persona.traits.average", {
-      rating: decimal(Number(average[1])),
+      rating: formatOneDecimal(Number(average[1])),
     });
   }
   const personaId = personaIdForTrait(trait);

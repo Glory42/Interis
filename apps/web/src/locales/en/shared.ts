@@ -30,6 +30,10 @@ export const enShared = {
     previousMonth: "Previous Month",
     nextMonth: "Next Month",
   },
+  decade: {
+    ler: "{{decade}}s",
+    lar: "{{decade}}s",
+  },
 } as const;
 
 export type EnShared = typeof enShared;

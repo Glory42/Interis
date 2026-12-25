@@ -68,11 +68,7 @@ export const enYearReview = {
     topGenres: "Top genres",
     topDirectors: "Top directors",
     decades: "Decades",
-    decadeLabelFront: "{{decade}}s",
-    decadeLabelBack: "{{decade}}s",
   },
-  shortDecadeFront: "{{decade}}s",
-  shortDecadeBack: "{{decade}}s",
   ratings: {
     titleRewatched: "{{title}} kept coming back.",
     titleAverage: "Rated {{average}} on average.",

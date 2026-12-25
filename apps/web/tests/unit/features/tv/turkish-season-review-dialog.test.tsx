@@ -83,6 +83,26 @@ describe("SeasonReviewDialog in Turkish", () => {
     );
   });
 
+  it("renders the localized API fallback episode name", () => {
+    renderDialog(
+      { seasonNumber: 2, name: "Sezon 2", posterPath: null },
+      { type: "episode", episodeNumber: 5, episodeName: "Bölüm 5" },
+      null,
+    );
+
+    expect(screen.getAllByText("Bölüm 5").length).toBeGreaterThan(0);
+  });
+
+  it("renders the localized API fallback season name", () => {
+    renderDialog(
+      { seasonNumber: 2, name: "Sezon 2", posterPath: null },
+      { type: "season" },
+      null,
+    );
+
+    expect(screen.getAllByText("Sezon 2").length).toBeGreaterThan(0);
+  });
+
   it("uses Turkish season fallback title and shows a Turkish save error", async () => {
     server.use(
       http.post("*/api/serials/1399/seasons/2/review", () =>

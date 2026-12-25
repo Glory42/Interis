@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Award } from "lucide-react";
 import type { ArchiveCardModuleStyles, ArchiveRatingSource } from "@/features/media/types";
-import { formatNumber } from "@/lib/format-locale";
+import { formatOneDecimal } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 type ArchiveMediaCardProps = {
@@ -23,12 +23,6 @@ type ArchiveMediaCardProps = {
   className?: string;
   style?: CSSProperties;
 };
-
-const oneDecimal = (value: number): string =>
-  formatNumber(value, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
 
 // Memoized because the archive grid re-renders on unrelated local state
 // (e.g. a filter dropdown opening) - this skips re-rendering every card
@@ -120,8 +114,8 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
               }}
             >
               {ratingSource === "tmdb"
-                ? t("mediaArchive.card.tmdbRating", { rating: oneDecimal(rating) })
-                : oneDecimal(rating)}
+                ? t("mediaArchive.card.tmdbRating", { rating: formatOneDecimal(rating) })
+                : formatOneDecimal(rating)}
             </span>
           </div>
         ) : null}

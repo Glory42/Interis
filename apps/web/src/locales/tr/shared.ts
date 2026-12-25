@@ -33,4 +33,8 @@ export const trShared = {
     previousMonth: "Önceki ay",
     nextMonth: "Sonraki ay",
   },
+  decade: {
+    ler: "{{decade}}'ler",
+    lar: "{{decade}}'lar",
+  },
 } as const satisfies WidenStrings<typeof enShared>;

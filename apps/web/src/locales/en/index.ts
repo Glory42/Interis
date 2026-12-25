@@ -4,6 +4,7 @@ import { enDataTransfer } from "./dataTransfer";
 import { enFilms } from "./films";
 import { enLanding } from "./landing";
 import { enLegal } from "./legal";
+import { enLists } from "./lists";
 import { enMedia } from "./media";
 import { enMediaArchive } from "./mediaArchive";
 import { enMediaDetail } from "./mediaDetail";
@@ -12,10 +13,13 @@ import { enMediaLogEditor } from "./mediaLogEditor";
 import { enNav } from "./nav";
 import { enOnboarding } from "./onboarding";
 import { enPeople } from "./people";
+import { enReviews } from "./reviews";
 import { enSearch } from "./search";
 import { enSettings } from "./settings";
 import { enShare } from "./share";
 import { enShared } from "./shared";
+import { enSocial } from "./social";
+import { enStats } from "./stats";
 import { enTv } from "./tv";
 import { enTvArchive } from "./tvArchive";
 import { enTvDetail } from "./tvDetail";
@@ -50,6 +54,10 @@ export const en = {
   yearReviewStory: enYearReviewStory,
   share: enShare,
   shared: enShared,
+  social: enSocial,
+  lists: enLists,
+  reviews: enReviews,
+  stats: enStats,
 } as const;
 
 export type EnglishCatalogue = typeof en;

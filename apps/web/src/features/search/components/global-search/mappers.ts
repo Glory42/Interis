@@ -36,7 +36,7 @@ export const toSeriesEntry = (series: TmdbSearchSeries): SeriesResultEntry => ({
   posterPath: series.poster_path,
   firstAirDate: series.first_air_date,
   credit: null,
-  translationFallback: false,
+  translationFallback: series.translationFallback,
 });
 
 export const toTitleEntry = (

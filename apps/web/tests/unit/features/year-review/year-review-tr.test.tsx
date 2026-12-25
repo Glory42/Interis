@@ -72,6 +72,11 @@ describe("YearReviewPage (Turkish)", () => {
     expect(
       screen.getByRole("heading", { name: "Mart en yoğun aydı: 23 kayıt." }),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText("Mar: 23 kayıt")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "2025 makaralarda: 3 kayıt" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Pzt, 10 Mar: 2 kayıt" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Filmler: 100 hedefinden 142" })).toBeInTheDocument();
+    expect(screen.getByText("%142")).toBeInTheDocument();
     expect(screen.getByText("6 gün")).toBeInTheDocument();
     expect(screen.getByText("10 Mar – 15 Mar")).toBeInTheDocument();
     expect(

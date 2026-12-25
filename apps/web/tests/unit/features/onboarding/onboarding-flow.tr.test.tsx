@@ -97,6 +97,11 @@ describe("onboarding flow in Turkish", () => {
 
     expect(await screen.findByRole("heading", { name: "Takip edilecek kişiler" })).toBeInTheDocument();
     expect(screen.getByText(/Zevkinin ne kadar örtüştüğüne göre sıralanır/)).toBeInTheDocument();
+    expect(
+      await screen.findByText("The Thing konusunda hemfikirsiniz · 3 ortak başlık"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Takip et @twin" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "twin" })).toHaveAttribute("href", "/profile/twin");
     expect(screen.getByText("Adım 2 / 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Geri" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Atla" })).toBeInTheDocument();

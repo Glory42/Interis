@@ -9,7 +9,7 @@ import { LogEditorWhen, type LogWhen } from "@/features/media/log-editor/LogEdit
 import { LogPrivateFields, type LogEditorPrivateFields } from "@/features/media/log-editor/LogPrivateFields";
 import { LogReviewField, type LogEditorReview } from "@/features/media/log-editor/LogReviewField";
 import type { MediaKind } from "@/features/media/media-cache";
-import { formatNumber } from "@/lib/format-locale";
+import { formatOneDecimal } from "@/lib/format-locale";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { REVIEW_MAX_LENGTH } from "@/types/api";
@@ -203,12 +203,7 @@ export const LogEditorDialog = ({
                   <p className={cn("display-4 leading-tight", isPhone && !isCompact && "text-lg")}>{title}</p>
                   {isCompact ? (
                     <p className="mono-meta text-muted-foreground">
-                      {rating !== null
-                        ? formatNumber(rating, {
-                            minimumFractionDigits: 1,
-                            maximumFractionDigits: 1,
-                          })
-                        : null}
+                      {rating !== null ? formatOneDecimal(rating) : null}
                       {rating !== null && liked ? " · " : null}
                       {liked ? <LikeMark /> : null}
                     </p>

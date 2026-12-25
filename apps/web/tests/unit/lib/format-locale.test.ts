@@ -4,6 +4,7 @@ import {
   compareLocalized,
   formatDateValue,
   formatNumber,
+  formatOneDecimal,
   getDisplayName,
   toIntlLocale,
 } from "@/lib/format-locale";
@@ -34,6 +35,8 @@ describe("locale-aware formatting", () => {
   it("formats numbers per locale", () => {
     expect(formatNumber(1200, undefined, "en")).toBe("1,200");
     expect(formatNumber(1200, undefined, "tr")).toBe("1.200");
+    expect(formatOneDecimal(7.5, "en")).toBe("7.5");
+    expect(formatOneDecimal(7.5, "tr")).toBe("7,5");
     expect(formatCountLabel(1200, "log", "logs", "en")).toBe("1,200 logs");
     expect(formatCountLabel(1200, "kayıt", "kayıt", "tr")).toBe("1.200 kayıt");
   });

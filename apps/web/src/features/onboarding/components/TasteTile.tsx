@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { OnboardingTitle } from "@/features/onboarding/api";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
 import { cn } from "@/lib/utils";
 
@@ -66,7 +66,7 @@ const TasteTileBase = ({ title, tileKey, watched, rating, onToggle }: TasteTileP
         {watched && rating !== null ? (
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-0.5 bg-background/85 px-1.5 py-[3px] font-mono text-[10px] font-semibold text-primary">
             <RatingGlyph className="size-2.5" />
-            {formatNumber(rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+            {formatOneDecimal(rating)}
           </span>
         ) : null}
       </div>

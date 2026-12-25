@@ -34,6 +34,14 @@ export const trMediaLogEditor = {
     notePlaceholder: "Bunu yalnızca sen görebilirsin.",
     addNote: "Özel not ekle",
   },
+  tagInput: {
+    invalid: "Etiketler en fazla {{max}} harf, rakam, boşluk, - _ veya ' olabilir.",
+    full: "Kayıt başına en fazla {{max}} etiket.",
+    remove: "{{tag}} etiketini kaldır",
+    aria: "Etiket ekle",
+    placeholderEmpty: "sinema, annemle, tekrar-izleme…",
+    placeholderMore: "Etiket ekle",
+  },
   closeReviewModal: "İnceleme penceresini kapat",
   deleteConfirm: {
     title: "Bu kayıt silinsin mi?",

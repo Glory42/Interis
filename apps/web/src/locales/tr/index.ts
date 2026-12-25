@@ -6,6 +6,7 @@ import { trDataTransfer } from "./dataTransfer";
 import { trFilms } from "./films";
 import { trLanding } from "./landing";
 import { trLegal } from "./legal";
+import { trLists } from "./lists";
 import { trMedia } from "./media";
 import { trMediaArchive } from "./mediaArchive";
 import { trMediaDetail } from "./mediaDetail";
@@ -14,10 +15,13 @@ import { trMediaLogEditor } from "./mediaLogEditor";
 import { trNav } from "./nav";
 import { trOnboarding } from "./onboarding";
 import { trPeople } from "./people";
+import { trReviews } from "./reviews";
 import { trSearch } from "./search";
 import { trSettings } from "./settings";
 import { trShare } from "./share";
 import { trShared } from "./shared";
+import { trSocial } from "./social";
+import { trStats } from "./stats";
 import { trTv } from "./tv";
 import { trTvArchive } from "./tvArchive";
 import { trTvDetail } from "./tvDetail";
@@ -52,4 +56,8 @@ export const tr = {
   yearReviewStory: trYearReviewStory,
   share: trShare,
   shared: trShared,
+  social: trSocial,
+  lists: trLists,
+  reviews: trReviews,
+  stats: trStats,
 } as const satisfies WidenStrings<EnglishCatalogue>;

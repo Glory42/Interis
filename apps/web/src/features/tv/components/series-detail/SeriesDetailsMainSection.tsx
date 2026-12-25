@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { formatEpisodeRuntimeLabel } from "@/features/tv/components/utils";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { MediaFollowingPanel } from "@/features/media/following/components/MediaFollowingPanel";
-import { formatNumber } from "@/lib/format-locale";
+import { formatOneDecimal } from "@/lib/format-locale";
 
 type SeriesDetailsMainSectionProps = {
   detail: SeriesDetailResponse;
@@ -16,9 +16,7 @@ type SeriesDetailsMainSectionProps = {
 };
 
 const formatRatingLabel = (value: number | null): string =>
-  value !== null
-    ? formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-    : "--";
+  value !== null ? formatOneDecimal(value) : "--";
 
 export const SeriesDetailsMainSection = ({
   detail,

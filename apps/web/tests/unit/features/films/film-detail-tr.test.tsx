@@ -136,6 +136,7 @@ describe("FilmDetailPage in Turkish", () => {
     expect(screen.getByText("Bütçe / Gişe")).toBeInTheDocument();
     expect(screen.getByText(/\$63/)).toBeInTheDocument();
     expect(screen.getByText("Puan Dağılımı")).toBeInTheDocument();
+    expect(screen.getByTitle("8/10 · %60")).toBeInTheDocument();
 
     expect(screen.getByRole("heading", { level: 2, name: "İncelemeler" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Popüler" })).toBeInTheDocument();

@@ -71,11 +71,7 @@ export const trYearReview = {
     topGenres: "En çok izlenen türler",
     topDirectors: "En çok izlenen yönetmenler",
     decades: "Onlarca yıl",
-    decadeLabelFront: "{{decade}}'ler",
-    decadeLabelBack: "{{decade}}'lar",
   },
-  shortDecadeFront: "{{decade}}'ler",
-  shortDecadeBack: "{{decade}}'lar",
   ratings: {
     titleRewatched: "{{title}} hep geri döndü.",
     titleAverage: "Ortalama {{average}} puan verdin.",

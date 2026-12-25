@@ -6,7 +6,7 @@ import { AddToListDialog } from "@/features/lists/components/AddToListDialog";
 import type { MediaAction } from "@/features/media/detail/MediaActionsSidebar";
 import { formatWatchedLabel } from "@/features/media/detail/watched-label";
 import type { MediaModuleStyles } from "@/features/media/styles";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 
 type MediaActionCardProps = {
   moduleStyles: MediaModuleStyles;
@@ -30,9 +30,7 @@ const segmentClass =
   "flex min-h-14 flex-col items-center justify-center gap-1 border-l border-[color:var(--line)] text-[11px] transition-colors first:border-l-0 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-4";
 
 const scoreLabel = (rating: number) =>
-  Number.isInteger(rating)
-    ? formatNumber(rating)
-    : formatNumber(rating, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  Number.isInteger(rating) ? formatNumber(rating) : formatOneDecimal(rating);
 
 // One primary Log, a row of quick toggles, and the rocket rating under them.
 export const MediaActionCard = ({

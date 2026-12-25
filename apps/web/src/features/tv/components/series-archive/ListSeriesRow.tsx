@@ -10,7 +10,7 @@ import {
   getRoundedStars,
 } from "@/features/tv/components/series-archive/utils";
 import { cn } from "@/lib/utils";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import type { ArchiveRatingSource } from "@/features/media/types";
 
@@ -28,13 +28,7 @@ export const ListSeriesRow = ({
   const { t } = useTranslation();
   const rating = getRating(series, ratingSource);
   const roundedStars = getRoundedStars(rating);
-  const ratingLabel =
-    rating !== null
-      ? formatNumber(rating, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        })
-      : null;
+  const ratingLabel = rating !== null ? formatOneDecimal(rating) : null;
 
   return (
     <Link

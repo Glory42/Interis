@@ -7,7 +7,7 @@ import { useImportStream } from "../hooks/useImportStream";
 import { exportDiary } from "../api";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { Button } from "@/components/ui/button";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 
 export const DataTransferPage = () => {
   const { t } = useTranslation();
@@ -71,10 +71,7 @@ export const DataTransferPage = () => {
                   <span className="max-w-48 truncate text-xs text-muted-foreground">
                     {t("dataTransfer.page.selectedFile", {
                       name: selectedFile.name,
-                      size: formatNumber(selectedFile.size / 1024, {
-                        minimumFractionDigits: 1,
-                        maximumFractionDigits: 1,
-                      }),
+                      size: formatOneDecimal(selectedFile.size / 1024),
                     })}
                   </span>
                 ) : null}

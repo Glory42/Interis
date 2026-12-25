@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 const rocketSizes = { sm: "size-3", md: "size-4", lg: "size-5" } as const;
@@ -29,12 +29,7 @@ export const RocketDisplay = ({ rating, size = "md", variant = "row", className 
       <span aria-label={label} className={cn("inline-flex items-center gap-1 font-mono font-bold text-primary", className)}>
         <RatingGlyph className={rocketSizes[size]} />
         <span aria-hidden={rating === null}>
-          {rating === null
-            ? "—"
-            : formatNumber(rating, {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}
+          {rating === null ? "—" : formatOneDecimal(rating)}
         </span>
       </span>
     );

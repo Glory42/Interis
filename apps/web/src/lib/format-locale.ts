@@ -17,6 +17,9 @@ export const formatNumber = (
 ): string =>
   new Intl.NumberFormat(toIntlLocale(locale), options).format(value);
 
+export const formatOneDecimal = (value: number, locale?: Locale): string =>
+  formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, locale);
+
 export const formatDateValue = (
   value: Date | string | number,
   options?: Intl.DateTimeFormatOptions,

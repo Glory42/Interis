@@ -31,7 +31,10 @@ export const RatingBreakdownChart = ({ buckets, accentColor, faintColor }: Ratin
           <div
             key={bucket.ratingValue}
             className="flex h-full flex-1 items-end"
-            title={`${bucket.ratingValue}/10 · ${formatNumber(bucket.percentage)}%`}
+            title={`${bucket.ratingValue}/10 · ${formatNumber(bucket.percentage / 100, {
+              style: "percent",
+              maximumFractionDigits: 0,
+            })}`}
           >
             <div
               className="w-full rounded-sm transition-[height] duration-200"

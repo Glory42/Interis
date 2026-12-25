@@ -69,6 +69,11 @@ describe("LogEditor in Turkish", () => {
 
     expect(screen.getByRole("slider", { name: "10 üzerinden puan" })).toBeInTheDocument();
 
+    const tagInput = screen.getByRole("textbox", { name: "Etiket ekle" });
+    expect(tagInput).toHaveAttribute("placeholder", "sinema, annemle, tekrar-izleme…");
+    await user.type(tagInput, "<b>{Enter}");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Etiketler en fazla 30 harf");
+
     await user.click(screen.getByRole("button", { name: "Özel not ekle" }));
     expect(screen.getByRole("textbox", { name: "Özel not" })).toHaveAttribute(
       "placeholder",

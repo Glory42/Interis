@@ -8,6 +8,7 @@ import { server } from "../../../support/msw/server";
 import type { MyTitleReview } from "@/features/reviews/api";
 import { ReviewChooserDialog } from "@/features/reviews/components/ReviewChooserDialog";
 import { useReviewChooser } from "@/features/reviews/hooks/useReviewChooser";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 
 const buildReview = (overrides: Partial<MyTitleReview> = {}): MyTitleReview => ({
   id: "review-1",
@@ -79,6 +80,39 @@ describe("ReviewChooserDialog", () => {
     );
     expect(container.innerHTML).toBe("");
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("localizes the chooser copy, dates and picker title in Turkish", async () => {
+    setActiveLocale("tr", { persist: false });
+    const user = userEvent.setup();
+    const handlers = { onWriteNew: vi.fn(), onEdit: vi.fn(), onClose: vi.fn() };
+    render(
+      <ReviewChooserDialog
+        reviews={[buildReview(), buildReview({ id: "review-2", content: "Now I get it", watchedDate: "2026-03-01" })]}
+        title="İncelemelerin"
+        writeNewLabel="Yeni inceleme yaz"
+        {...handlers}
+      />,
+    );
+
+    expect(screen.getByText("İncelemelerin")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "İnceleme seçiciyi kapat" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mevcut bir incelemeyi düzenle (2)" }));
+    expect(screen.getByText("Düzenlenecek incelemeyi seç")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /1 Oca 2026/ })).toBeInTheDocument();
+    expect(handlers.onEdit).not.toHaveBeenCalled();
+  });
+
+  it("offers editing the only review from its localized date in Turkish", async () => {
+    setActiveLocale("tr", { persist: false });
+    const user = userEvent.setup();
+    const review = buildReview();
+    const handlers = renderChooser([review]);
+
+    await user.click(
+      screen.getByRole("button", { name: "1 Oca 2026 tarihli incelemeni düzenle" }),
+    );
+    expect(handlers.onEdit).toHaveBeenCalledWith(review);
   });
 });
 

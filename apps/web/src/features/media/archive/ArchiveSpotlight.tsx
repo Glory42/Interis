@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { DuotoneBackdrop } from "@/components/film/DuotoneBackdrop";
 import { OutlinedRank } from "@/components/film/OutlinedRank";
 import { toWeekLabel } from "@/lib/week-label";
-import { formatNumber, toIntlLocale } from "@/lib/format-locale";
+import { formatOneDecimal, toIntlLocale } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 export type SpotlightItem = {
@@ -37,12 +37,6 @@ const pad = (value: number) => String(value).padStart(2, "0");
 
 const prefersReducedMotion = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const oneDecimal = (value: number): string =>
-  formatNumber(value, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
 
 // The archive's opening reel: a letterboxed duotone frame that steps through the top titles.
 export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, items, isLoading = false, now }: ArchiveSpotlightProps) => {
@@ -102,7 +96,7 @@ export const ArchiveSpotlight = ({ kindLabel, modeLabel, tone, detailRoute, item
       ? t("mediaArchive.spotlight.reelWithRating", {
           position,
           total,
-          rating: oneDecimal(active.tmdbRating),
+          rating: formatOneDecimal(active.tmdbRating),
         })
       : t("mediaArchive.spotlight.reel", { position, total });
 

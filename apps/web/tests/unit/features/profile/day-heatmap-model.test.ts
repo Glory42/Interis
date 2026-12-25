@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { heatLevelFor, toDayHeatmap } from "@/features/profile/components/stats/day-heatmap-model";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 
 // Sat Nov 7 2026; Jan 1 2026 is a Thursday.
 const now = new Date(2026, 10, 7, 18, 30);
@@ -41,6 +42,39 @@ describe("toDayHeatmap", () => {
     const months = weeks.map((week) => week.month).filter(Boolean);
     expect(months).toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
     expect(weeks[0]!.month).toBe("Jan");
+  });
+  it("localizes day and month labels in Turkish", () => {
+    setActiveLocale("tr", { persist: false });
+    const turkishWeeks = toDayHeatmap(
+      [
+        { day: "2026-01-01", count: 1 },
+        { day: "2026-03-09", count: 3 },
+      ],
+      now,
+    );
+    expect(turkishWeeks[0]!.days[3]).toEqual({
+      key: "2026-01-01",
+      label: "Per, 1 Oca: 1 kayıt",
+      count: 1,
+      level: 1,
+    });
+    expect(turkishWeeks.flatMap((week) => week.days).find((day) => day?.key === "2026-03-09")?.label).toBe(
+      "Pzt, 9 Mar: 3 kayıt",
+    );
+    expect(turkishWeeks.map((week) => week.month).filter(Boolean)).toEqual([
+      "Oca",
+      "Şub",
+      "Mar",
+      "Nis",
+      "May",
+      "Haz",
+      "Tem",
+      "Ağu",
+      "Eyl",
+      "Eki",
+      "Kas",
+      "Ara",
+    ]);
   });
 });
 

@@ -80,8 +80,6 @@ export const trPeople = {
       upcoming: "Yaklaşan",
     },
     decades: {
-      ler: "{{decade}}'ler",
-      lar: "{{decade}}'lar",
       undated: "Tarihsiz",
       mostPopular: "En popüler",
     },

@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
 import type { WatchGoalProgress } from "@/features/profile/goal-api";
 import { paceLabel, showsPaceMarker } from "./goal-model";
 
@@ -12,7 +14,12 @@ type GoalBarProps = {
 
 // One target's count and a thin bar in the media's tone; the hairline marks where a steady pace would be today.
 export const GoalBar = ({ label, watched, target, pace, tone }: GoalBarProps) => {
+  const { t } = useTranslation();
   const percent = Math.min(100, (watched / target) * 100);
+  const percentLabel = formatNumber(Math.floor((watched / target) * 100) / 100, {
+    style: "percent",
+    maximumFractionDigits: 0,
+  });
   const isDone = pace?.status === "reached";
   const toneText = tone === "film" ? "text-[color:var(--film)]" : "text-[color:var(--series)]";
   return (
@@ -20,14 +27,18 @@ export const GoalBar = ({ label, watched, target, pace, tone }: GoalBarProps) =>
       <p className={cn("kicker", toneText)}>{label}</p>
       <div className="mt-1.5 flex items-baseline justify-between gap-3">
         <p className="display-2 leading-none text-foreground">
-          {watched.toLocaleString("en-US")}
-          <span className="text-muted-foreground">{` / ${target.toLocaleString("en-US")}`}</span>
+          {formatNumber(watched)}
+          <span className="text-muted-foreground">{` / ${formatNumber(target)}`}</span>
         </p>
-        <span className="mono-meta shrink-0 text-[11px] text-muted-foreground">{`${Math.floor((watched / target) * 100)}%`}</span>
+        <span className="mono-meta shrink-0 text-[11px] text-muted-foreground">{percentLabel}</span>
       </div>
       <div
         role="progressbar"
-        aria-label={`${label}: ${watched} of ${target}`}
+        aria-label={t("stats.goal.progressAria", {
+          label,
+          watched: formatNumber(watched),
+          target: formatNumber(target),
+        })}
         aria-valuemin={0}
         aria-valuemax={target}
         aria-valuenow={Math.min(watched, target)}

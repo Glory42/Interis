@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { formatNumber } from "@/lib/format-locale";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { StoryPosterStrip } from "./story-poster-strip";
 import type { StoryActions, VolumeSlide as VolumeSlideData } from "./story.types";
 
@@ -33,10 +33,7 @@ export const VolumeSlide = ({ slide, actions, posterPaths = [] }: VolumeSlidePro
   const { t } = useTranslation();
   const hours = slide.totals.hoursWatched;
   const value = useCountUp(hours, actions.reducedMotion);
-  const days = formatNumber(hours / 24, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+  const days = formatOneDecimal(hours / 24);
   const previous = slide.previousYear;
   let comparison: string | null = null;
   if (previous && previous.hoursWatched > 0 && hours !== previous.hoursWatched) {

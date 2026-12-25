@@ -84,6 +84,11 @@ describe("TvArchivePage in Turkish", () => {
 
     await waitFor(() => expect(requestedSort).toBe("logs_desc"));
     expect(await screen.findByRole("button", { name: /^en çok kaydedilen$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /bu yıl/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /tüm diller/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /tüm diller/i }));
+    expect(await screen.findByRole("menuitemradio", { name: "İngilizce" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitemradio", { name: "Tüm diller" })).toBeInTheDocument();
   });
 
   it("re-renders filter labels in Turkish after switching language without reload", async () => {

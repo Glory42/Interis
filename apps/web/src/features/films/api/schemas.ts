@@ -1,18 +1,14 @@
 import { z } from "zod";
 import { personLinkSchema } from "@/features/people/shared";
 import {
-  filmLogSchema as contractFilmLogSchema,
+  filmLogSchema,
   filmGenreSchema,
   filmSchema,
   tmdbSearchFilmSchema,
   userSummarySchema,
 } from "@/types/api";
 
-export const filmLogSchema = contractFilmLogSchema.extend({
-  translationFallback: z.boolean().default(false),
-});
-
-export { filmSchema, tmdbSearchFilmSchema };
+export { filmLogSchema, filmSchema, tmdbSearchFilmSchema };
 
 export const filmSearchResponseSchema = z.array(tmdbSearchFilmSchema);
 export const filmLogsResponseSchema = z.array(filmLogSchema);

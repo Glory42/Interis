@@ -77,8 +77,6 @@ export const enPeople = {
       upcoming: "Upcoming",
     },
     decades: {
-      ler: "{{decade}}s",
-      lar: "{{decade}}s",
       undated: "Undated",
       mostPopular: "Most popular",
     },

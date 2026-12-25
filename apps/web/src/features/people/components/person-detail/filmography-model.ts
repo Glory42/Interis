@@ -1,6 +1,7 @@
-import { translate, type TranslationKey } from "@/features/locale/i18n";
+import { translate } from "@/features/locale/i18n";
 import type { PersonCreditItem } from "@/features/people/api";
 import { formatNumber } from "@/lib/format-locale";
+import { formatDecadeLabel } from "@/lib/decade-label";
 import type { CreditOrder } from "./types";
 
 export type CreditLine = { text: string; badges: string[] };
@@ -58,25 +59,6 @@ export const toCreditGroups = (credits: PersonCreditItem[], order: CreditOrder):
     ? [{ label: translate("people.filmography.decades.mostPopular"), credits }]
     : toDecades(credits);
 
-const DECADE_KEYS: Record<number, TranslationKey> = {
-  0: "people.filmography.decades.ler",
-  10: "people.filmography.decades.lar",
-  20: "people.filmography.decades.ler",
-  30: "people.filmography.decades.lar",
-  40: "people.filmography.decades.lar",
-  50: "people.filmography.decades.ler",
-  60: "people.filmography.decades.lar",
-  70: "people.filmography.decades.ler",
-  80: "people.filmography.decades.ler",
-  90: "people.filmography.decades.lar",
-};
-
-const toDecadeLabel = (releaseYear: number): string => {
-  const decade = Math.floor(releaseYear / 10) * 10;
-  const key = DECADE_KEYS[decade % 100] ?? "people.filmography.decades.ler";
-  return translate(key, { decade: formatNumber(decade, { useGrouping: false }) });
-};
-
 // Decade groups in the order credits arrive (newest or oldest first); undated titles go last.
 export const toDecades = (credits: PersonCreditItem[]): CreditDecade[] => {
   const decades: CreditDecade[] = [];
@@ -86,7 +68,8 @@ export const toDecades = (credits: PersonCreditItem[]): CreditDecade[] => {
       undated.push(credit);
       continue;
     }
-    const label = toDecadeLabel(credit.releaseYear);
+    const decade = Math.floor(credit.releaseYear / 10) * 10;
+    const label = formatDecadeLabel(decade);
     const current = decades.find((decade) => decade.label === label);
     if (current) current.credits.push(credit);
     else decades.push({ label, credits: [credit] });

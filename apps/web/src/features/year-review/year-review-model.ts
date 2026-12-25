@@ -6,7 +6,8 @@ import {
 import type { MonthBar } from "@/features/profile/components/stats/stats-model";
 import { translate } from "@/features/locale/i18n";
 import type { YearReview } from "@/features/year-review/api";
-import { formatNumber } from "@/lib/format-locale";
+import { formatDecadeLabel } from "@/lib/decade-label";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { formatDateOnlyLabel } from "@/lib/time";
 
 export { YEAR_REVIEW_MIN_YEAR };
@@ -29,7 +30,9 @@ export const yearHeading = (review: Pick<YearReview, "year" | "isPartialYear">) 
 export const formatCount = (value: number) => formatNumber(value);
 
 export const formatRating = (value: number, digits = 1) =>
-  formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  digits === 1
+    ? formatOneDecimal(value)
+    : formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 export const formatRatingMeta = (rating: number, digits = 1) =>
   translate("yearReview.rating.outOfTen", { rating: formatRating(rating, digits) });
@@ -41,24 +44,10 @@ export const plural = (count: number, one: string, many = `${one}s`) =>
 export const formatDay = (day: string) =>
   formatDateOnlyLabel(day, { month: "short", day: "numeric" });
 
-const decadeTakesFrontSuffix = (decade: number) =>
-  [0, 2, 5, 7, 8].includes(Math.floor((decade % 100) / 10));
-
-export const formatDecade = (decade: number) =>
-  translate(
-    decadeTakesFrontSuffix(decade)
-      ? "yearReview.taste.decadeLabelFront"
-      : "yearReview.taste.decadeLabelBack",
-    { decade },
-  );
+export const formatDecade = (decade: number) => formatDecadeLabel(decade);
 
 export const formatShortDecade = (decade: number) =>
-  translate(
-    decadeTakesFrontSuffix(decade)
-      ? "yearReview.shortDecadeFront"
-      : "yearReview.shortDecadeBack",
-    { decade: String(decade).slice(-2) },
-  );
+  formatDecadeLabel(decade, { short: true });
 
 // The twelve months as the Stats page's MonthBars expects them.
 export const toMonthBars = (review: Pick<YearReview, "year" | "months">): MonthBar[] =>
