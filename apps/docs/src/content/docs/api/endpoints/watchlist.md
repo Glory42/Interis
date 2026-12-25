@@ -21,6 +21,8 @@ GET /api/public/:username/watchlist?limit=50
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of watchlist rows to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 Response shape matches [Likes](/api/endpoints/likes/):

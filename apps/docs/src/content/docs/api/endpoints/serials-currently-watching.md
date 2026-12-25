@@ -23,6 +23,8 @@ Returns the TV series whose watch status is **watching**, ordered by most recent
 | --- | --- | --- | --- |
 | `limit` | number | 10 | 30 |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 ```json

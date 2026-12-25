@@ -23,6 +23,8 @@ Returns movies the user has marked as watched. Unlike [Likes](/api/endpoints/lik
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of watched rows to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 ```json

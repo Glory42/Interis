@@ -131,6 +131,8 @@ All routes are `GET` and use `:username` path params.
 | `/api/public/:username/serials/currently-watching` | 10 | 30 | In-progress serials, most recent first |
 | `/api/public/:username/serials/watched` | 50 | 200 | Fully watched serials (series-only) |
 
+All endpoints also accept the optional `locale` query parameter; see [Localization](#localization).
+
 ## Response conventions
 
 - **HTTP 200** for successful reads.
@@ -140,6 +142,18 @@ All routes are `GET` and use `:username` path params.
 - **HTTP 429** when a rate limit is exceeded.
 - **HTTP 500** (`INTERNAL_SERVER_ERROR`) for unhandled errors.
 - `Cache-Control: public, max-age=300, stale-while-revalidate=600` is set on successful public responses (`max-age=60` on `User not found`).
+
+
+## Localization
+
+Every public endpoint accepts an optional `locale` query parameter:
+
+- `locale=en` (default, also used for missing, unsupported or malformed values) returns English media text, matching the existing response plus additive `translationFallback: false` flags.
+- `locale=tr` returns Turkish TMDB-sourced media metadata where a real translation exists, and falls back to English with `translationFallback: true` when it is missing.
+- Localized fields are media metadata only (for example media `title` and season/episode names). User-authored content — reviews, posts, list titles/notes, diary notes, bios, usernames — is never translated.
+- `Accept-Language` headers are ignored; only the whitelisted `locale` query value (mapped server-side to TMDB language tags) is used.
+- Public `Cache-Control` and `Vary` headers are unchanged. The server response cache keys by the full request URL (`req.originalUrl`), so `en` and `tr` responses are cached separately and never mixed.
+- Public GET handlers only read translation overlays; they never write translation rows.
 
 ## Rate limiting
 
@@ -204,6 +218,8 @@ Returns core profile fields and high-level counts used by widgets and profile ca
 ## Query params
 
 None.
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -307,6 +323,8 @@ Returns user top picks grouped by category.
 ## Query params
 
 None.
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -420,6 +438,8 @@ Returns the same feed item shape as `/activity`, but intended for smaller widget
 | `limit` | number | 10 | 20 | Number of items to return |
 
 `limit` values are normalized (invalid/empty values fall back to default).
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -551,6 +571,8 @@ GET /api/public/:username/reviews?limit=50
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of rows to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
+
 ## Response
 
 Returns an array sorted by `createdAt`, newest first.
@@ -639,6 +661,8 @@ GET /api/public/:username/lists?limit=50
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of lists to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
+
 ## Response
 
 ```json
@@ -659,7 +683,8 @@ GET /api/public/:username/lists?limit=50
         "tmdbId": 680,
         "title": "Pulp Fiction",
         "posterPath": "/p.jpg",
-        "releaseYear": 1994
+        "releaseYear": 1994,
+        "translationFallback": false
       },
       {
         "position": 2,
@@ -742,6 +767,8 @@ GET /api/public/:username/likes?limit=50
 | Param | Type | Default | Max | Description |
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of liked rows to return |
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -829,6 +856,8 @@ GET /api/public/:username/watchlist?limit=50
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of watchlist rows to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
+
 ## Response
 
 Response shape matches [Likes](https://docs.interis.gorkemkaryol.dev/api/endpoints/likes/):
@@ -914,8 +943,11 @@ GET /api/public/:username/diary?limit=50&offset=0
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of diary rows to return |
 | `offset` | number | 0 | 5000 | Number of rows to skip, for paging |
+| `locale` | string | `en` | - | Optional locale (`en` or `tr`) for TMDB media text |
 
 Invalid or non-positive `offset` values fall back to `0`.
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -934,7 +966,8 @@ Invalid or non-positive `offset` values fall back to `0`.
       "tmdbId": 550,
       "title": "Fight Club",
       "posterPath": "/a.jpg",
-      "releaseYear": 1999
+      "releaseYear": 1999,
+      "translationFallback": false
     },
     "review": {
       "id": "review-id",
@@ -1028,6 +1061,8 @@ GET /api/public/:username/activity?limit=30
 | Param | Type | Default | Max | Description |
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 30 | 100 | Number of feed rows to return |
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -1134,6 +1169,8 @@ Returns movies the user has marked as watched. Unlike [Likes](https://docs.inter
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of watched rows to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
+
 ## Response
 
 ```json
@@ -1212,6 +1249,8 @@ Returns the watch progress, season-by-season interactions, and rating/like/revie
 ## Query params
 
 None.
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -1327,6 +1366,8 @@ Returns the TV series whose watch status is **watching**, ordered by most recent
 | --- | --- | --- | --- |
 | `limit` | number | 10 | 30 |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
+
 ## Response
 
 ```json
@@ -1416,6 +1457,8 @@ Returns TV series whose watch status is **completed**: marked watched (watch tog
 | Param | Type | Default | Max | Description |
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of watched series to return |
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](https://docs.interis.gorkemkaryol.dev/api/overview/#localization).
 
 ## Response
 
@@ -1818,6 +1861,15 @@ Source: https://docs.interis.gorkemkaryol.dev/reference/data-shapes/
 
 This page summarizes common structures so endpoint pages can stay focused.
 
+## Localized media text (`?locale=`)
+
+Every public endpoint accepts an optional `locale` query parameter (`en` default, `tr` Turkish; see [API Overview](https://docs.interis.gorkemkaryol.dev/api/overview/#localization)). Media-bearing objects include a `translationFallback` boolean:
+
+- `false` when the displayed media text is the requested locale's real text (or English was requested).
+- `true` when Turkish was requested but the title/season/episode text was missing and English was returned instead.
+
+`translationFallback` is present on media items such as top 4 items, feed `movie` objects, review rows, interaction rows (`/likes`, `/watchlist`, `/movies/watched`), list entries, diary `media`, serial progress `series`/seasons, currently-watching rows (and their `currentEpisode`), and watched-series rows. User-authored text (reviews, notes, list titles, bios) is never translated.
+
 ## Profile object
 
 Returned by `/profile`.
@@ -1836,7 +1888,7 @@ Returned by `/top4`.
 - `categories` array with category objects (`id`, `key`, `supported`, `items`)
 - Category keys are currently `movie` and `serial` (at most 4 items each)
 - Item `mediaType` is `"movie"` or `"tv"`
-- Each item has `slot`, `mediaType`, `mediaSource`, `mediaSourceId`, `entityId`, `tmdbId`, `title`, `posterPath`, `releaseYear`
+- Each item has `slot`, `mediaType`, `mediaSource`, `mediaSourceId`, `entityId`, `tmdbId`, `title`, `posterPath`, `releaseYear`, `translationFallback`
 
 ## Feed item (`recent`, `activity`)
 
@@ -1890,7 +1942,7 @@ Both endpoints return `FeedItem[]`.
 
 ### Feed item notes
 
-- `movie` holds a film or a series; check `movie.mediaType` (`"movie"` or `"tv"`).
+- `movie` holds a film or a series; check `movie.mediaType` (`"movie"` or `"tv"`). Its `title` is localized for `?locale=` and its `translationFallback` flag reports missing translations.
 - `metadata.movieId` is Interis' internal id, not a TMDB id. Use `movie.tmdbId` for TMDB lookups.
 - `viewerHasLiked` is currently `null` in public feed responses (no viewer context is passed).
 - Depending on activity type, `movie`, `post`, or `review` can be `null`.
@@ -1909,14 +1961,14 @@ Both endpoints return `FeedItem[]`.
 Key fields:
 
 - `id`, `content`, `containsSpoilers`, `createdAt`, `updatedAt`
-- media fields: `tmdbId`, `title`, `posterPath`, `releaseYear`, `mediaType`
+- media fields: `tmdbId`, `title`, `posterPath`, `releaseYear`, `mediaType`, `translationFallback`
 - score field: `rating` (0.5–10 in 0.5 steps, taken from the linked diary log; `null` for reviews without a rated log)
 
 ## Interaction rows (`/likes`, `/watchlist`)
 
 Key fields:
 
-- `tmdbId`, `title`, `posterPath`, `releaseYear`
+- `tmdbId`, `title`, `posterPath`, `releaseYear`, `translationFallback`
 - `runtime` (episode runtime for TV), `genres` (`{ id, name }[]` or `null`), `mediaType` (`"movie"` or `"tv"`)
 - `lastInteractionAt`
 
@@ -1927,7 +1979,7 @@ Note: `/likes` and `/watchlist` mix both `movie` and `tv` rows. `/movies/watched
 Key fields:
 
 - list fields: `id`, `title`, `description`, `isRanked`, `createdAt`, `updatedAt`, `itemCount`
-- `items[]` entries: `position`, `note`, `itemType` (`"movie"` or `"serial"`), `tmdbId`, `title`, `posterPath`, `releaseYear` (`firstAirYear` for series)
+- `items[]` entries: `position`, `note`, `itemType` (`"movie"` or `"serial"`), `tmdbId`, `title`, `posterPath`, `releaseYear` (`firstAirYear` for series), `translationFallback`
 
 ## Diary row (`/diary`)
 
@@ -1935,7 +1987,7 @@ Key fields:
 
 - diary fields: `id`, `mediaType`, `watchedDate`, `rewatch`, `liked`, `createdAt`, `updatedAt`
 - rating: `rating` (0.5–10 in 0.5 steps, or `null`)
-- `media` object (`tmdbId`, `title`, `posterPath`, `releaseYear`)
+- `media` object (`tmdbId`, `title`, `posterPath`, `releaseYear`, `translationFallback`)
 - optional `review` object (`id`, `content`, `containsSpoilers`, `createdAt`) or `null`
 - `tags`: public array of the entry's diary tags (may be `[]`); the private diary note is never included
 
@@ -1943,7 +1995,7 @@ Key fields:
 
 Key fields:
 
-- `series` basic info: `id`, `tmdbId`, `title`, `posterPath`, `numberOfSeasons`, `numberOfEpisodes`
+- `series` basic info: `id`, `tmdbId`, `title`, `posterPath`, `numberOfSeasons`, `numberOfEpisodes`, `translationFallback`
   - `numberOfEpisodes` excludes season 0 (Specials) — only regular aired seasons are counted.
 - `series.id` is Interis' internal id (`0` if the series isn't cached locally yet).
 - `viewerTracking` progress (always an object; counts are `0` when the user hasn't tracked the series):
@@ -1952,17 +2004,17 @@ Key fields:
   - `watchedSpecialEpisodesCount`: watched episodes in season 0 (Specials).
   - `currentEpisode` (Up Next): `{ seasonNumber, episodeNumber, name }` or `null` if series completed.
   - interaction aggregations: `ratingsCount`, `likesCount`, `reviewsCount`.
-- `seasons[]` array list (includes season 0 Specials when TMDB has them; `[]` if TMDB details are unavailable): `seasonNumber`, `name`, `episodeCount`, and season-level `viewerInteraction` object (`watched`, `liked`, `rating`, `hasReview`, `watchedEpisodeCount`: episodes watched in that season, including Specials for season 0).
+- `seasons[]` array list (includes season 0 Specials when TMDB has them; `[]` if TMDB details are unavailable): `seasonNumber`, `name`, `episodeCount`, `translationFallback`, and season-level `viewerInteraction` object (`watched`, `liked`, `rating`, `hasReview`, `watchedEpisodeCount`: episodes watched in that season, including Specials for season 0).
 
 ## Currently Watching payload (`/serials/currently-watching`)
 
 An array of in-progress series, most recently watched first. Key fields per item:
 
-- series info: `tmdbId`, `title`, `posterPath`, `backdropPath`, `firstAirYear`, `numberOfSeasons`, `numberOfEpisodes`
+- series info: `tmdbId`, `title`, `posterPath`, `backdropPath`, `firstAirYear`, `numberOfSeasons`, `numberOfEpisodes`, `translationFallback`
   - `numberOfEpisodes` excludes season 0 (Specials).
 - progress: `watchedEpisodesCount`, `progressPercent` (0–100, rounded)
 - `lastWatchedAt`: ISO 8601 timestamp of the most recently watched episode.
-- `currentEpisode` (Up Next): `{ seasonNumber, episodeNumber, name }`, or `null` if the cached episode total is behind TMDB's true count.
+- `currentEpisode` (Up Next): `{ seasonNumber, episodeNumber, name, translationFallback }`, or `null` if the cached episode total is behind TMDB's true count.
 
 ## Watched Movies payload (`/movies/watched`)
 
@@ -1972,7 +2024,7 @@ Same row shape as [Interaction rows](#interaction-rows-likes-watchlist) above, b
 
 An array of fully watched series (`mediaType` always `"tv"`). Key fields per item:
 
-- series info: `tmdbId`, `title`, `posterPath`, `backdropPath`, `firstAirYear`, `numberOfSeasons`, `numberOfEpisodes`
+- series info: `tmdbId`, `title`, `posterPath`, `backdropPath`, `firstAirYear`, `numberOfSeasons`, `numberOfEpisodes`, `translationFallback`
 - `lastInteractionAt`: when the series was completed (or last touched since).
 
 No episode-level progress fields — this lists series whose watch status is `completed`: marked watched, logged, or finished episode by episode. For per-episode detail on one series, use [Serials Progress](https://docs.interis.gorkemkaryol.dev/api/endpoints/serials-progress/).

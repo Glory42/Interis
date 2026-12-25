@@ -25,6 +25,8 @@ Returns the same feed item shape as `/activity`, but intended for smaller widget
 
 `limit` values are normalized (invalid/empty values fall back to default).
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 Returns `FeedItem[]`.

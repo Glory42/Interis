@@ -21,6 +21,8 @@ Returns user top picks grouped by category.
 
 None.
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 ```json

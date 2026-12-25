@@ -21,8 +21,11 @@ GET /api/public/:username/diary?limit=50&offset=0
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of diary rows to return |
 | `offset` | number | 0 | 5000 | Number of rows to skip, for paging |
+| `locale` | string | `en` | - | Optional locale (`en` or `tr`) for TMDB media text |
 
 Invalid or non-positive `offset` values fall back to `0`.
+
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
 
 ## Response
 
@@ -41,7 +44,8 @@ Invalid or non-positive `offset` values fall back to `0`.
       "tmdbId": 550,
       "title": "Fight Club",
       "posterPath": "/a.jpg",
-      "releaseYear": 1999
+      "releaseYear": 1999,
+      "translationFallback": false
     },
     "review": {
       "id": "review-id",

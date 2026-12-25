@@ -22,6 +22,8 @@ Returns the watch progress, season-by-season interactions, and rating/like/revie
 
 None.
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 ```json

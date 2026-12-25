@@ -21,6 +21,8 @@ GET /api/public/:username/lists?limit=50
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of lists to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 ```json
@@ -41,7 +43,8 @@ GET /api/public/:username/lists?limit=50
         "tmdbId": 680,
         "title": "Pulp Fiction",
         "posterPath": "/p.jpg",
-        "releaseYear": 1994
+        "releaseYear": 1994,
+        "translationFallback": false
       },
       {
         "position": 2,
