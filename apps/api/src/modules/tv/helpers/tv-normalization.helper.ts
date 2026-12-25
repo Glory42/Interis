@@ -141,8 +141,14 @@ export const normalizeTmdbSeriesDetail = (detail: TMDBSeriesDetail) => {
   };
 };
 
+type SeasonItemsSource = {
+  seasons: Array<
+    TMDBSeriesDetail["seasons"][number] & { translationFallback?: boolean }
+  >;
+};
+
 export const toNormalizedSeasonItems = (
-  detail: TMDBSeriesDetail,
+  detail: SeasonItemsSource,
 ): SeriesDetailSeason[] => {
   return detail.seasons
     .map((season) => ({
@@ -153,6 +159,7 @@ export const toNormalizedSeasonItems = (
       airDate: toIsoDate(season.air_date),
       posterPath: season.poster_path,
       viewerInteraction: null,
+      translationFallback: season.translationFallback ?? false,
     }))
     .sort((leftSeason, rightSeason) => leftSeason.seasonNumber - rightSeason.seasonNumber);
 };
@@ -179,8 +186,15 @@ const toEpisodeRuntimeLabel = (runtimeMinutes: number | null | undefined): strin
   return `${Math.floor(runtimeMinutes)} min`;
 };
 
+type LocalizedSeasonDetailLike = Omit<TMDBSeriesSeasonDetail, "episodes"> & {
+  translationFallback?: boolean;
+  episodes: Array<
+    TMDBSeriesSeasonDetail["episodes"][number] & { translationFallback?: boolean }
+  >;
+};
+
 export const toNormalizedSeasonEpisodeItems = (
-  seasonDetail: TMDBSeriesSeasonDetail,
+  seasonDetail: LocalizedSeasonDetailLike,
 ): SeriesDetailEpisode[] => {
   return seasonDetail.episodes
     .map((episode) => ({
@@ -194,13 +208,14 @@ export const toNormalizedSeasonEpisodeItems = (
       runtimeMinutes: toNonNegativeIntegerOrNull(episode.runtime ?? null),
       runtimeLabel: toEpisodeRuntimeLabel(episode.runtime),
       viewerInteraction: null,
+      translationFallback: episode.translationFallback ?? false,
     }))
     .sort((leftEpisode, rightEpisode) => leftEpisode.episodeNumber - rightEpisode.episodeNumber);
 };
 
 export const toNormalizedSeasonDetail = (
   tmdbId: number,
-  seasonDetail: TMDBSeriesSeasonDetail,
+  seasonDetail: LocalizedSeasonDetailLike,
 ): SeriesSeasonDetailResponse => {
   return {
     tmdbId,
@@ -212,6 +227,7 @@ export const toNormalizedSeasonDetail = (
       airDate: toIsoDate(seasonDetail.air_date),
       posterPath: seasonDetail.poster_path,
       episodeCount: seasonDetail.episodes.length,
+      translationFallback: seasonDetail.translationFallback ?? false,
     },
     episodes: toNormalizedSeasonEpisodeItems(seasonDetail),
   };

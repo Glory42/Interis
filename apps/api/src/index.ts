@@ -13,6 +13,7 @@ import { securityHeaders } from "./commons/middlewares/securityHeaders";
 import { helmetMiddleware } from "./commons/middlewares/helmet";
 import { blockCrawlers } from "./commons/middlewares/blockCrawlers";
 import { requireTrustedOriginForMutations } from "./commons/middlewares/requireTrustedOriginForMutations";
+import { requestLocale } from "./commons/middlewares/requestLocale";
 import {
   createAdminReauthLimiter,
   createAuthLimiter,
@@ -118,6 +119,7 @@ export const createApp = (options: CreateAppOptions = {}) => {
 
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+  app.use(requestLocale);
 
   app.get("/", (req: Request, res: Response) => {
     res.json({ status: "ok", message: "Hello Zeytin" });

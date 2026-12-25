@@ -1,8 +1,9 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
   getTrendingSeries as tmdbTrending,
   getOnAirSeries as tmdbOnAir,
   searchSeries as tmdbSearch,
-  type TMDBSearchSeries,
+  type LocalizedTmdbSearchSeries,
 } from "../../infrastructure/tmdb/tv";
 import { TvArchiveService } from "./services/tv-archive.service";
 import { TvActivityService } from "./services/tv-activity.service";
@@ -14,6 +15,8 @@ import { MediaInteractionService } from "../media-interactions/services/media-in
 import { seriesInteraction } from "./services/series-interaction.adapter";
 import { TvInteractionsRepository } from "./repositories/tv-interactions.repository";
 import { TvCacheRepository } from "./repositories/tv-cache.repository";
+import { MediaTranslationService } from "../media/services/media-translation.service";
+import { normalizeSeriesGenres } from "./helpers/tv-normalization.helper";
 import type {
   NormalizedSeriesArchiveQuery,
   CreateSeriesLogDto,
@@ -24,12 +27,16 @@ import type {
 } from "./dto/tv.dto";
 
 export class TvService {
-  static async search(query: string): Promise<TMDBSearchSeries[]> {
-    return tmdbSearch(query);
+  static async search(
+    query: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<LocalizedTmdbSearchSeries[]> {
+    return locale === DEFAULT_LOCALE ? tmdbSearch(query) : tmdbSearch(query, locale);
   }
 
-  static async getTrending() {
-    const trendingSeries = await tmdbTrending("week");
+  static async getTrending(locale: Locale = DEFAULT_LOCALE) {
+    const trendingSeries =
+      locale === DEFAULT_LOCALE ? await tmdbTrending("week") : await tmdbTrending("week", locale);
 
     return trendingSeries.slice(0, 9).map((series) => {
       const firstAirYear = series.first_air_date
@@ -41,6 +48,7 @@ export class TvService {
         title: series.name,
         posterPath: series.poster_path,
         firstAirYear: Number.isNaN(firstAirYear) ? null : firstAirYear,
+        translationFallback: Boolean(series.translationFallback),
       };
     });
   }
@@ -53,6 +61,43 @@ export class TvService {
     return TvCacheService.findForRead(tmdbId);
   }
 
+  static async getLocalizedByTmdbId(
+    tmdbId: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    const series = await TvCacheService.findForRead(tmdbId);
+    if (!series) {
+      return null;
+    }
+    const [[localized], genres] = await Promise.all([
+      MediaTranslationService.localizeItems(locale, [
+        {
+          mediaType: "tv",
+          tmdbId: series.tmdbId,
+          title: series.title,
+          overview: series.overview,
+          tagline: series.tagline,
+        },
+      ]),
+      MediaTranslationService.getLocalizedGenres(
+        "tv",
+        locale,
+        normalizeSeriesGenres(series.genres),
+      ),
+    ]);
+    if (!localized) {
+      return { ...series, genres, translationFallback: false };
+    }
+    return {
+      ...series,
+      title: localized.title,
+      overview: localized.overview,
+      tagline: localized.tagline,
+      genres,
+      translationFallback: localized.translationFallback,
+    };
+  }
+
   static async getArchive(input: {
     genre: NormalizedSeriesArchiveQuery["genre"];
     language: NormalizedSeriesArchiveQuery["language"];
@@ -61,6 +106,7 @@ export class TvService {
     page: number;
     limit: number;
     viewerUserId?: string | null;
+    locale?: Locale;
   }) {
     return TvArchiveService.getArchive(input);
   }
@@ -71,6 +117,7 @@ export class TvService {
     reviewsSort: SeriesDetailReviewSort;
     reviewsPage: number;
     reviewsLimit: number;
+    locale?: Locale;
   }) {
     return TvDetailService.getDetail(input);
   }
@@ -89,6 +136,7 @@ export class TvService {
     tmdbId: number;
     seasonNumber: number;
     viewerUserId?: string | null;
+    locale?: Locale;
   }) {
     return TvDetailService.getSeasonDetail(input);
   }
@@ -149,8 +197,10 @@ export class TvService {
     return TvActivityService.getLogs(series.id, limit, offset);
   }
 
-  static async getRecent(): Promise<TMDBSearchSeries[]> {
-    return tmdbOnAir();
+  static async getRecent(
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<LocalizedTmdbSearchSeries[]> {
+    return locale === DEFAULT_LOCALE ? tmdbOnAir() : tmdbOnAir(locale);
   }
 
   static async getWatchedSeries(userId: string, limit?: number, offset?: number) {

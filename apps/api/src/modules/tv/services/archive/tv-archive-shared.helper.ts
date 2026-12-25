@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
   compareByFirstAirAsc,
   compareByFirstAirDesc,
@@ -132,6 +133,7 @@ const SORT_KIND_BY_SERIES_SORT: Record<SeriesArchiveSort, ArchiveSortKind> = {
 export const sortArchiveItems = (
   items: SeriesArchiveItem[],
   sortBy: SeriesArchiveSort,
+  locale: Locale = DEFAULT_LOCALE,
 ): SeriesArchiveItem[] => {
   return sortArchiveItemsGeneric(
     items,
@@ -139,6 +141,7 @@ export const sortArchiveItems = (
     compareByFirstAirDesc,
     compareByFirstAirAsc,
     RATING_SORT_MIN_VOTES_FOR_CONFIDENCE,
+    locale,
   );
 };
 

@@ -16,7 +16,7 @@ export class SearchController {
       return;
     }
 
-    const results = await SearchService.searchTitles(parsed.data.query);
+    const results = await SearchService.searchTitles(parsed.data.query, req.locale);
     publicCache(res, MEDIA_CACHE_TIMES.search);
     res.status(200).json(results);
   }

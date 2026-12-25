@@ -2,6 +2,7 @@ import type {
   TMDBDiscoverFilm,
   TMDBFilmGenre,
 } from "../../../../infrastructure/tmdb/films";
+import { applyLocalizedGenreNames } from "../../../media/helpers/media-translation.helper";
 import { normalizeVoteAverage } from "../../../media/helpers/media-vote-average.helper";
 import {
   normalizeFilmGenres,
@@ -41,7 +42,7 @@ export const getLocalArchiveAggregatesByTmdbIds = async (
 };
 
 export const mapTmdbArchiveFilm = (
-  tmdbMovie: TMDBDiscoverFilm,
+  tmdbMovie: TMDBDiscoverFilm & { translationFallback?: boolean },
   genreById: Map<number, TMDBFilmGenre>,
   localAggregate: LocalArchiveAggregate | undefined,
 ): FilmArchiveItem => {
@@ -62,8 +63,11 @@ export const mapTmdbArchiveFilm = (
     })
     .filter((genre): genre is ArchiveGenre => genre !== null);
 
-  const genres =
-    genresFromTmdb.length > 0 ? genresFromTmdb : (localAggregate?.genres ?? []);
+  const fallbackGenres = applyLocalizedGenreNames(
+    localAggregate?.genres ?? [],
+    [...genreById.values()],
+  );
+  const genres = genresFromTmdb.length > 0 ? genresFromTmdb : fallbackGenres;
 
   return {
     tmdbId: tmdbMovie.id,
@@ -89,5 +93,6 @@ export const mapTmdbArchiveFilm = (
     ratedLogCount: localAggregate?.ratedLogCount ?? 0,
     viewerHasLogged: false,
     viewerWatchlisted: false,
+    translationFallback: tmdbMovie.translationFallback ?? false,
   };
 };

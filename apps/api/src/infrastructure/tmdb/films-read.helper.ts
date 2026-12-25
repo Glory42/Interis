@@ -1,4 +1,6 @@
 import { fetchTMDB } from "./base-client";
+import { createCachedTmdbFetcher } from "./tmdb-cache.helper";
+import { TMDBFilmDetailSchema, type TMDBFilmDetail } from "./dto/films-response.dto";
 import { TMDBDiscoverFilmsSchema } from "./dto/films-response.dto";
 import type { TMDBDiscoverFilm, TMDBDiscoverSortBy } from "./dto/films-response.dto";
 
@@ -94,3 +96,18 @@ export const fetchSimilarFilmsForLanguage = async (
     return [];
   }
 };
+
+// Original-language detail for verifying localized translation-block fields;
+// cached separately from the canonical English detail fetcher.
+export const getFilmDetailsForLanguage = createCachedTmdbFetcher(
+  async (tmdbId: number, language: string): Promise<TMDBFilmDetail> => {
+    const data = await fetchTMDB(
+      `/movie/${tmdbId}?language=${encodeURIComponent(language)}`,
+    );
+    const { translations: _translations, ...detail } = TMDBFilmDetailSchema.parse(data);
+    return detail;
+  },
+  {
+    keyFn: (tmdbId: number, language: string) => `${tmdbId}:language:${language}`,
+  },
+);

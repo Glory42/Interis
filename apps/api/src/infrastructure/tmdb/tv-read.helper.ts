@@ -1,4 +1,6 @@
 import { fetchTMDB } from "./base-client";
+import { createCachedTmdbFetcher } from "./tmdb-cache.helper";
+import { TMDBSeriesDetailSchema, type TMDBSeriesDetail } from "./dto/tv-response.dto";
 import { TMDBDiscoverSeriesListSchema } from "./dto/tv-response.dto";
 import type { TMDBDiscoverSeries, TMDBDiscoverSeriesSortBy } from "./dto/tv-response.dto";
 
@@ -85,3 +87,18 @@ export const fetchSimilarSeriesForLanguage = async (
     return [];
   }
 };
+
+// Original-language detail for verifying localized translation-block fields;
+// cached separately from the canonical English detail fetcher.
+export const getSeriesDetailsForLanguage = createCachedTmdbFetcher(
+  async (tmdbId: number, language: string): Promise<TMDBSeriesDetail> => {
+    const data = await fetchTMDB(
+      `/tv/${tmdbId}?language=${encodeURIComponent(language)}`,
+    );
+    const { translations: _translations, ...detail } = TMDBSeriesDetailSchema.parse(data);
+    return detail;
+  },
+  {
+    keyFn: (tmdbId: number, language: string) => `${tmdbId}:language:${language}`,
+  },
+);

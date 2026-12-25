@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
   getFilmWatchProviders,
   getSeriesWatchProviders,
@@ -9,7 +10,7 @@ import type { WatchProvidersResult } from "../types/watch-providers.types";
 const fetchers = {
   movie: getFilmWatchProviders,
   tv: getSeriesWatchProviders,
-} satisfies Record<MediaType, (tmdbId: number) => Promise<unknown>>;
+} satisfies Record<MediaType, (tmdbId: number, locale?: Locale) => Promise<unknown>>;
 
 // Where to watch a Film or Series, straight from the cached TMDB response; no DB involved.
 export class WatchProvidersService {
@@ -17,8 +18,9 @@ export class WatchProvidersService {
     mediaType: MediaType,
     tmdbId: number,
     region: string,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<WatchProvidersResult> {
-    const response = await fetchers[mediaType](tmdbId);
+    const response = await fetchers[mediaType](tmdbId, locale);
     return sliceWatchProvidersRegion(response, region);
   }
 }

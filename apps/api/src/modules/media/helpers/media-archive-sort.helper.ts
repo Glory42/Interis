@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { sortByWeightedTmdbRatingDesc } from "./media-weighted-rating.helper";
 
 // Shared by the movies and serials archive sort logic - identical rules
@@ -28,6 +29,7 @@ export const sortArchiveItemsGeneric = <T extends SortableArchiveItem>(
   compareDateDesc: (left: T, right: T) => number,
   compareDateAsc: (left: T, right: T) => number,
   minVotesForConfidence: number,
+  locale: Locale = DEFAULT_LOCALE,
 ): T[] => {
   const sortedItems = [...items];
 
@@ -108,8 +110,9 @@ export const sortArchiveItemsGeneric = <T extends SortableArchiveItem>(
     });
   }
 
+  const titleCollator = new Intl.Collator(locale);
   sortedItems.sort((left, right) => {
-    const titleOrder = left.title.localeCompare(right.title);
+    const titleOrder = titleCollator.compare(left.title, right.title);
     if (titleOrder !== 0) {
       return titleOrder;
     }

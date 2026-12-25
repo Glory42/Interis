@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
   getSeriesAggregateCredits as tmdbGetAggregateCredits,
   getSeriesDetails as tmdbGetDetails,
@@ -8,6 +9,7 @@ import { defaultTvDetailTmdbClient } from "./tv-detail-tmdb-client";
 import { TvSeasonInteractionsRepository } from "../repositories/tv-season-interactions.repository";
 import { TvEpisodeInteractionsRepository } from "../repositories/tv-episode-interactions.repository";
 import {
+  normalizeSeriesGenres,
   toNormalizedSeasonDetail,
   toDistinctValues,
   toNullableTrimmedText,
@@ -32,6 +34,9 @@ import {
   ANONYMOUS_DETAIL_CACHE_TTL_MS,
 } from "../../media/constants/anonymous-detail-cache.constants";
 import { PeopleCacheService } from "../../people/services/people-cache.service";
+import { MediaTranslationService } from "../../media/services/media-translation.service";
+import { MediaDetailLocalizationService } from "../../media/services/media-detail-localization.service";
+import { anonymousDetailCacheKey } from "../../media/helpers/media-detail-translation.helper";
 import type { SeriesDetailReviewSort } from "../dto/tv.dto";
 import type {
   SeriesDetailResponse,
@@ -103,15 +108,16 @@ type DetailInput = {
   reviewsSort: SeriesDetailReviewSort;
   reviewsPage: number;
   reviewsLimit: number;
+  locale?: Locale;
 };
 
 const getCachedAnonymousDetail = createTtlCache(
-  (input: DetailInput, tmdbClient: TvDetailTmdbClient) => TvDetailService.loadDetail(input, tmdbClient),
+  (input: DetailInput, tmdbClient: TvDetailTmdbClient) =>
+    TvDetailService.loadDetail(input, tmdbClient),
   {
     ttlMs: ANONYMOUS_DETAIL_CACHE_TTL_MS,
     maxEntries: ANONYMOUS_DETAIL_CACHE_MAX_ENTRIES,
-    keyFn: (input) =>
-      `${input.tmdbId}:${input.reviewsSort}:${input.reviewsPage}:${input.reviewsLimit}`,
+    keyFn: (input) => anonymousDetailCacheKey(input),
   },
 );
 
@@ -192,10 +198,12 @@ export class TvDetailService {
       reviewsSort: SeriesDetailReviewSort;
       reviewsPage: number;
       reviewsLimit: number;
+      locale?: Locale;
     },
     tmdbClient: TvDetailTmdbClient,
   ): Promise<SeriesDetailInputs> {
     const viewerUserId = input.viewerUserId ?? null;
+    const locale = input.locale ?? DEFAULT_LOCALE;
     const reviewsOffset = (input.reviewsPage - 1) * input.reviewsLimit;
     // A series nobody has saved yet has no logs, reviews or ratings to query.
     const isSaved = cachedSeries.id !== UNSAVED_MEDIA_ID;
@@ -208,9 +216,10 @@ export class TvDetailService {
       tmdbSimilar,
       communityRatings,
       seasonEpisodeReviewRows,
+      localizedGenres,
     ] = await Promise.all([
-      tmdbClient.getDetails(input.tmdbId).catch(() => null),
-      tmdbClient.getAggregateCredits(input.tmdbId).catch(() => null),
+      tmdbClient.getDetails(input.tmdbId, locale).catch(() => null),
+      tmdbClient.getAggregateCredits(input.tmdbId, locale).catch(() => null),
       isSaved ? TvReviewsRepository.getLogsCountBySeriesId(cachedSeries.id) : 0,
       isSaved
         ? TvReviewsRepository.getReviewRowsBySeriesId(cachedSeries.id, {
@@ -220,14 +229,50 @@ export class TvDetailService {
             viewerUserId,
           })
         : { rows: [], totalCount: 0 },
-      tmdbClient.getSimilar(input.tmdbId).catch(() => []),
+      tmdbClient.getSimilar(input.tmdbId, locale).catch(() => []),
       isSaved ? YourRatingService.communityRatings("tv", cachedSeries.id) : [],
       TvSeasonEpisodeReviewsRepository.getReviewRowsBySeriesId(input.tmdbId, cachedSeries.id, {
         sort: input.reviewsSort,
         viewerUserId,
       }),
+      MediaTranslationService.getLocalizedGenres(
+        "tv",
+        locale,
+        normalizeSeriesGenres(cachedSeries.genres),
+      ),
     ]);
     const { rows: reviewRows, totalCount: reviewsTotalCount } = reviewsPage;
+
+    const localizedText = await MediaDetailLocalizationService.resolve({
+        mediaType: "tv",
+        tmdbId: input.tmdbId,
+        locale,
+        english: {
+          title: cachedSeries.title,
+          overview: cachedSeries.overview,
+          tagline: cachedSeries.tagline,
+          originalTitle:
+            tmdbDetail?.original_name.trim() || cachedSeries.originalTitle || null,
+          originalLanguage:
+            tmdbDetail?.original_language ?? cachedSeries.languageCode ?? null,
+        },
+        tmdbTranslations: tmdbDetail?.translations,
+        fetchOriginalDetails: tmdbClient.getOriginalLanguageDetails
+          ? async (language) => {
+              const detail = await tmdbClient.getOriginalLanguageDetails?.(
+                input.tmdbId,
+                language,
+              );
+              return detail
+                ? {
+                    title: detail.original_name,
+                    overview: detail.overview,
+                    tagline: detail.tagline,
+                  }
+                : null;
+            }
+          : undefined,
+    });
 
     const reviewIds = [
       ...reviewRows.map((reviewRow) => reviewRow.id),
@@ -241,6 +286,7 @@ export class TvDetailService {
         seasonEpisodeReviewRows,
         engagement.likeCountByReviewId,
         engagement.viewerLikedReviewIds,
+        locale,
       ),
       PeopleCacheService.ensurePersonLinkGroups([
         creatorSeeds(tmdbDetail),
@@ -278,6 +324,8 @@ export class TvDetailService {
 
     return {
       cachedSeries,
+      localizedText,
+      localizedGenres,
       tmdbDetail,
       creators,
       cast,
@@ -305,6 +353,7 @@ export class TvDetailService {
     tmdbId: number;
     seasonNumber: number;
     viewerUserId?: string | null;
+    locale?: Locale;
   }): Promise<SeriesSeasonDetailResponse | null> {
     const cachedSeries = await TvCacheService.findForRead(input.tmdbId);
     if (!cachedSeries) {
@@ -314,6 +363,7 @@ export class TvDetailService {
     const tmdbSeasonDetail = await tmdbGetSeasonDetails(
       input.tmdbId,
       input.seasonNumber,
+      input.locale ?? DEFAULT_LOCALE,
     ).catch(() => null);
 
     if (!tmdbSeasonDetail) {

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { getSeriesSeasonDetails as tmdbGetSeasonDetails } from "../../../infrastructure/tmdb/tv";
 import type { SeriesSeasonEpisodeReviewRow } from "../repositories/tv-season-episode-reviews.repository";
 import type { SeriesDetailReviewItem } from "../types/tv.types";
@@ -48,6 +49,7 @@ export const resolveSeasonEpisodeReviewItems = async (
   seasonEpisodeReviewRows: SeriesSeasonEpisodeReviewRow[],
   likeCountByReviewId: Map<string, number>,
   viewerLikedReviewIds: Set<string>,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<SeriesDetailReviewItem[]> => {
   const distinctEpisodeReviewSeasons = [
     ...new Set(
@@ -58,42 +60,49 @@ export const resolveSeasonEpisodeReviewItems = async (
   ];
   const episodeReviewSeasonDetails = await Promise.all(
     distinctEpisodeReviewSeasons.map((seasonNumber) =>
-      tmdbGetSeasonDetails(tmdbId, seasonNumber).catch(() => null),
+      tmdbGetSeasonDetails(tmdbId, seasonNumber, locale).catch(() => null),
     ),
   );
-  const episodeNameBySeasonAndEpisode = new Map<string, string>();
+  const episodeBySeasonAndEpisode = new Map<
+    string,
+    { name: string; translationFallback: boolean }
+  >();
   distinctEpisodeReviewSeasons.forEach((seasonNumber, index) => {
     for (const episode of episodeReviewSeasonDetails[index]?.episodes ?? []) {
-      episodeNameBySeasonAndEpisode.set(
-        `${seasonNumber}:${episode.episode_number}`,
-        episode.name || `Episode ${episode.episode_number}`,
-      );
+      episodeBySeasonAndEpisode.set(`${seasonNumber}:${episode.episode_number}`, {
+        name: episode.name || `Episode ${episode.episode_number}`,
+        translationFallback: episode.translationFallback ?? false,
+      });
     }
   });
 
-  return seasonEpisodeReviewRows.map((row) => ({
-    id: row.id,
-    content: row.content,
-    containsSpoilers: row.containsSpoilers,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-    watchedDate: null,
-    rating: row.rating,
-    likeCount: likeCountByReviewId.get(row.id) ?? 0,
-    viewerHasLiked: viewerLikedReviewIds.has(row.id),
-    author: {
-      id: row.userId,
-      username: row.authorUsername,
-      displayUsername: row.authorDisplayUsername,
-      avatarUrl: row.authorAvatarUrl,
-    },
-    context: {
-      seasonNumber: row.seasonNumber,
-      episodeNumber: row.episodeNumber,
-      episodeName:
-        row.episodeNumber !== null
-          ? (episodeNameBySeasonAndEpisode.get(`${row.seasonNumber}:${row.episodeNumber}`) ?? null)
-          : null,
-    },
-  }));
+  return seasonEpisodeReviewRows.map((row) => {
+    const episodeContext =
+      row.episodeNumber !== null
+        ? episodeBySeasonAndEpisode.get(`${row.seasonNumber}:${row.episodeNumber}`) ?? null
+        : null;
+    return {
+      id: row.id,
+      content: row.content,
+      containsSpoilers: row.containsSpoilers,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      watchedDate: null,
+      rating: row.rating,
+      likeCount: likeCountByReviewId.get(row.id) ?? 0,
+      viewerHasLiked: viewerLikedReviewIds.has(row.id),
+      author: {
+        id: row.userId,
+        username: row.authorUsername,
+        displayUsername: row.authorDisplayUsername,
+        avatarUrl: row.authorAvatarUrl,
+      },
+      context: {
+        seasonNumber: row.seasonNumber,
+        episodeNumber: row.episodeNumber,
+        episodeName: episodeContext?.name ?? null,
+        translationFallback: episodeContext?.translationFallback ?? false,
+      },
+    };
+  });
 };

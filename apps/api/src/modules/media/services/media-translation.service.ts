@@ -114,6 +114,19 @@ export class MediaTranslationService {
     return MediaTranslationRepository.deleteByTmdbIds(mediaType, tmdbIds);
   }
 
+  static async getGenreCatalog(
+    mediaType: MediaType,
+    locale: Locale,
+  ): Promise<Array<{ id: number; name: string }>> {
+    try {
+      return mediaType === "movie"
+        ? await getFilmGenres(locale)
+        : await getSeriesGenres(locale);
+    } catch {
+      return [];
+    }
+  }
+
   static async getLocalizedGenres<TGenre extends { id: number | null; name: string }>(
     mediaType: MediaType,
     locale: Locale,
@@ -122,14 +135,7 @@ export class MediaTranslationService {
     if (locale === DEFAULT_LOCALE || storedGenres.length === 0) {
       return storedGenres;
     }
-    try {
-      const catalog =
-        mediaType === "movie"
-          ? await getFilmGenres(locale)
-          : await getSeriesGenres(locale);
-      return applyLocalizedGenreNames(storedGenres, catalog);
-    } catch {
-      return storedGenres;
-    }
+    const catalog = await MediaTranslationService.getGenreCatalog(mediaType, locale);
+    return applyLocalizedGenreNames(storedGenres, catalog);
   }
 }

@@ -35,7 +35,7 @@ export class TvController {
       return;
     }
 
-    const series = await TvService.search(parsed.data.query);
+    const series = await TvService.search(parsed.data.query, req.locale);
     publicCache(res, MEDIA_CACHE_TIMES.search);
     res.status(200).json(series);
   }
@@ -51,7 +51,7 @@ export class TvController {
       return;
     }
 
-    const series = await TvService.findForRead(tmdbId);
+    const series = await TvService.getLocalizedByTmdbId(tmdbId, req.locale);
     if (!series) {
       sendNotFound(res, "Series not found");
       return;
@@ -80,6 +80,7 @@ export class TvController {
       reviewsSort,
       reviewsPage,
       reviewsLimit,
+      locale: req.locale,
     });
 
     if (!detail) {
@@ -217,6 +218,7 @@ export class TvController {
       tmdbId,
       seasonNumber: seasonParams.data.seasonNumber,
       viewerUserId,
+      locale: req.locale,
     });
 
     if (!seasonDetail) {
@@ -237,20 +239,21 @@ export class TvController {
     const archive = await TvService.getArchive({
       ...normalizeSeriesArchiveQuery(req.query),
       viewerUserId,
+      locale: req.locale,
     });
 
     anonymousPublicCache(req, res, MEDIA_CACHE_TIMES.archive);
     res.status(200).json(archive);
   }
 
-  static async getTrending(_req: Request, res: Response): Promise<void> {
-    const series = await TvService.getTrending();
+  static async getTrending(req: Request, res: Response): Promise<void> {
+    const series = await TvService.getTrending(req.locale);
     publicCache(res, MEDIA_CACHE_TIMES.tmdbList);
     res.status(200).json(series);
   }
 
-  static async getRecent(_req: Request, res: Response): Promise<void> {
-    const series = await TvService.getRecent();
+  static async getRecent(req: Request, res: Response): Promise<void> {
+    const series = await TvService.getRecent(req.locale);
     publicCache(res, MEDIA_CACHE_TIMES.tmdbList);
     res.status(200).json(series);
   }

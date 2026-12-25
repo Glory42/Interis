@@ -32,6 +32,7 @@ export type SeriesArchiveItem = {
   viewerWatchlisted: boolean;
   viewerFullyWatched: boolean;
   viewerHasProgress: boolean;
+  translationFallback?: boolean;
 };
 
 export type SeriesArchiveFeaturedItem = {
@@ -43,6 +44,7 @@ export type SeriesArchiveFeaturedItem = {
   firstAirYear: number | null;
   creator: string | null;
   network: string | null;
+  translationFallback?: boolean;
 };
 
 export type SeriesArchiveGenreOption = {
@@ -81,6 +83,7 @@ export type SeriesDetailSeason = {
     hasReview: boolean;
     watchedEpisodeCount: number;
   } | null;
+  translationFallback?: boolean;
 };
 
 export type SeriesDetailEpisode = {
@@ -93,6 +96,7 @@ export type SeriesDetailEpisode = {
   stillPath: string | null;
   runtimeMinutes: number | null;
   runtimeLabel: string | null;
+  translationFallback?: boolean;
   viewerInteraction: {
     watched: boolean;
     liked: boolean;
@@ -111,6 +115,7 @@ export type SeriesSeasonDetailResponse = {
     airDate: string | null;
     posterPath: string | null;
     episodeCount: number;
+    translationFallback?: boolean;
   };
   episodes: SeriesDetailEpisode[];
 };
@@ -142,6 +147,7 @@ export type SeriesDetailReviewItem = {
     seasonNumber: number;
     episodeNumber: number | null;
     episodeName: string | null;
+    translationFallback?: boolean;
   } | null;
 };
 
@@ -183,6 +189,7 @@ export type SeriesDetailResponse = {
     globalRatingVoteCount: number | null;
     inProduction: boolean | null;
     seasons: SeriesDetailSeason[];
+    translationFallback?: boolean;
   };
   logsCount: number;
   reviewCount: number;
@@ -226,4 +233,5 @@ export type SimilarSeriesItem = {
   title: string;
   posterPath: string | null;
   firstAirYear: number | null;
+  translationFallback?: boolean;
 };

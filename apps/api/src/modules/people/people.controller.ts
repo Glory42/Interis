@@ -46,7 +46,7 @@ export class PeopleController {
       return;
     }
 
-    const detail = await PeopleDetailService.getPersonDetailByRoleAndSlug(route);
+    const detail = await PeopleDetailService.getPersonDetailByRoleAndSlug(route, req.locale);
 
     if (!detail) {
       sendNotFound(res, "Person not found");
@@ -69,7 +69,11 @@ export class PeopleController {
       return;
     }
 
-    const page = await PeopleDetailService.getPersonCredits(route.slug, parsedQuery.data);
+    const page = await PeopleDetailService.getPersonCredits(
+      route.slug,
+      parsedQuery.data,
+      req.locale,
+    );
     if (!page) {
       sendNotFound(res, "Person not found");
       return;

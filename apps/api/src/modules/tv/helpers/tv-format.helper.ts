@@ -71,6 +71,7 @@ export const toFeaturedSeries = (
     firstAirYear: featuredSeries.firstAirYear,
     creator: featuredSeries.creator,
     network: featuredSeries.network,
+    translationFallback: featuredSeries.translationFallback ?? false,
   };
 };
 

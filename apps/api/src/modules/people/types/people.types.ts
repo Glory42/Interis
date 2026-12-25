@@ -39,6 +39,7 @@ export type PersonCreditItem = {
   episodeCount: number | null;
   voteAverage: number | null;
   voteCount: number | null;
+  translationFallback?: boolean;
 };
 
 export type PersonDetailResponse = {
@@ -57,6 +58,7 @@ export type PersonDetailResponse = {
     homepage: string | null;
     alsoKnownAs: string[];
     roleHints: PersonRouteRole[];
+    translationFallback?: boolean;
     externalIds: {
       imdbId: string | null;
       facebookId: string | null;

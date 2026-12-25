@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { getFilmCredits } from "../../../infrastructure/tmdb/films";
 import type { FilmsDetailTmdbClient } from "./films-detail-tmdb-client";
 import { defaultFilmsDetailTmdbClient } from "./films-detail-tmdb-client";
@@ -18,6 +19,10 @@ import {
   ANONYMOUS_DETAIL_CACHE_TTL_MS,
 } from "../../media/constants/anonymous-detail-cache.constants";
 import { PeopleCacheService } from "../../people/services/people-cache.service";
+import { MediaTranslationService } from "../../media/services/media-translation.service";
+import { MediaDetailLocalizationService } from "../../media/services/media-detail-localization.service";
+import { anonymousDetailCacheKey } from "../../media/helpers/media-detail-translation.helper";
+import { normalizeFilmGenres } from "../helpers/films-format.helper";
 import { UNSAVED_MEDIA_ID } from "../../media/constants/unsaved-media.constants";
 import type { FilmDetailReviewSort } from "../dto/films.dto";
 import type { FilmDetailResponse, FilmReviewsPageResponse } from "../types/films.types";
@@ -55,15 +60,16 @@ type DetailInput = {
   reviewsSort: FilmDetailReviewSort;
   reviewsPage: number;
   reviewsLimit: number;
+  locale?: Locale;
 };
 
 const getCachedAnonymousDetail = createTtlCache(
-  (input: DetailInput, tmdbClient: FilmsDetailTmdbClient) => FilmsDetailService.loadDetail(input, tmdbClient),
+  (input: DetailInput, tmdbClient: FilmsDetailTmdbClient) =>
+    FilmsDetailService.loadDetail(input, tmdbClient),
   {
     ttlMs: ANONYMOUS_DETAIL_CACHE_TTL_MS,
     maxEntries: ANONYMOUS_DETAIL_CACHE_MAX_ENTRIES,
-    keyFn: (input) =>
-      `${input.tmdbId}:${input.reviewsSort}:${input.reviewsPage}:${input.reviewsLimit}`,
+    keyFn: (input) => anonymousDetailCacheKey(input),
   },
 );
 
@@ -142,31 +148,75 @@ export class FilmsDetailService {
       reviewsSort: FilmDetailReviewSort;
       reviewsPage: number;
       reviewsLimit: number;
+      locale?: Locale;
     },
     tmdbClient: FilmsDetailTmdbClient,
   ): Promise<FilmDetailInputs> {
     const viewerUserId = input.viewerUserId ?? null;
+    const locale = input.locale ?? DEFAULT_LOCALE;
     const reviewsOffset = (input.reviewsPage - 1) * input.reviewsLimit;
     // A title nobody has saved yet has no logs, reviews or ratings to query.
     const isSaved = movie.id !== UNSAVED_MEDIA_ID;
 
-    const [tmdbDetail, tmdbCredits, logsCount, reviewsPage, tmdbSimilar, communityRatings] =
-      await Promise.all([
-        tmdbClient.getDetails(input.tmdbId).catch(() => null),
-        tmdbClient.getCredits(input.tmdbId).catch(() => null),
-        isSaved ? FilmsRepository.getLogsCountByMovieId(movie.id) : 0,
-        isSaved
-          ? FilmsReviewsRepository.getReviewRowsByMovieId(movie.id, {
-              sort: input.reviewsSort,
-              limit: input.reviewsLimit,
-              offset: reviewsOffset,
-              viewerUserId,
-            })
-          : { rows: [], totalCount: 0 },
-        tmdbClient.getSimilar(input.tmdbId).catch(() => []),
-        isSaved ? YourRatingService.communityRatings("movie", movie.id) : [],
-      ]);
+    const [
+      tmdbDetail,
+      tmdbCredits,
+      logsCount,
+      reviewsPage,
+      tmdbSimilar,
+      communityRatings,
+      localizedGenres,
+    ] = await Promise.all([
+      tmdbClient.getDetails(input.tmdbId, locale).catch(() => null),
+      tmdbClient.getCredits(input.tmdbId, locale).catch(() => null),
+      isSaved ? FilmsRepository.getLogsCountByMovieId(movie.id) : 0,
+      isSaved
+        ? FilmsReviewsRepository.getReviewRowsByMovieId(movie.id, {
+            sort: input.reviewsSort,
+            limit: input.reviewsLimit,
+            offset: reviewsOffset,
+            viewerUserId,
+          })
+        : { rows: [], totalCount: 0 },
+      tmdbClient.getSimilar(input.tmdbId, locale).catch(() => []),
+      isSaved ? YourRatingService.communityRatings("movie", movie.id) : [],
+      MediaTranslationService.getLocalizedGenres(
+        "movie",
+        locale,
+        normalizeFilmGenres(movie.genres),
+      ),
+    ]);
     const { rows: reviewRows, totalCount: reviewsTotalCount } = reviewsPage;
+
+    const localizedText = await MediaDetailLocalizationService.resolve({
+        mediaType: "movie",
+        tmdbId: input.tmdbId,
+        locale,
+        english: {
+          title: movie.title,
+          overview: movie.overview,
+          tagline: movie.tagline,
+          originalTitle:
+            tmdbDetail?.original_title.trim() || movie.originalTitle || null,
+          originalLanguage: tmdbDetail?.original_language ?? null,
+        },
+        tmdbTranslations: tmdbDetail?.translations,
+        fetchOriginalDetails: tmdbClient.getOriginalLanguageDetails
+          ? async (language) => {
+              const detail = await tmdbClient.getOriginalLanguageDetails?.(
+                input.tmdbId,
+                language,
+              );
+              return detail
+                ? {
+                    title: detail.original_title,
+                    overview: detail.overview,
+                    tagline: detail.tagline,
+                  }
+                : null;
+            }
+          : undefined,
+    });
 
     const uniqueDirectorCredits = dedupeDirectorCredits(tmdbCredits);
 
@@ -225,6 +275,8 @@ export class FilmsDetailService {
 
     return {
       movie,
+      localizedText,
+      localizedGenres,
       tmdbDetail,
       directors,
       cast,

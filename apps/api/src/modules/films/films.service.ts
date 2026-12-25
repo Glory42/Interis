@@ -1,9 +1,10 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
   getNowPlayingFilms as tmdbNowPlaying,
   getTrendingFilms as tmdbTrending,
   searchFilms as tmdbSearch,
+  type LocalizedTmdbSearchFilm,
   type TMDBFilmDetailWithTranslations,
-  type TMDBSearchFilm,
 } from "../../infrastructure/tmdb/films";
 import type {
   FilmArchivePeriod,
@@ -14,18 +15,26 @@ import { FilmsArchiveService } from "./services/films-archive.service";
 import { FilmsCacheService } from "./services/films-cache.service";
 import { FilmsDetailService } from "./services/films-detail.service";
 import { FilmsRepository } from "./repositories/films.repository";
+import { MediaTranslationService } from "../media/services/media-translation.service";
+import { normalizeFilmGenres } from "./helpers/films-format.helper";
 
 export class FilmsService {
-  static async search(query: string): Promise<TMDBSearchFilm[]> {
-    return tmdbSearch(query);
+  static async search(
+    query: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<LocalizedTmdbSearchFilm[]> {
+    return locale === DEFAULT_LOCALE ? tmdbSearch(query) : tmdbSearch(query, locale);
   }
 
-  static async getRecent(): Promise<TMDBSearchFilm[]> {
-    return tmdbNowPlaying();
+  static async getRecent(
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<LocalizedTmdbSearchFilm[]> {
+    return locale === DEFAULT_LOCALE ? tmdbNowPlaying() : tmdbNowPlaying(locale);
   }
 
-  static async getTrending() {
-    const trendingMovies = await tmdbTrending("week");
+  static async getTrending(locale: Locale = DEFAULT_LOCALE) {
+    const trendingMovies =
+      locale === DEFAULT_LOCALE ? await tmdbTrending("week") : await tmdbTrending("week", locale);
 
     return trendingMovies.slice(0, 9).map((movie) => {
       const releaseYear = movie.release_date
@@ -37,6 +46,7 @@ export class FilmsService {
         title: movie.title,
         posterPath: movie.poster_path,
         releaseYear: Number.isNaN(releaseYear) ? null : releaseYear,
+        translationFallback: Boolean(movie.translationFallback),
       };
     });
   }
@@ -49,6 +59,43 @@ export class FilmsService {
     return FilmsCacheService.findForRead(tmdbId);
   }
 
+  static async getLocalizedByTmdbId(
+    tmdbId: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    const movie = await FilmsCacheService.findForRead(tmdbId);
+    if (!movie) {
+      return null;
+    }
+    const [[localized], genres] = await Promise.all([
+      MediaTranslationService.localizeItems(locale, [
+        {
+          mediaType: "movie",
+          tmdbId: movie.tmdbId,
+          title: movie.title,
+          overview: movie.overview,
+          tagline: movie.tagline,
+        },
+      ]),
+      MediaTranslationService.getLocalizedGenres(
+        "movie",
+        locale,
+        normalizeFilmGenres(movie.genres),
+      ),
+    ]);
+    if (!localized) {
+      return { ...movie, genres, translationFallback: false };
+    }
+    return {
+      ...movie,
+      title: localized.title,
+      overview: localized.overview,
+      tagline: localized.tagline,
+      genres,
+      translationFallback: localized.translationFallback,
+    };
+  }
+
   static async cacheMovie(tmdbData: TMDBFilmDetailWithTranslations) {
     return FilmsCacheService.cacheMovie(tmdbData);
   }
@@ -59,6 +106,7 @@ export class FilmsService {
     reviewsSort: FilmDetailReviewSort;
     reviewsPage: number;
     reviewsLimit: number;
+    locale?: Locale;
   }) {
     return FilmsDetailService.getDetail(input);
   }
@@ -81,6 +129,7 @@ export class FilmsService {
     page: number;
     limit: number;
     viewerUserId?: string | null;
+    locale?: Locale;
   }) {
     return FilmsArchiveService.getArchive(input);
   }

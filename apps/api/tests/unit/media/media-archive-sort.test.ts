@@ -29,8 +29,10 @@ const item = (over: Partial<Item> & { key: string }): Item => ({
 const compareDateDesc = (a: Item, b: Item) => b.date - a.date;
 const compareDateAsc = (a: Item, b: Item) => a.date - b.date;
 
-const sortKeys = (items: Item[], kind: ArchiveSortKind) =>
-  sortArchiveItemsGeneric(items, kind, compareDateDesc, compareDateAsc, 50).map((i) => i.key);
+const sortKeys = (items: Item[], kind: ArchiveSortKind, locale?: "en" | "tr") =>
+  sortArchiveItemsGeneric(items, kind, compareDateDesc, compareDateAsc, 50, locale).map(
+    (i) => i.key,
+  );
 
 describe("sortArchiveItemsGeneric", () => {
   it("does not mutate the input", () => {
@@ -115,5 +117,14 @@ describe("sortArchiveItemsGeneric", () => {
       item({ key: "a2", title: "Apple", date: 9 }),
     ];
     expect(sortKeys(items, "title_asc")).toEqual(["a2", "a1", "b"]);
+  });
+
+  it("sorts title_asc using the locale collator", () => {
+    const titles = ["Çilek", "Ihlamur", "İncir", "Elma"];
+    const items = titles.map((title, index) => item({ key: `k${index}`, title }));
+    const expected = [...items]
+      .sort((left, right) => new Intl.Collator("tr").compare(left.title, right.title))
+      .map((entry) => entry.key);
+    expect(sortKeys(items, "title_asc", "tr")).toEqual(expected);
   });
 });

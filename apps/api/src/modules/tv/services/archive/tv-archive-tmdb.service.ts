@@ -1,11 +1,14 @@
+import { DEFAULT_LOCALE } from "@interis/contracts";
 import {
   discoverSeries as tmdbDiscover,
   getSeriesGenres,
   getTrendingSeriesPage,
   type TMDBDiscoverSeries,
+  type TMDBDiscoverSeriesSortBy,
   type TMDBSeriesGenre,
 } from "../../../../infrastructure/tmdb/tv";
 import { toFeaturedSeries } from "../../helpers/tv-format.helper";
+import { resolveArchiveGenreSelection } from "../../../media/helpers/media-archive-genres.helper";
 import type { SeriesArchiveResponse } from "../../types/tv.types";
 import { hydrateCreatorSignalsForItems } from "./tv-archive-creator-signal.service";
 import {
@@ -28,17 +31,17 @@ const MAX_TRENDING_SCAN_PAGES = 25;
 const filterArchiveItemsByGenreAndLanguage = (
   items: SeriesArchiveResponse["items"],
   input: {
-    selectedGenre: string | null;
+    selectedGenreId: number | null;
     selectedLanguage: string | null;
   },
 ): SeriesArchiveResponse["items"] => {
-  const selectedGenreLower = input.selectedGenre?.toLowerCase() ?? null;
   const selectedLanguageLower = input.selectedLanguage?.toLowerCase() ?? null;
 
   return items.filter((item) => {
-    const matchesGenre = selectedGenreLower
-      ? item.genres.some((genre) => genre.name.toLowerCase() === selectedGenreLower)
-      : true;
+    const matchesGenre =
+      input.selectedGenreId !== null
+        ? item.genres.some((genre) => genre.id === input.selectedGenreId)
+        : true;
 
     const matchesLanguage = selectedLanguageLower
       ? item.languageCode?.toLowerCase() === selectedLanguageLower
@@ -51,17 +54,24 @@ const filterArchiveItemsByGenreAndLanguage = (
 export const getArchiveFromTmdb = async (
   input: TvArchiveQueryInput,
 ): Promise<SeriesArchiveResponse> => {
-  const availableTmdbGenres = await getSeriesGenres();
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const [availableTmdbGenres, englishGenresResult] = await Promise.all([
+    getSeriesGenres(locale),
+    locale === DEFAULT_LOCALE
+      ? Promise.resolve(null)
+      : getSeriesGenres(DEFAULT_LOCALE).catch(() => null),
+  ]);
+  const englishTmdbGenres =
+    locale === DEFAULT_LOCALE ? availableTmdbGenres : (englishGenresResult ?? availableTmdbGenres);
   const genreById = new Map<number, TMDBSeriesGenre>(
     availableTmdbGenres.map((genre) => [genre.id, genre]),
   );
-  const genreByLowerName = new Map<string, TMDBSeriesGenre>(
-    availableTmdbGenres.map((genre) => [genre.name.toLowerCase(), genre]),
-  );
 
-  const matchedGenre = input.selectedGenre
-    ? genreByLowerName.get(input.selectedGenre.toLowerCase()) ?? null
-    : null;
+  const matchedGenre = resolveArchiveGenreSelection(
+    input.selectedGenre,
+    availableTmdbGenres,
+    englishTmdbGenres,
+  );
 
   if (input.selectedGenre && !matchedGenre) {
     return {
@@ -85,7 +95,9 @@ export const getArchiveFromTmdb = async (
     };
   }
 
-  const tmdbSortBy =
+  // TMDB discover title ordering stays on TMDB's original_title.asc/original-name
+  // order; locale collation applies only to in-memory/local archive sorts.
+  const tmdbSortBy: TMDBDiscoverSeriesSortBy =
     input.sortBy === "trending"
       ? "popularity.desc"
       : input.sortBy === "first_air_desc"
@@ -110,10 +122,14 @@ export const getArchiveFromTmdb = async (
     const scanPageLimit = () => Math.min(tmdbTotalPages, MAX_TRENDING_SCAN_PAGES);
 
     while (tmdbPage <= scanPageLimit() && filteredTrendingSeries.length <= endIndex) {
-      const trendingPage = await getTrendingSeriesPage("week", {
-        page: tmdbPage,
-        limit: 20,
-      });
+      const trendingPage =
+        locale === DEFAULT_LOCALE
+          ? await getTrendingSeriesPage("week", { page: tmdbPage, limit: 20 })
+          : await getTrendingSeriesPage(
+              "week",
+              { page: tmdbPage, limit: 20 },
+              locale,
+            );
 
       tmdbTotalPages = trendingPage.totalPages;
       tmdbTotalResults = trendingPage.totalResults;
@@ -126,7 +142,7 @@ export const getArchiveFromTmdb = async (
         const [matching] = filterArchiveItemsByGenreAndLanguage(
           [mapTmdbArchiveSeries(series, genreById, undefined)],
           {
-            selectedGenre: matchedGenre?.name ?? null,
+            selectedGenreId: matchedGenre?.id ?? null,
             selectedLanguage: input.selectedLanguage,
           },
         );
@@ -145,7 +161,7 @@ export const getArchiveFromTmdb = async (
       pageSeries.map((series) =>
         mapTmdbArchiveSeries(series, genreById, localAggregateByTmdbId.get(series.id)),
       ),
-      { isCachedLocally: (tmdbId) => localAggregateByTmdbId.has(tmdbId) },
+      { isCachedLocally: (tmdbId) => localAggregateByTmdbId.has(tmdbId), locale },
     );
     const pageItemsWithViewerState = await addViewerArchiveState(
       input.viewerUserId,
@@ -195,7 +211,7 @@ export const getArchiveFromTmdb = async (
   const periodWindow = getArchivePeriodWindow(input.selectedPeriod);
   const tmdbMinVoteCount = getTmdbMinVoteCountForPeriod(input.selectedPeriod, input.sortBy);
 
-  const discovered = await tmdbDiscover({
+  const discoverInput = {
     page: input.page,
     limit: input.limit,
     genreId: matchedGenre?.id,
@@ -204,7 +220,11 @@ export const getArchiveFromTmdb = async (
     firstAirDateLte: periodWindow.firstAirDateLte ?? undefined,
     minVoteCount: tmdbMinVoteCount,
     sortBy: tmdbSortBy,
-  });
+  };
+  const discovered =
+    locale === DEFAULT_LOCALE
+      ? await tmdbDiscover(discoverInput)
+      : await tmdbDiscover(discoverInput, locale);
 
   const localAggregateByTmdbId = await getLocalArchiveAggregatesByTmdbIds(
     discovered.results.map((series) => series.id),
@@ -216,16 +236,16 @@ export const getArchiveFromTmdb = async (
 
   const items = await hydrateCreatorSignalsForItems(mappedItems, {
     isCachedLocally: (tmdbId) => localAggregateByTmdbId.has(tmdbId),
+    locale,
   });
 
   const periodFilteredItems = items.filter((item) =>
     isSeriesInArchivePeriod(item, input.selectedPeriod, periodWindow),
   );
 
-  const selectedGenreLower = input.selectedGenre?.toLowerCase() ?? null;
-  const genreFilteredItems = selectedGenreLower
+  const genreFilteredItems = matchedGenre
     ? periodFilteredItems.filter((item) =>
-        item.genres.some((genre) => genre.name.toLowerCase() === selectedGenreLower),
+        item.genres.some((genre) => genre.id === matchedGenre.id),
       )
     : periodFilteredItems;
 
@@ -236,7 +256,7 @@ export const getArchiveFromTmdb = async (
       )
     : genreFilteredItems;
 
-  const sortedItems = sortArchiveItems(filteredItems, input.sortBy);
+  const sortedItems = sortArchiveItems(filteredItems, input.sortBy, locale);
   const pageItemsWithViewerState = await addViewerArchiveState(
     input.viewerUserId,
     sortedItems,

@@ -225,42 +225,59 @@ type DiscoverFilmsResult = {
   results: LocalizedTmdbDiscoverFilm[];
 };
 
-export const discoverFilms = async (
-  input: DiscoverFilmsInput,
-  locale: Locale = DEFAULT_LOCALE,
-): Promise<DiscoverFilmsResult> => {
-  if (locale === DEFAULT_LOCALE) {
-    const english = await fetchDiscoverFilms(input, toTmdbLanguage(DEFAULT_LOCALE));
-    return {
-      ...english,
-      results: english.results.map((item) => ({ ...item, translationFallback: false })),
-    };
-  }
+export const discoverFilms = createCachedTmdbFetcher(
+  async (
+    input: DiscoverFilmsInput,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<DiscoverFilmsResult> => {
+    if (locale === DEFAULT_LOCALE) {
+      const english = await fetchDiscoverFilms(input, toTmdbLanguage(DEFAULT_LOCALE));
+      return {
+        ...english,
+        results: english.results.map((item) => ({ ...item, translationFallback: false })),
+      };
+    }
 
-  const [localized, english] = await Promise.all([
-    fetchDiscoverFilms(input, toTmdbLanguage(locale)),
-    fetchDiscoverFilms(input, toTmdbLanguage(DEFAULT_LOCALE)),
-  ]);
-  const originalItemsByLanguage = await fetchListOriginalVerificationItems({
-    localizedItems: localized.results,
-    englishItems: english.results,
-    locale,
-    titleField: "title",
-    originalTitleField: "original_title",
-    fetchList: async (language) => (await fetchDiscoverFilms(input, language)).results,
-  });
-  return {
-    page: localized.page,
-    totalPages: localized.totalPages,
-    totalResults: localized.totalResults,
-    results: mergeLocalizedMediaItems(localized.results, english.results, {
+    const [localized, english] = await Promise.all([
+      fetchDiscoverFilms(input, toTmdbLanguage(locale)),
+      fetchDiscoverFilms(input, toTmdbLanguage(DEFAULT_LOCALE)),
+    ]);
+    const originalItemsByLanguage = await fetchListOriginalVerificationItems({
+      localizedItems: localized.results,
+      englishItems: english.results,
       locale,
       titleField: "title",
       originalTitleField: "original_title",
-      originalItemsByLanguage,
-    }),
-  };
-};
+      fetchList: async (language) => (await fetchDiscoverFilms(input, language)).results,
+    });
+    return {
+      page: localized.page,
+      totalPages: localized.totalPages,
+      totalResults: localized.totalResults,
+      results: mergeLocalizedMediaItems(localized.results, english.results, {
+        locale,
+        titleField: "title",
+        originalTitleField: "original_title",
+        originalItemsByLanguage,
+      }),
+    };
+  },
+  {
+    keyFn: (input: DiscoverFilmsInput, locale: Locale = DEFAULT_LOCALE) =>
+      `${locale}:${JSON.stringify({
+        page: input.page ?? null,
+        limit: input.limit ?? null,
+        genreId: input.genreId ?? null,
+        languageCode: input.languageCode ?? null,
+        releaseDateGte: input.releaseDateGte ?? null,
+        releaseDateLte: input.releaseDateLte ?? null,
+        minVoteCount: input.minVoteCount ?? null,
+        sortBy: input.sortBy ?? null,
+      })}`,
+    ttlMs: 10 * 60 * 1000,
+    maxEntries: 300,
+  },
+);
 
 export const getFilmDetails = createCachedTmdbFetcher(
   async (

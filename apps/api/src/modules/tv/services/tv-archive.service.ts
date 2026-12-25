@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { SeriesArchivePeriod, SeriesArchiveSort } from "../dto/tv.dto";
 import type { SeriesArchiveResponse } from "../types/tv.types";
 import { getArchiveFromLocalCache } from "./archive/tv-archive-local.service";
@@ -12,6 +13,7 @@ export class TvArchiveService {
     page: number;
     limit: number;
     viewerUserId?: string | null;
+    locale?: Locale;
   }): Promise<SeriesArchiveResponse> {
     const normalizedInput = {
       selectedGenre: input.genre,
@@ -21,6 +23,7 @@ export class TvArchiveService {
       page: input.page,
       limit: input.limit,
       viewerUserId: input.viewerUserId ?? null,
+      locale: input.locale ?? DEFAULT_LOCALE,
     };
 
     try {

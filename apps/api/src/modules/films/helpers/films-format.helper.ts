@@ -56,6 +56,7 @@ export const toFeaturedFilm = (
     releaseDate: featuredMovie.releaseDate,
     releaseYear: featuredMovie.releaseYear,
     director: featuredMovie.director,
+    translationFallback: featuredMovie.translationFallback ?? false,
   };
 };
 

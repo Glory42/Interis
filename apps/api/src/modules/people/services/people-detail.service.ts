@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
   getPersonCombinedCredits,
   getPersonDetails,
@@ -35,8 +36,13 @@ const EMPTY_EXTERNAL_IDS: TMDBPersonExternalIds = {
   youtube_id: null,
 };
 
-const loadNormalizedCredits = async (tmdbPersonId: number): Promise<NormalizedPersonCredits> => {
-  const combinedCredits = await getPersonCombinedCredits(tmdbPersonId).catch(() => null);
+const loadNormalizedCredits = async (
+  tmdbPersonId: number,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<NormalizedPersonCredits> => {
+  const combinedCredits = await getPersonCombinedCredits(tmdbPersonId, locale).catch(
+    () => null,
+  );
   return combinedCredits
     ? PeopleCreditNormalizationService.normalizeCombinedCredits(combinedCredits)
     : { cast: [], crew: [] };
@@ -46,13 +52,14 @@ export class PeopleDetailService {
   static async getPersonCredits(
     slug: string,
     query: PersonCreditsQuery,
+    locale: Locale = DEFAULT_LOCALE,
   ): Promise<PersonCreditsPage | null> {
     const resolved = await PeopleRepository.findByCanonicalOrAliasSlug(slug);
     if (!resolved) {
       return null;
     }
 
-    const credits = await loadNormalizedCredits(resolved.person.tmdbPersonId);
+    const credits = await loadNormalizedCredits(resolved.person.tmdbPersonId, locale);
     const selected = selectPersonCredits(credits, query);
 
     return {
@@ -61,10 +68,13 @@ export class PeopleDetailService {
     };
   }
 
-  static async getPersonDetailByRoleAndSlug(input: {
-    role: PersonRouteRole;
-    slug: string;
-  }): Promise<PersonDetailResponse | null> {
+  static async getPersonDetailByRoleAndSlug(
+    input: {
+      role: PersonRouteRole;
+      slug: string;
+    },
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<PersonDetailResponse | null> {
     const resolved = await PeopleRepository.findByCanonicalOrAliasSlug(input.slug);
     if (!resolved) {
       return null;
@@ -73,8 +83,8 @@ export class PeopleDetailService {
     const tmdbPersonId = resolved.person.tmdbPersonId;
 
     const [detail, credits, externalIds, images] = await Promise.all([
-      getPersonDetails(tmdbPersonId).catch(() => null),
-      loadNormalizedCredits(tmdbPersonId),
+      getPersonDetails(tmdbPersonId, locale).catch(() => null),
+      loadNormalizedCredits(tmdbPersonId, locale),
       getPersonExternalIds(tmdbPersonId).catch(() => EMPTY_EXTERNAL_IDS),
       getPersonImages(tmdbPersonId).catch(() => ({ profiles: [] })),
     ]);
@@ -119,6 +129,7 @@ export class PeopleDetailService {
           .map((alias) => alias.trim())
           .filter((alias) => alias.length > 0),
         roleHints: cachedPerson.routeRoleHints,
+        translationFallback: detail.translationFallback,
         externalIds: {
           imdbId: toNullableTrimmed(externalIds.imdb_id ?? detail.imdb_id),
           facebookId: toNullableTrimmed(externalIds.facebook_id),
