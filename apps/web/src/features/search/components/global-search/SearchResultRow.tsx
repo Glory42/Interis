@@ -1,4 +1,5 @@
 import { Bookmark } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import type { ViewerStatus } from "@/features/viewer-status/api";
 import { cn } from "@/lib/utils";
@@ -20,16 +21,23 @@ type SearchResultRowProps = {
 
 // Watched / watchlisted in the title's colour, then the viewer's rocket score.
 const TitleMarks = ({ status, colorClass }: { status: ViewerStatus; colorClass: string }) => {
+  const { t } = useTranslation();
   const showWatchlist = status.watchlisted && !status.watched;
   if (!status.watched && !showWatchlist && status.rating === null) return null;
 
   return (
     <span className="mono-meta flex shrink-0 items-center gap-1.5">
       {status.watched ? (
-        <span aria-label="Watched" title="Watched" className={colorClass}>◉</span>
+        <span aria-label={t("search.row.watchedAria")} title={t("search.row.watchedAria")} className={colorClass}>
+          ◉
+        </span>
       ) : null}
       {showWatchlist ? (
-        <span aria-label="On your watchlist" title="On your watchlist" className={cn("inline-flex", colorClass)}>
+        <span
+          aria-label={t("search.row.watchlistAria")}
+          title={t("search.row.watchlistAria")}
+          className={cn("inline-flex", colorClass)}
+        >
           <Bookmark aria-hidden className="size-3" />
         </span>
       ) : null}
@@ -49,11 +57,12 @@ export const SearchResultRow = ({
   status,
   isFollowed = false,
 }: SearchResultRowProps) => {
+  const { t } = useTranslation();
   const isUser = entry.kind === "users";
   const meta = isUser
-    ? `Member · @${entry.username}`
+    ? t("search.row.member", { username: entry.username })
     : [
-        entry.kind === "movie" ? "Film" : "TV",
+        t(entry.kind === "movie" ? "search.row.film" : "search.row.tv"),
         toYear(entry.kind === "movie" ? entry.releaseDate : entry.firstAirDate),
         entry.credit,
       ]
@@ -92,7 +101,9 @@ export const SearchResultRow = ({
           <span className={cn("mono-meta block truncate uppercase", kindColorClass)}>{meta}</span>
         </span>
         {isUser ? (
-          isFollowed ? <span className="mono-meta shrink-0 uppercase text-muted-foreground">Following</span> : null
+          isFollowed ? (
+            <span className="mono-meta shrink-0 uppercase text-muted-foreground">{t("search.row.following")}</span>
+          ) : null
         ) : status ? (
           <TitleMarks status={status} colorClass={kindColorClass} />
         ) : null}

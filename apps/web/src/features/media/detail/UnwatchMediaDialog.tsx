@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { MediaKind } from "@/features/media/media-cache";
@@ -11,14 +12,21 @@ type UnwatchMediaDialogProps = {
 // Asked before marking a liked or rated Film or Series not watched (#93). Render it
 // only while open so the checkbox starts unticked each time.
 export const UnwatchMediaDialog = ({ kind, onConfirm, onClose }: UnwatchMediaDialogProps) => {
+  const { t } = useTranslation();
   const [clearLikeAndRating, setClearLikeAndRating] = useState(false);
 
   return (
     <ConfirmDialog
       isOpen
-      title="Mark as not watched?"
-      description={kind === "film" ? "You've liked or rated this movie." : "You've liked or rated this show."}
-      confirmLabel="Mark not watched"
+      title={t("mediaDetail.unwatch.title")}
+      context={t("media.confirm")}
+      description={
+        kind === "film"
+          ? t("mediaDetail.unwatch.descriptionMovie")
+          : t("mediaDetail.unwatch.descriptionShow")
+      }
+      confirmLabel={t("mediaDetail.unwatch.confirm")}
+      cancelLabel={t("media.cancel")}
       onConfirm={() => onConfirm(clearLikeAndRating)}
       onClose={onClose}
     >
@@ -30,9 +38,11 @@ export const UnwatchMediaDialog = ({ kind, onConfirm, onClose }: UnwatchMediaDia
           className="mt-0.5 h-4 w-4 shrink-0 border-border bg-input accent-primary"
         />
         <span className="text-sm text-foreground">
-          Also remove your like and rating
+          {t("mediaDetail.unwatch.clearLikeRating")}
           <span className="block text-xs text-muted-foreground">
-            {kind === "film" ? "Your logs and reviews stay." : "Your logs and reviews stay; episode progress is cleared."}
+            {kind === "film"
+              ? t("mediaDetail.unwatch.stayMovie")
+              : t("mediaDetail.unwatch.stayShow")}
           </span>
         </span>
       </label>

@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
+import { formatDateOnlyLabel } from "@/lib/time";
 import type { HeatLevel, HeatWeek } from "./day-heatmap-model";
 
 const LEVEL_CLASS: Record<HeatLevel, string> = {
@@ -8,7 +11,7 @@ const LEVEL_CLASS: Record<HeatLevel, string> = {
   3: "bg-primary/75",
   4: "bg-primary",
 };
-const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
+const WEEKDAY_DATES = ["2026-01-05", "2026-01-07", "2026-01-09"];
 // Below this a column is too thin to read, so narrow screens scroll instead.
 const MIN_CELL_PX = 9;
 const GAP_PX = 3;
@@ -27,14 +30,24 @@ const LegendCell = ({ level }: { level: HeatLevel }) => (
 // GitHub-style year of days: a column per week, Monday on top, brighter with more logs.
 // Columns stretch to fill the width; days still to come stay faint.
 export const DayHeatmap = ({ weeks, year }: { weeks: HeatWeek[]; year: number }) => {
+  const { t } = useTranslation();
   const total = weeks.reduce((sum, week) => sum + week.days.reduce((days, day) => days + (day?.count ?? 0), 0), 0);
+  const totalLogs = t(total === 1 ? "stats.logs.one" : "stats.logs.many", {
+    formatted: formatNumber(total),
+  });
+  const weekdayLabels = WEEKDAY_DATES.map((date) =>
+    formatDateOnlyLabel(date, { weekday: "short" }),
+  );
 
   return (
     <div>
       <div ref={scrollToLatest} className="relative overflow-x-auto pb-1">
         <div
           role="group"
-          aria-label={`${year} in reels: ${total} logs`}
+          aria-label={t("stats.heatmap.summary", {
+            year: formatNumber(year, { useGrouping: false }),
+            logs: totalLogs,
+          })}
           className="grid grid-flow-col grid-rows-[12px_repeat(7,auto)]"
           style={{
             gap: GAP_PX,
@@ -43,9 +56,9 @@ export const DayHeatmap = ({ weeks, year }: { weeks: HeatWeek[]; year: number })
           }}
         >
           <span aria-hidden />
-          {WEEKDAY_LABELS.map((label, index) => (
+          {Array.from({ length: 7 }, (_, index) => (
             <span key={index} aria-hidden className="mono-meta self-center pr-1 text-[9px] leading-none text-muted-foreground">
-              {label}
+              {index % 2 === 0 ? weekdayLabels[index / 2] ?? "" : ""}
             </span>
           ))}
           {weeks.map((week) => [
@@ -73,11 +86,11 @@ export const DayHeatmap = ({ weeks, year }: { weeks: HeatWeek[]; year: number })
         </div>
       </div>
       <div aria-hidden className="mono-meta mt-1.5 flex items-center justify-end gap-[3px] text-[9px] text-muted-foreground">
-        <span className="mr-1">Less</span>
+        <span className="mr-1">{t("stats.heatmap.less")}</span>
         {([0, 1, 2, 3, 4] as const).map((level) => (
           <LegendCell key={level} level={level} />
         ))}
-        <span className="ml-1">More</span>
+        <span className="ml-1">{t("stats.heatmap.more")}</span>
       </div>
     </div>
   );

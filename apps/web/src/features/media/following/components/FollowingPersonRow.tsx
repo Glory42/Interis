@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import { LikeMark } from "@/components/ui/LikeMark";
@@ -10,12 +11,17 @@ type FollowingPersonRowProps = { person: MediaFollowingPerson };
 
 // Memoized: rendered in a .map() beside the panel's open/closed state.
 export const FollowingPersonRow = memo(function FollowingPersonRow({ person }: FollowingPersonRowProps) {
+  const { t } = useTranslation();
   const name = person.displayUsername ?? person.username;
   const profileLink = { to: "/profile/$username", params: { username: person.username } } as const;
 
   return (
     <li className="flex items-center gap-3 py-2.5">
-      <Link {...profileLink} viewTransition aria-label={`${name}'s profile`}>
+      <Link
+        {...profileLink}
+        viewTransition
+        aria-label={t("mediaFollowing.person.profileAria", { name })}
+      >
         <UserAvatar
           avatarUrl={person.avatarUrl}
           username={person.username}
@@ -39,7 +45,7 @@ export const FollowingPersonRow = memo(function FollowingPersonRow({ person }: F
             viewTransition
             className="mono-meta text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
-            Review
+            {t("mediaFollowing.person.review")}
           </Link>
         ) : null}
       </div>

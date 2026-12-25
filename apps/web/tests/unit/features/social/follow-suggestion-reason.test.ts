@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatSuggestionReason } from "@/features/social/follow-suggestion-reason";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 
 describe("formatSuggestionReason", () => {
   it("names the title you agree on first", () => {
@@ -16,5 +17,18 @@ describe("formatSuggestionReason", () => {
       "Popular on Interis · 1 follower",
     );
     expect(formatSuggestionReason({ sharedCount: 0, agreeTitle: null, followerCount: 0 })).toBe("Active on Interis");
+  });
+
+  it("renders the reasons in Turkish", () => {
+    setActiveLocale("tr", { persist: false });
+    expect(formatSuggestionReason({ sharedCount: 1200, agreeTitle: "The Thing", followerCount: 0 })).toBe(
+      "The Thing konusunda hemfikirsiniz · 1.200 ortak başlık",
+    );
+    expect(formatSuggestionReason({ sharedCount: 1, agreeTitle: null, followerCount: 0 })).toBe(
+      "Başlıklarından birini izledi",
+    );
+    expect(formatSuggestionReason({ sharedCount: 0, agreeTitle: null, followerCount: 2 })).toBe(
+      "Interis'te popüler · 2 takipçi",
+    );
   });
 });

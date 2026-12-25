@@ -23,8 +23,15 @@ export const shareExcerpt = (text: string, maxLength = SHARE_DESCRIPTION_MAX_LEN
 export const titleWithYear = (title: string, year: number | null | undefined) =>
   year ? `${title} (${year})` : title;
 
-export const seasonLabel = (seasonNumber: number) =>
-  seasonNumber === 0 ? "Specials" : `Season ${seasonNumber}`;
+export type SeasonShareSeason = { specials: true } | { specials: false; number: number };
+
+export const seasonShareSeason = (seasonNumber: number): SeasonShareSeason =>
+  seasonNumber === 0 ? { specials: true } : { specials: false, number: seasonNumber };
+
+export const seasonLabel = (seasonNumber: number) => {
+  const season = seasonShareSeason(seasonNumber);
+  return season.specials ? "Specials" : `Season ${season.number}`;
+};
 
 export const reviewShareText = (input: {
   authorName: string;
@@ -61,14 +68,28 @@ export const listShareText = (input: {
     : `${input.entryCount} ${input.entryCount === 1 ? "title" : "titles"} curated by ${input.ownerName} on Interis.`,
 });
 
+export type MediaShareParts = { title: string; excerpt: string | null };
+
+export const mediaShareParts = (input: {
+  title: string;
+  year: number | null;
+  overview: string | null;
+}): MediaShareParts => ({
+  title: titleWithYear(input.title, input.year),
+  excerpt: input.overview?.trim() ? shareExcerpt(input.overview) : null,
+});
+
 export const mediaShareText = (input: {
   title: string;
   year: number | null;
   overview: string | null;
-}): ShareText => ({
-  title: titleWithYear(input.title, input.year),
-  description: input.overview?.trim() ? shareExcerpt(input.overview) : `${input.title} on Interis.`,
-});
+}): ShareText => {
+  const { title, excerpt } = mediaShareParts(input);
+  return {
+    title,
+    description: excerpt ?? `${input.title} on Interis.`,
+  };
+};
 
 export const seasonShareText = (
   input: { title: string; year: number | null; overview: string | null },
@@ -78,16 +99,30 @@ export const seasonShareText = (
   description: mediaShareText(input).description,
 });
 
+export type PersonShareRole = "actor" | "director";
+export type PersonShareParts = { title: string; role: PersonShareRole };
+
+export const personShareParts = (input: {
+  name: string;
+  role: PersonShareRole;
+}): PersonShareParts => ({
+  title: input.name,
+  role: input.role,
+});
+
 export const personShareText = (input: {
   name: string;
-  role: "actor" | "director";
-}): ShareText => ({
-  title: input.name,
-  description:
-    input.role === "actor"
-      ? `Films and TV featuring ${input.name} on Interis.`
-      : `Films and TV directed by ${input.name} on Interis.`,
-});
+  role: PersonShareRole;
+}): ShareText => {
+  const { title, role } = personShareParts(input);
+  return {
+    title,
+    description:
+      role === "actor"
+        ? `Films and TV featuring ${input.name} on Interis.`
+        : `Films and TV directed by ${input.name} on Interis.`,
+  };
+};
 
 export type RecapShareSummary = {
   year: number;
@@ -109,43 +144,104 @@ export type RecapCardSummary = Pick<
 const countOf = (count: number, one: string, many: string) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
-// Films always, Series and hours only when there are any; nothing for an empty year.
-export const recapCardStats = (recap: Pick<RecapCardSummary, "depth" | "totals">) => {
+export type RecapShareCountKind = "film" | "series" | "hour";
+export type RecapShareCount = { kind: RecapShareCountKind; count: number };
+export type RecapShareHighlight = { kind: "director" | "genre"; value: string };
+export type RecapShareParts = {
+  isEmpty: boolean;
+  counts: RecapShareCount[];
+  highlight: RecapShareHighlight | null;
+};
+
+const recapCountParts = (recap: Pick<RecapCardSummary, "depth" | "totals">): RecapShareCount[] => {
   if (recap.depth === "empty") return [];
   const { films, series, hoursWatched } = recap.totals;
-  return [
-    { label: films === 1 ? "Film" : "Films", value: films },
-    ...(series > 0 ? [{ label: "Series", value: series }] : []),
-    ...(hoursWatched > 0 ? [{ label: hoursWatched === 1 ? "Hour" : "Hours", value: hoursWatched }] : []),
-  ];
+  const counts: RecapShareCount[] = [{ kind: "film", count: films }];
+  if (series > 0) counts.push({ kind: "series", count: series });
+  if (hoursWatched > 0) counts.push({ kind: "hour", count: hoursWatched });
+  return counts;
 };
+
+const recapHighlightOf = (
+  recap: Pick<RecapCardSummary, "topDirectors" | "topGenres">,
+): RecapShareHighlight | null => {
+  const director = recap.topDirectors[0];
+  if (director) return { kind: "director", value: director.director };
+  const genre = recap.topGenres[0];
+  return genre ? { kind: "genre", value: genre.genre } : null;
+};
+
+// Films always, Series and hours only when there are any; nothing for an empty year.
+export const recapCardStats = (recap: Pick<RecapCardSummary, "depth" | "totals">) =>
+  recapCountParts(recap).map((part) => {
+    switch (part.kind) {
+      case "film":
+        return { label: part.count === 1 ? "Film" : "Films", value: part.count };
+      case "series":
+        return { label: "Series", value: part.count };
+      case "hour":
+        return { label: part.count === 1 ? "Hour" : "Hours", value: part.count };
+    }
+  });
 
 // The top director when there is one, else the top genre.
 export const recapHighlight = (
   recap: Pick<RecapCardSummary, "topDirectors" | "topGenres">,
 ): { label: string; value: string } | null => {
-  const director = recap.topDirectors[0];
-  if (director) return { label: "Top director", value: director.director };
-  const genre = recap.topGenres[0];
-  return genre ? { label: "Top genre", value: genre.genre } : null;
+  const highlight = recapHighlightOf(recap);
+  if (!highlight) return null;
+  return highlight.kind === "director"
+    ? { label: "Top director", value: highlight.value }
+    : { label: "Top genre", value: highlight.value };
 };
+
+export type RecapShareTitleKind = "partial" | "full";
+
+export const recapShareTitleKind = (
+  recap: Pick<RecapShareSummary, "isPartialYear">,
+): RecapShareTitleKind => (recap.isPartialYear ? "partial" : "full");
+
+// Shared recap rules: films always, series and hours only when there are any;
+// top director when there is one, else top genre; nothing for an empty year.
+export const recapShareParts = (
+  recap: Pick<RecapShareSummary, "depth" | "totals" | "topDirectors" | "topGenres">,
+): RecapShareParts => ({
+  isEmpty: recap.depth === "empty",
+  counts: recapCountParts(recap),
+  highlight: recapHighlightOf(recap),
+});
 
 export const recapShareText = (recap: RecapShareSummary): ShareText => {
   const name = recap.user.displayName;
-  const title = recap.isPartialYear ? `${name}'s ${recap.year} so far` : `${name}'s ${recap.year} in review`;
-  if (recap.depth === "empty") {
+  const title =
+    recapShareTitleKind(recap) === "partial"
+      ? `${name}'s ${recap.year} so far`
+      : `${name}'s ${recap.year} in review`;
+  const { isEmpty, counts, highlight } = recapShareParts(recap);
+  if (isEmpty) {
     return { title, description: `${name}'s year in film and TV on Interis.` };
   }
 
-  const { films, series, hoursWatched } = recap.totals;
-  const parts = [countOf(films, "film", "films")];
-  if (series > 0) parts.push(countOf(series, "series", "series"));
-  if (hoursWatched > 0) parts.push(countOf(hoursWatched, "hour", "hours"));
-  const counts = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
-  const highlight = recapHighlight(recap);
+  const parts = counts.map((part) => {
+    switch (part.kind) {
+      case "film":
+        return countOf(part.count, "film", "films");
+      case "series":
+        return countOf(part.count, "series", "series");
+      case "hour":
+        return countOf(part.count, "hour", "hours");
+    }
+  });
+  const joined = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
+  const highlightLabel =
+    highlight?.kind === "director"
+      ? `Top director: ${highlight.value}`
+      : highlight
+        ? `Top genre: ${highlight.value}`
+        : null;
   return {
     title,
-    description: `${counts} on Interis.${highlight ? ` ${highlight.label}: ${highlight.value}.` : ""}`,
+    description: `${joined} on Interis.${highlightLabel ? ` ${highlightLabel}.` : ""}`,
   };
 };
 

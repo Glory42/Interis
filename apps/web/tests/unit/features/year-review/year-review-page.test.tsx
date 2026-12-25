@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../../support/msw/server";
@@ -51,6 +51,10 @@ describe("YearReviewPage", () => {
     expect(screen.getByText("Mar 10 – Mar 15")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Opening Night/ })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "2025 in reels: 3 logs" })).toBeInTheDocument();
+    const heatmap = screen.getByRole("group", { name: "2025 in reels: 3 logs" });
+    expect(within(heatmap).getByText("Mon")).toBeInTheDocument();
+    expect(within(heatmap).getByText("Wed")).toBeInTheDocument();
+    expect(within(heatmap).getByText("Fri")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Drama led the way, in 40 titles." })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ada Lens" })).toBeInTheDocument();
     expect(screen.getByText("1990s")).toBeInTheDocument();

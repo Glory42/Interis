@@ -1,0 +1,62 @@
+import type { WidenStrings } from "../types";
+import type { enSearch } from "../en/search";
+
+export const trSearch = {
+  dialog: {
+    closeAria: "Aramayı kapat",
+    aria: "Ara",
+    placeholder: "Filmler, diziler, üyeler",
+    cancel: "İptal",
+    inScope: "kapsam:",
+    hint: "↑↓ gez · ↵ aç · ⇥ sonraki bölüm · ⌘1–3 kapsam",
+    results: "{{total}} sonuç",
+    esc: "esc",
+  },
+  scope: {
+    everythingWord: "her şey",
+    everythingLabel: "Her şey",
+    filmsWord: "filmler",
+    filmsLabel: "Filmler",
+    tvWord: "diziler",
+    tvLabel: "Diziler",
+    membersWord: "üyeler",
+    membersLabel: "Üyeler",
+  },
+  sections: {
+    movie: "Filmler",
+    serials: "Diziler",
+    users: "Üyeler",
+  },
+  results: {
+    recent: "Son aramalar",
+    clear: "Temizle",
+    emptyPrompt: "Film, dizi ve üye ara.",
+    minQuery: "Aramak için en az {{minimum}} karakter yaz.",
+    searching: "TMDB aranıyor",
+    sectionErrorMovie: "Filmler şu anda yüklenemedi.",
+    sectionErrorSerials: "Diziler şu anda yüklenemedi.",
+    sectionErrorUsers: "Üyeler şu anda yüklenemedi.",
+    nothingTitle: "“{{query}}” için makarada bir şey yok.",
+    nothingHint: "Başlıklar TMDB'den gelir. Yazımı kontrol et ya da özgün adını dene.",
+  },
+  row: {
+    watchedAria: "İzlendi",
+    watchlistAria: "İzleme listende",
+    member: "Üye · @{{username}}",
+    film: "Film",
+    tv: "Dizi",
+    following: "Takip ediliyor",
+  },
+  secrets: {
+    aria: "Gizli sonuç",
+    kicker: "Bir sır",
+    rosebudTitle: "Rosebud…",
+    rosebudBody: "Bazı şeyleri kendin görmelisin.",
+    intermissionTitle: "Ara",
+    intermissionBody: "Biraz uzan — makara değişmek üzere.",
+    intermissionAction: "Makarayı çevir",
+    boothTitle: "Gösterim Kabini",
+    boothBody: "Sinemayı ve emeği anlatan gizli bir film listesi.",
+    boothAction: "Kabini aç",
+  },
+} as const satisfies WidenStrings<typeof enSearch>;

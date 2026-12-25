@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { normalizeDiaryTag } from "@/features/diary/diary-tags";
 import { cn } from "@/lib/utils";
@@ -17,8 +18,9 @@ const chipClassName = "mono-meta inline-flex items-center gap-1 rounded-[3px] bo
 
 // Tags as chips: Enter or a comma adds one, Backspace on an empty box removes the last.
 export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }: DiaryTagInputProps) => {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"invalid" | "full" | null>(null);
   const isFull = value.length >= DIARY_TAGS_MAX;
   const query = text.trim().toLowerCase();
   const shownSuggestions = suggestions
@@ -29,14 +31,14 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
     if (!raw.trim()) return;
     const tag = normalizeDiaryTag(raw);
     if (tag === null) {
-      setError(`Tags are up to ${DIARY_TAG_MAX_LENGTH} letters, numbers, spaces, - _ or '.`);
+      setError("invalid");
       return;
     }
     setText("");
     setError(null);
     if (value.includes(tag)) return;
     if (isFull) {
-      setError(`Up to ${DIARY_TAGS_MAX} tags per log.`);
+      setError("full");
       return;
     }
     onChange([...value, tag]);
@@ -56,6 +58,13 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
     }
   };
 
+  const errorMessage =
+    error === "invalid"
+      ? t("mediaLogEditor.tagInput.invalid", { max: DIARY_TAG_MAX_LENGTH })
+      : error === "full"
+        ? t("mediaLogEditor.tagInput.full", { max: DIARY_TAGS_MAX })
+        : null;
+
   return (
     <div>
       <div
@@ -71,7 +80,7 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
               type="button"
               onClick={() => remove(tag)}
               disabled={disabled}
-              aria-label={`Remove tag ${tag}`}
+              aria-label={t("mediaLogEditor.tagInput.remove", { tag })}
               className="text-muted-foreground hover:text-foreground"
             >
               <X aria-hidden className="size-3" />
@@ -79,7 +88,7 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
           </span>
         ))}
         <input
-          aria-label="Add a tag"
+          aria-label={t("mediaLogEditor.tagInput.aria")}
           value={text}
           disabled={disabled || isFull}
           maxLength={DIARY_TAG_MAX_LENGTH * 2}
@@ -97,7 +106,13 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
           }}
           onKeyDown={onKeyDown}
           onBlur={() => add(text)}
-          placeholder={value.length === 0 ? "cinema, with mom, rewatch-night…" : isFull ? "" : "Add a tag"}
+          placeholder={
+            value.length === 0
+              ? t("mediaLogEditor.tagInput.placeholderEmpty")
+              : isFull
+                ? ""
+                : t("mediaLogEditor.tagInput.placeholderMore")
+          }
           className="body-s min-w-24 flex-1 bg-transparent py-0.5 text-foreground outline-none placeholder:text-muted-foreground"
         />
       </div>
@@ -122,9 +137,9 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
           {`${value.length} / ${DIARY_TAGS_MAX}`}
         </span>
       </div>
-      {error ? (
+      {errorMessage ? (
         <p role="alert" className="body-s mt-1 text-[color:var(--danger)]">
-          {error}
+          {errorMessage}
         </p>
       ) : null}
     </div>

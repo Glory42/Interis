@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
 import { toReelCounterLabel } from "@/features/tv/components/series-detail/utils";
+import type { TranslationKey } from "@/features/locale/i18n";
 import type {
   SeriesDetailViewerTracking,
   SeriesWatchStatus,
@@ -8,23 +10,26 @@ import type {
 
 type UserSetStatus = NonNullable<UpdateSeriesInteractionInput["watchStatus"]>;
 
-const STATUS_LABELS: Record<SeriesWatchStatus, string> = {
-  watching: "Watching",
-  paused: "Paused",
-  dropped: "Dropped",
-  completed: "Completed",
+const STATUS_LABEL_KEYS: Record<SeriesWatchStatus, TranslationKey> = {
+  watching: "tvDetail.watchStatus.watching",
+  paused: "tvDetail.watchStatus.paused",
+  dropped: "tvDetail.watchStatus.dropped",
+  completed: "tvDetail.watchStatus.completed",
 };
 
-const STATUS_ACTIONS: Record<SeriesWatchStatus, { label: string; status: UserSetStatus }[]> = {
+const STATUS_ACTION_KEYS: Record<
+  SeriesWatchStatus,
+  Array<{ labelKey: TranslationKey; status: UserSetStatus }>
+> = {
   watching: [
-    { label: "Pause", status: "paused" },
-    { label: "Drop", status: "dropped" },
+    { labelKey: "tvDetail.watchStatusActions.pause", status: "paused" },
+    { labelKey: "tvDetail.watchStatusActions.drop", status: "dropped" },
   ],
   paused: [
-    { label: "Resume", status: "watching" },
-    { label: "Drop", status: "dropped" },
+    { labelKey: "tvDetail.watchStatusActions.resume", status: "watching" },
+    { labelKey: "tvDetail.watchStatusActions.drop", status: "dropped" },
   ],
-  dropped: [{ label: "Resume", status: "watching" }],
+  dropped: [{ labelKey: "tvDetail.watchStatusActions.resume", status: "watching" }],
   completed: [],
 };
 
@@ -43,18 +48,21 @@ export const SeriesProgressPanel = ({
   isStatusSaving,
   onWatchStatusChange,
 }: SeriesProgressPanelProps) => {
-  const actions = watchStatus ? STATUS_ACTIONS[watchStatus] : [];
+  const { t } = useTranslation();
+  const actions = watchStatus ? STATUS_ACTION_KEYS[watchStatus] : [];
   const reelCounter = toReelCounterLabel(tracking.watchedEpisodesCount, numberOfEpisodes, tracking.currentEpisode);
 
   return (
     <div className="space-y-3 rounded-[3px] border border-[color:var(--line)] p-3">
-      <p className="kicker text-muted-foreground">Your progress</p>
+      <p className="kicker text-muted-foreground">{t("tvDetail.yourProgress")}</p>
 
       <div className="mono-meta space-y-1.5 text-muted-foreground">
         {watchStatus ? (
           <div className="flex justify-between">
-            <span>Status:</span>
-            <span className="font-bold text-foreground">{STATUS_LABELS[watchStatus]}</span>
+            <span>{t("tvDetail.statusLabel")}</span>
+            <span className="font-bold text-foreground">
+              {t(STATUS_LABEL_KEYS[watchStatus])}
+            </span>
           </div>
         ) : null}
 
@@ -75,12 +83,11 @@ export const SeriesProgressPanel = ({
               onClick={() => onWatchStatusChange(action.status)}
               className="mono-meta flex-1 rounded-[3px] border border-[color:var(--line)] px-2 py-1 uppercase text-foreground transition-opacity hover:opacity-80 disabled:opacity-50"
             >
-              {action.label}
+              {t(action.labelKey)}
             </button>
           ))}
         </div>
       ) : null}
-
     </div>
   );
 };

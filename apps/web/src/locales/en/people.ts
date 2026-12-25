@@ -1,0 +1,88 @@
+export const enPeople = {
+  roles: {
+    actor: "Actor",
+    director: "Director",
+  },
+  externalLinks: {
+    homepage: "Homepage",
+  },
+  hero: {
+    slate: "Interis · Person · {{role}}",
+    bornShort: "B. {{date}}",
+    diedShort: "D. {{date}}",
+    still: "Still",
+    jobsActing: "Acting",
+    labels: {
+      born: "Born",
+      died: "Died",
+      age: "Age",
+    },
+    more: "more",
+    less: "less",
+    stats: {
+      films: "films",
+      tv: "TV",
+      verbs: {
+        directed: "directed",
+        screenplays: "screenplays",
+        written: "written",
+        produced: "produced",
+        shot: "shot",
+        edited: "edited",
+      },
+    },
+  },
+  knownFor: {
+    aria: "Known for",
+    title: "Known for · most voted on TMDB",
+  },
+  page: {
+    invalidSlug: "Invalid person slug.",
+    loading: "Loading person",
+    loadError: "Could not load this person right now.",
+    filmographyAria: "Filmography",
+    filmographyTitle: "Filmography",
+  },
+  filmography: {
+    creditsAria: "Credits",
+    crew: "Crew",
+    cast: "Cast",
+    showingPrefix: "Showing ",
+    separator: ", ",
+    suffix: ".",
+    loading: "Loading credits",
+    empty: "No credits in this view.",
+    loadMore: "Load more credits",
+    loadingMore: "Loading…",
+    media: {
+      combinedWord: "films and TV",
+      combinedLabel: "Films and TV · {{total}}",
+      moviesWord: "films",
+      moviesLabel: "Films · {{total}}",
+      tvWord: "TV",
+      tvLabel: "TV · {{total}}",
+    },
+    order: {
+      recentWord: "newest first",
+      recentLabel: "Newest first",
+      oldestWord: "oldest first",
+      oldestLabel: "Oldest first",
+      popularWord: "most popular first",
+      popularLabel: "Most popular",
+    },
+    lines: {
+      asRole: "as {{role}}",
+      voice: "Voice",
+      episodes: "{{episodes}} ep",
+      upcoming: "Upcoming",
+    },
+    decades: {
+      undated: "Undated",
+      mostPopular: "Most popular",
+    },
+  },
+  routeError: {
+    actor: "Actor profile unavailable",
+    director: "Director profile unavailable",
+  },
+} as const;

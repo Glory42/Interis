@@ -1,7 +1,9 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import type { OnboardingTitle } from "@/features/onboarding/api";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
 import { cn } from "@/lib/utils";
 
@@ -15,14 +17,16 @@ type TasteTileProps = {
 
 // One poster in the taste grid: tap to mark it watched, tap again to take it back.
 const TasteTileBase = ({ title, tileKey, watched, rating, onToggle }: TasteTileProps) => {
+  const { t } = useTranslation();
   const posterUrl = tmdbImageUrl(title.posterPath, "w185");
   const isFilm = title.mediaType === "movie";
+  const year = title.year !== null ? formatNumber(title.year, { useGrouping: false }) : null;
 
   return (
     <button
       type="button"
       aria-pressed={watched}
-      aria-label={`${title.title}${title.year ? ` (${title.year})` : ""}`}
+      aria-label={`${title.title}${year ? ` (${year})` : ""}`}
       onClick={() => onToggle(tileKey)}
       className="group block min-w-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
@@ -62,13 +66,13 @@ const TasteTileBase = ({ title, tileKey, watched, rating, onToggle }: TasteTileP
         {watched && rating !== null ? (
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-0.5 bg-background/85 px-1.5 py-[3px] font-mono text-[10px] font-semibold text-primary">
             <RatingGlyph className="size-2.5" />
-            {rating.toFixed(1)}
+            {formatOneDecimal(rating)}
           </span>
         ) : null}
       </div>
       <p className="mt-1 truncate text-[11px] font-semibold text-foreground">{title.title}</p>
       <p className="truncate font-mono text-[10px] text-muted-foreground uppercase">
-        {[title.year, isFilm ? "Film" : "TV"].filter(Boolean).join(" · ")}
+        {[year, isFilm ? t("onboarding.tile.film") : t("onboarding.tile.tv")].filter(Boolean).join(" · ")}
       </p>
     </button>
   );

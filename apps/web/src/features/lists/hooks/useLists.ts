@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { invalidateFollowingFeed } from "@/features/feed/hooks/feed-cache";
 import { profileKeys } from "@/features/profile/hooks/useProfile";
 import { searchFilms } from "@/features/films/api/requests";
@@ -85,9 +86,10 @@ export const useListDetail = (listId: string, enabled = true) =>
   });
 
 export const useCreateList = (ownerUsername: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { errorToast: "Couldn't create the list" },
+    meta: { errorToast: t("lists.toasts.createError") },
     mutationFn: createList,
     onSuccess: async () => {
       await Promise.all([

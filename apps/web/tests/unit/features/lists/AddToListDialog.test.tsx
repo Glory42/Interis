@@ -7,6 +7,7 @@ import { server } from "../../../support/msw/server";
 import { createDeferred } from "../../../support/async/deferred";
 import { AddToListDialog } from "@/features/lists/components/AddToListDialog";
 import { authKeys } from "@/features/auth/hooks/useAuth";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 import type { MeProfile } from "@/types/api";
 
 const me: MeProfile = {
@@ -76,6 +77,22 @@ describe("AddToListDialog", () => {
     await waitFor(() =>
       expect(screen.getByText("No lists yet. Create one below.")).toBeInTheDocument(),
     );
+  });
+
+  it("renders its chrome and create form in Turkish", async () => {
+    setActiveLocale("tr", { persist: false });
+    server.use(http.get("*/api/users/cinefan/lists", () => HttpResponse.json([])));
+
+    const user = userEvent.setup();
+    renderDialog();
+    await user.click(screen.getByRole("button", { name: /listeler/i }));
+
+    expect(await screen.findByText("Henüz liste yok. Aşağıdan bir tane oluştur.")).toBeInTheDocument();
+    expect(screen.getByText("Listeye ekle")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Yeni liste" }));
+    expect(screen.getByPlaceholderText("Liste adı...")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Oluştur" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "İptal" })).toBeInTheDocument();
   });
 
   it("disables the create button until a non-blank title is entered, and truncates at 100 characters", async () => {

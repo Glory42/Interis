@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLogPrivateFields } from "@/features/diary/hooks/useDiaryTags";
 import { useFilmInteraction, useUpdateFilmInteraction } from "@/features/interactions/hooks/useInteractions";
 import type { ExistingLogSubject, LogSubject } from "@/features/media/log-editor/log-subject";
@@ -17,7 +18,7 @@ import {
 } from "@/features/media/log-editor/use-log-mutations";
 import type { MediaTitle } from "@/features/media/media-cache";
 import { useSeriesInteraction, useUpdateSeriesInteraction } from "@/features/tv/hooks/useTv";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import { todayAsLocalDateInput } from "@/lib/time";
 
 export type LogDraft = {
@@ -108,6 +109,7 @@ export const useLogEditor = (
   onClose: () => void,
   onSaved?: (changes: UpdateLogInput | null) => void,
 ) => {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(() => initialDraft(subject));
   // Note and tags are tracked as edits over the saved values, which may still be loading.
   const [privateEdit, setPrivateEdit] = useState<PrivateFieldsEdit>({});
@@ -159,7 +161,7 @@ export const useLogEditor = (
       onSaved?.(changes);
       onClose();
     } catch (error) {
-      setFormError(isApiError(error) ? error.message : "Could not save this log right now.");
+      setFormError(localizedApiErrorMessage(error) ?? t("mediaLogEditor.errors.saveFailed"));
     } finally {
       setIsSubmitting(false);
     }

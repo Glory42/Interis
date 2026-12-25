@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
 import { DeleteLogConfirm } from "@/features/media/log-editor/DeleteLogConfirm";
 import { LogEditorDialog } from "@/features/media/log-editor/LogEditorDialog";
@@ -24,6 +25,7 @@ export const LogEditor = ({ isOpen, ...props }: LogEditorProps) =>
   isOpen ? createPortal(<LogEditorForm key={subjectKey(props.subject)} {...props} />, document.body) : null;
 
 const LogEditorForm = ({ subject, onClose, onSaved }: Omit<LogEditorProps, "isOpen">) => {
+  const { t } = useTranslation();
   const editor = useLogEditor(subject, onClose, onSaved);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { draft, change } = editor;
@@ -52,7 +54,10 @@ const LogEditorForm = ({ subject, onClose, onSaved }: Omit<LogEditorProps, "isOp
         review={{
           text: draft.review,
           containsSpoilers: draft.containsSpoilers,
-          placeholder: `Share your thoughts about this ${subject.kind === "film" ? "movie" : "series"}...`,
+          placeholder:
+            subject.kind === "film"
+              ? t("mediaLogEditor.review.placeholderMovie")
+              : t("mediaLogEditor.review.placeholderSeries"),
           onTextChange: (review) => change({ review }),
           onContainsSpoilersChange: (containsSpoilers) => change({ containsSpoilers }),
         }}
@@ -65,7 +70,9 @@ const LogEditorForm = ({ subject, onClose, onSaved }: Omit<LogEditorProps, "isOp
         }}
         onClose={onClose}
         deleteAction={
-          subject.type === "existing" ? { label: "Delete log", onClick: () => setIsConfirmingDelete(true) } : undefined
+          subject.type === "existing"
+            ? { label: t("mediaLogEditor.actions.deleteLog"), onClick: () => setIsConfirmingDelete(true) }
+            : undefined
         }
       />
       {subject.type === "existing" && isConfirmingDelete ? (

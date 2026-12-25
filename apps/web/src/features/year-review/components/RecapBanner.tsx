@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { isRecapSeason, recapYearFor } from "@/features/year-review/year-review-model";
 
 type RecapBannerProps = { userId: string; username: string; now?: Date };
@@ -26,6 +27,7 @@ const rememberDismissal = (key: string) => {
 
 // The home feed's Dec 1 – Jan 15 nudge toward the signed-in user's recap; dismissal is per browser.
 export const RecapBanner = ({ userId, username, now: nowProp }: RecapBannerProps) => {
+  const { t } = useTranslation();
   const now = nowProp ?? new Date();
   const year = recapYearFor(now);
   const key = dismissedKey(userId, year);
@@ -35,23 +37,25 @@ export const RecapBanner = ({ userId, username, now: nowProp }: RecapBannerProps
 
   return (
     <section
-      aria-label={`Your ${year} recap`}
+      aria-label={t("yearReview.banner.ariaLabel", { year })}
       className="animate-fade-up mb-4 flex items-center gap-3 overflow-hidden rounded-[3px] border border-[color:var(--line)] bg-[color:var(--slate)] p-4"
     >
       <div className="min-w-0 flex-1">
-        <p className="kicker text-primary">Year in review</p>
-        <p className="mt-1 font-display text-xl leading-tight font-bold text-white sm:text-2xl">{`Your ${year} recap is ready.`}</p>
+        <p className="kicker text-primary">{t("yearReview.hero.kicker")}</p>
+        <p className="mt-1 font-display text-xl leading-tight font-bold text-white sm:text-2xl">
+          {t("yearReview.banner.ready", { year })}
+        </p>
         <Link
           to="/recap/$username/$year"
           params={{ username, year: String(year) }}
           className="mono-meta mt-2 inline-block text-[11px] text-[#bdbdbd] uppercase hover:text-white"
         >
-          Take your seat →
+          {t("yearReview.banner.cta")}
         </Link>
       </div>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={t("yearReview.banner.dismiss")}
         onClick={() => {
           rememberDismissal(key);
           setIsVisible(false);

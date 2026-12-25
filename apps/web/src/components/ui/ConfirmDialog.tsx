@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ModalHeader } from "@/components/ui/ModalHeader";
@@ -32,10 +33,10 @@ export const ConfirmDialog = (props: ConfirmDialogProps) =>
 
 const ConfirmDialogPanel = ({
   title,
-  context = "Confirm",
+  context,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   isDestructive = false,
   isConfirming = false,
   isConfirmDisabled = false,
@@ -46,8 +47,9 @@ const ConfirmDialogPanel = ({
   children,
   error,
 }: ConfirmDialogProps) => {
+  const { t } = useTranslation();
   const [password, setPassword] = useState("");
-  const closeLabel = `Close ${title} dialog`;
+  const closeLabel = t("shared.confirm.closeAria", { title });
 
   return (
     <ModalShell onClose={onClose} containerClassName={maxWidthClassName} overlayClassName="z-150" ariaCloseLabel={closeLabel}>
@@ -57,7 +59,11 @@ const ConfirmDialogPanel = ({
         aria-label={title}
         className="theme-modal-panel relative w-full overflow-hidden border border-[color:var(--line-strong)] bg-background animate-fade-up"
       >
-        <ModalHeader title={context} onClose={onClose} closeAriaLabel={closeLabel} />
+        <ModalHeader
+          title={context ?? t("shared.confirm.defaultContext")}
+          onClose={onClose}
+          closeAriaLabel={closeLabel}
+        />
 
         <div className="space-y-3 px-4 py-4">
           <h2 className="display-4 text-foreground">{title}</h2>
@@ -65,7 +71,9 @@ const ConfirmDialogPanel = ({
           {children}
           {requirePassword ? (
             <label className="block space-y-1.5">
-              <span className="kicker text-muted-foreground">Current password</span>
+              <span className="kicker text-muted-foreground">
+                {t("shared.confirm.currentPassword")}
+              </span>
               <Input
                 type="password"
                 autoComplete="current-password"
@@ -79,7 +87,7 @@ const ConfirmDialogPanel = ({
 
         <div className="flex items-center justify-end gap-2 border-t border-[color:var(--line)] px-4 py-2.5">
           <Button variant="ghost" onClick={onClose} disabled={isConfirming}>
-            {cancelLabel}
+            {cancelLabel ?? t("shared.confirm.defaultCancel")}
           </Button>
           <Button
             variant={isDestructive ? "danger" : "primary"}
@@ -88,7 +96,7 @@ const ConfirmDialogPanel = ({
             disabled={isConfirmDisabled || (requirePassword && password.length === 0)}
             onClick={() => onConfirm(requirePassword ? password : undefined)}
           >
-            {confirmLabel}
+            {confirmLabel ?? t("shared.confirm.defaultConfirm")}
           </Button>
         </div>
       </section>

@@ -4,43 +4,91 @@ import {
   isValidYearReviewYear,
 } from "@interis/core";
 import type { MonthBar } from "@/features/profile/components/stats/stats-model";
+import { translate } from "@/features/locale/i18n";
 import type { YearReview } from "@/features/year-review/api";
+import { formatDecadeLabel } from "@/lib/decade-label";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
+import { goalProgressParts } from "@/lib/goal-progress";
+import { formatDateOnlyLabel } from "@/lib/time";
 
 export { YEAR_REVIEW_MIN_YEAR };
 
-export const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
-const MONTH_SHORT = MONTH_NAMES.map((name) => name.slice(0, 3));
+const monthDate = (month: number) =>
+  `2000-${String(Math.min(12, Math.max(1, month))).padStart(2, "0")}-01`;
+
+// Locale-aware month labels ("March" / "Mart" and their first letters).
+export const monthName = (month: number): string =>
+  formatDateOnlyLabel(monthDate(month), { month: "long" });
+
+export const monthInitial = (month: number): string =>
+  formatDateOnlyLabel(monthDate(month), { month: "short" }).slice(0, 1);
 
 export const yearHeading = (review: Pick<YearReview, "year" | "isPartialYear">) =>
-  review.isPartialYear ? `${review.year} so far` : `${review.year} in review`;
+  translate(review.isPartialYear ? "yearReview.heading.partial" : "yearReview.heading.full", {
+    year: review.year,
+  });
 
-export const formatCount = (value: number) => value.toLocaleString("en-US");
+export const formatCount = (value: number) => formatNumber(value);
 
-export const plural = (count: number, one: string, many = `${one}s`) => `${formatCount(count)} ${count === 1 ? one : many}`;
+export const formatRating = (value: number, digits = 1) =>
+  digits === 1
+    ? formatOneDecimal(value)
+    : formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-// "YYYY-MM-DD" as "Mar 10", read as a calendar date (no time zone shift).
-export const formatDay = (day: string) => {
-  const [, month, date] = day.split("-").map(Number);
-  return `${MONTH_SHORT[(month ?? 1) - 1]} ${date}`;
-};
+export const formatRatingMeta = (rating: number, digits = 1) =>
+  translate("yearReview.rating.outOfTen", { rating: formatRating(rating, digits) });
+
+// "YYYY-MM-DD" as "Mar 10" / "10 Mar", read as a calendar date (no time zone shift).
+export const formatDay = (day: string) =>
+  formatDateOnlyLabel(day, { month: "short", day: "numeric" });
+
+export const formatDecade = (decade: number) => formatDecadeLabel(decade);
+
+export const formatShortDecade = (decade: number) =>
+  formatDecadeLabel(decade, { short: true });
 
 // The twelve months as the Stats page's MonthBars expects them.
 export const toMonthBars = (review: Pick<YearReview, "year" | "months">): MonthBar[] =>
   review.months.map((row) => ({
     key: `${review.year}-${String(row.month).padStart(2, "0")}`,
-    label: MONTH_INITIALS[row.month - 1] ?? "",
+    label: monthInitial(row.month),
     count: row.count,
   }));
 
 // "+12 vs 2025" / "−3 vs 2025" / "same as 2025".
 export const compareWith = (current: number, previous: number, previousYear: number) => {
   const diff = current - previous;
-  if (diff === 0) return `same as ${previousYear}`;
-  return `${diff > 0 ? "+" : "−"}${formatCount(Math.abs(diff))} vs ${previousYear}`;
+  if (diff === 0) return translate("yearReview.compare.same", { year: previousYear });
+  return translate("yearReview.compare.diff", {
+    sign: diff > 0 ? "+" : "−",
+    amount: formatCount(Math.abs(diff)),
+    year: previousYear,
+  });
+};
+
+type GoalCounts = NonNullable<YearReview["goal"]>;
+
+// "142 of 100 films and 3 of 5 TV shows" / localized equivalent.
+export const localizedGoalProgress = (goal: GoalCounts): string => {
+  const parts = goalProgressParts(goal).map((part) => {
+    const key =
+      part.kind === "film"
+        ? part.target === 1
+          ? "yearReview.goal.progressFilmOne"
+          : "yearReview.goal.progressFilmMany"
+        : part.target === 1
+          ? "yearReview.goal.progressSeriesOne"
+          : "yearReview.goal.progressSeriesMany";
+    return translate(key, {
+      watched: formatCount(part.watched),
+      target: formatCount(part.target),
+    });
+  });
+  const [first, second] = parts;
+  if (first && second) {
+    return translate("yearReview.goal.progressJoin", { first, second });
+  }
+  return first ?? "";
 };
 
 // The heatmap draws up to "today": the real day for the current year, Dec 31 for a past one.

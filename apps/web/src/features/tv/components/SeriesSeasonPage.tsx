@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Link } from "@tanstack/react-router";
@@ -5,6 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import { SeasonAccordionItem } from "@/features/tv/components/series-detail/SeasonAccordionItem";
 import { useSeriesDetailView } from "@/features/tv/hooks/useTv";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
+import { formatNumber } from "@/lib/format-locale";
 
 type SeriesSeasonPageProps = {
   tmdbId: number;
@@ -13,6 +15,7 @@ type SeriesSeasonPageProps = {
 
 // One season on its own screen: back to Seasons, the reel, then every episode.
 export const SeriesSeasonPage = ({ tmdbId, seasonNumber }: SeriesSeasonPageProps) => {
+  const { t } = useTranslation();
   const detailQuery = useSeriesDetailView(tmdbId, "popular");
   const season = detailQuery.data?.series.seasons.find((entry) => entry.seasonNumber === seasonNumber);
   const backLink = (
@@ -24,7 +27,7 @@ export const SeriesSeasonPage = ({ tmdbId, seasonNumber }: SeriesSeasonPageProps
       className="body-s inline-flex min-h-11 items-center gap-1 text-muted-foreground"
     >
       <ChevronLeft aria-hidden className="size-4" />
-      Seasons
+      {t("tvDetail.seasons")}
     </Link>
   );
 
@@ -33,18 +36,21 @@ export const SeriesSeasonPage = ({ tmdbId, seasonNumber }: SeriesSeasonPageProps
       <main className="mx-auto max-w-3xl px-4 py-6">
         {backLink}
         {detailQuery.isPending ? (
-          <LoadingRegion label="Loading season" className="mt-4 space-y-4">
+          <LoadingRegion label={t("tvDetail.loadingSeason")} className="mt-4 space-y-4">
             <Skeleton className="h-24 w-full rounded-[3px]" />
             <LineRowsSkeleton count={6} withAvatar={false} />
           </LoadingRegion>
         ) : (
-          <p className="body-s mt-4 text-muted-foreground">This season isn&apos;t available.</p>
+          <p className="body-s mt-4 text-muted-foreground">
+            {t("tvDetail.seasonUnavailable")}
+          </p>
         )}
       </main>
     );
   }
 
-  const seasonName = season.name || `Season ${season.seasonNumber}`;
+  const seasonName =
+    season.name || t("tv.media.seasonFallback", { number: season.seasonNumber });
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-10">
@@ -55,7 +61,7 @@ export const SeriesSeasonPage = ({ tmdbId, seasonNumber }: SeriesSeasonPageProps
         </h1>
         {season.episodeCount ? (
           <span className="mono-meta justify-self-end" style={{ color: SERIES_MODULE_STYLES.accent }}>
-            {`${season.watchedEpisodeCount}/${season.episodeCount}`}
+            {`${formatNumber(season.watchedEpisodeCount)}/${formatNumber(season.episodeCount)}`}
           </span>
         ) : (
           <span />

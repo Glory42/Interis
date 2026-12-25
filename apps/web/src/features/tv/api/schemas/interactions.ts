@@ -1,3 +1,4 @@
+import { translate } from "@/features/locale/i18n";
 import { z } from "zod";
 import { REVIEW_MAX_LENGTH, diaryNoteInputSchema, diaryTagsInputSchema } from "@/types/api";
 
@@ -32,7 +33,7 @@ export const updateSeriesInteractionInputSchema = z
       payload.watched !== undefined ||
       payload.watchStatus !== undefined,
     {
-      message: "At least one interaction field is required",
+      error: () => translate("tv.validation.atLeastOneInteraction"),
     },
   );
 
@@ -68,6 +69,7 @@ export const createSeriesLogResponseSchema = z.object({
       title: z.string(),
       posterPath: z.string().nullable(),
       firstAirYear: z.number().int().nullable(),
+      translationFallback: z.boolean().default(false),
     })
     .passthrough(),
   review: z

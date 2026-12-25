@@ -1,7 +1,9 @@
 import { memo, type CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Award } from "lucide-react";
 import type { ArchiveCardModuleStyles, ArchiveRatingSource } from "@/features/media/types";
+import { formatOneDecimal } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 type ArchiveMediaCardProps = {
@@ -41,6 +43,7 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
   className,
   style,
 }: ArchiveMediaCardProps) {
+  const { t } = useTranslation();
   const to = kind === "movie" ? "/movies/$tmdbId" : "/serials/$tmdbId";
 
   return (
@@ -61,7 +64,7 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
         {posterPath ? (
           <img
             src={getPosterUrl(posterPath)}
-            alt={`${title} poster`}
+            alt={t("media.posterAlt", { title })}
             className="h-full w-full object-cover"
             loading="lazy"
           />
@@ -80,7 +83,7 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
               className="font-mono text-[8px] uppercase tracking-[0.22em]"
               style={{ color: moduleStyles.faint }}
             >
-              No Art
+              {t("media.noArt")}
             </span>
           </div>
         )}
@@ -111,8 +114,8 @@ export const ArchiveMediaCard = memo(function ArchiveMediaCard({
               }}
             >
               {ratingSource === "tmdb"
-                ? `TMDB ${rating.toFixed(1)}`
-                : rating.toFixed(1)}
+                ? t("mediaArchive.card.tmdbRating", { rating: formatOneDecimal(rating) })
+                : formatOneDecimal(rating)}
             </span>
           </div>
         ) : null}

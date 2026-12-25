@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { apiRequest } from "../../support/app/http-client";
 import { signUpTestUser } from "../../support/app/auth-flow";
 import type { CookieJar } from "../../support/app/cookie-jar";
-import { seedTestFilm } from "../../support/factories/media.factory";
+import { seedTestFilm, seedTestSeries } from "../../support/factories/media.factory";
 import { installTmdbFetchMock } from "../../support/tmdb-fetch-mock";
 import { startTestServer, type RunningTestServer } from "../../support/app/test-server";
 import { db } from "../../../src/infrastructure/database/db";
@@ -136,5 +136,38 @@ describe("Year in Review localization", () => {
         ),
       );
     expect(rows).toHaveLength(0);
+  });
+
+  it("localizes a most-liked season review title with the API locale", async () => {
+    const { jar, username } = await signUpTestUser(baseUrl(), "yrseason");
+    const liker = await signUpTestUser(baseUrl(), "yrseasonlike");
+    const serial = await seedTestSeries("Year Season Series");
+    const created = await send(jar, "POST", `/api/serials/${serial.tmdbId}/seasons/2/review`, {
+      content: "A season to remember.",
+    });
+    expect(created.status).toBe(200);
+    const reviewId = ((await created.json()) as { id: string }).id;
+    await db
+      .update(reviews)
+      .set({ createdAt: new Date("2025-12-01T00:00:00Z") })
+      .where(eq(reviews.id, reviewId));
+    expect((await send(liker.jar, "POST", `/api/reviews/${reviewId}/like`)).status).toBe(200);
+
+    const read = async (query: string) => {
+      const response = await apiRequest(baseUrl(), `/api/users/${username}/year/2025${query}`);
+      expect(response.status).toBe(200);
+      return (await response.json()) as {
+        reviews: { mostLiked: { mediaTitle: string; translationFallback: boolean } | null };
+      };
+    };
+
+    expect((await read("?locale=tr")).reviews.mostLiked).toMatchObject({
+      mediaTitle: "Year Season Series (TR) · Sezon 2",
+      translationFallback: false,
+    });
+    expect((await read("")).reviews.mostLiked).toMatchObject({
+      mediaTitle: "Year Season Series · Season 2",
+      translationFallback: false,
+    });
   });
 });

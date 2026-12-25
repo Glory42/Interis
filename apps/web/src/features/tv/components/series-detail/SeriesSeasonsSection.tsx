@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import type { SeriesDetailResponse, SeriesDetailViewerTracking } from "@/features/tv/api";
 import { SeasonAccordionItem } from "@/features/tv/components/series-detail/SeasonAccordionItem";
@@ -16,6 +17,7 @@ type SeriesSeasonsSectionProps = {
 };
 
 const NextUp = ({ series, nextUp }: { series: Series; nextUp: NonNullable<SeriesDetailViewerTracking["currentEpisode"]> }) => {
+  const { t } = useTranslation();
   const markWatched = useUpdateEpisodeInteraction(series.tmdbId, nextUp.seasonNumber);
   const season = series.seasons.find((entry) => entry.seasonNumber === nextUp.seasonNumber);
 
@@ -23,7 +25,9 @@ const NextUp = ({ series, nextUp }: { series: Series; nextUp: NonNullable<Series
     <NextUpCard
       seasonNumber={nextUp.seasonNumber}
       episodeNumber={nextUp.episodeNumber}
-      seasonName={season?.name || `Season ${nextUp.seasonNumber}`}
+      seasonName={
+        season?.name || t("tv.media.seasonFallback", { number: nextUp.seasonNumber })
+      }
       seasonEpisodeCount={season?.episodeCount ?? null}
       isSaving={markWatched.isPending}
       onMarkWatched={() => markWatched.mutate({ episodeNumber: nextUp.episodeNumber, input: { watched: true } })}
@@ -38,6 +42,7 @@ export const SeriesSeasonsSection = ({
   resolvedOpenSeasonNumber,
   onToggleSeason,
 }: SeriesSeasonsSectionProps) => {
+  const { t } = useTranslation();
   const isPhone = useMediaQuery(BELOW_MD_QUERY);
   const navigate = useNavigate();
   const nextUp = tracking?.currentEpisode ?? null;
@@ -58,7 +63,7 @@ export const SeriesSeasonsSection = ({
       ) : null}
 
       {series.seasons.length === 0 ? (
-        <p className="body-s py-4 text-muted-foreground">No season details yet.</p>
+        <p className="body-s py-4 text-muted-foreground">{t("tvDetail.noSeasons")}</p>
       ) : (
         <div className="divide-y divide-[color:var(--line)]">
           {series.seasons.map((season) => (

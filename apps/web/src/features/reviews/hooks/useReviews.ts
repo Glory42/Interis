@@ -1,4 +1,5 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { invalidateFollowingFeed, patchFeed, restoreFeed } from "@/features/feed/hooks/feed-cache";
 import { restoreQueries, type QuerySnapshot } from "@/lib/query-optimistic";
 import {
@@ -168,10 +169,11 @@ export const useDeleteReviewComment = (reviewId: string, mediaType: ReviewMediaT
 };
 
 export const useLikeReview = (reviewId: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation({
-    meta: { errorToast: "Couldn't like this review" },
+    meta: { errorToast: t("reviews.toasts.likeError") },
     mutationFn: () => likeReview(reviewId),
     onMutate: async () => {
       const previousFeedQueries = await patchFeed(queryClient, { review: reviewId }, { type: "liked" });
@@ -200,10 +202,11 @@ export const useLikeReview = (reviewId: string) => {
 };
 
 export const useUnlikeReview = (reviewId: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation({
-    meta: { errorToast: "Couldn't unlike this review" },
+    meta: { errorToast: t("reviews.toasts.unlikeError") },
     mutationFn: () => unlikeReview(reviewId),
     onMutate: async () => {
       const previousFeedQueries = await patchFeed(queryClient, { review: reviewId }, { type: "unliked" });

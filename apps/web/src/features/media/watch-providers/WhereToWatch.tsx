@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SentenceSelect, type SentenceOption } from "@/components/ui/SentenceSelect";
 import type { MediaKind } from "@/features/media/cache/media-events";
+import { compareLocalized } from "@/lib/format-locale";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
 import { useNearViewport } from "@/lib/use-near-viewport";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,7 @@ type WhereToWatchProps = {
 };
 
 const ProviderLogo = ({ provider, href, groupLabel }: { provider: WatchProvider; href: string; groupLabel: string }) => {
+  const { t } = useTranslation();
   const logoUrl = tmdbImageUrl(provider.logoPath, "w92");
   return (
     <li>
@@ -26,7 +29,10 @@ const ProviderLogo = ({ provider, href, groupLabel }: { provider: WatchProvider;
         target="_blank"
         rel="noopener noreferrer"
         title={provider.name}
-        aria-label={`${groupLabel} on ${provider.name}`}
+        aria-label={t("watchProviders.providerAria", {
+          group: groupLabel,
+          provider: provider.name,
+        })}
         className="block size-10 overflow-hidden rounded-md border border-[color:var(--line)] transition-opacity hover:opacity-80"
       >
         {logoUrl ? (
@@ -43,6 +49,7 @@ const ProviderLogo = ({ provider, href, groupLabel }: { provider: WatchProvider;
 
 // Stream / Rent / Buy logos for one region, linking out to TMDB's watch page. Hidden when there are none.
 export const WhereToWatch = ({ kind, tmdbId, accent, className }: WhereToWatchProps) => {
+  const { t } = useTranslation();
   const [region, setRegion] = useState(readWatchRegion);
   const [sentinelRef, isNearViewport] = useNearViewport<HTMLDivElement>();
   const { data } = useWatchProviders(kind, tmdbId, region, isNearViewport);
@@ -55,7 +62,7 @@ export const WhereToWatch = ({ kind, tmdbId, accent, className }: WhereToWatchPr
 
   const regionOptions: SentenceOption<string>[] = [...new Set([...data.availableRegions, region])]
     .map((code) => ({ value: code, word: code, label: regionLabel(code) }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort((a, b) => compareLocalized(a.label, b.label));
   const href = data.link ?? `https://www.themoviedb.org/${kind === "film" ? "movie" : "tv"}/${tmdbId}/watch?locale=${region}`;
 
   const changeRegion = (next: string) => {
@@ -67,14 +74,14 @@ export const WhereToWatch = ({ kind, tmdbId, accent, className }: WhereToWatchPr
     <section aria-labelledby={`where-to-watch-${tmdbId}`} className={cn("rounded-xl border border-[color:var(--line)] p-4", className)}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 id={`where-to-watch-${tmdbId}`} className="kicker text-muted-foreground">
-          Where to watch
+          {t("watchProviders.heading")}
         </h2>
         <span className="mono-meta text-muted-foreground">
           <SentenceSelect
             value={region}
             options={regionOptions}
             onChange={changeRegion}
-            ariaLabel={`Region: ${regionLabel(region)}`}
+            ariaLabel={t("watchProviders.regionAria", { region: regionLabel(region) })}
             accent={accent}
           />
         </span>
@@ -92,9 +99,9 @@ export const WhereToWatch = ({ kind, tmdbId, accent, className }: WhereToWatchPr
       ))}
 
       <p className="mono-meta mt-3 text-muted-foreground">
-        Data by{" "}
+        {t("watchProviders.dataBy")}{" "}
         <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-foreground hover:underline">
-          JustWatch
+          {t("watchProviders.justWatch")}
         </a>
       </p>
     </section>

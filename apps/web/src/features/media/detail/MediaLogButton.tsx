@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { PenLine } from "lucide-react";
@@ -23,16 +24,21 @@ const pillClassName =
 // The detail page's one primary action. With reviews of the title already, the viewer first picks
 // a new log or one to edit (#74); a review written with a log is edited together with it.
 export const MediaLogButton = ({ media, rating, hasLogged }: MediaLogButtonProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const chooser = useReviewChooser();
   const [subject, setSubject] = useState<LogSubject | null>(null);
   const [standaloneReview, setStandaloneReview] = useState<MyTitleReview | null>(null);
-  const label = hasLogged ? "Log again" : "Log";
+  const label = hasLogged ? t("mediaDetail.logButton.logAgain") : t("mediaDetail.logButton.log");
 
   if (!user) {
     return (
       <Button asChild variant="primary" size="sm" className={pillClassName}>
-        <Link to="/login" viewTransition>{`Login to ${label.toLowerCase()}`}</Link>
+        <Link to="/login" viewTransition>
+          {hasLogged
+            ? t("mediaDetail.logButton.loginToLogAgain")
+            : t("mediaDetail.logButton.loginToLog")}
+        </Link>
       </Button>
     );
   }
@@ -72,8 +78,8 @@ export const MediaLogButton = ({ media, rating, hasLogged }: MediaLogButtonProps
 
       <ReviewChooserDialog
         reviews={chooser.reviews}
-        title="Your reviews"
-        writeNewLabel="Log it again with a new review"
+        title={t("mediaDetail.logButton.yourReviews")}
+        writeNewLabel={t("mediaDetail.logButton.writeNew")}
         onWriteNew={chooser.writeNew}
         onEdit={editReview}
         onClose={chooser.close}

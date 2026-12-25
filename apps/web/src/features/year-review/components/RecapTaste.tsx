@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { RankedBars } from "@/features/profile/components/stats/StatsCharts";
 import type { YearReview } from "@/features/year-review/api";
+import { formatCount, formatDecade } from "@/features/year-review/year-review-model";
 import { RecapSection } from "./RecapBlocks";
 
 const Ranked = ({ title, rows }: { title: string; rows: { label: string; count: number; slug?: string | null }[] }) =>
@@ -12,25 +14,41 @@ const Ranked = ({ title, rows }: { title: string; rows: { label: string; count: 
 
 // What they watched: genres and decades (each title once), and directors of their Films.
 export const RecapTaste = ({ review }: { review: YearReview }) => {
+  const { t } = useTranslation();
   const genre = review.topGenres[0];
   const director = review.topDirectors[0];
   if (!genre && !director && review.decades.length === 0) return null;
 
   const title = genre
-    ? `${genre.genre} led the way, in ${genre.count === 1 ? "one title" : `${genre.count} titles`}.`
+    ? genre.count === 1
+      ? t("yearReview.taste.genreTitleOne", { genre: genre.genre })
+      : t("yearReview.taste.genreTitleMany", {
+          genre: genre.genre,
+          titles: formatCount(genre.count),
+        })
     : director
-      ? `${director.director} was the most-watched director.`
-      : "A year across the decades.";
+      ? t("yearReview.taste.directorTitle", { director: director.director })
+      : t("yearReview.taste.fallbackTitle");
 
   return (
-    <RecapSection label="Taste" year={review.year} title={title}>
+    <RecapSection label={t("yearReview.sections.taste")} year={review.year} title={title}>
       <div className="mt-8 grid gap-8 md:grid-cols-3">
-        <Ranked title="Top genres" rows={review.topGenres.map((row) => ({ label: row.genre, count: row.count }))} />
         <Ranked
-          title="Top directors"
-          rows={review.topDirectors.map((row) => ({ label: row.director, count: row.count, slug: row.slug }))}
+          title={t("yearReview.taste.topGenres")}
+          rows={review.topGenres.map((row) => ({ label: row.genre, count: row.count }))}
         />
-        <Ranked title="Decades" rows={review.decades.map((row) => ({ label: `${row.decade}s`, count: row.count }))} />
+        <Ranked
+          title={t("yearReview.taste.topDirectors")}
+          rows={review.topDirectors.map((row) => ({
+            label: row.director,
+            count: row.count,
+            slug: row.slug,
+          }))}
+        />
+        <Ranked
+          title={t("yearReview.taste.decades")}
+          rows={review.decades.map((row) => ({ label: formatDecade(row.decade), count: row.count }))}
+        />
       </div>
     </RecapSection>
   );

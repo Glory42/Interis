@@ -1,4 +1,5 @@
 import type { ArchiveFilm } from "@/features/films/api";
+import { translate } from "@/features/locale/i18n";
 import type { ArchiveRatingSource } from "@/features/media/types";
 
 export const getReleaseYearLabel = (movie: ArchiveFilm): string => {
@@ -10,18 +11,16 @@ export const getReleaseYearLabel = (movie: ArchiveFilm): string => {
     return movie.releaseDate.slice(0, 4);
   }
 
-  return "Unknown";
+  return translate("films.archive.unknownYear");
 };
 
-export const getFilmStateLabel = (
-  movie: ArchiveFilm,
-): "Watched" | "Queued" | null => {
+export const getFilmStateLabel = (movie: ArchiveFilm): string | null => {
   if (movie.viewerHasLogged) {
-    return "Watched";
+    return translate("films.archive.state.watched");
   }
 
   if (movie.viewerWatchlisted) {
-    return "Queued";
+    return translate("films.archive.state.queued");
   }
 
   return null;

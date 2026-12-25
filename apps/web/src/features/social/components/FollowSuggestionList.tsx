@@ -1,4 +1,5 @@
 import { memo, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 type FollowSuggestionRowProps = {
   suggestion: FollowSuggestion;
+  reason: string;
   followStatus: "following" | "not-following" | "loading";
   isTogglePending: boolean;
   onToggleFollow: (variables: FollowToggleVariables) => void;
@@ -19,6 +21,7 @@ type FollowSuggestionRowProps = {
 
 const FollowSuggestionRowBase = ({
   suggestion,
+  reason,
   followStatus,
   isTogglePending,
   onToggleFollow,
@@ -40,7 +43,7 @@ const FollowSuggestionRowBase = ({
       >
         {suggestion.displayUsername ?? suggestion.username}
       </Link>
-      <p className="truncate text-xs text-muted-foreground">{formatSuggestionReason(suggestion)}</p>
+      <p className="truncate text-xs text-muted-foreground">{reason}</p>
     </div>
     {followStatus === "loading" ? (
       <span aria-hidden className="h-9 w-22 shrink-0 animate-pulse rounded-md bg-muted/30 sm:h-7" />
@@ -73,9 +76,10 @@ type FollowSuggestionListProps = {
 // People to follow by taste overlap, used by onboarding and the empty feed.
 export const FollowSuggestionList = ({
   limit,
-  emptyText = "No one to suggest yet. Check back once more people join.",
+  emptyText,
   className,
 }: FollowSuggestionListProps) => {
+  const { t } = useTranslation();
   const query = useFollowSuggestions(limit);
   const followToggle = useFollowToggle();
   const userIds = useMemo(() => (query.data ?? []).map((suggestion) => suggestion.id), [query.data]);
@@ -83,18 +87,22 @@ export const FollowSuggestionList = ({
 
   if (query.isPending) {
     return (
-      <LoadingRegion label="Loading people to follow" className={className}>
+      <LoadingRegion label={t("social.suggestions.loading")} className={className}>
         <LineRowsSkeleton count={4} />
       </LoadingRegion>
     );
   }
 
   if (query.isError) {
-    return <p className={cn("body-s text-muted-foreground", className)}>Could not load suggestions right now.</p>;
+    return <p className={cn("body-s text-muted-foreground", className)}>{t("social.suggestions.error")}</p>;
   }
 
   if (query.data.length === 0) {
-    return <p className={cn("body-s text-muted-foreground", className)}>{emptyText}</p>;
+    return (
+      <p className={cn("body-s text-muted-foreground", className)}>
+        {emptyText ?? t("social.suggestions.empty")}
+      </p>
+    );
   }
 
   const pendingToggleId = followToggle.isPending ? followToggle.variables?.userId : undefined;
@@ -105,6 +113,7 @@ export const FollowSuggestionList = ({
         <FollowSuggestionRow
           key={suggestion.id}
           suggestion={suggestion}
+          reason={formatSuggestionReason(suggestion)}
           followStatus={!isLoaded ? "loading" : followedIds.has(suggestion.id) ? "following" : "not-following"}
           isTogglePending={pendingToggleId === suggestion.id}
           onToggleFollow={followToggle.mutate}

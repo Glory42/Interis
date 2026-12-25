@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { FilmDetailResponse, FilmDetailReviewSort } from "@/features/films/api";
 import { FILM_MODULE_STYLES } from "@/features/media/styles";
 import { useFilmReviewsLoadMore } from "@/features/films/hooks/useFilms";
@@ -21,6 +22,7 @@ export const FilmReviewsSection = ({
   reviewsLimit,
   reviewsHasMore,
 }: FilmReviewsSectionProps) => {
+  const { t } = useTranslation();
   const { extraItems, loadMore, isLoading, hasMore } = useFilmReviewsLoadMore(
     tmdbId,
     reviewsSort,
@@ -32,7 +34,7 @@ export const FilmReviewsSection = ({
   return (
     <MediaReviewsSection
       moduleStyles={FILM_MODULE_STYLES}
-      emptyMessage="No reviews yet for this movie."
+      emptyMessage={t("films.detail.reviewsEmpty")}
       reviewsSort={reviewsSort}
       showFollowingSort={(following.data?.summary.reviewCount ?? 0) > 0}
       onSortChange={onSortChange}

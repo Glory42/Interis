@@ -12,6 +12,7 @@ const seriesSeasonDetailEpisodeSchema = z.object({
   runtimeMinutes: z.number().int().nullable(),
   runtimeLabel: z.string().nullable(),
   viewerInteraction: viewerInteractionSchema,
+  translationFallback: z.boolean().default(false),
 });
 
 export const seriesSeasonDetailSchema = z.object({
@@ -24,6 +25,7 @@ export const seriesSeasonDetailSchema = z.object({
     airDate: z.string().nullable(),
     posterPath: z.string().nullable(),
     episodeCount: z.number().int().nonnegative(),
+    translationFallback: z.boolean().default(false),
   }),
   episodes: z.array(seriesSeasonDetailEpisodeSchema),
 });

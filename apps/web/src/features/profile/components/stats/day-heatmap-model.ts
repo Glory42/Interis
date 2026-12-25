@@ -1,20 +1,35 @@
 import type { DetailedStats } from "@/features/profile/stats-api";
+import { translate } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
+import { formatDateOnlyLabel } from "@/lib/time";
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 // null is a slot outside the year; `future` marks a day of the year still to come.
 export type HeatDay = { key: string; label: string; count: number; level: HeatLevel; future?: true } | null;
 export type HeatWeek = { key: string; month: string | null; days: HeatDay[] };
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 export const heatLevelFor = (count: number): HeatLevel => (count >= 4 ? 4 : (count as HeatLevel));
 
 const dayKey = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-const dayLabel = (date: Date, count: number): string =>
-  `${count} ${count === 1 ? "log" : "logs"} on ${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
+const logCountLabel = (count: number): string =>
+  translate(count === 1 ? "stats.logs.one" : "stats.logs.many", {
+    formatted: formatNumber(count),
+  });
+
+const dayLabel = (date: Date, count: number): string => {
+  const key = dayKey(date);
+  return translate("stats.heatmap.dayLabel", {
+    logs: logCountLabel(count),
+    weekday: formatDateOnlyLabel(key, { weekday: "short" }),
+    month: formatDateOnlyLabel(key, { month: "short" }),
+    day: formatNumber(date.getDate()),
+  });
+};
+
+const monthLabel = (date: Date): string =>
+  formatDateOnlyLabel(dayKey(date), { month: "short" });
 
 // Monday-first week columns covering the whole year, so the grid keeps its shape; a month is named on its first column.
 export const toDayHeatmap = (rows: DetailedStats["logsPerDay"], now: Date): HeatWeek[] => {
@@ -38,7 +53,7 @@ export const toDayHeatmap = (rows: DetailedStats["logsPerDay"], now: Date): Heat
     if (!monthDate) continue;
 
     const month = monthDate.getMonth();
-    weeks.push({ key: dayKey(start), month: month !== previousMonth ? MONTHS[month] : null, days });
+    weeks.push({ key: dayKey(start), month: month !== previousMonth ? monthLabel(monthDate) : null, days });
     previousMonth = month;
   }
   return weeks;

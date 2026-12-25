@@ -1,8 +1,10 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import type { UpNextItem } from "@/features/tv/api";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
 import { episodeKicker, stillFor } from "./up-next-format";
 import { MarkWatchedButton } from "./MarkWatchedButton";
 
@@ -15,8 +17,14 @@ type UpNextCardProps = {
 
 // One show's next episode with the one tap you make right after it ends.
 export const UpNextCard = memo(function UpNextCard({ item, compact = false, className }: UpNextCardProps) {
+  const { t } = useTranslation();
   const { series, episode } = item;
-  const progress = item.numberOfEpisodes ? `${item.watchedEpisodesCount}/${item.numberOfEpisodes} ep` : null;
+  const progress = item.numberOfEpisodes
+    ? t("tvUpNext.progress", {
+        watched: formatNumber(item.watchedEpisodesCount),
+        total: formatNumber(item.numberOfEpisodes),
+      })
+    : null;
 
   return (
     <article
@@ -36,7 +44,9 @@ export const UpNextCard = memo(function UpNextCard({ item, compact = false, clas
             className="mono-meta absolute top-2 right-2 rounded-[2px] px-1.5 py-0.5 uppercase"
             style={{ background: SERIES_MODULE_STYLES.accent, color: "var(--bg)" }}
           >
-            {`${item.newEpisodesCount} new`}
+            {t("tvUpNext.newBadge", {
+              formattedCount: formatNumber(item.newEpisodesCount),
+            })}
           </span>
         ) : null}
         <span className="absolute inset-x-3 bottom-2 min-w-0">

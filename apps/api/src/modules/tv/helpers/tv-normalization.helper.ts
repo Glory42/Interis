@@ -2,7 +2,9 @@ import type {
   TMDBSeriesDetail,
   TMDBSeriesSeasonDetail,
 } from "../../../infrastructure/tmdb/tv";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { normalizeVoteAverage } from "../../media/helpers/media-vote-average.helper";
+import { episodeFallbackName, episodeRuntimeLabel, seasonFallbackName } from "./tv-fallback-labels.helper";
 import type {
   SeriesDetailEpisode,
   SeriesDetailSeason,
@@ -173,7 +175,10 @@ export const toTmdbRatingOutOfTen = (input: {
 };
 
 
-const toEpisodeRuntimeLabel = (runtimeMinutes: number | null | undefined): string | null => {
+const toEpisodeRuntimeLabel = (
+  runtimeMinutes: number | null | undefined,
+  locale: Locale = DEFAULT_LOCALE,
+): string | null => {
   if (
     runtimeMinutes === null ||
     runtimeMinutes === undefined ||
@@ -183,7 +188,7 @@ const toEpisodeRuntimeLabel = (runtimeMinutes: number | null | undefined): strin
     return null;
   }
 
-  return `${Math.floor(runtimeMinutes)} min`;
+  return episodeRuntimeLabel(Math.floor(runtimeMinutes), locale);
 };
 
 type LocalizedSeasonDetailLike = Omit<TMDBSeriesSeasonDetail, "episodes"> & {
@@ -195,18 +200,21 @@ type LocalizedSeasonDetailLike = Omit<TMDBSeriesSeasonDetail, "episodes"> & {
 
 export const toNormalizedSeasonEpisodeItems = (
   seasonDetail: LocalizedSeasonDetailLike,
+  locale: Locale = DEFAULT_LOCALE,
 ): SeriesDetailEpisode[] => {
   return seasonDetail.episodes
     .map((episode) => ({
       id: episode.id,
       seasonNumber: episode.season_number,
       episodeNumber: episode.episode_number,
-      name: toNullableTrimmedTextFromNullable(episode.name) ?? `Episode ${episode.episode_number}`,
+      name:
+        toNullableTrimmedTextFromNullable(episode.name) ??
+        episodeFallbackName(episode.episode_number, locale),
       overview: toNullableTrimmedTextFromNullable(episode.overview),
       airDate: toIsoDate(episode.air_date),
       stillPath: episode.still_path,
       runtimeMinutes: toNonNegativeIntegerOrNull(episode.runtime ?? null),
-      runtimeLabel: toEpisodeRuntimeLabel(episode.runtime),
+      runtimeLabel: toEpisodeRuntimeLabel(episode.runtime, locale),
       viewerInteraction: null,
       translationFallback: episode.translationFallback ?? false,
     }))
@@ -216,20 +224,23 @@ export const toNormalizedSeasonEpisodeItems = (
 export const toNormalizedSeasonDetail = (
   tmdbId: number,
   seasonDetail: LocalizedSeasonDetailLike,
+  locale: Locale = DEFAULT_LOCALE,
 ): SeriesSeasonDetailResponse => {
   return {
     tmdbId,
     season: {
       id: seasonDetail.id,
       seasonNumber: seasonDetail.season_number,
-      name: toNullableTrimmedTextFromNullable(seasonDetail.name) ?? `Season ${seasonDetail.season_number}`,
+      name:
+        toNullableTrimmedTextFromNullable(seasonDetail.name) ??
+        seasonFallbackName(seasonDetail.season_number, locale),
       overview: toNullableTrimmedTextFromNullable(seasonDetail.overview),
       airDate: toIsoDate(seasonDetail.air_date),
       posterPath: seasonDetail.poster_path,
       episodeCount: seasonDetail.episodes.length,
       translationFallback: seasonDetail.translationFallback ?? false,
     },
-    episodes: toNormalizedSeasonEpisodeItems(seasonDetail),
+    episodes: toNormalizedSeasonEpisodeItems(seasonDetail, locale),
   };
 };
 

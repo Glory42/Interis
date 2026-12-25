@@ -25,6 +25,7 @@ export const toFilmEntry = (movie: TmdbSearchFilm): FilmResultEntry => ({
   posterPath: movie.poster_path,
   releaseDate: movie.release_date,
   credit: null,
+  translationFallback: movie.translationFallback,
 });
 
 export const toSeriesEntry = (series: TmdbSearchSeries): SeriesResultEntry => ({
@@ -35,6 +36,7 @@ export const toSeriesEntry = (series: TmdbSearchSeries): SeriesResultEntry => ({
   posterPath: series.poster_path,
   firstAirDate: series.first_air_date,
   credit: null,
+  translationFallback: series.translationFallback,
 });
 
 export const toTitleEntry = (
@@ -49,6 +51,7 @@ export const toTitleEntry = (
       posterPath: result.posterPath,
       releaseDate: result.releaseDate ?? "",
       credit: result.credit,
+      translationFallback: result.translationFallback,
     };
   }
 
@@ -60,6 +63,7 @@ export const toTitleEntry = (
     posterPath: result.posterPath,
     firstAirDate: result.releaseDate ?? "",
     credit: result.credit,
+    translationFallback: result.translationFallback,
   };
 };
 

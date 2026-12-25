@@ -60,6 +60,9 @@ export const enCommon = {
   toaster: {
     dismiss: "Dismiss message",
   },
+  states: {
+    tryAgain: "Try again",
+  },
   toast: {
     languageErrorTitle: "Couldn't change language",
     languageErrorDetail: "Your language wasn't saved. Please try again.",

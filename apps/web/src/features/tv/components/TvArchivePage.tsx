@@ -1,18 +1,18 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { UpNextButton } from "@/features/tv/components/up-next/UpNextButton";
 import {
   ARCHIVE_PAGE_SIZE,
-  languageOptions,
-  periodOptions,
   SERIES_MODULE_STYLES,
-  sortOptions,
+  getSortOptions,
 } from "@/features/tv/components/series-archive/constants";
+import { languageOptions, periodOptions } from "@/features/media/constants";
 import { ArchiveLoadingMoreRow } from "@/features/tv/components/series-archive/ArchiveLoadingMoreRow";
 import {
   getCreatorYearLine,
   getRating,
-  getSeriesStateLabel
+  getSeriesStateLabel,
 } from "@/features/tv/components/series-archive/utils";
 import {
   type SeriesArchivePeriod,
@@ -28,6 +28,7 @@ import { formatArchiveCount, toLanguageLabel } from "@/features/media/labels";
 import type { ArchiveRatingSource } from "@/features/media/types";
 
 export const TvArchivePage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [selectedGenre, setSelectedGenre] = useState("all");
   const [selectedLanguage, setSelectedLanguage] = useState("all");
@@ -70,7 +71,9 @@ export const TvArchivePage = () => {
           tmdbId: series.tmdbId,
           title: series.title,
           year: series.firstAirYear,
-          credit: series.creator ? `Created by ${series.creator}` : null,
+          credit: series.creator
+            ? t("tvArchive.creatorCredit", { creator: series.creator })
+            : null,
           backdropUrl: getBackdropUrl(series.backdropPath),
           meta: [
             ...series.genres.slice(0, 3).map((genre) => genre.name),
@@ -81,9 +84,12 @@ export const TvArchivePage = () => {
             .join(" · "),
           tmdbRating: series.tmdbRatingOutOfTen,
         })),
-    [firstPage],
+    [firstPage, t],
   );
-  const modeLabel = sortOptions.find((option) => option.value === selectedSort)?.label ?? "Trending";
+  const sortOptions = getSortOptions();
+  const modeLabel =
+    sortOptions.find((option) => option.value === selectedSort)?.label ??
+    t("tvArchive.sort.trending");
 
   const archiveRatingSource: ArchiveRatingSource =
     selectedSort === "rating_tmdb_desc" ? "tmdb" : "user";
@@ -94,11 +100,11 @@ export const TvArchivePage = () => {
   return (
     <MediaArchivePage
       moduleStyles={SERIES_MODULE_STYLES}
-      heading="TV"
+      heading={t("tvArchive.heading")}
       headingAction={user ? <UpNextButton /> : null}
       spotlight={
         <ArchiveSpotlight
-          kindLabel="TV"
+          kindLabel={t("tvArchive.heading")}
           modeLabel={modeLabel}
           tone="series"
           detailRoute="/serials/$tmdbId"
@@ -106,9 +112,9 @@ export const TvArchivePage = () => {
           isLoading={archiveQuery.isPending}
         />
       }
-      archiveErrorMessage="Could not load the serial archive right now."
-      emptyMessage="No titles match these filters right now."
-      endOfArchiveMessage="End of serial archive."
+      archiveErrorMessage={t("tvArchive.errors.load")}
+      emptyMessage={t("tvArchive.errors.empty")}
+      endOfArchiveMessage={t("tvArchive.errors.end")}
       archiveCountLabel={archiveCountLabel}
       selectedGenre={selectedGenre}
       selectedLanguage={selectedLanguage}

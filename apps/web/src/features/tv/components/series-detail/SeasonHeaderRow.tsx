@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, Heart, PenLine } from "lucide-react";
 import type { SeriesDetailResponse } from "@/features/tv/api";
 import { OutlinedRank } from "@/components/film/OutlinedRank";
@@ -6,6 +7,7 @@ import { SERIES_MODULE_STYLES } from "@/features/media/styles";
 import { RatingSelect } from "@/features/tv/components/series-detail/RatingSelect";
 import { WatchTick } from "@/features/tv/components/series-detail/WatchTick";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
 
 type Season = SeriesDetailResponse["series"]["seasons"][number];
 
@@ -34,11 +36,20 @@ export const SeasonHeaderRow = ({
   onRatingChange,
   onOpenReview,
 }: SeasonHeaderRowProps) => {
+  const { t } = useTranslation();
   const interaction = season.viewerInteraction;
   const showInteractions = showInteractionsProp && !compact;
-  const seasonName = season.name || `Season ${season.seasonNumber}`;
+  const seasonName =
+    season.name || t("tv.media.seasonFallback", { number: season.seasonNumber });
   const episodeCount = season.episodeCount ?? 0;
-  const meta = [season.episodeCount !== null ? `${season.episodeCount} EP` : null, season.airDate?.slice(0, 4)]
+  const meta = [
+    season.episodeCount !== null
+      ? t("tvDetail.seasonMeta.episodeCount", {
+          formattedCount: formatNumber(season.episodeCount),
+        })
+      : null,
+    season.airDate?.slice(0, 4),
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -46,7 +57,11 @@ export const SeasonHeaderRow = ({
     <div className="py-3">
       <div className="flex items-center gap-3">
         {showInteractions && interaction ? (
-          <WatchTick label="Season watched" pressed={interaction.watched} onClick={onToggleWatched} />
+          <WatchTick
+            label={t("tvDetail.seasonWatchedAria")}
+            pressed={interaction.watched}
+            onClick={onToggleWatched}
+          />
         ) : null}
 
         <button
@@ -65,7 +80,7 @@ export const SeasonHeaderRow = ({
         <div className="flex shrink-0 items-center gap-3">
           {episodeCount > 0 ? (
             <span className="mono-meta" style={{ color: SERIES_MODULE_STYLES.accent }}>
-              {`${season.watchedEpisodeCount}/${episodeCount}`}
+              {`${formatNumber(season.watchedEpisodeCount)}/${formatNumber(episodeCount)}`}
             </span>
           ) : null}
 
@@ -74,7 +89,7 @@ export const SeasonHeaderRow = ({
               <RatingSelect value={interaction.rating} onChange={onRatingChange} size="season" />
               <button
                 type="button"
-                aria-label="Like season"
+                aria-label={t("tvDetail.likeSeasonAria")}
                 aria-pressed={interaction.liked}
                 onClick={onToggleLiked}
                 className={cn(
@@ -86,13 +101,13 @@ export const SeasonHeaderRow = ({
               </button>
               <button
                 type="button"
-                aria-label="Review season"
+                aria-label={t("tvDetail.reviewSeasonAria")}
                 onClick={onOpenReview}
                 className="mono-meta inline-flex items-center gap-1 uppercase"
                 style={{ color: interaction.hasReview ? SERIES_MODULE_STYLES.accent : "var(--muted-foreground)" }}
               >
                 <PenLine aria-hidden className="size-3" />
-                Review
+                {t("tv.actions.review")}
               </button>
             </>
           ) : null}

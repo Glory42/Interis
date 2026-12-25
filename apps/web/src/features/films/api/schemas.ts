@@ -32,6 +32,7 @@ const archiveFilmSchema = z.object({
   ratedLogCount: z.number().int().nonnegative(),
   viewerHasLogged: z.boolean(),
   viewerWatchlisted: z.boolean(),
+  translationFallback: z.boolean().default(false),
 });
 
 const archiveFeaturedFilmSchema = z.object({
@@ -42,6 +43,7 @@ const archiveFeaturedFilmSchema = z.object({
   releaseDate: z.string().nullable(),
   releaseYear: z.number().int().nullable(),
   director: z.string().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 const archiveGenreCountSchema = z.object({
@@ -92,6 +94,7 @@ const filmDetailFilmSchema = z.object({
   revenue: z.number().nullable(),
   globalRating: z.number().nullable(),
   globalRatingVoteCount: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 const filmDetailUserRatingSchema = z
@@ -130,6 +133,7 @@ const similarFilmItemSchema = z.object({
   title: z.string(),
   posterPath: z.string().nullable(),
   releaseYear: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 export const filmDetailResponseSchema = z.object({

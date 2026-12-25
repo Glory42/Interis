@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import type { UpNextItem } from "@/features/tv/api";
 import { useUpdateEpisodeInteraction } from "@/features/tv/hooks/useTv";
@@ -14,12 +15,16 @@ type MarkWatchedButtonProps = {
 
 // The one tap after an episode ends; the Up next refetch brings in the following episode.
 export const MarkWatchedButton = ({ item, iconOnlyOnMobile = false, className }: MarkWatchedButtonProps) => {
+  const { t } = useTranslation();
   const { series, episode } = item;
   const markWatched = useUpdateEpisodeInteraction(series.tmdbId, episode.seasonNumber);
   return (
     <button
       type="button"
-      aria-label={`Mark ${series.title} ${episodeCode(episode)} watched`}
+      aria-label={t("tv.actions.markWatchedAria", {
+        title: series.title,
+        code: episodeCode(episode),
+      })}
       disabled={markWatched.isPending}
       onClick={() => markWatched.mutate({ episodeNumber: episode.episodeNumber, input: { watched: true } })}
       className={cn(
@@ -30,7 +35,7 @@ export const MarkWatchedButton = ({ item, iconOnlyOnMobile = false, className }:
     >
       <Check aria-hidden className="size-4" />
       <span className={iconOnlyOnMobile ? "hidden sm:inline" : undefined}>
-        {markWatched.isPending ? "Marking…" : "Mark watched"}
+        {markWatched.isPending ? t("tv.actions.marking") : t("tv.actions.markWatched")}
       </span>
     </button>
   );

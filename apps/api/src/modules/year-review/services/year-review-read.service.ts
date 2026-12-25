@@ -16,6 +16,7 @@ import {
   depthFor,
   fillMonths,
   pre1980ShareOf,
+  localizeMostLikedTitle,
   roundedRatings,
   toMostLikedReview,
   toSpotlightReview,
@@ -218,9 +219,11 @@ const localizeYearReview = async (
 
   let mostLiked = review.reviews.mostLiked;
   if (mostLiked) {
-    const match = /^(.*?)( · (?:S\d+E\d+|Season \d+))$/.exec(mostLiked.mediaTitle);
-    const baseTitle = match?.[1] ?? mostLiked.mediaTitle;
-    const suffix = match?.[2] ?? "";
+    const { baseTitle, suffix } = localizeMostLikedTitle(
+      mostLiked.mediaTitle,
+      mostLiked.mediaType === "movie",
+      locale,
+    );
     const localized = mostLiked.tmdbId
       ? localizeTitleValue({
           locale,

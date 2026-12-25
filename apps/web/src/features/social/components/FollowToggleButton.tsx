@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -16,28 +17,40 @@ export const FollowToggleButton = ({
   isFollowing,
   isPending,
   onToggle,
-  followLabel = "Follow",
-}: FollowToggleButtonProps) => (
-  <Button
-    type="button"
-    size="sm"
-    variant={isFollowing ? "outline" : "primary"}
-    disabled={isPending}
-    onClick={onToggle}
-    aria-label={isFollowing ? `Unfollow @${username}` : `${followLabel} @${username}`}
-    className={cn(
-      "group/follow min-w-22 shrink-0",
-      isFollowing &&
-        "hover:border-destructive/55 hover:text-destructive focus-visible:border-destructive/55 focus-visible:text-destructive",
-    )}
-  >
-    {isFollowing ? (
-      <>
-        <span className="group-hover/follow:hidden group-focus-visible/follow:hidden">Following</span>
-        <span className="hidden group-hover/follow:inline group-focus-visible/follow:inline">Unfollow</span>
-      </>
-    ) : (
-      followLabel
-    )}
-  </Button>
-);
+  followLabel,
+}: FollowToggleButtonProps) => {
+  const { t } = useTranslation();
+  const label = followLabel ?? t("social.follow.follow");
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant={isFollowing ? "outline" : "primary"}
+      disabled={isPending}
+      onClick={onToggle}
+      aria-label={
+        isFollowing
+          ? t("social.follow.unfollowAria", { username })
+          : t("social.follow.followAria", { label, username })
+      }
+      className={cn(
+        "group/follow min-w-22 shrink-0",
+        isFollowing &&
+          "hover:border-destructive/55 hover:text-destructive focus-visible:border-destructive/55 focus-visible:text-destructive",
+      )}
+    >
+      {isFollowing ? (
+        <>
+          <span className="group-hover/follow:hidden group-focus-visible/follow:hidden">
+            {t("social.follow.following")}
+          </span>
+          <span className="hidden group-hover/follow:inline group-focus-visible/follow:inline">
+            {t("social.follow.unfollow")}
+          </span>
+        </>
+      ) : (
+        label
+      )}
+    </Button>
+  );
+};

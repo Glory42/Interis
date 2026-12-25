@@ -31,6 +31,7 @@ const personCreditItemSchema = z.object({
   episodeCount: z.number().int().nullable(),
   voteAverage: z.number().nullable(),
   voteCount: z.number().int().nullable(),
+  translationFallback: z.boolean().default(false),
 });
 
 const personCreditCountSchema = z.object({
@@ -59,6 +60,7 @@ const personDetailResponseSchema = z.object({
     homepage: z.string().nullable(),
     alsoKnownAs: z.array(z.string()),
     roleHints: z.array(personRouteRoleSchema),
+    translationFallback: z.boolean().default(false),
     externalIds: z.object({
       imdbId: z.string().nullable(),
       facebookId: z.string().nullable(),

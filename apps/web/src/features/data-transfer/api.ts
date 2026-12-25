@@ -1,3 +1,5 @@
+import { translate } from "@/features/locale/i18n";
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
 export type ImportStreamEvent =
@@ -7,7 +9,7 @@ export type ImportStreamEvent =
 
 export async function exportDiary(): Promise<void> {
   const res = await fetch(`${API_BASE}/api/data/export`, { credentials: "include" });
-  if (!res.ok) throw new Error("Export failed");
+  if (!res.ok) throw new Error(translate("dataTransfer.errors.exportFailed"));
 
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
@@ -36,7 +38,7 @@ export async function* importDiaryStream(
 
   if (!res.ok || !res.body) {
     const body = await res.json().catch(() => ({}));
-    throw new Error((body as { error?: string }).error ?? "Import failed");
+    throw new Error((body as { error?: string }).error ?? translate("dataTransfer.errors.importFailed"));
   }
 
   const reader = res.body.getReader();

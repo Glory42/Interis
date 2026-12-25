@@ -1,15 +1,23 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import type { UpNextItem } from "@/features/tv/api";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
+import { formatNumber } from "@/lib/format-locale";
 import { episodeKicker, stillFor } from "./up-next-format";
 import { MarkWatchedButton } from "./MarkWatchedButton";
 
 // The Calendar Rail page's watch-queue row: a wide still, episode details,
 // and one tap to mark watched. Shrinks to a two-column card on phones.
 export const UpNextQueueRow = memo(function UpNextQueueRow({ item }: { item: UpNextItem }) {
+  const { t } = useTranslation();
   const { series, episode } = item;
-  const progress = item.numberOfEpisodes ? `${item.watchedEpisodesCount}/${item.numberOfEpisodes} ep` : null;
+  const progress = item.numberOfEpisodes
+    ? t("tvUpNext.progress", {
+        watched: formatNumber(item.watchedEpisodesCount),
+        total: formatNumber(item.numberOfEpisodes),
+      })
+    : null;
   const percent = item.numberOfEpisodes ? Math.min(100, (item.watchedEpisodesCount / item.numberOfEpisodes) * 100) : null;
 
   return (
@@ -32,7 +40,9 @@ export const UpNextQueueRow = memo(function UpNextQueueRow({ item }: { item: UpN
             className="mono-meta absolute top-2 left-2 rounded-[2px] px-1.5 py-0.5 uppercase sm:top-2.5 sm:left-2.5"
             style={{ background: SERIES_MODULE_STYLES.accent, color: "var(--bg)" }}
           >
-            {`${item.newEpisodesCount} new`}
+            {t("tvUpNext.newBadge", {
+              formattedCount: formatNumber(item.newEpisodesCount),
+            })}
           </span>
         ) : null}
         {percent !== null ? (

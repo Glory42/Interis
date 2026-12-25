@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { toReleaseYear } from "@/features/films/components/utils";
 import type { TmdbSearchFilm } from "@/types/api";
@@ -9,6 +10,7 @@ type FilmCardProps = {
 };
 
 export const FilmCard = ({ movie }: FilmCardProps) => {
+  const { t } = useTranslation();
   const releaseYear = toReleaseYear(movie.release_date);
 
   return (
@@ -22,7 +24,7 @@ export const FilmCard = ({ movie }: FilmCardProps) => {
         >
           <img
             src={getPosterUrl(movie.poster_path)}
-            alt={`${movie.title} poster`}
+            alt={t("media.posterAlt", { title: movie.title })}
             className="h-28 w-19 rounded-lg border border-border/80 object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:h-32 sm:w-22"
             loading="lazy"
           />
@@ -37,10 +39,10 @@ export const FilmCard = ({ movie }: FilmCardProps) => {
               ) : null}
             </div>
             <p className="line-clamp-3 text-sm text-muted-foreground">
-              {movie.overview || "No synopsis available for this movie yet."}
+              {movie.overview || t("films.card.overviewFallback")}
             </p>
             <span className="inline-flex text-xs font-medium text-primary">
-              Open details
+              {t("films.card.openDetails")}
             </span>
           </div>
         </Link>

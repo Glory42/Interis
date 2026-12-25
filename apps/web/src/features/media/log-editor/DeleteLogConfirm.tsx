@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { ExistingLogSubject } from "@/features/media/log-editor/log-subject";
 import { useDeleteLog } from "@/features/media/log-editor/use-log-mutations";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 
 type DeleteLogConfirmProps = {
   subject: ExistingLogSubject;
@@ -11,6 +13,7 @@ type DeleteLogConfirmProps = {
 
 // Asks before a log goes; its Review stays on the profile, unattached.
 export const DeleteLogConfirm = ({ subject, onClose, onDeleted }: DeleteLogConfirmProps) => {
+  const { t } = useTranslation();
   const [unwatch, setUnwatch] = useState(false);
   const deleteLog = useDeleteLog();
 
@@ -21,16 +24,25 @@ export const DeleteLogConfirm = ({ subject, onClose, onDeleted }: DeleteLogConfi
   return (
     <ConfirmDialog
       isOpen
-      title="Delete this log?"
+      title={t("mediaLogEditor.deleteConfirm.title")}
+      context={t("media.confirm")}
       description={
-        subject.review ? "The review you wrote with it stays on your profile." : "This can't be undone."
+        subject.review
+          ? t("mediaLogEditor.deleteConfirm.descriptionWithReview")
+          : t("mediaLogEditor.deleteConfirm.descriptionPlain")
       }
-      confirmLabel="Delete"
+      confirmLabel={t("mediaLogEditor.deleteConfirm.confirm")}
+      cancelLabel={t("media.cancel")}
       isDestructive
       isConfirming={deleteLog.isPending}
       onConfirm={handleConfirm}
       onClose={onClose}
-      error={deleteLog.isError ? (deleteLog.error.message || "Could not delete log.") : null}
+      error={
+        deleteLog.isError
+          ? localizedApiErrorMessage(deleteLog.error) ??
+            t("mediaLogEditor.deleteConfirm.error")
+          : null
+      }
     >
       <label className="mt-3 flex cursor-pointer items-start gap-2.5">
         <input
@@ -40,9 +52,11 @@ export const DeleteLogConfirm = ({ subject, onClose, onDeleted }: DeleteLogConfi
           className="mt-0.5 h-4 w-4 shrink-0 border-border bg-input accent-primary"
         />
         <span className="text-sm text-foreground">
-          {subject.kind === "film" ? "Also mark as not watched" : "Also unmark the series and its episodes watched"}
+          {subject.kind === "film"
+            ? t("mediaLogEditor.deleteConfirm.alsoUnwatchFilm")
+            : t("mediaLogEditor.deleteConfirm.alsoUnwatchSeries")}
           <span className="block text-xs text-muted-foreground">
-            Only if this is your last log of it. Your like and rating stay.
+            {t("mediaLogEditor.deleteConfirm.unwatchHint")}
           </span>
         </span>
       </label>

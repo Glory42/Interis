@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { useUpNext } from "@/features/tv/hooks/useTv";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
@@ -10,18 +11,19 @@ const ROWS_MAX = 2;
 
 // Home's Up next: wide rows for one or two shows, swipeable cards beyond that, nothing when there's nothing to watch.
 export const UpNextStrip = ({ enabled }: { enabled: boolean }) => {
+  const { t } = useTranslation();
   const upNextQuery = useUpNext(enabled);
   const items = upNextQuery.data?.upNext.slice(0, STRIP_LIMIT) ?? [];
   if (items.length === 0) return null;
 
   return (
-    <section aria-label="Up next" className="mb-6">
+    <section aria-label={t("tvUpNext.upNextTitle")} className="mb-6">
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h2 className="kicker" style={{ color: SERIES_MODULE_STYLES.accent }}>
-          Up next
+          {t("tvUpNext.upNextTitle")}
         </h2>
         <Link to="/serials/up-next" className="mono-meta uppercase text-muted-foreground hover:text-foreground" viewTransition>
-          See all →
+          {t("tvUpNext.seeAll")}
         </Link>
       </div>
       {items.length <= ROWS_MAX ? (

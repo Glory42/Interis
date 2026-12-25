@@ -1,4 +1,5 @@
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import { translate } from "@/features/locale/i18n";
 import { interactionKeys } from "@/features/interactions/hooks/interaction-keys";
 import type { SeriesSeasonDetailResponse } from "@/features/tv/api";
 import { seriesKeys } from "@/features/tv/hooks/tv/query-keys";
@@ -23,7 +24,12 @@ export const interactionKey = (kind: MediaKind, tmdbId: number): QueryKey =>
 
 // Next up after episode `after`, read from the open season's episode list.
 const firstUnwatchedAfter = (episodes: CachedEpisode[] | undefined, after: number) => {
-  if (!episodes) return { episodeNumber: after + 1, name: `Episode ${after + 1}` };
+  if (!episodes) {
+    return {
+      episodeNumber: after + 1,
+      name: translate("media.episodeName", { number: after + 1 }),
+    };
+  }
   const next = episodes.find((episode) => episode.episodeNumber > after && !episode.viewerInteraction?.watched);
   return next ? { episodeNumber: next.episodeNumber, name: next.name } : null;
 };

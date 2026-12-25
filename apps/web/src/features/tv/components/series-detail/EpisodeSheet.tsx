@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Check, CheckCheck, Heart, PenLine } from "lucide-react";
 import type { SeriesSeasonDetailResponse } from "@/features/tv/api";
 import { ModalShell } from "@/components/ui/ModalShell";
@@ -37,6 +38,7 @@ export const EpisodeSheet = ({
   onOpenReview,
   onMarkWatchedThrough,
 }: EpisodeSheetProps) => {
+  const { t } = useTranslation();
   const watched = episode.viewerInteraction?.watched ?? false;
   const liked = episode.viewerInteraction?.liked ?? false;
   const kicker = [
@@ -49,7 +51,11 @@ export const EpisodeSheet = ({
     .join(" · ");
 
   return (
-    <ModalShell layout="sheet" onClose={onClose} ariaCloseLabel="Close episode">
+    <ModalShell
+      layout="sheet"
+      onClose={onClose}
+      ariaCloseLabel={t("tvDetail.episodeSheetCloseAria")}
+    >
       <section
         role="dialog"
         aria-modal="true"
@@ -81,11 +87,11 @@ export const EpisodeSheet = ({
             }
           >
             <Check aria-hidden className="size-4" />
-            Mark watched
+            {t("tv.actions.markWatched")}
           </button>
 
           <div>
-            <p className="kicker mb-1 text-muted-foreground">Your rating</p>
+            <p className="kicker mb-1 text-muted-foreground">{t("tvDetail.yourRating")}</p>
             <RatingSelect
               value={episode.viewerInteraction?.rating ?? null}
               onChange={(rating) => onRatingChange(episode.episodeNumber, rating)}
@@ -102,11 +108,11 @@ export const EpisodeSheet = ({
               className={cn(sheetButton, liked && "text-[color:var(--like)]")}
             >
               <Heart aria-hidden className="size-4" fill={liked ? "currentColor" : "none"} />
-              Like
+              {t("tv.actions.like")}
             </button>
             <button type="button" onClick={() => onOpenReview(episode.episodeNumber, episode.name)} className={sheetButton}>
               <PenLine aria-hidden className="size-4" />
-              Review
+              {t("tv.actions.review")}
             </button>
             <button
               type="button"
@@ -115,7 +121,7 @@ export const EpisodeSheet = ({
               style={{ color: SERIES_MODULE_STYLES.accent }}
             >
               <CheckCheck aria-hidden className="size-4" />
-              Up to here
+              {t("tvDetail.upToHere")}
             </button>
           </div>
         </div>

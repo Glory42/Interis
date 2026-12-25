@@ -4,7 +4,7 @@ import { SeriesSeasonPage } from "@/features/tv/components/SeriesSeasonPage";
 import { seriesKeys } from "@/features/tv/hooks/tv/query-keys";
 import { parsePositiveIntParam } from "@/lib/router/params";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { seasonShareText } from "@interis/core";
+import { localizedSeasonShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 // Season 0 is Specials, so zero is a valid season number.
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/serials/$tmdbId_/season/$seasonNumber")({
     const seasonNumber = parseSeasonNumber(params.seasonNumber);
     if (!loaderData || seasonNumber === null) return {};
     const { series } = loaderData;
-    const text = seasonShareText(
+    const text = localizedSeasonShareText(
       { title: series.title, year: series.firstAirYear, overview: series.overview },
       seasonNumber,
     );

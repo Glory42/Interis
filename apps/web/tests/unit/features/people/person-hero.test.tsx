@@ -21,6 +21,7 @@ const credit = (tmdbId: number, title: string, year: number, backdropPath: strin
   episodeCount: null,
   voteAverage: 7.5,
   voteCount: 1000,
+  translationFallback: false,
 });
 
 const detail = (overrides: Partial<PersonDetailResponse["person"]> = {}): PersonDetailResponse => ({
@@ -39,6 +40,7 @@ const detail = (overrides: Partial<PersonDetailResponse["person"]> = {}): Person
     homepage: null,
     alsoKnownAs: [],
     roleHints: ["director"],
+    translationFallback: false,
     externalIds: { imdbId: "nm0945724", facebookId: null, instagramId: null, twitterId: null, wikidataId: null, tiktokId: null, youtubeId: null },
     images: { profiles: [] },
     canonicalRoute: { requestedRole: "director", requestedPath: "", actorPath: "", directorPath: "", isCanonicalSlug: true },

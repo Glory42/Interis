@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 const rocketSizes = { sm: "size-3", md: "size-4", lg: "size-5" } as const;
@@ -16,13 +18,19 @@ const fillOf = (rating: number | null, index: number): number =>
 
 // The 1–10 score (0.5 steps). Rockets (or Red Room bulbs), never stars.
 export const RocketDisplay = ({ rating, size = "md", variant = "row", className }: RocketDisplayProps) => {
-  const label = rating === null ? "Not rated" : `${rating} of 10`;
+  const { t } = useTranslation();
+  const label =
+    rating === null
+      ? t("shared.rating.notRated")
+      : t("shared.rating.valueOfTen", { value: formatNumber(rating) });
 
   if (variant === "compact") {
     return (
       <span aria-label={label} className={cn("inline-flex items-center gap-1 font-mono font-bold text-primary", className)}>
         <RatingGlyph className={rocketSizes[size]} />
-        <span aria-hidden={rating === null}>{rating === null ? "—" : rating.toFixed(1)}</span>
+        <span aria-hidden={rating === null}>
+          {rating === null ? "—" : formatOneDecimal(rating)}
+        </span>
       </span>
     );
   }

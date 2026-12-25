@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CreditsList } from "@/components/film/CreditsList";
 import { DuotoneBackdrop } from "@/components/film/DuotoneBackdrop";
 import type { PersonDetailResponse } from "@/features/people/api";
-import { buildPersonExternalLinks } from "./external-links";
+import { formatNumber } from "@/lib/format-locale";
+import { buildPersonExternalLinks, type PersonExternalLink } from "./external-links";
 import { toAge, toLifeDate, toPersonStats, toWorkedJobs } from "./person-hero.model";
 
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
@@ -13,29 +15,42 @@ type PersonHeroProps = {
   now?: Date;
 };
 
-const linkText = (label: string, href: string) => {
-  if (label === "Homepage") return new URL(href).host.replace(/^www\./, "");
-  return href.split("/").filter(Boolean).pop() ?? label;
+const linkText = (link: PersonExternalLink) => {
+  if (link.isHomepage) return new URL(link.href).host.replace(/^www\./, "");
+  return link.href.split("/").filter(Boolean).pop() ?? link.label;
 };
 
 // The person as an opening credit: slate with life facts, a still from their best-known title,
 // the portrait with its credits, then name, jobs, counts and a short biography.
 export const PersonHero = ({ role, detail, now }: PersonHeroProps) => {
+  const { t } = useTranslation();
   const [isBioOpen, setIsBioOpen] = useState(false);
   const { person } = detail;
   const still = detail.knownFor.find((credit) => credit.backdropPath);
   const born = toLifeDate(person.birthday);
   const died = toLifeDate(person.deathday);
   const age = toAge(person.birthday, person.deathday, now ?? new Date());
-  const slateFacts = [born ? `B. ${born}` : null, died ? `D. ${died}` : null, person.placeOfBirth].filter(Boolean).join(" · ");
-  const jobs = role === "director" ? toWorkedJobs(detail).slice(0, 3).map((row) => row.job) : ["Acting"];
+  const slateFacts = [
+    born ? t("people.hero.bornShort", { date: born }) : null,
+    died ? t("people.hero.diedShort", { date: died }) : null,
+    person.placeOfBirth,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const jobs =
+    role === "director"
+      ? toWorkedJobs(detail)
+          .slice(0, 3)
+          .map((row) => row.job)
+      : [t("people.hero.jobsActing")];
   const stats = toPersonStats(detail, role);
   const links = buildPersonExternalLinks(person);
+  const roleLabel = t(role === "director" ? "people.roles.director" : "people.roles.actor");
 
   return (
     <section className="overflow-hidden rounded-[3px] border border-[color:var(--line)]">
       <div className="slate mono-meta uppercase">
-        <span>{`Interis · Person · ${role === "director" ? "Director" : "Actor"}`}</span>
+        <span>{t("people.hero.slate", { role: roleLabel })}</span>
         {slateFacts ? <span className="truncate">{slateFacts}</span> : null}
       </div>
 
@@ -45,7 +60,13 @@ export const PersonHero = ({ role, detail, now }: PersonHeroProps) => {
         </DuotoneBackdrop>
         {still ? (
           <span className="mono-meta absolute top-2 right-3 uppercase text-white/70">
-            {["Still", still.title, still.releaseYear].filter(Boolean).join(" · ")}
+            {[
+              t("people.hero.still"),
+              still.title,
+              still.releaseYear !== null ? formatNumber(still.releaseYear, { useGrouping: false }) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         ) : null}
       </div>
@@ -62,24 +83,27 @@ export const PersonHero = ({ role, detail, now }: PersonHeroProps) => {
           <CreditsList
             className="mt-2.5 text-[11px]"
             rows={[
-              { label: "Born", value: born },
-              { label: "Died", value: died },
-              { label: "Age", value: age !== null ? String(age) : null },
-              ...links.map((link) => ({
-                label: link.label,
-                value: (
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    title={linkText(link.label, link.href)}
-                    className="flex min-w-0 justify-end text-primary hover:underline"
-                  >
-                    <span className="truncate">{linkText(link.label, link.href)}</span>
-                    <span aria-hidden className="ml-1 shrink-0">↗</span>
-                  </a>
-                ),
-              })),
+              { label: t("people.hero.labels.born"), value: born },
+              { label: t("people.hero.labels.died"), value: died },
+              { label: t("people.hero.labels.age"), value: age !== null ? formatNumber(age) : null },
+              ...links.map((link) => {
+                const text = linkText(link);
+                return {
+                  label: link.label,
+                  value: (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={text}
+                      className="flex min-w-0 justify-end text-primary hover:underline"
+                    >
+                      <span className="truncate">{text}</span>
+                      <span aria-hidden className="ml-1 shrink-0">↗</span>
+                    </a>
+                  ),
+                };
+              }),
             ]}
           />
         </div>
@@ -91,7 +115,7 @@ export const PersonHero = ({ role, detail, now }: PersonHeroProps) => {
             <p className="mono-meta mt-2 flex flex-wrap gap-x-3.5 uppercase text-muted-foreground">
               {stats.map((stat) => (
                 <span key={stat.label}>
-                  <b className="text-base text-foreground">{stat.value}</b> <span>{stat.label}</span>
+                  <b className="text-base text-foreground">{formatNumber(stat.value)}</b> <span>{stat.label}</span>
                 </span>
               ))}
             </p>
@@ -100,7 +124,7 @@ export const PersonHero = ({ role, detail, now }: PersonHeroProps) => {
             <div className="mt-2.5">
               <p className={`body whitespace-pre-line text-muted-foreground ${isBioOpen ? "" : "line-clamp-3"}`}>{person.biography}</p>
               <button type="button" onClick={() => setIsBioOpen((open) => !open)} className="body-s border-b border-[color:var(--line-strong)] text-foreground">
-                {isBioOpen ? "less" : "more"}
+                {isBioOpen ? t("people.hero.less") : t("people.hero.more")}
               </button>
               {person.biographySource ? <p className="caption mt-1 text-[color:var(--faint)]">{person.biographySource}</p> : null}
             </div>

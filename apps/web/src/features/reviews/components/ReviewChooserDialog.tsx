@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronRight, PenLine, Plus } from "lucide-react";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
@@ -45,16 +46,21 @@ const ReviewChooserDialogContent = ({
   onEdit,
   onClose,
 }: Omit<ReviewChooserDialogProps, "reviews"> & { reviews: MyTitleReview[] }) => {
+  const { t } = useTranslation();
   const [isPicking, setIsPicking] = useState(false);
   const [onlyReview] = reviews.length === 1 ? reviews : [];
 
   return (
-    <ModalShell onClose={onClose} containerClassName="max-w-md" ariaCloseLabel="Close review chooser">
+    <ModalShell
+      onClose={onClose}
+      containerClassName="max-w-md"
+      ariaCloseLabel={t("reviews.chooser.closeAria")}
+    >
       <section className="theme-modal-panel relative w-full overflow-hidden border border-border/80 bg-card/95 p-0 animate-fade-up">
         <ModalHeader
-          title={isPicking ? "Pick a review to edit" : title}
+          title={isPicking ? t("reviews.chooser.pickTitle") : title}
           onClose={onClose}
-          closeAriaLabel="Close review chooser"
+          closeAriaLabel={t("reviews.chooser.closeAria")}
         />
 
         {isPicking ? (
@@ -93,8 +99,8 @@ const ReviewChooserDialogContent = ({
               <PenLine className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="font-mono text-xs uppercase tracking-[0.12em] text-foreground">
                 {onlyReview
-                  ? `Edit your review from ${reviewDateLabel(onlyReview)}`
-                  : `Edit an existing review (${reviews.length})`}
+                  ? t("reviews.chooser.editOwnFrom", { date: reviewDateLabel(onlyReview) })
+                  : t("reviews.chooser.editExisting", { number: reviews.length })}
               </span>
             </button>
           </div>

@@ -49,6 +49,7 @@ export class TvProgressService {
       cachedSeries.tmdbId,
       tmdbDetail,
       userSeasonInteractions,
+      locale,
     );
 
     const normalizedTmdbDetail = tmdbDetail ? normalizeTmdbSeriesDetail(tmdbDetail) : null;

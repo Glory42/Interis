@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/lib/format-locale";
+
 type RatingBreakdownBucket = {
   ratingValue: number;
   count: number;
@@ -14,12 +17,13 @@ type RatingBreakdownChartProps = {
 // instead of ten stacked full-width rows - same data, a fraction of the
 // vertical space. Shared by the movie and serial detail pages.
 export const RatingBreakdownChart = ({ buckets, accentColor, faintColor }: RatingBreakdownChartProps) => {
+  const { t } = useTranslation();
   const sortedBuckets = [...buckets].sort((a, b) => a.ratingValue - b.ratingValue);
 
   return (
     <section className="mt-6">
       <p className="theme-kicker mb-2 text-[9px]" style={{ color: faintColor }}>
-        Rating Breakdown
+        {t("mediaDetail.ratingBreakdown.title")}
       </p>
 
       <div className="flex h-10 items-end gap-1">
@@ -27,7 +31,10 @@ export const RatingBreakdownChart = ({ buckets, accentColor, faintColor }: Ratin
           <div
             key={bucket.ratingValue}
             className="flex h-full flex-1 items-end"
-            title={`${bucket.ratingValue}/10 · ${bucket.percentage}%`}
+            title={`${bucket.ratingValue}/10 · ${formatNumber(bucket.percentage / 100, {
+              style: "percent",
+              maximumFractionDigits: 0,
+            })}`}
           >
             <div
               className="w-full rounded-sm transition-[height] duration-200"

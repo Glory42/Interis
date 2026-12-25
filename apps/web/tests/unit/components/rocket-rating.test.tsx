@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LaunchTrack } from "@/components/film/rating/LaunchTrack";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -42,6 +43,23 @@ describe("LaunchTrack", () => {
     expect(onCommit).toHaveBeenCalledTimes(1);
     expect(onCommit).toHaveBeenCalledWith(8);
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+  });
+
+  it("shows the drag bubble with the active locale's decimal separator", () => {
+    setActiveLocale("tr", { persist: false });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0, width: 200, top: 0, height: 24, right: 200, bottom: 24, x: 0, y: 0, toJSON: () => ({}),
+    });
+    HTMLElement.prototype.setPointerCapture = () => {};
+    HTMLElement.prototype.releasePointerCapture = () => {};
+    render(<LaunchTrack value={null} onCommit={vi.fn()} />);
+    const slider = screen.getByRole("slider", { name: "10 üzerinden puan" });
+
+    fireEvent.pointerDown(slider, { clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(slider, { clientX: 150, pointerId: 1 });
+
+    expect(screen.getByText("7,5")).toBeInTheDocument();
+    expect(screen.getByText("7,5 / 10")).toBeInTheDocument();
   });
 
   it("clears when the current score is tapped again, but not when a drag ends back on it", () => {

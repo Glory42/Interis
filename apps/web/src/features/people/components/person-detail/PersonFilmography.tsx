@@ -1,10 +1,12 @@
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { SentenceSelect } from "@/components/ui/SentenceSelect";
 import type { PersonCreditItem, PersonDetailResponse } from "@/features/people/api";
+import { formatNumber } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
-import { CREDIT_ORDER_OPTIONS, toCreditGroups, toCreditLine } from "./filmography-model";
+import { getCreditOrderOptions, toCreditGroups, toCreditLine } from "./filmography-model";
 import type { CreditMediaTab, CreditOrder, CreditRoleTab } from "./types";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 
@@ -25,6 +27,7 @@ type PersonFilmographyProps = {
 };
 
 const CreditRow = memo(function CreditRow({ credit, now }: { credit: PersonCreditItem; now: Date }) {
+  useTranslation();
   const line = toCreditLine(credit, now);
   return (
     <li>
@@ -34,7 +37,9 @@ const CreditRow = memo(function CreditRow({ credit, now }: { credit: PersonCredi
         className="flex items-center gap-3 border-t border-[color:var(--line)] py-2 hover:bg-foreground/[0.03]"
         viewTransition
       >
-        <span className="mono-meta w-10 shrink-0 text-muted-foreground">{credit.releaseYear ?? "—"}</span>
+        <span className="mono-meta w-10 shrink-0 text-muted-foreground">
+          {credit.releaseYear !== null ? formatNumber(credit.releaseYear, { useGrouping: false }) : "—"}
+        </span>
         {credit.posterPath ? (
           <img src={getPosterUrl(credit.posterPath)} alt="" className="aspect-2/3 w-8 shrink-0 rounded-[2px] object-cover" loading="lazy" />
         ) : (
@@ -72,17 +77,36 @@ export const PersonFilmography = ({
   onLoadMore,
   now = new Date(),
 }: PersonFilmographyProps) => {
+  const { t } = useTranslation();
   const roleCounts = counts[mediaTab];
   const total = (tab: CreditMediaTab) => counts[tab][roleTab];
   const mediaOptions = [
-    { value: "combined", word: "films and TV", label: `Films and TV · ${total("combined")}` },
-    { value: "movies", word: "films", label: `Films · ${total("movies")}` },
-    { value: "tv", word: "TV", label: `TV · ${total("tv")}` },
+    {
+      value: "combined",
+      word: t("people.filmography.media.combinedWord"),
+      label: t("people.filmography.media.combinedLabel", {
+        total: formatNumber(total("combined")),
+      }),
+    },
+    {
+      value: "movies",
+      word: t("people.filmography.media.moviesWord"),
+      label: t("people.filmography.media.moviesLabel", {
+        total: formatNumber(total("movies")),
+      }),
+    },
+    {
+      value: "tv",
+      word: t("people.filmography.media.tvWord"),
+      label: t("people.filmography.media.tvLabel", {
+        total: formatNumber(total("tv")),
+      }),
+    },
   ] as const;
 
   return (
     <div>
-      <div role="tablist" aria-label="Credits" className="flex gap-1 border-b border-[color:var(--line)]">
+      <div role="tablist" aria-label={t("people.filmography.creditsAria")} className="flex gap-1 border-b border-[color:var(--line)]">
         {(["crew", "cast"] as const).map((tab) => (
           <button
             key={tab}
@@ -95,25 +119,26 @@ export const PersonFilmography = ({
               roleTab === tab ? "border-[color:var(--primary)] text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            {tab === "crew" ? "Crew" : "Cast"} <small className="mono-meta text-muted-foreground">{roleCounts[tab]}</small>
+            {tab === "crew" ? t("people.filmography.crew") : t("people.filmography.cast")}{" "}
+            <small className="mono-meta text-muted-foreground">{formatNumber(roleCounts[tab])}</small>
           </button>
         ))}
       </div>
 
       <p className="body-s my-3 text-muted-foreground">
-        {"Showing "}
+        {t("people.filmography.showingPrefix")}
         <SentenceSelect value={mediaTab} options={mediaOptions} onChange={onMediaTabChange} />
-        {", "}
-        <SentenceSelect value={order} options={CREDIT_ORDER_OPTIONS} onChange={onOrderChange} />
-        {"."}
+        {t("people.filmography.separator")}
+        <SentenceSelect value={order} options={getCreditOrderOptions()} onChange={onOrderChange} />
+        {t("people.filmography.suffix")}
       </p>
 
       {isLoading ? (
-        <LoadingRegion label="Loading credits">
+        <LoadingRegion label={t("people.filmography.loading")}>
           <LineRowsSkeleton count={6} withAvatar={false} />
         </LoadingRegion>
       ) : credits.length === 0 ? (
-        <p className="body-s border-t border-[color:var(--line)] pt-3 text-muted-foreground">No credits in this view.</p>
+        <p className="body-s border-t border-[color:var(--line)] pt-3 text-muted-foreground">{t("people.filmography.empty")}</p>
       ) : (
         toCreditGroups(credits, order).map((decade) => (
           <section key={decade.label} role="group" aria-label={decade.label} className="mb-3">
@@ -134,7 +159,7 @@ export const PersonFilmography = ({
           onClick={onLoadMore}
           className="mono-meta mt-3 rounded-[3px] border border-[color:var(--line)] px-4 py-2 uppercase text-muted-foreground hover:text-foreground disabled:opacity-60"
         >
-          {isLoadingMore ? "Loading…" : "Load more credits"}
+          {isLoadingMore ? t("people.filmography.loadingMore") : t("people.filmography.loadMore")}
         </button>
       ) : null}
     </div>

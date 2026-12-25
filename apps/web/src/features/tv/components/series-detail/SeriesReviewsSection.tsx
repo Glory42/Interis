@@ -1,8 +1,11 @@
+import { useTranslation } from "react-i18next";
 import type { SeriesDetailResponse, SeriesDetailReviewSort } from "@/features/tv/api";
 import { SERIES_MODULE_STYLES } from "@/features/media/styles";
 import { useSeriesReviewsLoadMore } from "@/features/tv/hooks/useTv";
 import { MediaReviewsSection } from "@/features/media/detail/MediaReviewsSection";
 import { useMediaFollowing } from "@/features/media/following/hooks/useMediaFollowing";
+import { translate } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
 
 type SeriesReviewsSectionProps = {
   tmdbId: number;
@@ -21,7 +24,9 @@ const formatReviewContextLabel = (
     const episodeLabel = `S${context.seasonNumber}E${context.episodeNumber}`;
     return context.episodeName ? `${episodeLabel} · ${context.episodeName}` : episodeLabel;
   }
-  return `Season ${context.seasonNumber}`;
+  return translate("tv.media.seasonFallback", {
+    number: formatNumber(context.seasonNumber),
+  });
 };
 
 export const SeriesReviewsSection = ({
@@ -32,6 +37,7 @@ export const SeriesReviewsSection = ({
   reviewsLimit,
   reviewsHasMore,
 }: SeriesReviewsSectionProps) => {
+  const { t } = useTranslation();
   const { extraItems, loadMore, isLoading, hasMore } = useSeriesReviewsLoadMore(
     tmdbId,
     reviewsSort,
@@ -47,7 +53,7 @@ export const SeriesReviewsSection = ({
   return (
     <MediaReviewsSection
       moduleStyles={SERIES_MODULE_STYLES}
-      emptyMessage="No reviews yet for this series."
+      emptyMessage={t("tvDetail.reviewsEmpty")}
       reviewsSort={reviewsSort}
       showFollowingSort={(following.data?.summary.reviewCount ?? 0) > 0}
       onSortChange={onSortChange}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Grid3X3, List } from "lucide-react";
 import { SERIES_MODULE_STYLES } from "@/features/tv/components/series-archive/constants";
 import type { ArchiveViewMode } from "@/features/tv/components/series-archive/types";
@@ -11,6 +12,8 @@ export const ArchiveViewModeToggle = ({
   viewMode,
   onSetViewMode,
 }: ArchiveViewModeToggleProps) => {
+  const { t } = useTranslation();
+
   return (
     <div
       className="ml-auto inline-flex items-center rounded-full border p-1"
@@ -32,7 +35,7 @@ export const ArchiveViewModeToggle = ({
               ? SERIES_MODULE_STYLES.badge
               : "transparent",
         }}
-        aria-label="Grid view"
+        aria-label={t("tvArchive.viewMode.gridAria")}
         onClick={() => onSetViewMode("grid")}
       >
         <Grid3X3 className="h-3.5 w-3.5" />
@@ -50,7 +53,7 @@ export const ArchiveViewModeToggle = ({
               ? SERIES_MODULE_STYLES.badge
               : "transparent",
         }}
-        aria-label="List view"
+        aria-label={t("tvArchive.viewMode.listAria")}
         onClick={() => onSetViewMode("list")}
       >
         <List className="h-3.5 w-3.5" />

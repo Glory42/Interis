@@ -23,6 +23,7 @@ export type FilmResultEntry = {
   posterPath: string | null;
   releaseDate: string;
   credit: string | null;
+  translationFallback?: boolean;
 };
 
 export type SeriesResultEntry = {
@@ -33,6 +34,7 @@ export type SeriesResultEntry = {
   posterPath: string | null;
   firstAirDate: string;
   credit: string | null;
+  translationFallback?: boolean;
 };
 
 export type SearchResultEntry =

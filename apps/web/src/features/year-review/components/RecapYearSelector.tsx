@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 type RecapYearSelectorProps = { username: string; years: number[]; activeYear: number };
 
 // Past years with logs (and this one), as a row of links.
 export const RecapYearSelector = ({ username, years, activeYear }: RecapYearSelectorProps) => {
+  const { t } = useTranslation();
   if (years.length < 2) return null;
   return (
-    <nav aria-label="Year" className="flex flex-wrap gap-x-3 gap-y-1">
+    <nav aria-label={t("yearReview.yearSelector.label")} className="flex flex-wrap gap-x-3 gap-y-1">
       {years.map((year) => (
         <Link
           key={year}

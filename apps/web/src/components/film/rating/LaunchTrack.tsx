@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { cssVariables } from "@/lib/css-variables";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 import { RatingGlyph } from "@/components/film/rating/RatingGlyph";
 import { useIsRedRoomTheme } from "@/features/theme/useIsRedRoomTheme";
 import { cn } from "@/lib/utils";
@@ -34,11 +36,12 @@ export const LaunchTrack = ({
   disabled = false,
   accentColor = "var(--primary)",
   size = "md",
-  ariaLabel = "Rating out of 10",
+  ariaLabel,
   confirmSaves = false,
   footer = "status",
   className,
 }: LaunchTrackProps) => {
+  const { t } = useTranslation();
   const trackRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   // Set once a drag leaves the score it started on, so a plain tap on the current score clears it.
@@ -143,6 +146,8 @@ export const LaunchTrack = ({
 
   const fill = draft === null ? 0 : (draft / MAX) * 100;
   const isSmall = size === "sm";
+  const draftLabel = draft === null ? null : formatNumber(draft);
+  const draftOneDecimal = draft === null ? null : formatOneDecimal(draft);
 
   return (
     <div
@@ -152,11 +157,15 @@ export const LaunchTrack = ({
       <div
         ref={trackRef}
         role="slider"
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? t("shared.rating.ariaLabel")}
         aria-valuemin={0}
         aria-valuemax={MAX}
         aria-valuenow={draft ?? 0}
-        aria-valuetext={draft === null ? "Not rated" : `${draft} of 10`}
+        aria-valuetext={
+          draftLabel === null
+            ? t("shared.rating.notRated")
+            : t("shared.rating.valueOfTen", { value: draftLabel })
+        }
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : 0}
         onPointerDown={onPointerDown}
@@ -199,7 +208,7 @@ export const LaunchTrack = ({
             className="absolute -top-4 -translate-x-1/2 rounded-sm px-1 font-mono text-[11px] font-bold text-primary-foreground"
             style={{ left: `${fill}%`, background: "var(--launch-accent)" }}
           >
-            {draft.toFixed(1)}
+            {draftOneDecimal}
           </span>
         ) : null}
       </div>
@@ -213,13 +222,13 @@ export const LaunchTrack = ({
       ) : (
         <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-muted-foreground">
           <span>
-            {draft === null
+            {draftOneDecimal === null
               ? isRedRoomTheme
-                ? "Not rated · drag to light up"
-                : "Not rated · drag to launch"
+                ? t("shared.rating.notRatedDragRedRoom")
+                : t("shared.rating.notRatedDrag")
               : confirmSaves && savedValue === draft
-                ? `Saved ${draft.toFixed(1)} ✓`
-                : `${draft.toFixed(1)} / 10`}
+                ? t("shared.rating.saved", { value: draftOneDecimal })
+                : `${draftOneDecimal} / 10`}
           </span>
           {draft !== null && !disabled ? (
             <button
@@ -230,7 +239,7 @@ export const LaunchTrack = ({
               }}
               className="underline-offset-2 hover:text-foreground hover:underline"
             >
-              Clear
+              {t("shared.rating.clear")}
             </button>
           ) : null}
         </div>
@@ -260,7 +269,9 @@ export const LaunchTrack = ({
                 className="rocket-burst-label absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-primary-foreground uppercase"
                 style={{ background: "var(--launch-accent)" }}
               >
-                {isRedRoomTheme ? "10 / 10 · All lit up" : "10 / 10 · Into orbit"}
+                {isRedRoomTheme
+                  ? t("shared.rating.tenLit")
+                  : t("shared.rating.tenOrbit")}
               </span>
             </>
           ) : (
@@ -268,7 +279,7 @@ export const LaunchTrack = ({
               role="status"
               className="rocket-burst-label absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] border border-[color:var(--line-strong)] bg-background px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] text-muted-foreground uppercase"
             >
-              0.5 / 10 · Not for me, chief.
+              {t("shared.rating.half")}
             </span>
           )}
         </div>

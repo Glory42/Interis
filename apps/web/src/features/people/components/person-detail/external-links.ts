@@ -1,8 +1,10 @@
+import { translate } from "@/features/locale/i18n";
 import type { PersonDetailResponse } from "@/features/people/api";
 
 type PersonExternalLink = {
   label: string;
   href: string;
+  isHomepage?: boolean;
 };
 
 const toSafeExternalHref = (value: string): string | null => {
@@ -23,7 +25,11 @@ const toSafeExternalHref = (value: string): string | null => {
   }
 };
 
-const toExternalLink = (label: string, href: string | null): PersonExternalLink | null => {
+const toExternalLink = (
+  label: string,
+  href: string | null,
+  isHomepage = false,
+): PersonExternalLink | null => {
   if (!href) {
     return null;
   }
@@ -33,7 +39,7 @@ const toExternalLink = (label: string, href: string | null): PersonExternalLink 
     return null;
   }
 
-  return { label, href: safeHref };
+  return { label, href: safeHref, isHomepage };
 };
 
 export const buildPersonExternalLinks = (
@@ -68,7 +74,7 @@ export const buildPersonExternalLinks = (
         ? `https://www.youtube.com/${person.externalIds.youtubeId}`
         : null,
     ),
-    toExternalLink("Homepage", person.homepage),
+    toExternalLink(translate("people.externalLinks.homepage"), person.homepage, true),
   ].filter((link): link is PersonExternalLink => link !== null);
 };
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 
@@ -163,22 +164,25 @@ export const DocumentSkeleton = ({
 );
 
 // Stats tab: headline numbers, then two chart blocks.
-export const StatsSkeleton = () => (
-  <LoadingRegion label="Loading stats" className="space-y-8">
-    <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="space-y-2">
-          <Skeleton className="h-9 w-20 rounded-sm" />
-          <Skeleton className="h-2.5 w-16 rounded-sm" />
-        </div>
-      ))}
-    </div>
-    <div className="grid gap-8 md:grid-cols-2">
-      <Skeleton className="h-40 rounded-[3px]" />
-      <Skeleton className="h-40 rounded-[3px]" />
-    </div>
-  </LoadingRegion>
-);
+export const StatsSkeleton = () => {
+  const { t } = useTranslation();
+  return (
+    <LoadingRegion label={t("stats.loading")} className="space-y-8">
+      <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="space-y-2">
+            <Skeleton className="h-9 w-20 rounded-sm" />
+            <Skeleton className="h-2.5 w-16 rounded-sm" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-8 md:grid-cols-2">
+        <Skeleton className="h-40 rounded-[3px]" />
+        <Skeleton className="h-40 rounded-[3px]" />
+      </div>
+    </LoadingRegion>
+  );
+};
 
 // Settings section: a heading, then labelled fields.
 export const SettingsSectionSkeleton = ({ label = "Loading settings" }: { label?: string }) => (

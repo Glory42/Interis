@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import type { StorySlide } from "./story.types";
 
 type StoryProgressProps = {
@@ -8,23 +9,29 @@ type StoryProgressProps = {
   onJump: (index: number) => void;
 };
 
-export const StoryProgress = memo(({ slides, index, progress, onJump }: StoryProgressProps) => (
-  <div className="recap-progress" role="tablist" aria-label="Recap cards">
-    {slides.map((slide, i) => (
-      <button
-        key={slide.id}
-        type="button"
-        role="tab"
-        aria-selected={i === index}
-        aria-label={`Go to card ${i + 1}: ${slide.label}`}
-        className="recap-seg"
-        data-story-control
-        onClick={() => onJump(i)}
-      >
-        <i style={{ width: i < index ? "100%" : i === index ? `${progress * 100}%` : "0%" }} />
-      </button>
-    ))}
-  </div>
-));
+export const StoryProgress = memo(({ slides, index, progress, onJump }: StoryProgressProps) => {
+  const { t } = useTranslation();
+  return (
+    <div className="recap-progress" role="tablist" aria-label={t("yearReviewStory.progress.label")}>
+      {slides.map((slide, i) => (
+        <button
+          key={slide.id}
+          type="button"
+          role="tab"
+          aria-selected={i === index}
+          aria-label={t("yearReviewStory.progress.goToCard", {
+            index: i + 1,
+            label: t(slide.labelKey),
+          })}
+          className="recap-seg"
+          data-story-control
+          onClick={() => onJump(i)}
+        >
+          <i style={{ width: i < index ? "100%" : i === index ? `${progress * 100}%` : "0%" }} />
+        </button>
+      ))}
+    </div>
+  );
+});
 
 StoryProgress.displayName = "StoryProgress";
