@@ -14,6 +14,10 @@ export const enReviews = {
     save: "save",
     error: "Could not update review.",
   },
+  toasts: {
+    likeError: "Couldn't like this review",
+    unlikeError: "Couldn't unlike this review",
+  },
 } as const;
 
 export type EnReviews = typeof enReviews;

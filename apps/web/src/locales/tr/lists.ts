@@ -13,4 +13,7 @@ export const trLists = {
     cancel: "İptal",
     newList: "Yeni liste",
   },
+  toasts: {
+    createError: "Liste oluşturulamadı",
+  },
 } as const satisfies WidenStrings<typeof enLists>;

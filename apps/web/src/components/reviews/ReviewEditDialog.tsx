@@ -6,6 +6,7 @@ import { ModalShell } from "@/components/ui/ModalShell";
 import { Textarea } from "@/components/ui/textarea";
 import { SpoilerSwitch } from "@/features/media/log-editor/SpoilerSwitch";
 import { useUpdateReview } from "@/features/reviews/hooks/useReviews";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import { runDialogSubmit } from "@/lib/fire-and-forget";
 import { formatNumber } from "@/lib/format-locale";
 import { TickLoader } from "@/components/ui/tick-loader";
@@ -124,9 +125,8 @@ const ReviewEditDialogContent = ({
 
             {updateReviewMutation.isError ? (
               <p className="font-mono text-[11px] text-destructive">
-                {updateReviewMutation.error instanceof Error
-                  ? updateReviewMutation.error.message
-                  : t("reviews.editDialog.error")}
+                {localizedApiErrorMessage(updateReviewMutation.error) ??
+                  t("reviews.editDialog.error")}
               </p>
             ) : null}
         </div>

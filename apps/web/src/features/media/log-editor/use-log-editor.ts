@@ -18,7 +18,7 @@ import {
 } from "@/features/media/log-editor/use-log-mutations";
 import type { MediaTitle } from "@/features/media/media-cache";
 import { useSeriesInteraction, useUpdateSeriesInteraction } from "@/features/tv/hooks/useTv";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import { todayAsLocalDateInput } from "@/lib/time";
 
 export type LogDraft = {
@@ -161,9 +161,7 @@ export const useLogEditor = (
       onSaved?.(changes);
       onClose();
     } catch (error) {
-      setFormError(
-        isApiError(error) ? error.message : t("mediaLogEditor.errors.saveFailed"),
-      );
+      setFormError(localizedApiErrorMessage(error) ?? t("mediaLogEditor.errors.saveFailed"));
     } finally {
       setIsSubmitting(false);
     }

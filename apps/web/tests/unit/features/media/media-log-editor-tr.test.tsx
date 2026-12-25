@@ -7,6 +7,7 @@ import { server } from "../../../support/msw/server";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 import type { ExistingLogSubject } from "@/features/media/log-editor/log-subject";
 import { LogEditor } from "@/features/media/log-editor/LogEditor";
+import { DeleteLogConfirm } from "@/features/media/log-editor/DeleteLogConfirm";
 import { setActiveLocale } from "@/features/locale/locale-runtime";
 
 const filmLog: ExistingLogSubject = {
@@ -98,6 +99,55 @@ describe("LogEditor in Turkish", () => {
     expect(within(confirm).getByRole("button", { name: "İptal" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Bu kayıt silinsin mi? penceresini kapat" }),
+    ).toBeInTheDocument();
+  });
+
+  it("localizes API save errors in the log composer", async () => {
+    setActiveLocale("tr", { persist: false });
+    server.use(
+      http.get("*/api/interactions/:tmdbId", () =>
+        HttpResponse.json({ liked: false, watchlisted: false, rating: null, watched: false }),
+      ),
+      http.put("*/api/diary/:id", () =>
+        HttpResponse.json(
+          { error: { message: "Watched date can't be in the future.", code: "VALIDATION_ERROR" } },
+          { status: 400 },
+        ),
+      ),
+    );
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<LogEditor isOpen subject={filmLog} onClose={vi.fn()} />, { queryClient });
+
+    await user.click(await screen.findByRole("button", { name: /İlk izleme/ }));
+    await user.click(screen.getByRole("button", { name: "Kaydet" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Lütfen işaretli alanları kontrol edip tekrar dene.",
+    );
+  });
+
+  it("localizes API delete errors in the confirmation dialog", async () => {
+    setActiveLocale("tr", { persist: false });
+    server.use(
+      http.delete("*/api/diary/:id", () =>
+        HttpResponse.json(
+          { error: { message: "English server detail", code: "INTERNAL_SERVER_ERROR" } },
+          { status: 500 },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <DeleteLogConfirm subject={filmLog} onClose={vi.fn()} onDeleted={vi.fn()} />,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Sil" }));
+
+    expect(
+      await screen.findByText("Bizim tarafımızda bir şeyler ters gitti. Lütfen tekrar dene."),
     ).toBeInTheDocument();
   });
 });

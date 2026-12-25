@@ -17,4 +17,8 @@ export const trReviews = {
     save: "kaydet",
     error: "İnceleme güncellenemedi.",
   },
+  toasts: {
+    likeError: "Bu inceleme beğenilemedi",
+    unlikeError: "İnceleme beğenisi kaldırılamadı",
+  },
 } as const satisfies WidenStrings<typeof enReviews>;

@@ -10,6 +10,9 @@ export const enLists = {
     cancel: "Cancel",
     newList: "New list",
   },
+  toasts: {
+    createError: "Couldn't create the list",
+  },
 } as const;
 
 export type EnLists = typeof enLists;

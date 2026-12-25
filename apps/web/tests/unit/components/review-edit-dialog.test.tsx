@@ -89,6 +89,29 @@ describe("ReviewEditDialog", () => {
     expect(screen.getByRole("button", { name: "kaydet" })).toBeDisabled();
   });
 
+  it("localizes API errors in the review editor", async () => {
+    setActiveLocale("tr", { persist: false });
+    server.use(
+      http.put("*/api/reviews/review-1", () =>
+        HttpResponse.json(
+          { error: { message: "English server detail", code: "VALIDATION_ERROR" } },
+          { status: 400 },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+
+    const textarea = await screen.findByRole("textbox", { name: "İnceleme" });
+    await user.clear(textarea);
+    await user.type(textarea, "Güncellenmiş içerik");
+    await user.click(screen.getByRole("button", { name: "kaydet" }));
+
+    expect(
+      await screen.findByText("Lütfen işaretli alanları kontrol edip tekrar dene."),
+    ).toBeInTheDocument();
+  });
+
   it("does not close and does not throw an unhandled rejection when the save fails", async () => {
     server.use(
       http.put("*/api/reviews/review-1", () =>

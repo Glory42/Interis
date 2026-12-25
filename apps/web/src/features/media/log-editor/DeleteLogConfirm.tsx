@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { ExistingLogSubject } from "@/features/media/log-editor/log-subject";
 import { useDeleteLog } from "@/features/media/log-editor/use-log-mutations";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 
 type DeleteLogConfirmProps = {
   subject: ExistingLogSubject;
@@ -38,7 +39,8 @@ export const DeleteLogConfirm = ({ subject, onClose, onDeleted }: DeleteLogConfi
       onClose={onClose}
       error={
         deleteLog.isError
-          ? deleteLog.error.message || t("mediaLogEditor.deleteConfirm.error")
+          ? localizedApiErrorMessage(deleteLog.error) ??
+            t("mediaLogEditor.deleteConfirm.error")
           : null
       }
     >
