@@ -117,6 +117,21 @@ describe("catalog reads with ?locale=tr (films)", () => {
       await apiRequest(baseUrl(), "/api/movies/trending?locale=tr")
     ).json()) as Array<{ title: string; translationFallback: boolean }>;
     expect(trendingTr[0]).toMatchObject({ title: "Türkçe Trend", translationFallback: false });
+
+    const recentInvalid = (await (
+      await apiRequest(baseUrl(), "/api/movies/recent?locale=de")
+    ).json()) as Array<{ title: string }>;
+    expect(recentInvalid[0]?.title).toBe("English Now Playing");
+    const recentHeader = (await (
+      await apiRequest(baseUrl(), "/api/movies/recent", {
+        headers: { "accept-language": "tr-TR" },
+      })
+    ).json()) as Array<{ title: string }>;
+    expect(recentHeader[0]?.title).toBe("English Now Playing");
+    const trendingInvalid = (await (
+      await apiRequest(baseUrl(), "/api/movies/trending?locale=de")
+    ).json()) as Array<{ title: string }>;
+    expect(trendingInvalid[0]?.title).toBe("English Trend");
   });
 
   it("localizes detail from TMDB translations and DB overlay fallback, never writes on GET", async () => {
@@ -139,6 +154,20 @@ describe("catalog reads with ?locale=tr (films)", () => {
       translationFallback: false,
     });
     expect(await translationRowsFor(translated.tmdbId)).toHaveLength(0);
+
+    const invalidDetail = (await (
+      await apiRequest(baseUrl(), `/api/movies/${translated.tmdbId}/detail?locale=de`)
+    ).json()) as { movie: { title: string; translationFallback: boolean } };
+    expect(invalidDetail.movie).toMatchObject({
+      title: "Translated Detail",
+      translationFallback: false,
+    });
+    const headerDetail = (await (
+      await apiRequest(baseUrl(), `/api/movies/${translated.tmdbId}/detail`, {
+        headers: { "accept-language": "tr-TR" },
+      })
+    ).json()) as { movie: { title: string } };
+    expect(headerDetail.movie.title).toBe("Translated Detail");
 
     const missing = await seedFilm("Missing Detail", { kind: "missing" });
     const missingDetail = (await (
@@ -213,6 +242,20 @@ describe("catalog reads with ?locale=tr (films)", () => {
     expect(missingBody).toMatchObject({ title: "Get By Id Missing", translationFallback: true });
     expect(await translationRowsFor(missing.tmdbId)).toHaveLength(0);
 
+    const invalidTitle = (await (
+      await apiRequest(baseUrl(), `/api/movies/${missing.tmdbId}?locale=de`)
+    ).json()) as { title: string; translationFallback: boolean };
+    expect(invalidTitle).toMatchObject({
+      title: "Get By Id Missing",
+      translationFallback: false,
+    });
+    const headerTitle = (await (
+      await apiRequest(baseUrl(), `/api/movies/${missing.tmdbId}`, {
+        headers: { "accept-language": "tr-TR" },
+      })
+    ).json()) as { title: string };
+    expect(headerTitle.title).toBe("Get By Id Missing");
+
     const providers = (await (
       await apiRequest(baseUrl(), `/api/movies/${missing.tmdbId}/watch-providers?locale=tr`)
     ).json()) as { flatrate: Array<{ name: string }> };
@@ -221,6 +264,12 @@ describe("catalog reads with ?locale=tr (films)", () => {
       await apiRequest(baseUrl(), `/api/movies/${missing.tmdbId}/watch-providers`)
     ).json()) as { flatrate: Array<{ name: string }> };
     expect(providersEn.flatrate.map((provider) => provider.name)).toEqual(["English Stream"]);
+    const providersInvalid = (await (
+      await apiRequest(baseUrl(), `/api/movies/${missing.tmdbId}/watch-providers?locale=de`)
+    ).json()) as { flatrate: Array<{ name: string }> };
+    expect(providersInvalid.flatrate.map((provider) => provider.name)).toEqual([
+      "English Stream",
+    ]);
 
     const { jar } = await signUpTestUser(baseUrl(), "catalogfilm");
     for (const suffix of ["reviews", "logs", "following"]) {
@@ -257,6 +306,7 @@ describe("catalog reads with ?locale=tr (films)", () => {
       await apiRequest(baseUrl(), "/api/movies/archive?locale=tr&sort=release_desc&period=all_time&genre=Drama")
     ).json()) as { selectedGenre: string; items: Array<{ tmdbId: number; genres: { name: string }[] }> };
     expect(filtered.selectedGenre).toBe("Dram");
+    expect(filtered.items.length).toBeGreaterThan(0);
     expect(filtered.items.every((item) => item.genres.some((genre) => genre.name === "Dram"))).toBe(true);
     expect(tmdb.calls.some((call) => call.includes("/discover/movie") && call.includes("with_genres=18"))).toBe(true);
 

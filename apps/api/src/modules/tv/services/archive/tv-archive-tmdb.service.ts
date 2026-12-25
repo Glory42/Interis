@@ -55,11 +55,14 @@ export const getArchiveFromTmdb = async (
   input: TvArchiveQueryInput,
 ): Promise<SeriesArchiveResponse> => {
   const locale = input.locale ?? DEFAULT_LOCALE;
-  const availableTmdbGenres = await getSeriesGenres(locale);
-  const englishTmdbGenres =
+  const [availableTmdbGenres, englishGenresResult] = await Promise.all([
+    getSeriesGenres(locale),
     locale === DEFAULT_LOCALE
-      ? availableTmdbGenres
-      : await getSeriesGenres(DEFAULT_LOCALE).catch(() => availableTmdbGenres);
+      ? Promise.resolve(null)
+      : getSeriesGenres(DEFAULT_LOCALE).catch(() => null),
+  ]);
+  const englishTmdbGenres =
+    locale === DEFAULT_LOCALE ? availableTmdbGenres : (englishGenresResult ?? availableTmdbGenres);
   const genreById = new Map<number, TMDBSeriesGenre>(
     availableTmdbGenres.map((genre) => [genre.id, genre]),
   );

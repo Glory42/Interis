@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
+  getOriginalLanguageVerificationCode,
   isLanguageForLocale,
   normalizeLanguageCode,
   trimTranslatedText,
@@ -59,27 +60,46 @@ export const resolveLocalizedDetailText = (input: {
     !isLanguageForLocale(originalLanguage, input.locale) &&
     localizedTitle !== englishTitle;
   const localized = localizedIsOriginalFallback ? null : input.localized;
+  const requiresOriginalVerification =
+    getOriginalLanguageVerificationCode(originalLanguage, input.locale) !== null;
 
-  const title = resolveLocalizedField({
-    locale: input.locale,
+  const resolveField = (inputField: {
+    localized?: string | null;
+    english?: string | null;
+    original?: string | null;
+  }) => {
+    const localizedText = trimTranslatedText(inputField.localized);
+    const englishText = trimTranslatedText(inputField.english);
+    const originalText = trimTranslatedText(inputField.original);
+    if (requiresOriginalVerification && originalText === null) {
+      return {
+        value: englishText,
+        usedFallback: englishText !== null || localizedText !== null,
+      };
+    }
+    return resolveLocalizedField({
+      locale: input.locale,
+      localized: inputField.localized,
+      english: inputField.english,
+      original: originalText,
+      originalLanguage: input.originalLanguage,
+    });
+  };
+
+  const title = resolveField({
     localized: localized?.title,
     english: input.english.title,
     original: originalTitle,
-    originalLanguage: input.originalLanguage,
   });
-  const overview = resolveLocalizedField({
-    locale: input.locale,
+  const overview = resolveField({
     localized: localized?.overview,
     english: input.english.overview,
     original: input.originalOverview,
-    originalLanguage: input.originalLanguage,
   });
-  const tagline = resolveLocalizedField({
-    locale: input.locale,
+  const tagline = resolveField({
     localized: localized?.tagline,
     english: input.english.tagline,
     original: input.originalTagline,
-    originalLanguage: input.originalLanguage,
   });
 
   return {
@@ -93,3 +113,12 @@ export const resolveLocalizedDetailText = (input: {
       localizedIsOriginalFallback,
   };
 };
+
+export const anonymousDetailCacheKey = (input: {
+  tmdbId: number;
+  reviewsSort: string;
+  reviewsPage: number;
+  reviewsLimit: number;
+  locale?: Locale;
+}): string =>
+  `${input.tmdbId}:${input.reviewsSort}:${input.reviewsPage}:${input.reviewsLimit}:${input.locale ?? DEFAULT_LOCALE}`;

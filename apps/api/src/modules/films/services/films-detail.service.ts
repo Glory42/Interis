@@ -21,6 +21,7 @@ import {
 import { PeopleCacheService } from "../../people/services/people-cache.service";
 import { MediaTranslationService } from "../../media/services/media-translation.service";
 import { MediaDetailLocalizationService } from "../../media/services/media-detail-localization.service";
+import { anonymousDetailCacheKey } from "../../media/helpers/media-detail-translation.helper";
 import { normalizeFilmGenres } from "../helpers/films-format.helper";
 import { UNSAVED_MEDIA_ID } from "../../media/constants/unsaved-media.constants";
 import type { FilmDetailReviewSort } from "../dto/films.dto";
@@ -68,8 +69,7 @@ const getCachedAnonymousDetail = createTtlCache(
   {
     ttlMs: ANONYMOUS_DETAIL_CACHE_TTL_MS,
     maxEntries: ANONYMOUS_DETAIL_CACHE_MAX_ENTRIES,
-    keyFn: (input) =>
-      `${input.tmdbId}:${input.reviewsSort}:${input.reviewsPage}:${input.reviewsLimit}:${input.locale ?? DEFAULT_LOCALE}`,
+    keyFn: (input) => anonymousDetailCacheKey(input),
   },
 );
 

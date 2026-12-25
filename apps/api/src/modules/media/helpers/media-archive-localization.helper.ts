@@ -53,6 +53,37 @@ export const applyArchiveTranslationOverlays = async <
 
 // Loads the localized + English TMDB genre catalogs once and localizes every
 // item's genre names; primaryGenre follows the localized first genre.
+export const localizeLocalArchiveItems = async <
+  TItem extends LocalizableArchiveItem & { title: string; translationFallback?: boolean },
+>(
+  locale: Locale,
+  mediaType: MediaType,
+  items: TItem[],
+): Promise<{
+  items: TItem[];
+  localizedCatalog: ArchiveGenreCatalogEntry[];
+  englishCatalog: ArchiveGenreCatalogEntry[];
+}> => {
+  const [titleItems, genreResult] = await Promise.all([
+    applyArchiveTranslationOverlays(locale, mediaType, items),
+    localizeLocalArchiveGenres(mediaType, locale, items),
+  ]);
+  return {
+    items: titleItems.map((item, index) => {
+      const localizedGenres = genreResult.items[index];
+      return localizedGenres
+        ? {
+            ...item,
+            genres: localizedGenres.genres,
+            primaryGenre: localizedGenres.primaryGenre,
+          }
+        : item;
+    }),
+    localizedCatalog: genreResult.localizedCatalog,
+    englishCatalog: genreResult.englishCatalog,
+  };
+};
+
 export const localizeLocalArchiveGenres = async <TItem extends LocalizableArchiveItem>(
   mediaType: MediaType,
   locale: Locale,

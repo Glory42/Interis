@@ -73,6 +73,7 @@ describe("series archive and up-next with ?locale=tr", () => {
       )
     ).json()) as { selectedGenre: string; items: Array<{ genres: { name: string }[] }> };
     expect(filtered.selectedGenre).toBe("Dram");
+    expect(filtered.items.length).toBeGreaterThan(0);
     expect(
       filtered.items.every((item) => item.genres.some((genre) => genre.name === "Dram")),
     ).toBe(true);

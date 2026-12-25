@@ -78,11 +78,14 @@ export const getArchiveFromTmdbCatalog = async (
   input: FilmsArchiveQueryInput,
 ): Promise<FilmArchiveResponse> => {
   const locale = input.locale ?? DEFAULT_LOCALE;
-  const availableTmdbGenres = await getFilmGenres(locale);
-  const englishTmdbGenres =
+  const [availableTmdbGenres, englishGenresResult] = await Promise.all([
+    getFilmGenres(locale),
     locale === DEFAULT_LOCALE
-      ? availableTmdbGenres
-      : await getFilmGenres(DEFAULT_LOCALE).catch(() => availableTmdbGenres);
+      ? Promise.resolve(null)
+      : getFilmGenres(DEFAULT_LOCALE).catch(() => null),
+  ]);
+  const englishTmdbGenres =
+    locale === DEFAULT_LOCALE ? availableTmdbGenres : (englishGenresResult ?? availableTmdbGenres);
   const genreById = new Map<number, TMDBFilmGenre>(
     availableTmdbGenres.map((genre) => [genre.id, genre]),
   );

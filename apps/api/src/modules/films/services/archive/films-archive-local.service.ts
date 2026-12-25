@@ -19,10 +19,7 @@ import {
   toAvailableGenresFromItems,
 } from "./films-archive-shared.helper";
 import type { FilmsArchiveQueryInput } from "./films-archive.types";
-import {
-  applyArchiveTranslationOverlays,
-  localizeLocalArchiveGenres,
-} from "../../../media/helpers/media-archive-localization.helper";
+import { localizeLocalArchiveItems } from "../../../media/helpers/media-archive-localization.helper";
 import { resolveArchiveGenreSelection } from "../../../media/helpers/media-archive-genres.helper";
 
 // Community ordering of the archive can lag; the scan reads every cached title.
@@ -127,13 +124,8 @@ export const getArchiveFromLocalCatalog = async (
       translationFallback: false,
     };
   });
-  const localizedItems = await applyArchiveTranslationOverlays(
-    locale,
-    "movie",
-    allItems,
-  );
   const { items: catalogItems, localizedCatalog, englishCatalog } =
-    await localizeLocalArchiveGenres("movie", locale, localizedItems);
+    await localizeLocalArchiveItems(locale, "movie", allItems);
 
   const shouldHydrateTmdbSignals =
     input.selectedLanguage !== null || input.sortBy === "rating_tmdb_desc";

@@ -102,6 +102,17 @@ describe("catalog reads with ?locale=tr (series)", () => {
       await apiRequest(baseUrl(), "/api/serials/trending?locale=tr")
     ).json()) as Array<{ title: string; translationFallback: boolean }>;
     expect(trendingTr[0]).toMatchObject({ title: "Türkçe Trend Dizi", translationFallback: false });
+
+    const recentInvalid = (await (
+      await apiRequest(baseUrl(), "/api/serials/recent?locale=de")
+    ).json()) as Array<{ name: string }>;
+    expect(recentInvalid[0]?.name).toBe("English On Air");
+    const recentHeader = (await (
+      await apiRequest(baseUrl(), "/api/serials/recent", {
+        headers: { "accept-language": "tr-TR" },
+      })
+    ).json()) as Array<{ name: string }>;
+    expect(recentHeader[0]?.name).toBe("English On Air");
   });
 
   it("localizes series detail, season names, episode review context, and writes no translations on GET", async () => {
@@ -138,7 +149,7 @@ describe("catalog reads with ?locale=tr (series)", () => {
         seasons: Array<{ name: string }>;
       };
       similar: Array<{ title: string; translationFallback: boolean }>;
-      reviews: Array<{ context: { episodeName: string | null } | null }>;
+      reviews: Array<{ context: { episodeName: string | null; translationFallback?: boolean } | null }>;
     };
     expect(detail.series).toMatchObject({
       title: `Türkçe Dizi ${translated.tmdbId}`,
@@ -147,23 +158,68 @@ describe("catalog reads with ?locale=tr (series)", () => {
       genres: [{ id: 18, name: "Dram" }],
       translationFallback: false,
     });
-    expect(detail.series.seasons[0]?.name).toBe("1. Sezon");
+    expect(detail.series.seasons[0]).toMatchObject({
+      name: "1. Sezon",
+      translationFallback: false,
+    });
     expect(detail.similar[0]).toMatchObject({
       title: `Türkçe Benzer Dizi ${translated.tmdbId}`,
       translationFallback: false,
     });
-    expect(detail.reviews.find((review) => review.context !== null)?.context?.episodeName).toBe(
-      "Türkçe 1. Bölüm",
-    );
+    expect(detail.reviews.find((review) => review.context !== null)?.context).toMatchObject({
+      episodeName: "Türkçe 1. Bölüm",
+      translationFallback: false,
+    });
     expect(await translationRowsFor(translated.tmdbId)).toHaveLength(0);
 
+    const invalidDetail = (await (
+      await apiRequest(baseUrl(), `/api/serials/${translated.tmdbId}/detail?locale=de`)
+    ).json()) as { series: { title: string; translationFallback: boolean } };
+    expect(invalidDetail.series).toMatchObject({
+      title: "Detail Series",
+      translationFallback: false,
+    });
+    const headerDetail = (await (
+      await apiRequest(baseUrl(), `/api/serials/${translated.tmdbId}/detail`, {
+        headers: { "accept-language": "tr-TR" },
+      })
+    ).json()) as { series: { title: string } };
+    expect(headerDetail.series.title).toBe("Detail Series");
+
     const missing = await seedSeries("Missing Series", { kind: "missing" });
+    const missingReview = await apiRequest(
+      baseUrl(),
+      `/api/serials/${missing.tmdbId}/seasons/1/episodes/1/review`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ content: "Missing episode review.", containsSpoilers: false }),
+      },
+      jar,
+    );
+    expect(missingReview.status).toBe(200);
     const missingDetail = (await (
-      await apiRequest(baseUrl(), `/api/serials/${missing.tmdbId}/detail?locale=tr`)
-    ).json()) as { series: { title: string; overview: string; translationFallback: boolean } };
+      await apiRequest(baseUrl(), `/api/serials/${missing.tmdbId}/detail?locale=tr`, {}, jar)
+    ).json()) as {
+      series: {
+        title: string;
+        overview: string;
+        translationFallback: boolean;
+        seasons: Array<{ name: string; translationFallback?: boolean }>;
+      };
+      reviews: Array<{ context: { episodeName: string | null; translationFallback?: boolean } | null }>;
+    };
     expect(missingDetail.series).toMatchObject({
       title: "Missing Series",
       overview: "English series overview",
+      translationFallback: true,
+    });
+    expect(missingDetail.series.seasons[0]).toMatchObject({
+      name: "Season 1",
+      translationFallback: true,
+    });
+    expect(missingDetail.reviews.find((review) => review.context !== null)?.context).toMatchObject({
+      episodeName: "Episode 1 One",
       translationFallback: true,
     });
     expect(await translationRowsFor(missing.tmdbId)).toHaveLength(0);
@@ -198,6 +254,21 @@ describe("catalog reads with ?locale=tr (series)", () => {
     expect(season.episodes[0]).toMatchObject({
       name: "Türkçe 1. Bölüm",
       overview: "Türkçe bölüm özeti",
+      translationFallback: false,
+    });
+
+    const invalidSeason = (await (
+      await apiRequest(baseUrl(), `/api/serials/${translated.tmdbId}/seasons/1?locale=de`)
+    ).json()) as {
+      season: { name: string; translationFallback: boolean };
+      episodes: Array<{ name: string; translationFallback: boolean }>;
+    };
+    expect(invalidSeason.season).toMatchObject({
+      name: "Season 1",
+      translationFallback: false,
+    });
+    expect(invalidSeason.episodes[0]).toMatchObject({
+      name: "Episode 1 One",
       translationFallback: false,
     });
 
@@ -238,4 +309,47 @@ describe("catalog reads with ?locale=tr (series)", () => {
     });
     expect(await translationRowsFor(missingOverlay.tmdbId)).toHaveLength(0);
   });
+  it("verifies foreign-original series detail and season text against the original language", async () => {
+    const foreign = await seedSeries("Foreign Series", { kind: "foreign" });
+    const detail = (await (
+      await apiRequest(baseUrl(), `/api/serials/${foreign.tmdbId}/detail?locale=tr`)
+    ).json()) as {
+      series: {
+        title: string;
+        overview: string;
+        tagline: string;
+        translationFallback: boolean;
+        seasons: Array<{ name: string; translationFallback?: boolean }>;
+      };
+    };
+    expect(detail.series).toMatchObject({
+      title: "Ruhların Kaçışı Dizisi",
+      overview: "English series overview",
+      tagline: "English series tagline",
+      translationFallback: true,
+    });
+    expect(detail.series.overview).not.toContain("千尋");
+    expect(detail.series.seasons[0]).toMatchObject({
+      name: "Season 1",
+      translationFallback: true,
+    });
+
+    const season = (await (
+      await apiRequest(baseUrl(), `/api/serials/${foreign.tmdbId}/seasons/1?locale=tr`)
+    ).json()) as {
+      season: { name: string; overview: string | null; translationFallback: boolean };
+      episodes: Array<{ name: string; overview: string | null; translationFallback: boolean }>;
+    };
+    expect(season.season).toMatchObject({
+      name: "Season 1",
+      overview: "English season overview",
+      translationFallback: true,
+    });
+    expect(season.episodes[0]).toMatchObject({
+      name: "Episode 1 One",
+      overview: "English episode overview",
+      translationFallback: true,
+    });
+  });
+
 });

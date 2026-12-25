@@ -83,6 +83,7 @@ export type SeriesDetailSeason = {
     hasReview: boolean;
     watchedEpisodeCount: number;
   } | null;
+  translationFallback?: boolean;
 };
 
 export type SeriesDetailEpisode = {
@@ -146,6 +147,7 @@ export type SeriesDetailReviewItem = {
     seasonNumber: number;
     episodeNumber: number | null;
     episodeName: string | null;
+    translationFallback?: boolean;
   } | null;
 };
 

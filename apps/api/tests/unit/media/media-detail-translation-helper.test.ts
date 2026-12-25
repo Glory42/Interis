@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { resolveLocalizedDetailText } from "../../../src/modules/media/helpers/media-detail-translation.helper";
+import {
+  anonymousDetailCacheKey,
+  resolveLocalizedDetailText,
+} from "../../../src/modules/media/helpers/media-detail-translation.helper";
 
 const english = {
   title: "Spirited Away",
@@ -31,6 +34,8 @@ describe("resolveLocalizedDetailText", () => {
           tagline: "Türkçe slogan",
         },
         originalTitle: "千と千尋の神隠し",
+        originalOverview: "千尋の物語",
+        originalTagline: "千尋",
         originalLanguage: "ja",
       }),
     ).toEqual({
@@ -88,6 +93,27 @@ describe("resolveLocalizedDetailText", () => {
     });
   });
 
+  it("falls back overview/tagline when original verification data is unavailable", () => {
+    expect(
+      resolveLocalizedDetailText({
+        locale: "tr",
+        english,
+        localized: {
+          title: "Ruhların Kaçışı",
+          overview: "千尋の物語",
+          tagline: "千尋",
+        },
+        originalTitle: "千と千尋の神隠し",
+        originalLanguage: "ja",
+      }),
+    ).toEqual({
+      title: "Ruhların Kaçışı",
+      overview: "English overview",
+      tagline: "English tagline",
+      translationFallback: true,
+    });
+  });
+
   it("rejects an original-language overview even when the title is translated", () => {
     expect(
       resolveLocalizedDetailText({
@@ -121,5 +147,25 @@ describe("resolveLocalizedDetailText", () => {
       tagline: null,
       translationFallback: false,
     });
+  });
+});
+
+describe("anonymousDetailCacheKey", () => {
+  it("separates tr and en entries while keeping same-locale keys stable", () => {
+    const base = {
+      tmdbId: 42,
+      reviewsSort: "popular",
+      reviewsPage: 1,
+      reviewsLimit: 10,
+    };
+    expect(anonymousDetailCacheKey({ ...base, locale: "tr" })).not.toBe(
+      anonymousDetailCacheKey({ ...base, locale: "en" }),
+    );
+    expect(anonymousDetailCacheKey({ ...base, locale: "tr" })).toBe(
+      anonymousDetailCacheKey({ ...base, locale: "tr" }),
+    );
+    expect(anonymousDetailCacheKey(base)).toBe(
+      anonymousDetailCacheKey({ ...base, locale: "en" }),
+    );
   });
 });

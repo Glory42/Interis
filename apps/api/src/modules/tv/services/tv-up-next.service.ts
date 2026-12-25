@@ -42,7 +42,7 @@ const toEpisode = (episode: TmdbSeasonEpisode, detail: TMDBSeriesDetail): UpNext
 
 export class TvUpNextService {
   // "What do I watch next?": the next aired episode of every Series the viewer is watching, and
-  // what airs in the next two weeks. Reads only; one DB query, TMDB through the cached fetchers.
+  // what airs in the next two weeks. Reads only: candidate + overlay queries, then cached TMDB fetchers.
   static async getUpNext(
     userId: string,
     timeZone: string,

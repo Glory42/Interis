@@ -141,8 +141,14 @@ export const normalizeTmdbSeriesDetail = (detail: TMDBSeriesDetail) => {
   };
 };
 
+type SeasonItemsSource = {
+  seasons: Array<
+    TMDBSeriesDetail["seasons"][number] & { translationFallback?: boolean }
+  >;
+};
+
 export const toNormalizedSeasonItems = (
-  detail: TMDBSeriesDetail,
+  detail: SeasonItemsSource,
 ): SeriesDetailSeason[] => {
   return detail.seasons
     .map((season) => ({
@@ -153,6 +159,7 @@ export const toNormalizedSeasonItems = (
       airDate: toIsoDate(season.air_date),
       posterPath: season.poster_path,
       viewerInteraction: null,
+      translationFallback: season.translationFallback ?? false,
     }))
     .sort((leftSeason, rightSeason) => leftSeason.seasonNumber - rightSeason.seasonNumber);
 };

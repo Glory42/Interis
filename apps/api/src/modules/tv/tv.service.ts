@@ -69,20 +69,22 @@ export class TvService {
     if (!series) {
       return null;
     }
-    const [localized] = await MediaTranslationService.localizeItems(locale, [
-      {
-        mediaType: "tv",
-        tmdbId: series.tmdbId,
-        title: series.title,
-        overview: series.overview,
-        tagline: series.tagline,
-      },
+    const [[localized], genres] = await Promise.all([
+      MediaTranslationService.localizeItems(locale, [
+        {
+          mediaType: "tv",
+          tmdbId: series.tmdbId,
+          title: series.title,
+          overview: series.overview,
+          tagline: series.tagline,
+        },
+      ]),
+      MediaTranslationService.getLocalizedGenres(
+        "tv",
+        locale,
+        normalizeSeriesGenres(series.genres),
+      ),
     ]);
-    const genres = await MediaTranslationService.getLocalizedGenres(
-      "tv",
-      locale,
-      normalizeSeriesGenres(series.genres),
-    );
     if (!localized) {
       return { ...series, genres, translationFallback: false };
     }

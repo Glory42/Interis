@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import { getNowPlayingFilms } from "../../../src/infrastructure/tmdb/films";
+import {
+  getFilmDetails,
+  getNowPlayingFilms,
+} from "../../../src/infrastructure/tmdb/films";
+import { getPersonDetails } from "../../../src/infrastructure/tmdb/people";
 import {
   getOnAirSeries,
   getSeriesAggregateCredits,
   getSeriesDetails,
+  getSeriesSeasonDetails,
 } from "../../../src/infrastructure/tmdb/tv";
+import { getFilmWatchProviders } from "../../../src/infrastructure/tmdb/watch-providers";
 
 const seriesId = 883201;
 const originalFetch = globalThis.fetch;
@@ -187,4 +193,105 @@ describe("locale-keyed catalog list and series fetchers", () => {
     await getSeriesAggregateCredits(seriesId, "en");
     expect(fetchedUrls).toHaveLength(afterCreditsTr + 1);
   });
+  it("keys detail, person, provider and season caches by locale and reuses repeated locale hits", async () => {
+    process.env.TMDB_ACCESS_TOKEN = "test-token";
+    const fetchedUrls: string[] = [];
+    const detailId = 883301;
+    const personId = 883302;
+    const providerId = 883303;
+    const seriesId = 883304;
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = new URL(typeof input === "string" ? input : input.toString());
+      fetchedUrls.push(url.toString());
+      if (url.pathname === `/3/movie/${detailId}`) {
+        return Response.json({
+          id: detailId,
+          title: "Film",
+          poster_path: null,
+          backdrop_path: null,
+          runtime: null,
+          translations: { translations: [] },
+        });
+      }
+      if (url.pathname === `/3/person/${personId}`) {
+        return Response.json({
+          id: personId,
+          name: "Person",
+          known_for_department: "Acting",
+          profile_path: null,
+          biography: "Biography",
+        });
+      }
+      if (url.pathname === "/3/watch/providers/movie") {
+        return Response.json({
+          results: [
+            { provider_id: 7, provider_name: "Stream", logo_path: null, display_priority: 1 },
+          ],
+        });
+      }
+      if (url.pathname === `/3/movie/${providerId}/watch/providers`) {
+        return Response.json({
+          results: {
+            US: {
+              link: "https://example.test/watch",
+              flatrate: [
+                { provider_id: 7, provider_name: "Stream", logo_path: null, display_priority: 1 },
+              ],
+            },
+          },
+        });
+      }
+      if (url.pathname === `/3/tv/${seriesId}`) {
+        return Response.json({
+          id: seriesId,
+          name: "Series",
+          poster_path: null,
+          backdrop_path: null,
+          original_language: "en",
+          number_of_seasons: 1,
+          number_of_episodes: 1,
+          seasons: [],
+        });
+      }
+      if (url.pathname === `/3/tv/${seriesId}/season/1`) {
+        return Response.json({
+          id: 1,
+          name: "Season 1",
+          season_number: 1,
+          poster_path: null,
+          episodes: [],
+        });
+      }
+      return new Response("not found", { status: 404 });
+    }) as unknown as typeof fetch;
+
+    await getFilmDetails(detailId, "tr");
+    const afterFilmTr = fetchedUrls.length;
+    await getFilmDetails(detailId, "tr");
+    expect(fetchedUrls).toHaveLength(afterFilmTr);
+    await getFilmDetails(detailId, "en");
+    expect(fetchedUrls).toHaveLength(afterFilmTr + 1);
+
+    await getPersonDetails(personId, "tr");
+    const afterPersonTr = fetchedUrls.length;
+    await getPersonDetails(personId, "tr");
+    expect(fetchedUrls).toHaveLength(afterPersonTr);
+    await getPersonDetails(personId, "en");
+    expect(fetchedUrls).toHaveLength(afterPersonTr + 1);
+
+    await getFilmWatchProviders(providerId, "tr");
+    const afterProvidersTr = fetchedUrls.length;
+    await getFilmWatchProviders(providerId, "tr");
+    expect(fetchedUrls).toHaveLength(afterProvidersTr);
+    await getFilmWatchProviders(providerId, "en");
+    expect(fetchedUrls).toHaveLength(afterProvidersTr + 1);
+
+    await getSeriesSeasonDetails(seriesId, 1, "tr");
+    const afterSeasonTr = fetchedUrls.length;
+    await getSeriesSeasonDetails(seriesId, 1, "tr");
+    expect(fetchedUrls).toHaveLength(afterSeasonTr);
+    await getSeriesSeasonDetails(seriesId, 1, "en");
+    expect(fetchedUrls).toHaveLength(afterSeasonTr + 1);
+  });
+
 });

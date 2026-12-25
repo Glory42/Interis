@@ -12,10 +12,7 @@ import {
 } from "./tv-archive-shared.helper";
 import type { TvArchiveQueryInput } from "./tv-archive.types";
 import { toArchiveItemFromLocalRow } from "./tv-archive-mapper.helper";
-import {
-  applyArchiveTranslationOverlays,
-  localizeLocalArchiveGenres,
-} from "../../../media/helpers/media-archive-localization.helper";
+import { localizeLocalArchiveItems } from "../../../media/helpers/media-archive-localization.helper";
 import { resolveArchiveGenreSelection } from "../../../media/helpers/media-archive-genres.helper";
 
 // Community ordering of the archive can lag; the scan reads every cached title.
@@ -33,13 +30,8 @@ export const getArchiveFromLocalCache = async (
   const rows = await getCachedLocalArchiveRows();
   const locale = input.locale ?? DEFAULT_LOCALE;
   const canonicalItems = rows.map((row) => toArchiveItemFromLocalRow(row));
-  const localizedTitleItems = await applyArchiveTranslationOverlays(
-    locale,
-    "tv",
-    canonicalItems,
-  );
   const { items: allItems, localizedCatalog, englishCatalog } =
-    await localizeLocalArchiveGenres("tv", locale, localizedTitleItems);
+    await localizeLocalArchiveItems(locale, "tv", canonicalItems);
 
   const effectivePeriod =
     input.sortBy === "trending" ? "all_time" : input.selectedPeriod;

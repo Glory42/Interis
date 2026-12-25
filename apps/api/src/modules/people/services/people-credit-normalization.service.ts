@@ -94,7 +94,7 @@ const mergeCreditsByTitle = (credits: PersonCreditItem[]): PersonCreditItem[] =>
       character: joinUnique([existing.character, credit.character], " / "),
       jobs: [...new Set([...existing.jobs, ...credit.jobs])],
       translationFallback:
-        (existing.translationFallback ?? false) && (credit.translationFallback ?? false),
+        (existing.translationFallback ?? false) || (credit.translationFallback ?? false),
       episodeCount:
         existing.episodeCount === null && credit.episodeCount === null
           ? null

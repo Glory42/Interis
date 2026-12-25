@@ -204,6 +204,14 @@ describe("people and unified search with ?locale=tr", () => {
     expect(english.find((result) => result.mediaType === "movie")?.title).toBe(
       "English Unified Film",
     );
+    const headerSearch = (await (
+      await apiRequest(baseUrl(), "/api/search?query=locale-unified", {
+        headers: { "accept-language": "tr-TR" },
+      })
+    ).json()) as Array<{ title: string }>;
+    expect(headerSearch.find((result) => result.title.includes("Unified"))?.title).toBe(
+      "English Unified Film",
+    );
     const invalid = await search("/api/search?query=locale-unified&locale=de");
     expect(invalid.find((result) => result.mediaType === "movie")?.title).toBe(
       "English Unified Film",
@@ -229,6 +237,13 @@ describe("people and unified search with ?locale=tr", () => {
       title: "Türkçe Yapım",
       translationFallback: false,
     });
+
+    const headerDetail = (await (
+      await apiRequest(baseUrl(), `/api/people/actor/${translated.slug}`, {
+        headers: { "accept-language": "tr-TR" },
+      })
+    ).json()) as { person: { biography: string | null } };
+    expect(headerDetail.person.biography).toBe("English biography");
 
     const creditsResponse = await apiRequest(
       baseUrl(),

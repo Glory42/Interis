@@ -1,6 +1,6 @@
 import { installTmdbFetchMock } from "./tmdb-fetch-mock";
 
-export type SeriesKind = "translated" | "missing" | "failing" | "upnext";
+export type SeriesKind = "translated" | "missing" | "failing" | "upnext" | "foreign";
 export const seriesKinds = new Map<number, SeriesKind>();
 
 const genresFor = (language: string | null) =>
@@ -32,6 +32,30 @@ const seasonDetail = (
     },
   ],
 });
+
+const foreignSeason = (language: string | null) =>
+  language === "en-US"
+    ? seasonDetail(false)
+    : {
+        id: 1,
+        name: "第1シーズン",
+        season_number: 1,
+        air_date: "2020-01-01",
+        overview: "千尋の物語",
+        poster_path: null,
+        episodes: [
+          {
+            id: 101,
+            name: "千尋の冒険",
+            overview: "千尋の物語",
+            episode_number: 1,
+            season_number: 1,
+            still_path: null,
+            air_date: "2020-01-02",
+            runtime: 45,
+          },
+        ],
+      };
 
 const seriesBase = (id: number, name = `English Series ${id}`) => ({
   id,
@@ -71,6 +95,49 @@ const seriesBase = (id: number, name = `English Series ${id}`) => ({
 const detailFor = (id: number, language: string | null) => {
   const kind = seriesKinds.get(id) ?? "missing";
   if (kind === "failing") return new Response("not found", { status: 404 });
+  if (kind === "foreign") {
+    const base = seriesBase(id, "Spirited Series");
+    const foreignSeasons = [
+      {
+        id: 1,
+        name: "第1シーズン",
+        season_number: 1,
+        episode_count: 2,
+        air_date: "2020-01-01",
+        poster_path: null,
+      },
+    ];
+    if (language === "en-US") {
+      return Response.json({
+        ...base,
+        original_name: "千と千尋の神隠し",
+        original_language: "ja",
+        translations: {
+          translations: [
+            {
+              iso_639_1: "tr",
+              iso_3166_1: "TR",
+              language: "tr-TR",
+              data: {
+                name: "Ruhların Kaçışı Dizisi",
+                overview: "千尋の物語",
+                tagline: "千尋",
+              },
+            },
+          ],
+        },
+      });
+    }
+    return Response.json({
+      ...base,
+      name: language === "ja" ? "千と千尋の神隠し" : "Ruhların Kaçışı Dizisi",
+      original_name: "千と千尋の神隠し",
+      original_language: "ja",
+      overview: "千尋の物語",
+      tagline: "千尋",
+      seasons: foreignSeasons,
+    });
+  }
   if (language === "tr-TR" && kind === "translated") {
     return Response.json({
       ...seriesBase(id, `Türkçe Dizi ${id}`),
@@ -245,6 +312,7 @@ export const tmdb = installTmdbFetchMock((url) => {
     const id = Number(seasonMatch[1]);
     const kind = seriesKinds.get(id) ?? "missing";
     if (kind === "failing") return new Response("not found", { status: 404 });
+    if (kind === "foreign") return Response.json(foreignSeason(language));
     const localized = kind !== "missing" && language === "tr-TR";
     return Response.json(seasonDetail(localized));
   }

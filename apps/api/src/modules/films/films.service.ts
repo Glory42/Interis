@@ -67,20 +67,22 @@ export class FilmsService {
     if (!movie) {
       return null;
     }
-    const [localized] = await MediaTranslationService.localizeItems(locale, [
-      {
-        mediaType: "movie",
-        tmdbId: movie.tmdbId,
-        title: movie.title,
-        overview: movie.overview,
-        tagline: movie.tagline,
-      },
+    const [[localized], genres] = await Promise.all([
+      MediaTranslationService.localizeItems(locale, [
+        {
+          mediaType: "movie",
+          tmdbId: movie.tmdbId,
+          title: movie.title,
+          overview: movie.overview,
+          tagline: movie.tagline,
+        },
+      ]),
+      MediaTranslationService.getLocalizedGenres(
+        "movie",
+        locale,
+        normalizeFilmGenres(movie.genres),
+      ),
     ]);
-    const genres = await MediaTranslationService.getLocalizedGenres(
-      "movie",
-      locale,
-      normalizeFilmGenres(movie.genres),
-    );
     if (!localized) {
       return { ...movie, genres, translationFallback: false };
     }

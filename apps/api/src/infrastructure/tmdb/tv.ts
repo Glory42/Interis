@@ -2,10 +2,7 @@ import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { z } from "zod";
 import { fetchTMDB } from "./base-client";
 import { createCachedTmdbFetcher } from "./tmdb-cache.helper";
-import {
-  fetchSeriesDetailRaw,
-  mergeLocalizedSeasonNames,
-} from "./tmdb-tv-detail.helper";
+import { getSeriesDetails } from "./tmdb-tv-detail.helper";
 import { createLocaleGenreLoader } from "./tmdb-genre-cache.helper";
 import {
   getOriginalLanguageVerificationCode,
@@ -22,12 +19,10 @@ import {
   type DiscoverSeriesInput,
 } from "./tv-read.helper";
 import {
-  extractSupportedTranslations,
   fetchListOriginalVerificationItems,
   fetchLocalizedTmdbList,
   mergeLocalizedListPage,
   mergeLocalizedMediaItems,
-  type ExtractedTmdbTranslations,
 } from "./tmdb-translation.helper";
 import {
   TMDBSeriesAggregateCreditsSchema,
@@ -38,11 +33,13 @@ import {
 } from "./dto/tv-response.dto";
 import type {
   TMDBDiscoverSeries,
-  TMDBSeriesDetail,
   TMDBSeriesGenre,
   TMDBSeriesSeasonDetail,
   TMDBSearchSeries,
 } from "./dto/tv-response.dto";
+
+export { getSeriesDetails } from "./tmdb-tv-detail.helper";
+export type { TMDBSeriesDetailWithTranslations } from "./tmdb-tv-detail.helper";
 
 export type {
   TMDBSeriesAggregateCredits,
@@ -55,9 +52,6 @@ export type {
   TMDBSearchSeries,
 } from "./dto/tv-response.dto";
 
-export type TMDBSeriesDetailWithTranslations = TMDBSeriesDetail & {
-  translations: ExtractedTmdbTranslations;
-};
 export type LocalizedTmdbSearchSeries = TMDBSearchSeries & { translationFallback: boolean };
 export type LocalizedTmdbDiscoverSeries = TMDBDiscoverSeries & { translationFallback: boolean };
 export type LocalizedTmdbSeasonEpisode = TMDBSeriesSeasonDetail["episodes"][number] & {
@@ -257,39 +251,6 @@ export const discoverSeries = createCachedTmdbFetcher(
   },
 );
 
-export const getSeriesDetails = createCachedTmdbFetcher(
-  async (
-    tmdbId: number,
-    locale: Locale = DEFAULT_LOCALE,
-  ): Promise<TMDBSeriesDetailWithTranslations> => {
-    if (locale === DEFAULT_LOCALE) {
-      const english = await fetchSeriesDetailRaw(
-        tmdbId,
-        toTmdbLanguage(DEFAULT_LOCALE),
-        true,
-      );
-      return {
-        ...english.detail,
-        translations: extractSupportedTranslations(english.translations),
-      };
-    }
-
-    const [english, localized] = await Promise.all([
-      fetchSeriesDetailRaw(tmdbId, toTmdbLanguage(DEFAULT_LOCALE), true),
-      fetchSeriesDetailRaw(tmdbId, toTmdbLanguage(locale), false).catch(() => null),
-    ]);
-    return {
-      ...english.detail,
-      seasons: localized
-        ? mergeLocalizedSeasonNames(english.detail.seasons, localized.detail.seasons)
-        : english.detail.seasons,
-      translations: extractSupportedTranslations(english.translations),
-    };
-  },
-  {
-    keyFn: (tmdbId: number, locale: Locale = DEFAULT_LOCALE) => `${tmdbId}:${locale}`,
-  },
-);
 
 const fetchSeasonDetail = async (
   tmdbId: number,
