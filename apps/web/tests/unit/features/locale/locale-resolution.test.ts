@@ -20,9 +20,9 @@ const indexHtml = readFileSync(
 );
 
 const localeInlineScript = (): string => {
-  const scripts = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
-    (match) => match[1] ?? "",
-  );
+  const scripts = [
+    ...indexHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi),
+  ].map((match) => match[1] ?? "");
   const match = scripts.find((script) => script.includes("interis:locale"));
   expect(match).toBeTruthy();
   return match ?? "";
