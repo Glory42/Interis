@@ -35,8 +35,8 @@ export const DayHeatmap = ({ weeks, year }: { weeks: HeatWeek[]; year: number })
   const totalLogs = t(total === 1 ? "stats.logs.one" : "stats.logs.many", {
     formatted: formatNumber(total),
   });
-  const weekdayLabels = [0, 2, 4].map((index) =>
-    formatDateOnlyLabel(WEEKDAY_DATES[index] ?? "2026-01-05", { weekday: "short" }),
+  const weekdayLabels = WEEKDAY_DATES.map((date) =>
+    formatDateOnlyLabel(date, { weekday: "short" }),
   );
 
   return (

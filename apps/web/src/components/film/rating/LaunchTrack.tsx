@@ -208,7 +208,7 @@ export const LaunchTrack = ({
             className="absolute -top-4 -translate-x-1/2 rounded-sm px-1 font-mono text-[11px] font-bold text-primary-foreground"
             style={{ left: `${fill}%`, background: "var(--launch-accent)" }}
           >
-            {draft.toFixed(1)}
+            {draftOneDecimal}
           </span>
         ) : null}
       </div>

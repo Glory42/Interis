@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
+import { seasonFallbackName } from "../../tv/helpers/tv-fallback-labels.helper";
 import type {
   YearReview,
   YearReviewDepth,
@@ -94,13 +96,50 @@ export const toSpotlightReview = (row: SpotlightReviewRow | null): YearReviewSpo
   };
 };
 
+const unknownMostLikedTitle = (isFilm: boolean, locale: Locale): string =>
+  locale === "tr"
+    ? isFilm
+      ? "Bilinmeyen film"
+      : "Bilinmeyen dizi"
+    : isFilm
+      ? "Unknown film"
+      : "Unknown series";
+
+const mostLikedSuffixPattern = /^(.*?)( · (S\d+E\d+|Season \d+))$/;
+
+// We keep the English canonical title in the per-year cache and localize the
+// generated parts on read, without changing the wire shape.
+export const localizeMostLikedTitle = (
+  mediaTitle: string,
+  isFilm: boolean,
+  locale: Locale,
+): { baseTitle: string; suffix: string } => {
+  const match = mostLikedSuffixPattern.exec(mediaTitle);
+  let baseTitle = match?.[1] ?? mediaTitle;
+  let suffix = match?.[2] ?? "";
+  if (baseTitle === unknownMostLikedTitle(isFilm, DEFAULT_LOCALE)) {
+    baseTitle = unknownMostLikedTitle(isFilm, locale);
+  }
+  const seasonMatch = /^Season (\d+)$/.exec(match?.[3] ?? "");
+  if (seasonMatch) {
+    suffix = ` · ${seasonFallbackName(Number(seasonMatch[1]), locale)}`;
+  }
+  return { baseTitle, suffix };
+};
+
 // Season and episode Reviews read as "Title · Season 2" / "Title · S2E3", as on the review page.
-export const toMostLikedReview = (row: MostLikedRow | null): YearReview["reviews"]["mostLiked"] => {
+export const toMostLikedReview = (
+  row: MostLikedRow | null,
+  locale: Locale = DEFAULT_LOCALE,
+): YearReview["reviews"]["mostLiked"] => {
   if (!row) return null;
   const isFilm = row.mediaType === "movie";
-  let mediaTitle = row.mediaTitle ?? (isFilm ? "Unknown film" : "Unknown series");
+  let mediaTitle = row.mediaTitle ?? unknownMostLikedTitle(isFilm, locale);
   if (!isFilm && row.seasonNumber !== null) {
-    const label = row.episodeNumber !== null ? `S${row.seasonNumber}E${row.episodeNumber}` : `Season ${row.seasonNumber}`;
+    const label =
+      row.episodeNumber !== null
+        ? `S${row.seasonNumber}E${row.episodeNumber}`
+        : seasonFallbackName(row.seasonNumber, locale);
     mediaTitle = `${mediaTitle} · ${label}`;
   }
   return {
