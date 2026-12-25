@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { buildAvailableGenresFromItems } from "../../../src/modules/media/helpers/media-archive-genres.helper";
+import {
+  buildAvailableGenresFromItems,
+  resolveArchiveGenreSelection,
+} from "../../../src/modules/media/helpers/media-archive-genres.helper";
 
 const withGenres = (...names: string[]) => ({
   genres: names.map((name, index) => ({ id: index + 1, name })),
@@ -52,5 +55,43 @@ describe("buildAvailableGenresFromItems", () => {
       { genres: [{ id: null, name: "Drama" }] },
     ]);
     expect(result).toEqual([{ id: 42, name: "Drama", count: 2 }]);
+  });
+});
+
+describe("resolveArchiveGenreSelection", () => {
+  const localized = [
+    { id: 18, name: "Dram" },
+    { id: 35, name: "Komedi" },
+  ];
+  const english = [
+    { id: 18, name: "Drama" },
+    { id: 35, name: "Comedy" },
+  ];
+
+  it("matches localized genre names case-insensitively", () => {
+    expect(resolveArchiveGenreSelection("dram", localized, english)).toEqual({
+      id: 18,
+      name: "Dram",
+    });
+  });
+
+  it("resolves English names to the localized display entry by id", () => {
+    expect(resolveArchiveGenreSelection("Comedy", localized, english)).toEqual({
+      id: 35,
+      name: "Komedi",
+    });
+  });
+
+  it("returns null for empty or unknown selections", () => {
+    expect(resolveArchiveGenreSelection(null, localized, english)).toBeNull();
+    expect(resolveArchiveGenreSelection("  ", localized, english)).toBeNull();
+    expect(resolveArchiveGenreSelection("Western", localized, english)).toBeNull();
+  });
+
+  it("falls back to the English entry when the localized catalog lacks the id", () => {
+    expect(resolveArchiveGenreSelection("Drama", [], english)).toEqual({
+      id: 18,
+      name: "Drama",
+    });
   });
 });

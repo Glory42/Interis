@@ -28,6 +28,7 @@ export type FilmArchiveItem = {
   ratedLogCount: number;
   viewerHasLogged: boolean;
   viewerWatchlisted: boolean;
+  translationFallback?: boolean;
 };
 
 export type FilmArchiveFeaturedFilm = {
@@ -38,6 +39,7 @@ export type FilmArchiveFeaturedFilm = {
   releaseDate: string | null;
   releaseYear: number | null;
   director: string | null;
+  translationFallback?: boolean;
 };
 
 export type ArchiveGenreOption = {
@@ -133,6 +135,7 @@ export type FilmDetailResponse = {
     revenue: number | null;
     globalRating: number | null;
     globalRatingVoteCount: number | null;
+    translationFallback?: boolean;
   };
   logsCount: number;
   reviewCount: number;
@@ -164,4 +167,5 @@ export type SimilarFilmItem = {
   title: string;
   posterPath: string | null;
   releaseYear: number | null;
+  translationFallback?: boolean;
 };

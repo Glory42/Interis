@@ -1,3 +1,4 @@
+import type { Locale } from "@interis/contracts";
 import type { AuthUser, RequestSession } from "../modules/auth/types/auth.types";
 
 declare global {
@@ -5,6 +6,7 @@ declare global {
     interface Request {
       user: AuthUser;
       session: RequestSession;
+      locale: Locale;
     }
   }
 }

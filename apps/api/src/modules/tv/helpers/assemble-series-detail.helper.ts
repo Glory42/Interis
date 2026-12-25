@@ -23,6 +23,8 @@ import type {
   SeriesReviewsPageResponse,
 } from "../types/tv.types";
 import type { WatchLogRow } from "../../media/types/watch-log.types";
+import type { DetailLocalizedText } from "../../media/helpers/media-detail-translation.helper";
+import type { SeriesGenre } from "../types/tv.types";
 
 // The pure half of SerialsDetailService.getDetail. gather() has resolved
 // every await - TMDB reads, the three person-link groups, review
@@ -51,6 +53,8 @@ type ViewerTracking = Awaited<ReturnType<typeof calculateViewerTracking>>;
 
 export type SeriesDetailInputs = {
   cachedSeries: SeriesRow;
+  localizedText?: DetailLocalizedText;
+  localizedGenres?: SeriesGenre[];
   tmdbDetail: TmdbSeriesDetail | null;
   creators: PersonLinkItem[];
   cast: PersonLinkItem[];
@@ -108,6 +112,12 @@ export const assembleSeriesReviewsPage = (
 
 export const assembleSeriesDetail = (inputs: SeriesDetailInputs): SeriesDetailResponse => {
   const { cachedSeries, tmdbDetail } = inputs;
+  const localizedText = inputs.localizedText ?? {
+    title: cachedSeries.title,
+    overview: cachedSeries.overview,
+    tagline: cachedSeries.tagline,
+    translationFallback: false,
+  };
 
   const normalizedTmdbDetail = tmdbDetail ? normalizeTmdbSeriesDetail(tmdbDetail) : null;
   const tmdbRatingOutOfTen = tmdbDetail
@@ -170,6 +180,7 @@ export const assembleSeriesDetail = (inputs: SeriesDetailInputs): SeriesDetailRe
       title: sim.name,
       posterPath: sim.poster_path,
       firstAirYear: Number.isNaN(firstAirYear) ? null : firstAirYear,
+      translationFallback: Boolean(sim.translationFallback),
     };
   });
 
@@ -177,7 +188,7 @@ export const assembleSeriesDetail = (inputs: SeriesDetailInputs): SeriesDetailRe
     series: {
       id: cachedSeries.id,
       tmdbId: cachedSeries.tmdbId,
-      title: cachedSeries.title,
+      title: localizedText.title,
       originalTitle: cachedSeries.originalTitle,
       posterPath: cachedSeries.posterPath,
       backdropPath: cachedSeries.backdropPath,
@@ -199,15 +210,16 @@ export const assembleSeriesDetail = (inputs: SeriesDetailInputs): SeriesDetailRe
             .reduce((sum, season) => sum + (season.episode_count ?? 0), 0) || null
         : cachedSeries.numberOfEpisodes ?? normalizedTmdbDetail?.numberOfEpisodes ?? null,
       status: cachedSeries.status ?? normalizedTmdbDetail?.status ?? null,
-      overview: cachedSeries.overview,
-      tagline: cachedSeries.tagline,
+      overview: localizedText.overview,
+      tagline: localizedText.tagline,
       languageCode: cachedSeries.languageCode ?? normalizedTmdbDetail?.languageCode ?? null,
-      genres: normalizeSeriesGenres(cachedSeries.genres),
+      genres: inputs.localizedGenres ?? normalizeSeriesGenres(cachedSeries.genres),
       globalRating: tmdbRatingOutOfTen,
       globalRatingVoteCount:
         tmdbDetail && tmdbDetail.vote_count > 0 ? tmdbDetail.vote_count : null,
       inProduction: tmdbDetail ? tmdbDetail.in_production : null,
       seasons: mappedSeasons,
+      translationFallback: localizedText.translationFallback,
     },
     logsCount: inputs.logsCount,
     reviewCount: inputs.reviewsTotalCount + inputs.seasonEpisodeReviews.length,

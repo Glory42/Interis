@@ -8,6 +8,7 @@ import {
   toFirstAirYear,
 } from "../../helpers/tv-format.helper";
 import { toTmdbRatingOutOfTen } from "../../helpers/tv-normalization.helper";
+import { applyLocalizedGenreNames } from "../../../media/helpers/media-translation.helper";
 import { TvArchiveRepository } from "../../repositories/tv-archive.repository";
 import type {
   SeriesArchiveItem,
@@ -47,6 +48,7 @@ export const toArchiveItemFromLocalRow = (row: LocalArchiveRow): SeriesArchiveIt
     viewerWatchlisted: false,
     viewerFullyWatched: false,
     viewerHasProgress: false,
+    translationFallback: false,
   };
 };
 
@@ -67,7 +69,7 @@ export const getLocalArchiveAggregatesByTmdbIds = async (
 };
 
 export const mapTmdbArchiveSeries = (
-  tmdbSeries: TMDBDiscoverSeries,
+  tmdbSeries: TMDBDiscoverSeries & { translationFallback?: boolean },
   genreById: Map<number, TMDBSeriesGenre>,
   localAggregate: (LocalArchiveAggregateRow & { genres: SeriesGenre[] }) | undefined,
 ): SeriesArchiveItem => {
@@ -88,8 +90,11 @@ export const mapTmdbArchiveSeries = (
     })
     .filter((genre): genre is SeriesGenre => genre !== null);
 
-  const genres =
-    genresFromTmdb.length > 0 ? genresFromTmdb : (localAggregate?.genres ?? []);
+  const fallbackGenres = applyLocalizedGenreNames(
+    localAggregate?.genres ?? [],
+    [...genreById.values()],
+  );
+  const genres = genresFromTmdb.length > 0 ? genresFromTmdb : fallbackGenres;
 
   return {
     tmdbId: tmdbSeries.id,
@@ -119,5 +124,6 @@ export const mapTmdbArchiveSeries = (
     viewerWatchlisted: false,
     viewerFullyWatched: false,
     viewerHasProgress: false,
+    translationFallback: tmdbSeries.translationFallback ?? false,
   };
 };

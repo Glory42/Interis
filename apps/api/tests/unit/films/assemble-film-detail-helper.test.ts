@@ -225,6 +225,7 @@ describe("assembleFilmDetail", () => {
         title: "Sim 0",
         posterPath: null,
         releaseYear: 2019,
+        translationFallback: false,
       });
       expect(res.similar[1]!.releaseYear).toBeNull();
     });

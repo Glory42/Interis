@@ -285,6 +285,7 @@ describe("assembleSeriesDetail", () => {
         title: "Sim 0",
         posterPath: null,
         firstAirYear: 2015,
+        translationFallback: false,
       });
       expect(res.similar[1]!.firstAirYear).toBeNull();
     });

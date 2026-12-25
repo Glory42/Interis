@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@interis/contracts";
 import { createTtlCache } from "../../../../infrastructure/cache/ttl-cache.helper";
 import { getFilmDirector } from "../../../../infrastructure/tmdb/films";
 import {
@@ -18,6 +19,11 @@ import {
   toAvailableGenresFromItems,
 } from "./films-archive-shared.helper";
 import type { FilmsArchiveQueryInput } from "./films-archive.types";
+import {
+  applyArchiveTranslationOverlays,
+  localizeLocalArchiveGenres,
+} from "../../../media/helpers/media-archive-localization.helper";
+import { resolveArchiveGenreSelection } from "../../../media/helpers/media-archive-genres.helper";
 
 // Community ordering of the archive can lag; the scan reads every cached title.
 const LOCAL_ARCHIVE_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -96,6 +102,7 @@ export const getArchiveFromLocalCatalog = async (
     );
   }
 
+  const locale = input.locale ?? DEFAULT_LOCALE;
   const allItems: FilmArchiveItem[] = rows.map((row) => {
     const genres = normalizeFilmGenres(row.genres);
 
@@ -117,14 +124,22 @@ export const getArchiveFromLocalCatalog = async (
       ratedLogCount: row.ratedLogCount,
       viewerHasLogged: false,
       viewerWatchlisted: false,
+      translationFallback: false,
     };
   });
+  const localizedItems = await applyArchiveTranslationOverlays(
+    locale,
+    "movie",
+    allItems,
+  );
+  const { items: catalogItems, localizedCatalog, englishCatalog } =
+    await localizeLocalArchiveGenres("movie", locale, localizedItems);
 
   const shouldHydrateTmdbSignals =
     input.selectedLanguage !== null || input.sortBy === "rating_tmdb_desc";
 
   const tmdbSignalsByTmdbId = shouldHydrateTmdbSignals
-    ? await getTmdbSignalsByTmdbIds(allItems.map((item) => item.tmdbId))
+    ? await getTmdbSignalsByTmdbIds(catalogItems.map((item) => item.tmdbId))
     : new Map<
         number,
         {
@@ -135,7 +150,7 @@ export const getArchiveFromLocalCatalog = async (
       >();
 
   const itemsWithSignals = shouldHydrateTmdbSignals
-    ? allItems.map((item) => {
+    ? catalogItems.map((item) => {
         const tmdbSignal = tmdbSignalsByTmdbId.get(item.tmdbId);
 
         return {
@@ -145,7 +160,7 @@ export const getArchiveFromLocalCatalog = async (
           tmdbVoteCount: tmdbSignal?.tmdbVoteCount ?? null,
         };
       })
-    : allItems;
+    : catalogItems;
 
   const periodFilteredItems = shouldFilterByActivityWindow
     ? itemsWithSignals
@@ -153,11 +168,24 @@ export const getArchiveFromLocalCatalog = async (
         isFilmInArchivePeriod(item, effectivePeriod, periodWindow),
       );
 
+  const matchedGenre = resolveArchiveGenreSelection(
+    input.selectedGenre,
+    localizedCatalog,
+    englishCatalog,
+  );
   const selectedGenreLower = input.selectedGenre?.toLowerCase() ?? null;
   const genreFilteredItems = selectedGenreLower
-    ? periodFilteredItems.filter((item) =>
-        item.genres.some((genre) => genre.name.toLowerCase() === selectedGenreLower),
-      )
+    ? periodFilteredItems.filter((item) => {
+        if (matchedGenre) {
+          return item.genres.some((genre) => genre.id === matchedGenre.id);
+        }
+        if (localizedCatalog.length === 0 && englishCatalog.length === 0) {
+          return item.genres.some(
+            (genre) => genre.name.toLowerCase() === selectedGenreLower,
+          );
+        }
+        return false;
+      })
     : periodFilteredItems;
 
   const selectedLanguageLower = input.selectedLanguage?.toLowerCase() ?? null;
@@ -165,7 +193,7 @@ export const getArchiveFromLocalCatalog = async (
     ? genreFilteredItems.filter((item) => item.languageCode === selectedLanguageLower)
     : genreFilteredItems;
 
-  const sortedItems = sortLocalArchiveItems(filteredItems, input.sortBy);
+  const sortedItems = sortLocalArchiveItems(filteredItems, input.sortBy, locale);
 
   const startIndex = (input.page - 1) * input.limit;
   const pageItems = sortedItems.slice(startIndex, startIndex + input.limit);
@@ -178,7 +206,7 @@ export const getArchiveFromLocalCatalog = async (
   return {
     totalCount: allItems.length,
     filteredCount: sortedItems.length,
-    selectedGenre: input.selectedGenre,
+    selectedGenre: matchedGenre?.name ?? input.selectedGenre,
     selectedLanguage: input.selectedLanguage,
     selectedSort: input.sortBy,
     selectedPeriod: input.selectedPeriod,

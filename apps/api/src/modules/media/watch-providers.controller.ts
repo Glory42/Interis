@@ -23,7 +23,12 @@ const handleFor =
       return;
     }
 
-    const result = await WatchProvidersService.getForRegion(mediaType, tmdbId, parsed.data.region);
+    const result = await WatchProvidersService.getForRegion(
+      mediaType,
+      tmdbId,
+      parsed.data.region,
+      req.locale,
+    );
     res.setHeader("Cache-Control", WATCH_PROVIDERS_CACHE_CONTROL);
     res.status(200).json(result);
   };

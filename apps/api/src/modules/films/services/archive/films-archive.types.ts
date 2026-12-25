@@ -1,3 +1,4 @@
+import type { Locale } from "@interis/contracts";
 import type { FilmArchivePeriod, FilmArchiveSort } from "../../dto/films.dto";
 
 export type FilmsArchiveQueryInput = {
@@ -8,6 +9,7 @@ export type FilmsArchiveQueryInput = {
   page: number;
   limit: number;
   viewerUserId: string | null;
+  locale?: Locale;
 };
 
 export type FilmsArchivePeriodWindow = {

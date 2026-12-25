@@ -1,4 +1,4 @@
-import type { TMDBPersonCombinedCredits } from "../../../infrastructure/tmdb/people";
+import type { TMDBPersonCombinedCreditsWithFallback } from "../../../infrastructure/tmdb/people";
 import type { PersonCreditItem } from "../types/people.types";
 import { normalizeVoteAverage } from "../../media/helpers/media-vote-average.helper";
 import type { MediaType } from "../../media/constants/media-type.constant";
@@ -93,6 +93,8 @@ const mergeCreditsByTitle = (credits: PersonCreditItem[]): PersonCreditItem[] =>
       ...existing,
       character: joinUnique([existing.character, credit.character], " / "),
       jobs: [...new Set([...existing.jobs, ...credit.jobs])],
+      translationFallback:
+        (existing.translationFallback ?? false) && (credit.translationFallback ?? false),
       episodeCount:
         existing.episodeCount === null && credit.episodeCount === null
           ? null
@@ -120,6 +122,7 @@ const toCreditItem = (input: {
   episodeCount: number | null;
   voteAverage: number | null;
   voteCount: number | null;
+  translationFallback?: boolean;
 }): PersonCreditItem => {
   const normalizedReleaseDate = toReleaseDate(
     input.mediaType,
@@ -146,11 +149,12 @@ const toCreditItem = (input: {
     episodeCount: toNonNegativeIntOrNull(input.episodeCount),
     voteAverage: normalizeVoteAverage(input.voteAverage),
     voteCount: toNonNegativeIntOrNull(input.voteCount),
+    translationFallback: input.translationFallback ?? false,
   };
 };
 
 export class PeopleCreditNormalizationService {
-  static normalizeCombinedCredits(combinedCredits: TMDBPersonCombinedCredits) {
+  static normalizeCombinedCredits(combinedCredits: TMDBPersonCombinedCreditsWithFallback) {
     const cast = combinedCredits.cast.map((credit) =>
       toCreditItem({
         mediaType: credit.media_type,
@@ -169,6 +173,7 @@ export class PeopleCreditNormalizationService {
         episodeCount: credit.episode_count,
         voteAverage: credit.vote_average,
         voteCount: credit.vote_count,
+        translationFallback: Boolean(credit.translationFallback),
       }),
     );
 
@@ -190,6 +195,7 @@ export class PeopleCreditNormalizationService {
         episodeCount: credit.episode_count,
         voteAverage: credit.vote_average,
         voteCount: credit.vote_count,
+        translationFallback: Boolean(credit.translationFallback),
       }),
     );
 

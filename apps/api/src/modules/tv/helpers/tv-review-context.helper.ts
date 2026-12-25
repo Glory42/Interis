@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { getSeriesSeasonDetails as tmdbGetSeasonDetails } from "../../../infrastructure/tmdb/tv";
 import type { SeriesSeasonEpisodeReviewRow } from "../repositories/tv-season-episode-reviews.repository";
 import type { SeriesDetailReviewItem } from "../types/tv.types";
@@ -48,6 +49,7 @@ export const resolveSeasonEpisodeReviewItems = async (
   seasonEpisodeReviewRows: SeriesSeasonEpisodeReviewRow[],
   likeCountByReviewId: Map<string, number>,
   viewerLikedReviewIds: Set<string>,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<SeriesDetailReviewItem[]> => {
   const distinctEpisodeReviewSeasons = [
     ...new Set(
@@ -58,7 +60,7 @@ export const resolveSeasonEpisodeReviewItems = async (
   ];
   const episodeReviewSeasonDetails = await Promise.all(
     distinctEpisodeReviewSeasons.map((seasonNumber) =>
-      tmdbGetSeasonDetails(tmdbId, seasonNumber).catch(() => null),
+      tmdbGetSeasonDetails(tmdbId, seasonNumber, locale).catch(() => null),
     ),
   );
   const episodeNameBySeasonAndEpisode = new Map<string, string>();

@@ -1,3 +1,4 @@
+import type { Locale } from "@interis/contracts";
 import type { SeriesArchivePeriod, SeriesArchiveSort } from "../../dto/tv.dto";
 
 export type TvArchiveQueryInput = {
@@ -8,6 +9,7 @@ export type TvArchiveQueryInput = {
   page: number;
   limit: number;
   viewerUserId: string | null;
+  locale?: Locale;
 };
 
 export type TvArchivePeriodWindow = {

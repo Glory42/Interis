@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { FilmArchivePeriod, FilmArchiveSort } from "../../dto/films.dto";
 import {
   compareByReleaseAsc,
@@ -102,6 +103,7 @@ const SORT_KIND_BY_FILM_SORT: Record<FilmArchiveSort, ArchiveSortKind> = {
 export const sortLocalArchiveItems = (
   items: FilmArchiveItem[],
   sortBy: FilmArchiveSort,
+  locale: Locale = DEFAULT_LOCALE,
 ): FilmArchiveItem[] => {
   return sortArchiveItemsGeneric(
     items,
@@ -109,5 +111,6 @@ export const sortLocalArchiveItems = (
     compareByReleaseDesc,
     compareByReleaseAsc,
     RATING_SORT_MIN_VOTES_FOR_CONFIDENCE,
+    locale,
   );
 };

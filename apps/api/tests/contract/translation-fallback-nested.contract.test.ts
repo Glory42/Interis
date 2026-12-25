@@ -184,3 +184,114 @@ describe("nested additive translationFallback contract fields", () => {
     expect(upNext.episode.translationFallback).toBe(false);
   });
 });
+
+describe("nested translationFallback true pass-through", () => {
+  it("preserves true on film/series detail metadata, similar items and up-next rows", () => {
+    const film = filmDetailResponseSchema.parse({
+      movie: {
+        id: 1,
+        tmdbId: 101,
+        title: "Film",
+        originalTitle: "Film",
+        posterPath: null,
+        backdropPath: null,
+        releaseDate: null,
+        releaseYear: 2020,
+        director: null,
+        runtime: 100,
+        overview: null,
+        tagline: null,
+        genres: [],
+        languageCode: "en",
+        translationFallback: true,
+      },
+      logsCount: 0,
+      reviewCount: 0,
+      userRating: null,
+      reviewsSort: "popular",
+      reviews: [],
+      reviewsPage: 1,
+      reviewsLimit: 10,
+      reviewsHasMore: false,
+      ratingBreakdown: { totalRatedReviews: 0, averageRating: null, buckets: [] },
+      similar: [
+        {
+          tmdbId: 102,
+          title: "Similar",
+          posterPath: null,
+          releaseYear: 2021,
+          translationFallback: true,
+        },
+      ],
+    });
+    expect(film.movie.translationFallback).toBe(true);
+    expect(film.similar[0]?.translationFallback).toBe(true);
+
+    const series = seriesDetailResponseSchema.parse({
+      series: {
+        id: 2,
+        tmdbId: 202,
+        title: "Series",
+        originalTitle: "Series",
+        posterPath: null,
+        backdropPath: null,
+        firstAirDate: null,
+        firstAirYear: 2020,
+        creator: null,
+        network: null,
+        numberOfSeasons: 1,
+        numberOfEpisodes: 10,
+        status: null,
+        overview: null,
+        genres: [],
+        translationFallback: true,
+      },
+      logsCount: 0,
+      reviewCount: 0,
+      userRating: null,
+      reviewsSort: "popular",
+      reviews: [],
+      reviewsPage: 1,
+      reviewsLimit: 10,
+      reviewsHasMore: false,
+      ratingBreakdown: { totalRatedReviews: 0, averageRating: null, buckets: [] },
+      similar: [
+        {
+          tmdbId: 203,
+          title: "Similar Series",
+          posterPath: null,
+          firstAirYear: 2021,
+          translationFallback: true,
+        },
+      ],
+    });
+    expect(series.series.translationFallback).toBe(true);
+    expect(series.similar[0]?.translationFallback).toBe(true);
+
+    const upNext = upNextItemSchema.parse({
+      series: {
+        tmdbId: 202,
+        title: "Series",
+        posterPath: null,
+        backdropPath: null,
+        translationFallback: true,
+      },
+      episode: {
+        seasonNumber: 1,
+        episodeNumber: 3,
+        name: "Episode 3",
+        stillPath: null,
+        airDate: null,
+        runtime: null,
+        translationFallback: true,
+      },
+      seasonEpisodeCount: 10,
+      watchedEpisodesCount: 2,
+      numberOfEpisodes: 10,
+      lastWatchedAt: null,
+      newEpisodesCount: 0,
+    });
+    expect(upNext.series.translationFallback).toBe(true);
+    expect(upNext.episode.translationFallback).toBe(true);
+  });
+});

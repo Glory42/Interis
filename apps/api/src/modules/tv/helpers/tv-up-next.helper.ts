@@ -3,7 +3,9 @@ import type { TMDBSeriesDetail, TMDBSeriesSeasonDetail } from "../../../infrastr
 import { isNonSpecialSeasonNumber } from "../constants/tv-season.constants";
 
 export type EpisodePosition = { seasonNumber: number; episodeNumber: number };
-export type TmdbSeasonEpisode = TMDBSeriesSeasonDetail["episodes"][number];
+export type TmdbSeasonEpisode = TMDBSeriesSeasonDetail["episodes"][number] & {
+  translationFallback?: boolean;
+};
 
 export const isAfterPosition = (episode: EpisodePosition, furthest: EpisodePosition | null): boolean =>
   furthest === null ||

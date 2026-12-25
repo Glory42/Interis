@@ -17,6 +17,8 @@ import type {
   FilmReviewsPageResponse,
 } from "../types/films.types";
 import type { WatchLogRow } from "../../media/types/watch-log.types";
+import type { DetailLocalizedText } from "../../media/helpers/media-detail-translation.helper";
+import type { ArchiveGenre } from "../types/films.types";
 
 // The pure half of MoviesDetailService.getDetail: every IO the response
 // depends on has already been resolved into this object by the service's
@@ -39,6 +41,8 @@ type ViewerReviewRow = Awaited<
 
 export type FilmDetailInputs = {
   movie: FilmRow;
+  localizedText?: DetailLocalizedText;
+  localizedGenres?: ArchiveGenre[];
   tmdbDetail: TmdbFilmDetail | null;
   // Already resolved (person links upserted) by gather().
   directors: PersonLinkItem[];
@@ -112,6 +116,12 @@ export const assembleFilmReviewsPage = (
 
 export const assembleFilmDetail = (inputs: FilmDetailInputs): FilmDetailResponse => {
   const { movie, tmdbDetail } = inputs;
+  const localizedText = inputs.localizedText ?? {
+    title: movie.title,
+    overview: movie.overview,
+    tagline: movie.tagline,
+    translationFallback: false,
+  };
 
   const sortedReviews = sortReviewsByEngagement(
     toReviewItems(inputs.reviewRows, inputs.engagement),
@@ -129,6 +139,7 @@ export const assembleFilmDetail = (inputs: FilmDetailInputs): FilmDetailResponse
       title: sim.title,
       posterPath: sim.poster_path,
       releaseYear: Number.isNaN(releaseYear) ? null : releaseYear,
+      translationFallback: Boolean(sim.translationFallback),
     };
   });
 
@@ -136,7 +147,7 @@ export const assembleFilmDetail = (inputs: FilmDetailInputs): FilmDetailResponse
     movie: {
       id: movie.id,
       tmdbId: movie.tmdbId,
-      title: movie.title,
+      title: localizedText.title,
       originalTitle: movie.originalTitle,
       posterPath: movie.posterPath,
       backdropPath: movie.backdropPath,
@@ -146,9 +157,9 @@ export const assembleFilmDetail = (inputs: FilmDetailInputs): FilmDetailResponse
       directors: inputs.directors,
       cast: inputs.cast,
       runtime: movie.runtime,
-      overview: movie.overview,
-      tagline: movie.tagline,
-      genres: normalizeFilmGenres(movie.genres),
+      overview: localizedText.overview,
+      tagline: localizedText.tagline,
+      genres: inputs.localizedGenres ?? normalizeFilmGenres(movie.genres),
       languageCode:
         tmdbDetail && tmdbDetail.original_language.trim().length > 0
           ? tmdbDetail.original_language
@@ -168,6 +179,7 @@ export const assembleFilmDetail = (inputs: FilmDetailInputs): FilmDetailResponse
       globalRating: normalizeVoteAverage(tmdbDetail?.vote_average),
       globalRatingVoteCount:
         tmdbDetail && tmdbDetail.vote_count > 0 ? tmdbDetail.vote_count : null,
+      translationFallback: localizedText.translationFallback,
     },
     logsCount: inputs.logsCount,
     reviewCount: inputs.reviewsTotalCount,

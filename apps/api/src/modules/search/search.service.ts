@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { FilmsService } from "../films/films.service";
 import { TvService } from "../tv/tv.service";
 import type { MediaType } from "../media/constants/media-type.constant";
@@ -13,13 +14,17 @@ export type UnifiedSearchResult = {
   popularity: number;
   // Director (film) or creator (TV), only when the title is already cached.
   credit: string | null;
+  translationFallback: boolean;
 };
 
 export class SearchService {
-  static async searchTitles(query: string): Promise<UnifiedSearchResult[]> {
+  static async searchTitles(
+    query: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<UnifiedSearchResult[]> {
     const [movies, series] = await Promise.all([
-      FilmsService.search(query),
-      TvService.search(query),
+      FilmsService.search(query, locale),
+      TvService.search(query, locale),
     ]);
 
     const movieResults: UnifiedSearchResult[] = movies.map((movie) => ({
@@ -30,6 +35,7 @@ export class SearchService {
       releaseDate: movie.release_date || null,
       popularity: movie.popularity,
       credit: null,
+      translationFallback: Boolean(movie.translationFallback),
     }));
 
     const seriesResults: UnifiedSearchResult[] = series.map((show) => ({
@@ -40,6 +46,7 @@ export class SearchService {
       releaseDate: show.first_air_date,
       popularity: show.popularity,
       credit: null,
+      translationFallback: Boolean(show.translationFallback),
     }));
 
     const results = [...movieResults, ...seriesResults]

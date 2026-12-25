@@ -29,7 +29,7 @@ export class FilmsController {
       return;
     }
 
-    const movies = await FilmsService.search(parsed.data.query);
+    const movies = await FilmsService.search(parsed.data.query, req.locale);
     publicCache(res, MEDIA_CACHE_TIMES.search);
     res.status(200).json(movies);
   }
@@ -44,7 +44,7 @@ export class FilmsController {
       return;
     }
 
-    const movie = await FilmsService.findForRead(tmdbId);
+    const movie = await FilmsService.getLocalizedByTmdbId(tmdbId, req.locale);
     if (!movie) {
       sendNotFound(res, "Movie not found");
       return;
@@ -73,6 +73,7 @@ export class FilmsController {
       reviewsSort,
       reviewsPage,
       reviewsLimit,
+      locale: req.locale,
     });
 
     if (!detail) {
@@ -114,8 +115,8 @@ export class FilmsController {
     res.status(200).json(reviews);
   }
 
-  static async getRecent(_req: Request, res: Response): Promise<void> {
-    const movies = await FilmsService.getRecent();
+  static async getRecent(req: Request, res: Response): Promise<void> {
+    const movies = await FilmsService.getRecent(req.locale);
     publicCache(res, MEDIA_CACHE_TIMES.tmdbList);
     res.status(200).json(movies);
   }
@@ -129,14 +130,15 @@ export class FilmsController {
     const archive = await FilmsService.getArchive({
       ...normalizeFilmArchiveQuery(req.query),
       viewerUserId,
+      locale: req.locale,
     });
 
     anonymousPublicCache(req, res, MEDIA_CACHE_TIMES.archive);
     res.status(200).json(archive);
   }
 
-  static async getTrending(_req: Request, res: Response): Promise<void> {
-    const movies = await FilmsService.getTrending();
+  static async getTrending(req: Request, res: Response): Promise<void> {
+    const movies = await FilmsService.getTrending(req.locale);
     publicCache(res, MEDIA_CACHE_TIMES.tmdbList);
     res.status(200).json(movies);
   }

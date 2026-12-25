@@ -46,3 +46,38 @@ export const buildAvailableGenresFromItems = <TGenre extends GenreLike>(
     left.name.localeCompare(right.name),
   );
 };
+
+export type ArchiveGenreCatalogEntry = {
+  id: number;
+  name: string;
+};
+
+// Resolves a requested archive genre against the localized catalog first, then
+// the English catalog so either name works. The returned entry carries the
+// localized display name when the id exists in the localized catalog.
+export const resolveArchiveGenreSelection = (
+  selectedGenre: string | null,
+  localizedCatalog: ArchiveGenreCatalogEntry[],
+  englishCatalog: ArchiveGenreCatalogEntry[] = [],
+): ArchiveGenreCatalogEntry | null => {
+  const target = selectedGenre?.trim().toLowerCase() ?? "";
+  if (!target) {
+    return null;
+  }
+
+  const localizedMatch = localizedCatalog.find(
+    (genre) => genre.name.trim().toLowerCase() === target,
+  );
+  if (localizedMatch) {
+    return localizedMatch;
+  }
+
+  const englishMatch = englishCatalog.find(
+    (genre) => genre.name.trim().toLowerCase() === target,
+  );
+  if (!englishMatch) {
+    return null;
+  }
+
+  return localizedCatalog.find((genre) => genre.id === englishMatch.id) ?? englishMatch;
+};

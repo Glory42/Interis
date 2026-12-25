@@ -13,6 +13,13 @@ export class TvUpNextController {
       return;
     }
 
-    res.status(200).json(await TvUpNextService.getUpNext(req.user.id, resolveTimeZone(parsed.data.tz)));
+    res.status(200).json(
+      await TvUpNextService.getUpNext(
+        req.user.id,
+        resolveTimeZone(parsed.data.tz),
+        new Date(),
+        req.locale,
+      ),
+    );
   }
 }
