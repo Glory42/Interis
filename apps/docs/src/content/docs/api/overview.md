@@ -31,6 +31,8 @@ All routes are `GET` and use `:username` path params.
 | `/api/public/:username/serials/currently-watching` | 10 | 30 | In-progress serials, most recent first |
 | `/api/public/:username/serials/watched` | 50 | 200 | Fully watched serials (series-only) |
 
+All endpoints also accept the optional `locale` query parameter; see [Localization](#localization).
+
 ## Response conventions
 
 - **HTTP 200** for successful reads.
@@ -40,6 +42,18 @@ All routes are `GET` and use `:username` path params.
 - **HTTP 429** when a rate limit is exceeded.
 - **HTTP 500** (`INTERNAL_SERVER_ERROR`) for unhandled errors.
 - `Cache-Control: public, max-age=300, stale-while-revalidate=600` is set on successful public responses (`max-age=60` on `User not found`).
+
+
+## Localization
+
+Every public endpoint accepts an optional `locale` query parameter:
+
+- `locale=en` (default, also used for missing, unsupported or malformed values) returns English media text, matching the existing response plus additive `translationFallback: false` flags.
+- `locale=tr` returns Turkish TMDB-sourced media metadata where a real translation exists, and falls back to English with `translationFallback: true` when it is missing.
+- Localized fields are media metadata only (for example media `title` and season/episode names). User-authored content — reviews, posts, list titles/notes, diary notes, bios, usernames — is never translated.
+- `Accept-Language` headers are ignored; only the whitelisted `locale` query value (mapped server-side to TMDB language tags) is used.
+- Public `Cache-Control` and `Vary` headers are unchanged. The server response cache keys by the full request URL (`req.originalUrl`), so `en` and `tr` responses are cached separately and never mixed.
+- Public GET handlers only read translation overlays; they never write translation rows.
 
 ## Rate limiting
 

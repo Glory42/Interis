@@ -46,9 +46,12 @@ export class PublicController {
     req: Request<{ username: string }, unknown, unknown, PublicRecentQueryDto>,
     res: Response,
   ): Promise<void> {
-    const data = await PublicService.readTab(req.params.username, "recent", {
-      limit: req.query.limit,
-    });
+    const data = await PublicService.readTab(
+      req.params.username,
+      "recent",
+      { limit: req.query.limit },
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -64,7 +67,11 @@ export class PublicController {
     res: Response,
   ): Promise<void> {
     const limit = normalizePublicActivityLimit(req.query.limit);
-    const data = await PublicService.getActivity(req.params.username, limit);
+    const data = await PublicService.getActivity(
+      req.params.username,
+      limit,
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -79,9 +86,12 @@ export class PublicController {
     req: Request<{ username: string }, unknown, unknown, PublicCollectionQueryDto>,
     res: Response,
   ): Promise<void> {
-    const data = await PublicService.readTab(req.params.username, "reviews", {
-      limit: req.query.limit,
-    });
+    const data = await PublicService.readTab(
+      req.params.username,
+      "reviews",
+      { limit: req.query.limit },
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -117,7 +127,11 @@ export class PublicController {
     res: Response,
   ): Promise<void> {
     const limit = normalizePublicCollectionLimit(req.query.limit);
-    const data = await PublicService.getWatchedMovies(req.params.username, limit);
+    const data = await PublicService.getWatchedMovies(
+      req.params.username,
+      limit,
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -133,7 +147,11 @@ export class PublicController {
     res: Response,
   ): Promise<void> {
     const limit = normalizePublicCollectionLimit(req.query.limit);
-    const data = await PublicService.getSerialsWatched(req.params.username, limit);
+    const data = await PublicService.getSerialsWatched(
+      req.params.username,
+      limit,
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -148,7 +166,12 @@ export class PublicController {
     req: Request<{ username: string }, unknown, unknown, PublicCollectionQueryDto>,
     res: Response,
   ): Promise<void> {
-    const data = await PublicService.getShelfItems(req.params.username, "likes", req.query.limit);
+    const data = await PublicService.getShelfItems(
+      req.params.username,
+      "likes",
+      req.query.limit,
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -167,6 +190,7 @@ export class PublicController {
       req.params.username,
       "watchlist",
       req.query.limit,
+      req.locale,
     );
 
     if (!data) {
@@ -182,10 +206,12 @@ export class PublicController {
     req: Request<{ username: string }, unknown, unknown, PublicDiaryQueryDto>,
     res: Response,
   ): Promise<void> {
-    const data = await PublicService.readTab(req.params.username, "diary", {
-      limit: req.query.limit,
-      offset: req.query.offset,
-    });
+    const data = await PublicService.readTab(
+      req.params.username,
+      "diary",
+      { limit: req.query.limit, offset: req.query.offset },
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -200,7 +226,12 @@ export class PublicController {
     req: Request<{ username: string }>,
     res: Response,
   ): Promise<void> {
-    const data = await PublicService.readTab(req.params.username, "top4", {});
+    const data = await PublicService.readTab(
+      req.params.username,
+      "top4",
+      {},
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);

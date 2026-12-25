@@ -21,6 +21,8 @@ Returns core profile fields and high-level counts used by widgets and profile ca
 
 None.
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 ```json

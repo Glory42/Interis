@@ -23,6 +23,8 @@ GET /api/public/:username/activity?limit=30
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 30 | 100 | Number of feed rows to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 Returns `FeedItem[]` (same schema as [Recent](/api/endpoints/recent/)).

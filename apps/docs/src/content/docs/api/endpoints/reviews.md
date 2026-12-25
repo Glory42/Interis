@@ -21,6 +21,8 @@ GET /api/public/:username/reviews?limit=50
 | --- | --- | ---: | ---: | --- |
 | `limit` | number | 50 | 200 | Number of rows to return |
 
+Optional `locale` query parameter: `en` (default) or `tr` localized media metadata; invalid values fall back to `en`. See [Localization](/api/overview/#localization).
+
 ## Response
 
 Returns an array sorted by `createdAt`, newest first.
