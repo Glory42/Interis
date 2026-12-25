@@ -1,4 +1,9 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { createTtlCache } from "../../../infrastructure/cache/ttl-cache.helper";
+import {
+  loadMediaOverlays,
+  localizeTitleValue,
+} from "../../media/helpers/media-nested-localization.helper";
 import { FilmsService } from "../../films/films.service";
 import { TvService } from "../../tv/tv.service";
 import {
@@ -22,34 +27,64 @@ const getCachedStaples = createTtlCache(
 );
 
 // A TMDB outage only thins the grid; the staples still render.
-const trendingFilms = async (): Promise<OnboardingTitle[]> => {
-  const rows = await FilmsService.getTrending().catch(() => []);
+const trendingFilms = async (locale: Locale): Promise<OnboardingTitle[]> => {
+  const rows = await FilmsService.getTrending(locale).catch(() => []);
   return rows.map((row) => ({
     mediaType: "movie",
     tmdbId: row.tmdbId,
     title: row.title,
     posterPath: row.posterPath,
     year: row.releaseYear,
+    translationFallback: Boolean(row.translationFallback),
   }));
 };
 
-const trendingSeries = async (): Promise<OnboardingTitle[]> => {
-  const rows = await TvService.getTrending().catch(() => []);
+const trendingSeries = async (locale: Locale): Promise<OnboardingTitle[]> => {
+  const rows = await TvService.getTrending(locale).catch(() => []);
   return rows.map((row) => ({
     mediaType: "tv",
     tmdbId: row.tmdbId,
     title: row.title,
     posterPath: row.posterPath,
     year: row.firstAirYear,
+    translationFallback: Boolean(row.translationFallback),
   }));
 };
 
+const localizeStaples = async (
+  titles: OnboardingTitle[],
+  locale: Locale,
+): Promise<OnboardingTitle[]> => {
+  const overlays = await loadMediaOverlays(
+    locale,
+    titles.map((title) => ({ mediaType: title.mediaType, tmdbId: title.tmdbId })),
+  );
+  return titles.map((title) => {
+    const localized = localizeTitleValue({
+      locale,
+      overlays,
+      mediaType: title.mediaType,
+      tmdbId: title.tmdbId,
+      title: title.title,
+    });
+    return {
+      ...title,
+      title: localized.title ?? title.title,
+      translationFallback: localized.translationFallback,
+    };
+  });
+};
+
 export class OnboardingTitlesService {
-  static async getTitles(): Promise<OnboardingTitle[]> {
-    const [films, series, [stapleFilms, stapleSeries]] = await Promise.all([
-      trendingFilms(),
-      trendingSeries(),
+  static async getTitles(locale: Locale = DEFAULT_LOCALE): Promise<OnboardingTitle[]> {
+    const [films, series, [rawStapleFilms, rawStapleSeries]] = await Promise.all([
+      trendingFilms(locale),
+      trendingSeries(locale),
       getCachedStaples(),
+    ]);
+    const [stapleFilms, stapleSeries] = await Promise.all([
+      localizeStaples(rawStapleFilms, locale),
+      localizeStaples(rawStapleSeries, locale),
     ]);
     return interleaveTitles([stapleFilms, films, stapleSeries, series], ONBOARDING_MAX_TITLES);
   }

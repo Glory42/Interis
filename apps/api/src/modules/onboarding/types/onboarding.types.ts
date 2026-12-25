@@ -6,4 +6,5 @@ export type OnboardingTitle = {
   title: string;
   posterPath: string | null;
   year: number | null;
+  translationFallback?: boolean;
 };

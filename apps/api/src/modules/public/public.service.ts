@@ -11,13 +11,22 @@ import type {
 } from "./dto/public.dto";
 import { TvProgressService } from "../tv/services/tv-progress.service";
 import { TvService } from "../tv/tv.service";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 
 type WidgetQuery = Record<string, unknown>;
 
 export class PublicService {
   // Widget reads of a Profile tab: the same data and paging rules as the in-app Profile.
-  static async readTab<T extends WidgetProfileTab>(username: string, tab: T, query: WidgetQuery) {
-    const read = await UsersService.readProfileTab(username, tab, query, { surface: "widget" });
+  static async readTab<T extends WidgetProfileTab>(
+    username: string,
+    tab: T,
+    query: WidgetQuery,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    const read = await UsersService.readProfileTab(username, tab, query, {
+      surface: "widget",
+      locale,
+    });
     return read ? read.data : null;
   }
 
@@ -44,8 +53,13 @@ export class PublicService {
   }
 
   // The profile overview's newest `limit` rows, days in the viewer's time zone.
-  static getRecentActivityGroupedByUserId(userId: string, limit: number, timeZone: string) {
-    return SocialFeedService.getActorGroupedFeed(userId, limit, timeZone);
+  static getRecentActivityGroupedByUserId(
+    userId: string,
+    limit: number,
+    timeZone: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    return SocialFeedService.getActorGroupedFeed(userId, limit, timeZone, locale);
   }
 
   static async getActivity(username: string, limit = 30) {
@@ -136,10 +150,14 @@ export class PublicService {
     });
   }
 
-  static async getSerialProgress(username: string, tmdbId: number) {
+  static async getSerialProgress(
+    username: string,
+    tmdbId: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     const userId = await UsersService.findUserIdByUsername(username);
     if (!userId) return null;
 
-    return TvProgressService.getProgress(tmdbId, userId);
+    return TvProgressService.getProgress(tmdbId, userId, locale);
   }
 }

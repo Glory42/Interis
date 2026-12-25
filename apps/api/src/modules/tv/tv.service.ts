@@ -16,6 +16,7 @@ import { seriesInteraction } from "./services/series-interaction.adapter";
 import { TvInteractionsRepository } from "./repositories/tv-interactions.repository";
 import { TvCacheRepository } from "./repositories/tv-cache.repository";
 import { MediaTranslationService } from "../media/services/media-translation.service";
+import { localizeCachedMediaObject } from "../media/helpers/media-nested-localization.helper";
 import { normalizeSeriesGenres } from "./helpers/tv-normalization.helper";
 import type {
   NormalizedSeriesArchiveQuery,
@@ -153,12 +154,27 @@ export class TvService {
     return MediaInteractionService.update(seriesInteraction, userId, tmdbId, input);
   }
 
-  static async createLog(userId: string, tmdbId: number, input: CreateSeriesLogDto) {
-    return WatchLogService.create(seriesWatchLog, userId, tmdbId, input);
+  static async createLog(
+    userId: string,
+    tmdbId: number,
+    input: CreateSeriesLogDto,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    const created = await WatchLogService.create(seriesWatchLog, userId, tmdbId, input);
+    if (!created) return null;
+    return {
+      ...created,
+      series: await localizeCachedMediaObject(created.series, "tv", locale),
+    };
   }
 
-  static async getMyLogs(userId: string, limit?: number, offset?: number) {
-    return TvActivityService.getMyLogs(userId, limit, offset);
+  static async getMyLogs(
+    userId: string,
+    limit?: number,
+    offset?: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    return TvActivityService.getMyLogs(userId, limit, offset, locale);
   }
 
   static async findMyLog(entryId: string, userId: string) {

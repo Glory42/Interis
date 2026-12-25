@@ -211,9 +211,12 @@ export class PublicController {
     req: Request<{ username: string }, unknown, unknown, PublicCurrentlyWatchingQueryDto>,
     res: Response,
   ): Promise<void> {
-    const data = await PublicService.readTab(req.params.username, "currently-watching", {
-      limit: req.query.limit,
-    });
+    const data = await PublicService.readTab(
+      req.params.username,
+      "currently-watching",
+      { limit: req.query.limit },
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);
@@ -234,7 +237,11 @@ export class PublicController {
       return;
     }
 
-    const data = await PublicService.getSerialProgress(req.params.username, tmdbId);
+    const data = await PublicService.getSerialProgress(
+      req.params.username,
+      tmdbId,
+      req.locale,
+    );
 
     if (!data) {
       PublicController.sendUserNotFound(res);

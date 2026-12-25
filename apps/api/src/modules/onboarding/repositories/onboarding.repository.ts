@@ -22,7 +22,7 @@ export class OnboardingRepository {
       .groupBy(films.id)
       .orderBy(desc(count()), asc(films.id))
       .limit(limit);
-    return rows.map((row) => ({ mediaType: "movie", ...row }));
+    return rows.map((row) => ({ mediaType: "movie", ...row, translationFallback: false }));
   }
 
   static async findStapleSeries(limit: number): Promise<OnboardingTitle[]> {
@@ -39,7 +39,7 @@ export class OnboardingRepository {
       .groupBy(tvSeries.id)
       .orderBy(desc(count()), asc(tvSeries.id))
       .limit(limit);
-    return rows.map((row) => ({ mediaType: "tv", ...row }));
+    return rows.map((row) => ({ mediaType: "tv", ...row, translationFallback: false }));
   }
 
   // Idempotent: a second call keeps the first completion time.

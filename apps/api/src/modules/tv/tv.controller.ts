@@ -187,7 +187,12 @@ export class TvController {
       return;
     }
 
-    const created = await TvService.createLog(req.user.id, tmdbId, parsed.data);
+    const created = await TvService.createLog(
+      req.user.id,
+      tmdbId,
+      parsed.data,
+      req.locale,
+    );
     if (!created) {
       sendNotFound(res, "Series not found");
       return;
@@ -281,7 +286,12 @@ export class TvController {
 
   static async getMyLogs(req: Request, res: Response): Promise<void> {
     const { limit, offset } = normalizeSeriesLogsQuery(req.query);
-    const logs = await TvService.getMyLogs(req.user.id, limit, offset);
+    const logs = await TvService.getMyLogs(
+      req.user.id,
+      limit,
+      offset,
+      req.locale,
+    );
     res.status(200).json(logs);
   }
 

@@ -1,3 +1,4 @@
+import type { Locale } from "@interis/contracts";
 import { normalizeBoundedLimit } from "../../../commons/helpers/pagination.helper";
 import { DEFAULT_FEED_PAGE_SIZE, MAX_FEED_PAGE_SIZE } from "../constants/social-feed.constants";
 import { FEED_KINDS } from "../helpers/feed-kinds/feed-kind.registry";
@@ -32,6 +33,7 @@ export type GroupedFeedPageOptions = {
   // A canonical IANA zone (see resolveTimeZone); days are the viewer's local days.
   timeZone: string;
   mediaType?: FeedMediaType;
+  locale?: Locale;
 };
 
 export type GroupedFeedPage = {

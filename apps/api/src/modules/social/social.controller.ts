@@ -30,6 +30,7 @@ export class SocialController {
       cursor,
       mediaType: mediaType === "movie" || mediaType === "tv" ? mediaType : undefined,
       timeZone: resolveTimeZone(tz),
+      locale: req.locale,
     });
     res.status(200).json(feed);
   }

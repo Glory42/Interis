@@ -1,3 +1,8 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
+import {
+  loadMediaOverlays,
+  localizeTitleValue,
+} from "../../media/helpers/media-nested-localization.helper";
 import { FilmsCacheService } from "../../films/services/films-cache.service";
 import { TvCacheService } from "../../tv/services/tv-cache.service";
 import { ListsReadRepository } from "../repositories/lists-read.repository";
@@ -85,7 +90,11 @@ export class ListsReadService {
     return ListsReadRepository.findSummariesByIds(listIds);
   }
 
-  static async getListDetail(listId: string, viewerUserId: string | null) {
+  static async getListDetail(
+    listId: string,
+    viewerUserId: string | null,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     const access = await ListAccessService.resolveVisible(listId, viewerUserId);
     if (!access) {
       return null;
@@ -105,7 +114,7 @@ export class ListsReadService {
       .filter((c) => c.status === "accepted" || role === "owner" || c.userId === viewerUserId)
       .map(({ createdAt: _createdAt, ...c }) => c);
 
-    const items = itemRows.map((row) => {
+    const rawItems = itemRows.map((row) => {
       if (row.itemType === "movie") {
         return {
           id: row.id,
@@ -134,6 +143,27 @@ export class ListsReadService {
         releaseYear: row.serialFirstAirYear,
         ownerRating: row.serialOwnerRating ?? null,
         credit: row.serialCreator ?? null,
+      };
+    });
+    const overlays = await loadMediaOverlays(
+      locale,
+      rawItems.map((item) => ({
+        mediaType: item.itemType === "movie" ? "movie" : "tv",
+        tmdbId: item.tmdbId,
+      })),
+    );
+    const items = rawItems.map((item) => {
+      const localized = localizeTitleValue({
+        locale,
+        overlays,
+        mediaType: item.itemType === "movie" ? "movie" : "tv",
+        tmdbId: item.tmdbId,
+        title: item.title,
+      });
+      return {
+        ...item,
+        title: localized.title,
+        translationFallback: localized.translationFallback,
       };
     });
 

@@ -22,7 +22,7 @@ export class ListsController {
     res: Response,
   ): Promise<void> {
     const viewerUserId = await resolveViewerUserIdFromHeaders(req.headers);
-    const list = await ListsService.getListDetail(req.params.id, viewerUserId);
+    const list = await ListsService.getListDetail(req.params.id, viewerUserId, req.locale);
 
     if (!list) {
       sendNotFound(res, "List not found");

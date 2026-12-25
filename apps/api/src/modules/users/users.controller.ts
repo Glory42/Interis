@@ -10,6 +10,7 @@ import {
 } from "../../commons/http/validation-response.helper";
 import { UsersService } from "./users.service";
 import { resolveTimeZone } from "@interis/core";
+import { updateLocaleInputSchema } from "@interis/contracts";
 import {
   SearchUsersQuerySchema,
   UpdateProfileSchema,
@@ -85,6 +86,7 @@ export class UsersController {
       req.params.username,
       req.params.reviewId,
       viewerUserId,
+      req.locale,
     );
 
     if (!review) {
@@ -106,7 +108,11 @@ export class UsersController {
 
   // GET /api/users/me/summary?tz=Europe/Istanbul
   static async getMeSummary(req: Request, res: Response): Promise<void> {
-    const summary = await UsersService.getMeSummary(req.user.id, resolveTimeZone(req.query.tz));
+    const summary = await UsersService.getMeSummary(
+      req.user.id,
+      resolveTimeZone(req.query.tz),
+      req.locale,
+    );
     if (!summary) {
       sendNotFound(res, "Profile not found");
       return;
@@ -122,6 +128,22 @@ export class UsersController {
       return;
     }
     const updated = await UsersService.updateProfile(req.user.id, parsed.data);
+    res.status(200).json(updated);
+  }
+
+  static async updateLocale(req: Request, res: Response): Promise<void> {
+    const parsed = updateLocaleInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      sendValidationError(res, parsed.error);
+      return;
+    }
+
+    const updated = await UsersService.updateLocale(req.user.id, parsed.data.locale);
+    if (!updated) {
+      sendNotFound(res, "User not found");
+      return;
+    }
+
     res.status(200).json(updated);
   }
 

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { ContentRemoval } from "../../commons/types/content-removal.types";
 import type { CreateReviewDto, MyTitleReviewsQueryDto, UpdateReviewDto } from "./dto/reviews.dto";
 import { ReviewsCommentsService } from "./services/reviews-comments.service";
@@ -5,8 +6,12 @@ import { ReviewsCoreService } from "./services/reviews-core.service";
 import { ReviewsLikesService } from "./services/reviews-likes.service";
 
 export class ReviewsService {
-  static async create(userId: string, input: CreateReviewDto) {
-    return ReviewsCoreService.create(userId, input);
+  static async create(
+    userId: string,
+    input: CreateReviewDto,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    return ReviewsCoreService.create(userId, input, locale);
   }
 
   static async findById(reviewId: string) {

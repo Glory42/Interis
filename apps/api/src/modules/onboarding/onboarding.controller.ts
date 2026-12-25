@@ -5,8 +5,8 @@ import { OnboardingService } from "./onboarding.service";
 
 export class OnboardingController {
   // GET /api/onboarding/titles → the taste grid (viewer marks come from /api/viewer-status).
-  static async getTitles(_req: Request, res: Response): Promise<void> {
-    const items = await OnboardingService.getTitles();
+  static async getTitles(req: Request, res: Response): Promise<void> {
+    const items = await OnboardingService.getTitles(req.locale);
     res.setHeader("Cache-Control", "private, max-age=300");
     res.status(200).json({ items });
   }

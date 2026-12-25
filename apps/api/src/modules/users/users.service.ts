@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { SuspensionOptions } from "./repositories/users-profile.repository";
 import { normalizeThemeId, type ThemeId } from "./constants/theme.constants";
 import type { UpdateProfileDto } from "./dto/users.dto";
@@ -13,6 +14,12 @@ import {
   type ProfileTabReadOptions,
 } from "./services/profile-tabs.service";
 import { UsersStatsCacheService } from "./services/users-stats-cache.service";
+import { MediaTranslationService } from "../media/services/media-translation.service";
+import {
+  loadMediaOverlays,
+  localizeTitleValue,
+} from "../media/helpers/media-nested-localization.helper";
+import { applyTitleTranslation } from "../media/helpers/media-translation.helper";
 
 const withNormalizedTheme = <T extends { themeId: string }>(row: T | null) =>
   row ? { ...row, themeId: normalizeThemeId(row.themeId) } : null;
@@ -54,7 +61,7 @@ export class UsersService {
     }
 
     const stats = await UsersStatsCacheService.statsCounts(profile.id, viewerUserId);
-    const { email: _email, ...publicProfile } = profile;
+    const { email: _email, locale: _locale, ...publicProfile } = profile;
     return { ...publicProfile, stats };
   }
 
@@ -71,6 +78,10 @@ export class UsersService {
   static async updateTheme(userId: string, themeId: ThemeId) {
     const updated = await UsersProfileRepository.updateTheme(userId, themeId);
     return updated ? { themeId: normalizeThemeId(updated.themeId) } : null;
+  }
+
+  static async updateLocale(userId: string, locale: Locale) {
+    return UsersProfileRepository.updateLocale(userId, locale);
   }
 
   static async setSecretThemeUnlocked(userId: string, enabled: boolean) {
@@ -90,8 +101,47 @@ export class UsersService {
     username: string,
     reviewId: string,
     viewerUserId?: string | null,
+    locale: Locale = DEFAULT_LOCALE,
   ) {
-    return UsersReviewsRepository.getReviewDetailByUsername(username, reviewId, viewerUserId);
+    const review = await UsersReviewsRepository.getReviewDetailByUsername(
+      username,
+      reviewId,
+      viewerUserId,
+    );
+    if (!review) {
+      return review;
+    }
+
+    const mediaType = review.mediaType === "movie" ? "movie" : "tv";
+    const titleMatch = /^(.*?)( · (?:S\d+E\d+|Season \d+))$/.exec(review.media.title);
+    const baseTitle = titleMatch?.[1] ?? review.media.title;
+    const suffix = titleMatch?.[2] ?? "";
+    const [overlays, genres] = await Promise.all([
+      loadMediaOverlays(locale, [
+        { mediaType, tmdbId: review.media.tmdbId },
+      ]),
+      MediaTranslationService.getLocalizedGenres(
+        mediaType,
+        locale,
+        review.media.genres ?? [],
+      ),
+    ]);
+    const localized = localizeTitleValue({
+      locale,
+      overlays,
+      mediaType,
+      tmdbId: review.media.tmdbId,
+      title: baseTitle,
+    });
+    return {
+      ...review,
+      media: {
+        ...review.media,
+        title: `${localized.title ?? baseTitle}${suffix}`,
+        genres,
+        translationFallback: localized.translationFallback,
+      },
+    };
   }
 
   static async getStats(userId: string) {
@@ -114,7 +164,11 @@ export class UsersService {
     };
   }
 
-  static async getMeSummary(userId: string, timeZone = "UTC") {
+  static async getMeSummary(
+    userId: string,
+    timeZone = "UTC",
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     // "Your week" on the feed: the last seven days, today included.
     const weekStart = new Date(Date.now() - 6 * 86_400_000);
     const [profile, summaryData, week, goal] = await Promise.all([
@@ -127,6 +181,11 @@ export class UsersService {
       return null;
     }
 
+    const recentPosters = dedupeRecentPosters(summaryData.recentRows, 5);
+    const overlays = await loadMediaOverlays(
+      locale,
+      recentPosters.map((poster) => ({ mediaType: "movie" as const, tmdbId: poster.tmdbId })),
+    );
     return {
       id: profile.id,
       username: profile.username,
@@ -137,7 +196,18 @@ export class UsersService {
         followers: summaryData.followers,
         following: summaryData.following,
       },
-      recentPosters: dedupeRecentPosters(summaryData.recentRows, 5),
+      recentPosters: recentPosters.map((poster) => {
+        const localized = applyTitleTranslation(
+          poster.title,
+          overlays.get(`movie:${poster.tmdbId}:${locale}`) ?? null,
+          locale,
+        );
+        return {
+          ...poster,
+          title: localized.title,
+          translationFallback: localized.translationFallback,
+        };
+      }),
       week,
       goal,
     };

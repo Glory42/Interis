@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { FilmsService } from "../../films/films.service";
 import { TvService } from "../../tv/tv.service";
 import { TvActivityService } from "../../tv/services/tv-activity.service";
@@ -14,6 +15,7 @@ import { ConflictError, NotFoundError } from "../../../commons/errors/app-error"
 import { isUuid } from "../../../commons/helpers/uuid.helper";
 import { removalOwnerId, type ContentRemoval } from "../../../commons/types/content-removal.types";
 import { NotificationsService } from "../../notifications/notifications.service";
+import { localizeCachedMediaObject } from "../../media/helpers/media-nested-localization.helper";
 
 const MY_TITLE_REVIEWS_LIMIT = 50;
 
@@ -55,11 +57,31 @@ const tvReviewAdapter: ReviewMediaAdapter<Series, { review: ReviewsTableRow; ser
 };
 
 export class ReviewsCoreService {
-  static async create(userId: string, input: CreateReviewDto) {
+  static async create(
+    userId: string,
+    input: CreateReviewDto,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
     if (input.mediaType === "tv") {
-      return ReviewsCoreService.createWithAdapter(userId, input, tvReviewAdapter);
+      const result = await ReviewsCoreService.createWithAdapter(
+        userId,
+        input,
+        tvReviewAdapter,
+      );
+      return {
+        ...result,
+        series: await localizeCachedMediaObject(result.series, "tv", locale),
+      };
     }
-    return ReviewsCoreService.createWithAdapter(userId, input, filmReviewAdapter);
+    const result = await ReviewsCoreService.createWithAdapter(
+      userId,
+      input,
+      filmReviewAdapter,
+    );
+    return {
+      ...result,
+      movie: await localizeCachedMediaObject(result.movie, "movie", locale),
+    };
   }
 
   private static async createWithAdapter<TMedia, TResult>(

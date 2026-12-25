@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { ContentRemoval } from "../../commons/types/content-removal.types";
 import type { CreateListDto, UpdateListDto } from "./dto/lists.dto";
 import { ListsReadService } from "./services/lists-read.service";
@@ -24,8 +25,12 @@ export class ListsService {
     );
   }
 
-  static async getListDetail(listId: string, viewerUserId: string | null) {
-    return ListsReadService.getListDetail(listId, viewerUserId);
+  static async getListDetail(
+    listId: string,
+    viewerUserId: string | null,
+    locale: Locale = DEFAULT_LOCALE,
+  ) {
+    return ListsReadService.getListDetail(listId, viewerUserId, locale);
   }
 
   static async createList(userId: string, data: CreateListDto) {
