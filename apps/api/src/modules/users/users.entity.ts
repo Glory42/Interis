@@ -23,6 +23,8 @@ export const profiles = pgTable("profile", {
   favoriteGenres: jsonb("favorite_genres").$type<string[]>().default([]).notNull(),
   // Canonical URLs keyed by platform; empty object when the user has no socials.
   socials: jsonb("socials").$type<ProfileSocials>().default({}).notNull(),
+  // Interface language preference (en/tr); null until the user explicitly picks one.
+  locale: text("locale"),
   themeId: text("theme").default(DEFAULT_THEME_ID).notNull(),
   // Whether the account may use secret themes; admins can toggle it per user.
   secretThemeUnlocked: boolean("secret_theme_unlocked").default(false).notNull(),

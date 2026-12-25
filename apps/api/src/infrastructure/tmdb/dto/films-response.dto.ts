@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TMDBTranslationsBlockSchema } from "./translations-response.dto";
 
 export const TMDBSearchFilmSchema = z.object({
   id: z.number(),
@@ -7,6 +8,9 @@ export const TMDBSearchFilmSchema = z.object({
   release_date: z.string().default(""),
   overview: z.string().default(""),
   popularity: z.number().default(0),
+  original_title: z.string().optional(),
+  original_language: z.string().optional(),
+  translations: TMDBTranslationsBlockSchema.optional(),
 });
 
 export const TMDBFilmDetailSchema = z.object({
@@ -33,6 +37,7 @@ export const TMDBFilmDetailSchema = z.object({
   budget: z.number().int().nonnegative().default(0),
   revenue: z.number().int().nonnegative().default(0),
   genres: z.array(z.object({ id: z.number(), name: z.string() })).default([]),
+  translations: TMDBTranslationsBlockSchema.optional(),
 });
 
 export const TMDBFilmGenreSchema = z.object({
@@ -56,6 +61,8 @@ export const TMDBDiscoverFilmSchema = z.object({
   overview: z.string().default(""),
   genre_ids: z.array(z.number()).default([]),
   popularity: z.number().default(0),
+  original_title: z.string().optional(),
+  translations: TMDBTranslationsBlockSchema.optional(),
 });
 
 export const TMDBDiscoverFilmsSchema = z.object({
@@ -91,7 +98,7 @@ export const TMDBFilmCreditsSchema = z.object({
 });
 
 export type TMDBSearchFilm = z.infer<typeof TMDBSearchFilmSchema>;
-export type TMDBFilmDetail = z.infer<typeof TMDBFilmDetailSchema>;
+export type TMDBFilmDetail = Omit<z.infer<typeof TMDBFilmDetailSchema>, "translations">;
 export type TMDBFilmGenre = z.infer<typeof TMDBFilmGenreSchema>;
 export type TMDBDiscoverFilm = z.infer<typeof TMDBDiscoverFilmSchema>;
 export type TMDBDiscoverFilms = z.infer<typeof TMDBDiscoverFilmsSchema>;

@@ -8,6 +8,8 @@ const tmdbCreditBaseSchema = z.object({
   name: z.string().optional().default(""),
   original_title: z.string().optional().default(""),
   original_name: z.string().optional().default(""),
+  original_language: z.string().optional(),
+  overview: z.string().optional().default(""),
   release_date: z.string().optional().default(""),
   first_air_date: z.string().optional().default(""),
   vote_average: z.number().optional().default(0),

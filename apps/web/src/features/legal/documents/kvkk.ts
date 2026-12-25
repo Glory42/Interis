@@ -10,8 +10,8 @@ export const kvkkDocument: LegalDocumentContent = {
   title: "KVKK Aydınlatma Metni",
   description:
     "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu, işlenen veriler, amaçlar, hukuki sebepler, aktarım, saklama ve haklarınıza ilişkin bilgilendirme.",
-  version: "1.1",
-  effectiveDate: "2026-12-22",
+  version: "1.2",
+  effectiveDate: "2026-12-25",
   intro: [
     `Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi kapsamında, ${site} adresinde sunulan Interis hizmetini işleten veri sorumlusu tarafından hazırlanmıştır. İngilizce gizlilik politikamıza /legal/privacy adresinden ulaşabilirsiniz.`,
     "Interis'i kullanarak veya hesap oluşturarak bu metinde açıklanan kişisel veri işleme faaliyetlerinden haberdar olursunuz. Sorularınız ve KVKK kapsamındaki talepleriniz için bize e-posta ile ulaşabilirsiniz.",
@@ -33,7 +33,7 @@ export const kvkkDocument: LegalDocumentContent = {
       ],
       bullets: [
         "Kimlik ve iletişim verileri: kullanıcı adı, görünen ad, e-posta adresi, parola özeti (hash) ve hesap kurtarma için güvenlik sorusu ve yanıtının özeti.",
-        "Profil verileri: biyografi, isteğe bağlı olarak girilen konum metni, profil resmi (avatar), favori türler, isteğe bağlı sosyal bağlantılar (eklemeyi seçtiğiniz platform kullanıcı adları veya profil bağlantıları), tema tercihi, en iyi seçimler ve ilk kullanım (onboarding) durumu. Biyografi, konum, avatar, sosyal bağlantılar ve profil içerikleri herkese açık profil sayfanızda görünür; sosyal bağlantılar kontrolümüz dışındaki harici platformlara yönlendirir.",
+        "Profil verileri: biyografi, isteğe bağlı olarak girilen konum metni, profil resmi (avatar), favori türler, isteğe bağlı sosyal bağlantılar (eklemeyi seçtiğiniz platform kullanıcı adları veya profil bağlantıları), seçilen arayüz dili, tema tercihi, en iyi seçimler ve ilk kullanım (onboarding) durumu. Biyografi, konum, avatar, sosyal bağlantılar ve profil içerikleri herkese açık profil sayfanızda görünür; sosyal bağlantılar kontrolümüz dışındaki harici platformlara yönlendirir.",
         "Günlük ve içerik verileri: izleme günlüğü kayıtları (izleme tarihi, puan, tekrar izleme, etiketler, isteğe bağlı özel not), incelemeler, yorumlar, gönderiler, listeler ve liste girdileri, izleme hedefleri, sezon/bölüm ilerlemesi, beğeniler, izleme listesi ve diğer etkileşimler.",
         "Sosyal veriler: takip edilen ve takipçi hesaplar, etkinlik akışı kayıtları, engelleme ve susturma kayıtları, bildirim kutusu kayıtları.",
         "Bildirim verileri: tarayıcı bildirimlerini açtığınızda abonelik uç noktası, şifreleme anahtarları, tarayıcı kullanıcı aracısı (user-agent), teslimat durumu ve bildirim kategori tercihleri.",
@@ -75,7 +75,7 @@ export const kvkkDocument: LegalDocumentContent = {
         "Neon — yönetilen PostgreSQL veritabanı barındırma; yukarıda açıklanan tüm uygulama verilerini saklar.",
         "Render — Interis API'sini barındırır; API isteklerini işler ve IP adresi ile hata bilgilerini içerebilen istek günlüklerini tutabilir.",
         "Cloudflare — web uygulaması ve dokümantasyon barındırma, CDN/edge güvenliği ve bot koruması sağlar; yüklenen avatar görsellerini R2 nesne depolamasında saklar.",
-        "TMDB — film ve dizi üst verileri ile görselleri sağlar; arama sorguları, başlık/kişi kimlikleri ve izleme bölgesi kodu gönderilir, hesap kimlikleriniz gönderilmez.",
+        "TMDB — film ve dizi üst verileri ile görselleri sağlar; arama sorguları, başlık/kişi kimlikleri, izleme bölgesi kodu ve istenen içerik dili gönderilir, hesap kimlikleriniz gönderilmez.",
         "Web Push hizmetleri — tarayıcınıza bağlı bildirim sağlayıcıları (örneğin Google, Mozilla, Apple veya Microsoft), açtığınız abonelik üzerinden bildirimleri cihazınıza iletir.",
       ],
     },

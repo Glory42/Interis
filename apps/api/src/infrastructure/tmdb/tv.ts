@@ -1,6 +1,30 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { z } from "zod";
 import { fetchTMDB } from "./base-client";
 import { createCachedTmdbFetcher } from "./tmdb-cache.helper";
+import { createLocaleGenreLoader } from "./tmdb-genre-cache.helper";
+import {
+  getOriginalLanguageVerificationCode,
+  normalizeLanguageCode,
+  toTmdbLanguage,
+} from "./tmdb-locale.helper";
+import {
+  englishSeasonWithFallback,
+  mergeLocalizedSeasonDetail,
+} from "./tmdb-season-translation.helper";
+import {
+  fetchDiscoverSeries,
+  fetchSimilarSeriesForLanguage,
+  type DiscoverSeriesInput,
+} from "./tv-read.helper";
+import {
+  extractSupportedTranslations,
+  fetchListOriginalVerificationItems,
+  fetchLocalizedTmdbList,
+  mergeLocalizedListPage,
+  mergeLocalizedMediaItems,
+  type ExtractedTmdbTranslations,
+} from "./tmdb-translation.helper";
 import {
   TMDBSeriesAggregateCreditsSchema,
   TMDBDiscoverSeriesListSchema,
@@ -11,7 +35,7 @@ import {
 } from "./dto/tv-response.dto";
 import type {
   TMDBDiscoverSeries,
-  TMDBDiscoverSeriesSortBy,
+  TMDBSeriesDetail,
   TMDBSeriesGenre,
   TMDBSeriesSeasonDetail,
   TMDBSearchSeries,
@@ -28,49 +52,101 @@ export type {
   TMDBSearchSeries,
 } from "./dto/tv-response.dto";
 
-const SERIES_GENRE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-
-type GenreCacheEntry = {
-  value: TMDBSeriesGenre[];
-  expiresAt: number;
+export type TMDBSeriesDetailWithTranslations = TMDBSeriesDetail & {
+  translations: ExtractedTmdbTranslations;
+};
+export type LocalizedTmdbSearchSeries = TMDBSearchSeries & { translationFallback: boolean };
+export type LocalizedTmdbDiscoverSeries = TMDBDiscoverSeries & { translationFallback: boolean };
+export type LocalizedTmdbSeasonEpisode = TMDBSeriesSeasonDetail["episodes"][number] & {
+  translationFallback: boolean;
+};
+export type LocalizedTmdbSeasonDetail = TMDBSeriesSeasonDetail & {
+  translationFallback: boolean;
+  episodes: LocalizedTmdbSeasonEpisode[];
 };
 
-let seriesGenreCache: GenreCacheEntry | null = null;
+const SERIES_GENRE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+const loadSeriesGenres = createLocaleGenreLoader<TMDBSeriesGenre>({
+  ttlMs: SERIES_GENRE_CACHE_TTL_MS,
+  fetchGenres: async (language) => {
+    const data = await fetchTMDB(
+      `/genre/tv/list?language=${encodeURIComponent(language)}`,
+    );
+    return TMDBSeriesGenreListSchema.parse(data).genres;
+  },
+});
+
+export const getSeriesGenres = (
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<TMDBSeriesGenre[]> => loadSeriesGenres(locale);
+
+const parseResults = <T>(data: unknown, schema: z.ZodType<T>): T[] => {
+  const results = (data as { results?: unknown }).results ?? [];
+  return z.array(schema).parse(results);
+};
+
+const fetchSeriesSearch = async (query: string, language: string): Promise<TMDBSearchSeries[]> => {
+  const data = await fetchTMDB(
+    `/search/tv?query=${encodeURIComponent(query)}&include_adult=false&language=${encodeURIComponent(language)}&page=1`,
+  );
+  return parseResults(data, TMDBSearchSeriesSchema);
+};
 
 // Typing in search sends the same few queries over and over; TMDB matches case-insensitively.
 export const searchSeries = createCachedTmdbFetcher(
-  async (query: string): Promise<TMDBSearchSeries[]> => {
-    const data = await fetchTMDB(
-      `/search/tv?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`,
-    );
-    const results = (data as { results?: unknown }).results ?? [];
-    return z.array(TMDBSearchSeriesSchema).parse(results);
+  async (
+    query: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<LocalizedTmdbSearchSeries[]> =>
+    fetchLocalizedTmdbList({
+      locale,
+      titleField: "name",
+      originalTitleField: "original_name",
+      fetchList: (language) => fetchSeriesSearch(query, language),
+    }),
+  {
+    keyFn: (query: string, locale: Locale = DEFAULT_LOCALE) =>
+      `${locale}:${query.trim().toLowerCase()}`,
+    ttlMs: 10 * 60 * 1000,
+    maxEntries: 500,
   },
-  { keyFn: (query) => query.trim().toLowerCase(), ttlMs: 10 * 60 * 1000, maxEntries: 500 },
 );
 
 export const searchSeriesByTitleAndYear = async (
   title: string,
   year: number,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<TMDBSearchSeries[]> => {
   const params = new URLSearchParams({
     query: title,
     include_adult: "false",
-    language: "en-US",
+    language: toTmdbLanguage(locale),
     page: "1",
   });
   // TV uses first_air_date_year, not year
   if (year > 0) params.set("first_air_date_year", String(year));
 
   const data = await fetchTMDB(`/search/tv?${params.toString()}`);
-  const results = (data as { results?: unknown }).results ?? [];
-  return z.array(TMDBSearchSeriesSchema).parse(results);
+  return parseResults(data, TMDBSearchSeriesSchema);
+};
+
+type TrendingSeriesPage = {
+  page: number;
+  totalPages: number;
+  totalResults: number;
+  results: LocalizedTmdbDiscoverSeries[];
+};
+
+type RawTrendingSeriesPage = Omit<TrendingSeriesPage, "results"> & {
+  results: TMDBDiscoverSeries[];
 };
 
 export const getTrendingSeries = async (
   timeWindow: "day" | "week" = "week",
-): Promise<TMDBSearchSeries[]> => {
-  const trendingPage = await getTrendingSeriesPage(timeWindow);
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<LocalizedTmdbDiscoverSeries[]> => {
+  const trendingPage = await getTrendingSeriesPage(timeWindow, {}, locale);
   return trendingPage.results;
 };
 
@@ -78,148 +154,226 @@ export const getTrendingSeriesPage = createCachedTmdbFetcher(
   async (
     timeWindow: "day" | "week" = "week",
     input: { page?: number; limit?: number } = {},
-  ): Promise<{
-    page: number;
-    totalPages: number;
-    totalResults: number;
-    results: TMDBDiscoverSeries[];
-  }> => {
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<TrendingSeriesPage> => {
     const page = Math.max(1, Math.floor(input.page ?? 1));
     const limit = Math.max(1, Math.min(50, Math.floor(input.limit ?? 20)));
 
-    const data = await fetchTMDB(
-      `/trending/tv/${timeWindow}?language=en-US&page=${page}`,
-    );
-    const parsed = TMDBDiscoverSeriesListSchema.parse(data);
-
-    return {
-      page: parsed.page,
-      totalPages: parsed.total_pages,
-      totalResults: parsed.total_results,
-      results: parsed.results.slice(0, limit),
+    const fetchPage = async (language: string): Promise<RawTrendingSeriesPage> => {
+      const data = await fetchTMDB(
+        `/trending/tv/${timeWindow}?language=${encodeURIComponent(language)}&page=${page}`,
+      );
+      const parsed = TMDBDiscoverSeriesListSchema.parse(data);
+      return {
+        page: parsed.page,
+        totalPages: parsed.total_pages,
+        totalResults: parsed.total_results,
+        results: parsed.results,
+      };
     };
+
+    if (locale === DEFAULT_LOCALE) {
+      const english = await fetchPage(toTmdbLanguage(DEFAULT_LOCALE));
+      const results = english.results.slice(0, limit).map((item) => ({ ...item, translationFallback: false }));
+      return { ...english, results };
+    }
+
+    const [localized, english] = await Promise.all([
+      fetchPage(toTmdbLanguage(locale)),
+      fetchPage(toTmdbLanguage(DEFAULT_LOCALE)),
+    ]);
+    return mergeLocalizedListPage({
+      locale,
+      titleField: "name",
+      originalTitleField: "original_name",
+      localized,
+      localizedResults: localized.results.slice(0, limit),
+      englishResults: english.results.slice(0, limit),
+      fetchOriginalList: async (language) =>
+        (await fetchPage(language)).results.slice(0, limit),
+    });
   },
-  { keyFn: (timeWindow = "week", input = {}) => `${timeWindow}:${input.page ?? 1}:${input.limit ?? 20}` },
+  {
+    keyFn: (
+      timeWindow: "day" | "week" = "week",
+      input: { page?: number; limit?: number } = {},
+      locale: Locale = DEFAULT_LOCALE,
+    ) => `${locale}:${timeWindow}:${input.page ?? 1}:${input.limit ?? 20}`,
+  },
 );
 
-export const getSeriesGenres = async (): Promise<TMDBSeriesGenre[]> => {
-  const now = Date.now();
-
-  if (seriesGenreCache && seriesGenreCache.expiresAt > now) {
-    return seriesGenreCache.value;
-  }
-
-  const data = await fetchTMDB("/genre/tv/list?language=en-US");
-  const parsed = TMDBSeriesGenreListSchema.parse(data);
-
-  seriesGenreCache = {
-    value: parsed.genres,
-    expiresAt: now + SERIES_GENRE_CACHE_TTL_MS,
-  };
-
-  return parsed.genres;
-};
-
-export const discoverSeries = async (input: {
-  page?: number;
-  limit?: number;
-  genreId?: number;
-  languageCode?: string;
-  firstAirDateGte?: string;
-  firstAirDateLte?: string;
-  minVoteCount?: number;
-  sortBy?: TMDBDiscoverSeriesSortBy;
-}): Promise<{
+type DiscoverSeriesResult = {
   page: number;
   totalPages: number;
   totalResults: number;
-  results: TMDBDiscoverSeries[];
-}> => {
-  const page = Math.max(1, Math.floor(input.page ?? 1));
-  const limit = Math.max(1, Math.min(50, Math.floor(input.limit ?? 20)));
-  const minVoteCount = Math.max(0, Math.floor(input.minVoteCount ?? 15));
-  const sortBy = input.sortBy ?? "popularity.desc";
-
-  const searchParams = new URLSearchParams({
-    include_adult: "false",
-    language: "en-US",
-    page: String(page),
-    sort_by: sortBy,
-    "vote_count.gte": String(minVoteCount),
-  });
-
-  if (input.genreId && Number.isFinite(input.genreId)) {
-    searchParams.set("with_genres", String(Math.floor(input.genreId)));
-  }
-
-  if (input.languageCode && /^[a-z]{2,3}$/i.test(input.languageCode)) {
-    searchParams.set("with_original_language", input.languageCode.toLowerCase());
-  }
-
-  if (input.firstAirDateGte && /^\d{4}-\d{2}-\d{2}$/.test(input.firstAirDateGte)) {
-    searchParams.set("first_air_date.gte", input.firstAirDateGte);
-  }
-
-  if (input.firstAirDateLte && /^\d{4}-\d{2}-\d{2}$/.test(input.firstAirDateLte)) {
-    searchParams.set("first_air_date.lte", input.firstAirDateLte);
-  }
-
-  const data = await fetchTMDB(`/discover/tv?${searchParams.toString()}`);
-  const parsed = TMDBDiscoverSeriesListSchema.parse(data);
-
-  return {
-    page: parsed.page,
-    totalPages: parsed.total_pages,
-    totalResults: parsed.total_results,
-    results: parsed.results.slice(0, limit),
-  };
+  results: LocalizedTmdbDiscoverSeries[];
 };
 
-export const getSeriesDetails = createCachedTmdbFetcher(async (tmdbId) => {
-  const data = await fetchTMDB(`/tv/${tmdbId}?language=en-US`);
-  return TMDBSeriesDetailSchema.parse(data);
-});
+export const discoverSeries = async (
+  input: DiscoverSeriesInput,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<DiscoverSeriesResult> => {
+  if (locale === DEFAULT_LOCALE) {
+    const english = await fetchDiscoverSeries(input, toTmdbLanguage(DEFAULT_LOCALE));
+    return {
+      ...english,
+      results: english.results.map((item) => ({ ...item, translationFallback: false })),
+    };
+  }
 
-export const getSeriesSeasonDetails = createCachedTmdbFetcher(
-  async (tmdbId: number, seasonNumber: number): Promise<TMDBSeriesSeasonDetail> => {
-    const data = await fetchTMDB(`/tv/${tmdbId}/season/${seasonNumber}?language=en-US`);
-    return TMDBSeriesSeasonDetailSchema.parse(data);
+  const [localized, english] = await Promise.all([
+    fetchDiscoverSeries(input, toTmdbLanguage(locale)),
+    fetchDiscoverSeries(input, toTmdbLanguage(DEFAULT_LOCALE)),
+  ]);
+  return mergeLocalizedListPage({
+    locale,
+    titleField: "name",
+    originalTitleField: "original_name",
+    localized,
+    localizedResults: localized.results,
+    englishResults: english.results,
+    fetchOriginalList: async (language) =>
+      (await fetchDiscoverSeries(input, language)).results,
+  });
+};
+
+export const getSeriesDetails = createCachedTmdbFetcher(
+  async (
+    tmdbId: number,
+    _locale: Locale = DEFAULT_LOCALE,
+  ): Promise<TMDBSeriesDetailWithTranslations> => {
+    const data = await fetchTMDB(
+      `/tv/${tmdbId}?language=en-US&append_to_response=translations`,
+    );
+    const parsed = TMDBSeriesDetailSchema.parse(data);
+    const translations = extractSupportedTranslations(parsed.translations);
+    const { translations: _rawTranslations, ...detail } = parsed;
+    return { ...detail, translations };
   },
-  { keyFn: (tmdbId, seasonNumber) => `${tmdbId}:${seasonNumber}` },
+  {
+    keyFn: (tmdbId: number, locale: Locale = DEFAULT_LOCALE) => `${tmdbId}:${locale}`,
+  },
 );
 
-export const getSeriesAggregateCredits = createCachedTmdbFetcher(async (tmdbId) => {
-  const data = await fetchTMDB(`/tv/${tmdbId}/aggregate_credits?language=en-US`);
-  return TMDBSeriesAggregateCreditsSchema.parse(data);
-});
+const fetchSeasonDetail = async (
+  tmdbId: number,
+  seasonNumber: number,
+  language: string,
+): Promise<TMDBSeriesSeasonDetail> => {
+  const data = await fetchTMDB(
+    `/tv/${tmdbId}/season/${seasonNumber}?language=${encodeURIComponent(language)}`,
+  );
+  return TMDBSeriesSeasonDetailSchema.parse(data);
+};
+
+export const getSeriesSeasonDetails = createCachedTmdbFetcher(
+  async (
+    tmdbId: number,
+    seasonNumber: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<LocalizedTmdbSeasonDetail> => {
+    if (locale === DEFAULT_LOCALE) {
+      return englishSeasonWithFallback(
+        await fetchSeasonDetail(tmdbId, seasonNumber, toTmdbLanguage(DEFAULT_LOCALE)),
+        false,
+      );
+    }
+
+    const [localized, english, seriesDetail] = await Promise.all([
+      fetchSeasonDetail(tmdbId, seasonNumber, toTmdbLanguage(locale)),
+      fetchSeasonDetail(tmdbId, seasonNumber, toTmdbLanguage(DEFAULT_LOCALE)),
+      getSeriesDetails(tmdbId, DEFAULT_LOCALE).catch(() => null),
+    ]);
+    const originalLanguage = normalizeLanguageCode(seriesDetail?.original_language);
+    if (!originalLanguage) {
+      // Without series original_language the tr response cannot be verified as real Turkish.
+      return englishSeasonWithFallback(english, true);
+    }
+    const originalVerificationCode = getOriginalLanguageVerificationCode(originalLanguage, locale);
+    const original = originalVerificationCode
+      ? await fetchSeasonDetail(tmdbId, seasonNumber, originalVerificationCode).catch(() => null)
+      : null;
+    if (originalVerificationCode && !original) return englishSeasonWithFallback(english, true);
+
+    return mergeLocalizedSeasonDetail({
+      localized,
+      english,
+      original,
+      originalLanguage,
+      locale,
+    });
+  },
+  {
+    keyFn: (tmdbId: number, seasonNumber: number, locale: Locale = DEFAULT_LOCALE) =>
+      `${tmdbId}:${seasonNumber}:${locale}`,
+  },
+);
+
+export const getSeriesAggregateCredits = createCachedTmdbFetcher(
+  async (tmdbId: number, locale: Locale = DEFAULT_LOCALE) => {
+    const data = await fetchTMDB(
+      `/tv/${tmdbId}/aggregate_credits?language=${encodeURIComponent(toTmdbLanguage(locale))}`,
+    );
+    return TMDBSeriesAggregateCreditsSchema.parse(data);
+  },
+  {
+    keyFn: (tmdbId: number, locale: Locale = DEFAULT_LOCALE) => `${tmdbId}:${locale}`,
+  },
+);
+
+const fetchOnAirSeries = async (language: string): Promise<TMDBSearchSeries[]> => {
+  const data = await fetchTMDB(
+    `/tv/on_the_air?language=${encodeURIComponent(language)}&page=1`,
+  );
+  return parseResults(data, TMDBSearchSeriesSchema);
+};
 
 // Public, unauthenticated, no-param endpoint rendered on the homepage -
 // cached so every visitor doesn't trigger its own live TMDB round trip.
 export const getOnAirSeries = createCachedTmdbFetcher(
-  async (): Promise<TMDBSearchSeries[]> => {
-    const data = await fetchTMDB("/tv/on_the_air?language=en-US&page=1");
-    const results = (data as { results?: unknown }).results ?? [];
-    return z.array(TMDBSearchSeriesSchema).parse(results);
-  },
-  { keyFn: () => "on_the_air" },
+  async (locale: Locale = DEFAULT_LOCALE): Promise<LocalizedTmdbSearchSeries[]> =>
+    fetchLocalizedTmdbList({
+      locale,
+      titleField: "name",
+      originalTitleField: "original_name",
+      fetchList: fetchOnAirSeries,
+    }),
+  { keyFn: (locale: Locale = DEFAULT_LOCALE) => `on_the_air:${locale}` },
 );
 
-export const getSimilarSeries = createCachedTmdbFetcher(async (tmdbId) => {
-  try {
-    const data = await fetchTMDB(`/tv/${tmdbId}/recommendations?language=en-US&page=1`);
-    const parsed = TMDBDiscoverSeriesListSchema.parse(data);
-    if (parsed.results.length > 0) {
-      return parsed.results;
+export const getSimilarSeries = createCachedTmdbFetcher(
+  async (
+    tmdbId: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<LocalizedTmdbDiscoverSeries[]> => {
+    if (locale === DEFAULT_LOCALE) {
+      const english = await fetchSimilarSeriesForLanguage(
+        tmdbId,
+        toTmdbLanguage(DEFAULT_LOCALE),
+      );
+      return english.map((item) => ({ ...item, translationFallback: false }));
     }
-  } catch {
-    // Fail silently to try similar fallback
-  }
 
-  try {
-    const data = await fetchTMDB(`/tv/${tmdbId}/similar?language=en-US&page=1`);
-    const parsed = TMDBDiscoverSeriesListSchema.parse(data);
-    return parsed.results;
-  } catch {
-    return [];
-  }
-});
+    const [localized, english] = await Promise.all([
+      fetchSimilarSeriesForLanguage(tmdbId, toTmdbLanguage(locale)),
+      fetchSimilarSeriesForLanguage(tmdbId, toTmdbLanguage(DEFAULT_LOCALE)),
+    ]);
+    const originalItemsByLanguage = await fetchListOriginalVerificationItems({
+      localizedItems: localized,
+      englishItems: english,
+      locale,
+      titleField: "name",
+      originalTitleField: "original_name",
+      fetchList: (language) => fetchSimilarSeriesForLanguage(tmdbId, language),
+    });
+    return mergeLocalizedMediaItems(localized, english, {
+      locale,
+      titleField: "name",
+      originalTitleField: "original_name",
+      originalItemsByLanguage,
+    });
+  },
+  {
+    keyFn: (tmdbId: number, locale: Locale = DEFAULT_LOCALE) => `${tmdbId}:${locale}`,
+  },
+);
