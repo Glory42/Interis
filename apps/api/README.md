@@ -102,6 +102,7 @@ pnpm --filter @interis/api test:unit         # unit tests
 pnpm --filter @interis/api test:coverage     # all tests + src line-coverage floor (CI)
 pnpm --filter @interis/api db:migrate:local  # apply migrations to local Postgres (scripts/docker-migrate.ts)
 pnpm --filter @interis/api db:seed:local     # seed realistic local demo data (local Postgres only)
+pnpm --filter @interis/api db:backfill:translations  # local-only Turkish overlay backfill
 pnpm --filter @interis/api test:db:reset     # truncate tables (guarded)
 pnpm --filter @interis/api typecheck     # type check
 pnpm --filter @interis/api lint          # ESLint (incl. 380-line max per file)
@@ -132,6 +133,15 @@ module layout and how to extend it. Run it inside Docker with
 `docker compose exec api bun run scripts/seed-local.ts`, or from the repo root
 with `pnpm db:seed:local`.
 
+Already-cached titles get Turkish overlays on their next write path, on admin
+`refresh-oldest`, or through the admin backfill endpoint
+`POST /api/admin/cache/backfill-translations` (`{ "kind": "movie" | "serial",
+"limit"?: 1..25 }`, admin-only, audited). `GET /api/admin/cache` reports
+coverage under `translations`. Locally, `pnpm db:backfill:translations` scans
+the cached catalog directly (it uses the same local-only host guard and only
+writes `media_translation` rows; production must use the admin endpoint). See
+[`docs/runbooks/media-translations.md`](../../docs/runbooks/media-translations.md).
+
 ### Local seed data
 
 The local seed suite gives a fresh database a full, realistic dataset without
@@ -144,6 +154,9 @@ requiring a real TMDB token:
 - **Catalog:** 20 films + 8 series seeded directly into `movie` /
   `tv_series` with synthetic TMDB ids (`88000001+`, `89000001+`) and poster
   paths where available.
+- **Translations:** deterministic Turkish overlays for 9 seeded titles (6 films
+  + 3 series), while `perfect-days` and `severance` stay deliberately
+  untranslated to exercise the English fallback notice.
 - **Content & social:** film/series logs, tags/notes, attached and standalone
   reviews, season/episode progress and reviews, likes, watchlists, lists
   (ranked/unranked, public/private, mixed film+series, collaborators),
@@ -187,6 +200,7 @@ apps/api/
 │   ├── seed-local.ts               # local demo-data entrypoint (env guard + DB connection)
 │   ├── seed-local/                 # modular catalog/account/content/social seed suite
 │   ├── backfill-auth-credentials.ts
+│   ├── backfill-translations.ts    # local-only media_translation overlay backfill
 │   └── test-db-reset.ts            # guarded DB truncate helper
 ├── tests/                          # bun:test suites
 │   ├── integration/                # real Express server + local Postgres

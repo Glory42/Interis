@@ -11,6 +11,7 @@ actionable; link instead of duplicating long deployment/security docs.
 | [Issue tracker and wayfinding](../agents/issue-tracker.md) | GitHub Issues workflow (`gh` CLI, labels, epics, blocking edges) |
 | [Domain docs and ADRs](../agents/domain.md) | Reading order and ADR process |
 | [Legal compliance system](../legal/README.md) | Compliance register, published legal docs, processor/storage inventories, audit guard |
+| [Media translation overlay backfill](media-translations.md) | Local script and audited admin endpoint for populating `media_translation` overlays |
 
 ## Adding a runbook
 

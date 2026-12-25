@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   applyLocalizedGenreNames,
   applyMediaTranslation,
+  buildMediaTranslationRows,
   hasTranslationFields,
   mediaTranslationKey,
 } from "../../../src/modules/media/helpers/media-translation.helper";
@@ -82,6 +83,25 @@ describe("translation helpers", () => {
     expect(mediaTranslationKey("movie", 550, "tr")).toBe("movie:550:tr");
     expect(hasTranslationFields({ title: "  " })).toBe(false);
     expect(hasTranslationFields({ overview: "özet" })).toBe(true);
+  });
+
+  it("builds overlay rows for non-default locales with non-empty fields", () => {
+    expect(
+      buildMediaTranslationRows("movie", 550, {
+        en: { title: "Ignored" },
+        tr: { title: "  Türkçe  ", overview: "   ", tagline: " Slogan " },
+      }),
+    ).toEqual([
+      {
+        mediaType: "movie",
+        tmdbId: 550,
+        locale: "tr",
+        title: "Türkçe",
+        overview: null,
+        tagline: "Slogan",
+      },
+    ]);
+    expect(buildMediaTranslationRows("tv", 1399, { tr: { title: " " } })).toEqual([]);
   });
 
   it("maps localized genre names by id and keeps stored English names otherwise", () => {

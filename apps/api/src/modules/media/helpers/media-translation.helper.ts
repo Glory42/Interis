@@ -1,10 +1,24 @@
-import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "@interis/contracts";
 import { trimTranslatedText } from "../../../infrastructure/tmdb/tmdb-locale.helper";
+import type { MediaType } from "../constants/media-type.constant";
 
 export type MediaTranslationFields = {
   title?: string | null;
   overview?: string | null;
   tagline?: string | null;
+};
+
+export type MediaTranslationFieldsByLocale = Partial<
+  Record<Locale, Partial<MediaTranslationFields>>
+>;
+
+export type MediaTranslationRowValues = {
+  mediaType: MediaType;
+  tmdbId: number;
+  locale: Locale;
+  title: string | null;
+  overview: string | null;
+  tagline: string | null;
 };
 
 export type TranslatableMediaText = {
@@ -30,6 +44,37 @@ export const hasTranslationFields = (fields: MediaTranslationFields): boolean =>
   trimTranslatedText(fields.title) !== null ||
   trimTranslatedText(fields.overview) !== null ||
   trimTranslatedText(fields.tagline) !== null;
+
+// Converts extracted TMDB translations into overlay rows, skipping the
+// canonical English locale and rows with no non-empty fields.
+export const buildMediaTranslationRows = (
+  mediaType: MediaType,
+  tmdbId: number,
+  translations: MediaTranslationFieldsByLocale,
+): MediaTranslationRowValues[] => {
+  const rows: MediaTranslationRowValues[] = [];
+  for (const locale of LOCALES) {
+    if (locale === DEFAULT_LOCALE) {
+      continue;
+    }
+    const fields = translations[locale];
+    if (!fields) {
+      continue;
+    }
+    const row: MediaTranslationRowValues = {
+      mediaType,
+      tmdbId,
+      locale,
+      title: trimTranslatedText(fields.title),
+      overview: trimTranslatedText(fields.overview),
+      tagline: trimTranslatedText(fields.tagline),
+    };
+    if (hasTranslationFields(row)) {
+      rows.push(row);
+    }
+  }
+  return rows;
+};
 
 // Applies one stored overlay to canonical English text per field; missing
 // Turkish fields keep English and set translationFallback for the row.

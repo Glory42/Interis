@@ -20,6 +20,20 @@ export type MediaTranslationUpsert = MediaTranslationRef & {
 };
 
 export class MediaTranslationRepository {
+  static async existsForTitle(mediaType: MediaType, tmdbId: number): Promise<boolean> {
+    const [row] = await db
+      .select({ id: mediaTranslations.id })
+      .from(mediaTranslations)
+      .where(
+        and(
+          eq(mediaTranslations.mediaType, mediaType),
+          eq(mediaTranslations.tmdbId, tmdbId),
+        ),
+      )
+      .limit(1);
+    return Boolean(row);
+  }
+
   // At most one query per media type; the unique index covers the lookup columns.
   static async findMany(
     locale: Locale,

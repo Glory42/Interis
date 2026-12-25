@@ -40,7 +40,11 @@ and the recovery flow can be tested locally too.
 
 The seeded catalog uses synthetic TMDB ids (`88000001`–`88000020` for films,
 `89000001`–`89000008` for series), so it never collides with real TMDB cache
-rows and works with the placeholder TMDB token in Docker.
+rows and works with the placeholder TMDB token in Docker. Nine seeded titles
+have deterministic Turkish title/overview/tagline overlays (`media_translation`);
+`perfect-days` and `severance` deliberately have none so the English fallback
+notice can be exercised locally. Translation fixtures are replaced on every
+rerun, keeping the seed idempotent.
 
 ## Module layout
 
@@ -56,6 +60,7 @@ host guard. Everything else lives in `scripts/seed-local/`:
 | `types.ts` | Shared types (`SeedContext`, `SeedReviewRef`, catalog types, …) |
 | `catalog-films-data.ts`, `catalog-series-data.ts`, `catalog-genres.ts` | Static film/series definitions and genre helper |
 | `catalog.ts` | Upserts catalog definitions into `movie` / `tv_series` |
+| `translation-data.ts`, `translations.ts` | Deterministic Turkish overlays for seeded titles, replacing only the synthetic catalog rows on rerun |
 | `accounts-data.ts` | Account profiles, top picks, themes and watch goals |
 | `users.ts` | Deletes prior seed accounts, creates users/profiles/credentials/security answers/top picks/goals |
 | `film-content-demo.ts`, `film-content-data.ts` | Curated film logs, attached/standalone reviews and watchlists per account |

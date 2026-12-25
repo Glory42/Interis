@@ -2,11 +2,14 @@ import {
   getFilmDetails as tmdbGetDetails,
   getFilmDirector,
   type TMDBFilmDetail,
+  type TMDBFilmDetailWithTranslations,
 } from "../../../infrastructure/tmdb/films";
+import { logger } from "../../../commons/utils/logger";
 import { FilmsRepository } from "../repositories/films.repository";
 import { NotFoundError } from "../../../commons/errors/app-error";
 import { hasCachedMediaChanged } from "../../media/helpers/media-cache-diff.helper";
 import { UNSAVED_MEDIA_ID } from "../../media/constants/unsaved-media.constants";
+import { MediaTranslationService } from "../../media/services/media-translation.service";
 
 // Released movies rarely change on TMDB (unlike still-airing series), so a
 // long TTL is fine here — this mainly guards against permanently stale
@@ -21,6 +24,7 @@ export class FilmsCacheService {
   static async findOrCreate(tmdbId: number) {
     const existing = await FilmsRepository.findByTmdbId(tmdbId);
     if (existing && !isStale(existing.cachedAt)) {
+      await FilmsCacheService.ensureExistingTranslations(tmdbId);
       return existing;
     }
 
@@ -79,10 +83,43 @@ export class FilmsCacheService {
     return FilmsCacheService.cacheMovie(tmdbData);
   }
 
-  static async cacheMovie(tmdbData: TMDBFilmDetail) {
-    return FilmsRepository.upsertCachedMovie(
+  static async cacheMovie(tmdbData: TMDBFilmDetailWithTranslations) {
+    const saved = await FilmsRepository.upsertCachedMovie(
       await FilmsCacheService.toCachedMovieValues(tmdbData),
     );
+    if (saved) {
+      await FilmsCacheService.refreshTranslationsForTitle(saved.tmdbId, tmdbData.translations);
+    }
+    return saved;
+  }
+
+  private static async ensureExistingTranslations(tmdbId: number): Promise<void> {
+    try {
+      if (await MediaTranslationService.hasTranslations("movie", tmdbId)) {
+        return;
+      }
+      const tmdbData = await tmdbGetDetails(tmdbId);
+      await MediaTranslationService.ensureTranslations("movie", tmdbId, tmdbData.translations);
+    } catch (error) {
+      logger.warn(
+        { err: error, tmdbId, mediaType: "movie" },
+        "Failed to ensure film translations on write",
+      );
+    }
+  }
+
+  private static async refreshTranslationsForTitle(
+    tmdbId: number,
+    translations: TMDBFilmDetailWithTranslations["translations"],
+  ): Promise<void> {
+    try {
+      await MediaTranslationService.refreshTranslations("movie", tmdbId, translations);
+    } catch (error) {
+      logger.warn(
+        { err: error, tmdbId, mediaType: "movie" },
+        "Failed to cache film translations",
+      );
+    }
   }
 
   private static async toCachedMovieValues(tmdbData: TMDBFilmDetail) {

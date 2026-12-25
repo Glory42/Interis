@@ -1,4 +1,5 @@
-import { and, asc, count, inArray, sql, type SQL } from "drizzle-orm";
+import type { Locale } from "@interis/contracts";
+import { and, asc, count, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { db } from "../../../infrastructure/database/db";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { films } from "../../films/films.entity";
@@ -10,6 +11,8 @@ import { listEntries } from "../../lists/lists.entity";
 import { posts } from "../../posts/posts.entity";
 import { profileTopPicks } from "../../users/users.entity";
 import { activities } from "../../social/social.entity";
+import { mediaTranslations } from "../../media/media-translation.entity";
+import { ADMIN_MEDIA_KIND_TO_MEDIA_TYPE } from "../helpers/admin-media-kind.helper";
 
 export type CacheKind = "movie" | "serial";
 
@@ -46,14 +49,33 @@ const TABLES = {
 } as const;
 
 export class AdminCacheRepository {
-  static async countTitles(kind: CacheKind): Promise<{ total: number; unreferenced: number }> {
+  static async countTitles(
+    kind: CacheKind,
+    locale: Locale = "tr",
+  ): Promise<{ total: number; unreferenced: number; translated: number }> {
     const { table, unreferenced } = TABLES[kind];
+    const mediaType = ADMIN_MEDIA_KIND_TO_MEDIA_TYPE[kind];
     // The condition stays in a WHERE: inside count(*) filter it runs per row instead of as anti-joins.
-    const [[totalRow], [unreferencedRow]] = await Promise.all([
+    const [[totalRow], [unreferencedRow], [translatedRow]] = await Promise.all([
       db.select({ value: count() }).from(table),
       db.select({ value: count() }).from(table).where(unreferenced),
+      db
+        .select({ value: count() })
+        .from(table)
+        .innerJoin(
+          mediaTranslations,
+          and(
+            eq(mediaTranslations.mediaType, mediaType),
+            eq(mediaTranslations.tmdbId, table.tmdbId),
+            eq(mediaTranslations.locale, locale),
+          ),
+        ),
     ]);
-    return { total: totalRow?.value ?? 0, unreferenced: unreferencedRow?.value ?? 0 };
+    return {
+      total: totalRow?.value ?? 0,
+      unreferenced: unreferencedRow?.value ?? 0,
+      translated: translatedRow?.value ?? 0,
+    };
   }
 
   static async oldestIds(kind: CacheKind, limit: number): Promise<{ id: number; title: string }[]> {
@@ -61,13 +83,47 @@ export class AdminCacheRepository {
     return db.select({ id: table.id, title: table.title }).from(table).orderBy(asc(table.cachedAt), asc(table.id)).limit(limit);
   }
 
+  // Oldest cached rows that have no overlay for `locale` yet. Refreshing a
+  // title bumps its cachedAt, so untranslatable titles rotate out of the batch.
+  static async idsMissingTranslation(
+    kind: CacheKind,
+    locale: Locale,
+    limit: number,
+  ): Promise<{ id: number; title: string }[]> {
+    const { table } = TABLES[kind];
+    const mediaType = ADMIN_MEDIA_KIND_TO_MEDIA_TYPE[kind];
+    return db
+      .select({ id: table.id, title: table.title })
+      .from(table)
+      .where(sql`
+        not exists (
+          select 1 from ${mediaTranslations}
+          where ${mediaTranslations.mediaType} = ${mediaType}
+            and ${mediaTranslations.tmdbId} = ${table.tmdbId}
+            and ${mediaTranslations.locale} = ${locale}
+        )
+      `)
+      .orderBy(asc(table.cachedAt), asc(table.id))
+      .limit(limit);
+  }
+
   // One bounded batch; the caller repeats until a batch comes back short. The delete re-checks
   // the condition so a title referenced since the select isn't cascaded away with its new row.
-  static async deleteUnreferencedBatch(kind: CacheKind, batchSize: number): Promise<{ scanned: number; deleted: number }> {
+  static async deleteUnreferencedBatch(
+    kind: CacheKind,
+    batchSize: number,
+  ): Promise<{ scanned: number; deleted: number; deletedTmdbIds: number[] }> {
     const { table, unreferenced } = TABLES[kind];
     const ids = (await db.select({ id: table.id }).from(table).where(unreferenced).limit(batchSize)).map((row) => row.id);
-    if (ids.length === 0) return { scanned: 0, deleted: 0 };
-    const deleted = await db.delete(table).where(and(inArray(table.id, ids), unreferenced)).returning({ id: table.id });
-    return { scanned: ids.length, deleted: deleted.length };
+    if (ids.length === 0) return { scanned: 0, deleted: 0, deletedTmdbIds: [] };
+    const deleted = await db
+      .delete(table)
+      .where(and(inArray(table.id, ids), unreferenced))
+      .returning({ id: table.id, tmdbId: table.tmdbId });
+    return {
+      scanned: ids.length,
+      deleted: deleted.length,
+      deletedTmdbIds: deleted.map((row) => row.tmdbId),
+    };
   }
 }
