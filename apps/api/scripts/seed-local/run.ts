@@ -10,6 +10,7 @@ import { SERIES_LOGS } from "./series-content-data";
 import { SERIES_TRACKS } from "./series-tracks-data";
 import { seedSocial } from "./social";
 import { FOLLOWS, POSTS } from "./social-content-data";
+import { seedTranslations } from "./translations";
 import type { SeedDb } from "./types";
 import { deleteSeedUsers, seedUsers } from "./users";
 
@@ -17,6 +18,7 @@ export type SeedSummary = {
   accounts: number;
   films: number;
   series: number;
+  translations: number;
   filmLogs: number;
   seriesLogs: number;
   seriesTracks: number;
@@ -38,6 +40,7 @@ export const runSeed = async (
 
   log("Upserting deterministic film and TV catalog...");
   const catalog = await seedCatalog(db, now);
+  const translations = await seedTranslations(db, catalog, now);
   const ctx = createContext(db, now, catalog);
 
   log("Creating accounts, profiles, top picks and watch goals...");
@@ -69,6 +72,7 @@ export const runSeed = async (
     accounts: ACCOUNTS.length,
     films: catalog.films.size,
     series: catalog.series.size,
+    translations,
     filmLogs,
     seriesLogs,
     seriesTracks,

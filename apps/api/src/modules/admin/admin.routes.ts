@@ -54,6 +54,7 @@ router.delete("/serials/:id", asyncHandler(adminSeries.remove));
 
 router.get("/cache", asyncHandler(AdminCacheController.summary));
 router.post("/cache/refresh-oldest", asyncHandler(AdminCacheController.refreshOldest));
+router.post("/cache/backfill-translations", asyncHandler(AdminCacheController.backfillTranslations));
 router.post("/cache/purge", asyncHandler(AdminCacheController.purge));
 
 router.get("/lists", asyncHandler(AdminCommunityController.listLists));

@@ -13,6 +13,7 @@
     "test:unit": "bun test --isolate tests/unit",
     "db:migrate:local": "bun run scripts/docker-migrate.ts",
     "db:seed:local": "bun run scripts/seed-local.ts",
+    "db:backfill:translations": "bun run scripts/backfill-translations.ts",
     "test:db:reset": "bun run scripts/test-db-reset.ts",
     "auth:backfill-credentials": "bun run scripts/backfill-auth-credentials.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",

@@ -1,9 +1,12 @@
 import { getSeriesDetails } from "../../../infrastructure/tmdb/tv";
+import type { ExtractedTmdbTranslations } from "../../../infrastructure/tmdb/tmdb-translation.helper";
 import { normalizeTmdbSeriesDetail } from "../helpers/tv-normalization.helper";
 import { TvCacheRepository } from "../repositories/tv-cache.repository";
 import { NotFoundError } from "../../../commons/errors/app-error";
+import { logger } from "../../../commons/utils/logger";
 import { hasCachedMediaChanged } from "../../media/helpers/media-cache-diff.helper";
 import { UNSAVED_MEDIA_ID } from "../../media/constants/unsaved-media.constants";
+import { MediaTranslationService } from "../../media/services/media-translation.service";
 import { TvWatchStatusService } from "./tv-watch-status.service";
 
 // Cached series rows (season/episode counts, status, etc.) go stale for
@@ -23,12 +26,17 @@ export class TvCacheService {
   static async findOrCreate(tmdbId: number) {
     const existing = await TvCacheRepository.findByTmdbId(tmdbId);
     if (existing && !isStale(existing.cachedAt)) {
+      await TvCacheService.ensureExistingTranslations(tmdbId);
       return existing;
     }
 
     const tmdbData = await getSeriesDetails(tmdbId).catch(() => null);
     const cachedSeries = tmdbData
-      ? await TvCacheService.persist(normalizeTmdbSeriesDetail(tmdbData), existing)
+      ? await TvCacheService.persist(
+          normalizeTmdbSeriesDetail(tmdbData),
+          existing,
+          tmdbData.translations,
+        )
       : null;
 
     if (cachedSeries) {
@@ -82,14 +90,21 @@ export class TvCacheService {
       TvCacheRepository.findByTmdbId(tmdbId),
       getSeriesDetails(tmdbId),
     ]);
-    return TvCacheService.persist(normalizeTmdbSeriesDetail(tmdbData), existing);
+    return TvCacheService.persist(
+      normalizeTmdbSeriesDetail(tmdbData),
+      existing,
+      tmdbData.translations,
+    );
   }
 
   // Writes the refreshed row and, when TMDB now lists more episodes than the
   // cached row did, moves viewers who had finished it back to "watching".
+  // Translation overlays are only touched when `translations` is supplied, so
+  // read-path refreshes stay translation-write-free.
   private static async persist(
     values: ReturnType<typeof normalizeTmdbSeriesDetail>,
     existing: Awaited<ReturnType<typeof TvCacheRepository.findByTmdbId>>,
+    translations?: ExtractedTmdbTranslations,
   ) {
     const saved = await TvCacheRepository.upsertCachedSeries(values);
     if (saved && existing) {
@@ -99,6 +114,38 @@ export class TvCacheService {
         saved.numberOfEpisodes,
       );
     }
+    if (saved && translations) {
+      await TvCacheService.refreshTranslationsForTitle(saved.tmdbId, translations);
+    }
     return saved;
+  }
+
+  private static async ensureExistingTranslations(tmdbId: number): Promise<void> {
+    try {
+      if (await MediaTranslationService.hasTranslations("tv", tmdbId)) {
+        return;
+      }
+      const tmdbData = await getSeriesDetails(tmdbId);
+      await MediaTranslationService.ensureTranslations("tv", tmdbId, tmdbData.translations);
+    } catch (error) {
+      logger.warn(
+        { err: error, tmdbId, mediaType: "tv" },
+        "Failed to ensure series translations on write",
+      );
+    }
+  }
+
+  private static async refreshTranslationsForTitle(
+    tmdbId: number,
+    translations: ExtractedTmdbTranslations,
+  ): Promise<void> {
+    try {
+      await MediaTranslationService.refreshTranslations("tv", tmdbId, translations);
+    } catch (error) {
+      logger.warn(
+        { err: error, tmdbId, mediaType: "tv" },
+        "Failed to cache series translations",
+      );
+    }
   }
 }

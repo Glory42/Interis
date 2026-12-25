@@ -2,7 +2,7 @@ import {
   getNowPlayingFilms as tmdbNowPlaying,
   getTrendingFilms as tmdbTrending,
   searchFilms as tmdbSearch,
-  type TMDBFilmDetail,
+  type TMDBFilmDetailWithTranslations,
   type TMDBSearchFilm,
 } from "../../infrastructure/tmdb/films";
 import type {
@@ -49,7 +49,7 @@ export class FilmsService {
     return FilmsCacheService.findForRead(tmdbId);
   }
 
-  static async cacheMovie(tmdbData: TMDBFilmDetail) {
+  static async cacheMovie(tmdbData: TMDBFilmDetailWithTranslations) {
     return FilmsCacheService.cacheMovie(tmdbData);
   }
 

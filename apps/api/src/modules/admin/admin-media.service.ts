@@ -2,10 +2,14 @@ import { FilmsRepository, type AdminUpdateFilmFields } from "../films/repositori
 import { FilmsCacheService } from "../films/services/films-cache.service";
 import { TvCacheRepository, type AdminUpdateSeriesFields } from "../tv/repositories/tv-cache.repository";
 import { TvCacheService } from "../tv/services/tv-cache.service";
+import { MediaTranslationService } from "../media/services/media-translation.service";
 import { AdminAuditService, type AuditActor } from "./admin-audit.service";
+import {
+  ADMIN_MEDIA_KIND_TO_MEDIA_TYPE,
+  type AdminMediaKind,
+} from "./helpers/admin-media-kind.helper";
 
-// Wire names: the audit log and cache tools call Films "movie" and Series "serial".
-export type AdminMediaKind = "movie" | "serial";
+export type { AdminMediaKind } from "./helpers/admin-media-kind.helper";
 
 export type AdminMediaFields = { movie: AdminUpdateFilmFields; serial: AdminUpdateSeriesFields };
 
@@ -62,8 +66,19 @@ export class AdminMediaService {
   }
 
   static async remove(kind: AdminMediaKind, id: number, actor: AuditActor): Promise<boolean> {
+    const existing = await catalog[kind].findById(id);
+    if (!existing) {
+      return false;
+    }
     const removed = await catalog[kind].remove(id);
-    if (removed) await audit(actor, kind, "delete", id);
-    return removed !== null;
+    if (!removed) {
+      return false;
+    }
+    await MediaTranslationService.deleteForTmdbIds(
+      ADMIN_MEDIA_KIND_TO_MEDIA_TYPE[kind],
+      [existing.tmdbId],
+    );
+    await audit(actor, kind, "delete", id);
+    return true;
   }
 }

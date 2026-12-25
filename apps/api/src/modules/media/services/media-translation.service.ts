@@ -1,15 +1,15 @@
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "@interis/contracts";
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { getFilmGenres } from "../../../infrastructure/tmdb/films";
-import { trimTranslatedText } from "../../../infrastructure/tmdb/tmdb-locale.helper";
 import { getSeriesGenres } from "../../../infrastructure/tmdb/tv";
 import type { MediaType } from "../constants/media-type.constant";
 import {
   applyLocalizedGenreNames,
   applyMediaTranslation,
-  hasTranslationFields,
+  buildMediaTranslationRows,
   mediaTranslationKey,
   type LocalizedMediaText,
   type MediaTranslationFields,
+  type MediaTranslationFieldsByLocale,
   type TranslatableMediaText,
 } from "../helpers/media-translation.helper";
 import {
@@ -19,42 +19,15 @@ import {
   type MediaTranslationUpsert,
 } from "../repositories/media-translation.repository";
 
-export type MediaTranslationFieldsByLocale = Partial<
-  Record<Locale, Partial<MediaTranslationFields>>
->;
+export type { MediaTranslationFieldsByLocale } from "../helpers/media-translation.helper";
 
 export type TranslatableMediaItem = MediaTranslationRef & TranslatableMediaText;
 
-const buildTranslationRows = (
-  mediaType: MediaType,
-  tmdbId: number,
-  translations: MediaTranslationFieldsByLocale,
-): MediaTranslationUpsert[] => {
-  const rows: MediaTranslationUpsert[] = [];
-  for (const locale of LOCALES) {
-    if (locale === DEFAULT_LOCALE) {
-      continue;
-    }
-    const fields = translations[locale];
-    if (!fields) {
-      continue;
-    }
-    const row: MediaTranslationUpsert = {
-      mediaType,
-      tmdbId,
-      locale,
-      title: trimTranslatedText(fields.title),
-      overview: trimTranslatedText(fields.overview),
-      tagline: trimTranslatedText(fields.tagline),
-    };
-    if (hasTranslationFields(row)) {
-      rows.push(row);
-    }
-  }
-  return rows;
-};
-
 export class MediaTranslationService {
+  static async hasTranslations(mediaType: MediaType, tmdbId: number): Promise<boolean> {
+    return MediaTranslationRepository.existsForTitle(mediaType, tmdbId);
+  }
+
   static async loadMany(
     locale: Locale,
     refs: MediaTranslationRef[],
@@ -100,7 +73,11 @@ export class MediaTranslationService {
     tmdbId: number,
     translations: MediaTranslationFieldsByLocale,
   ): Promise<number> {
-    const rows = buildTranslationRows(mediaType, tmdbId, translations);
+    const rows: MediaTranslationUpsert[] = buildMediaTranslationRows(
+      mediaType,
+      tmdbId,
+      translations,
+    );
     if (rows.length === 0) {
       return 0;
     }
@@ -123,7 +100,7 @@ export class MediaTranslationService {
     tmdbId: number,
     translations: MediaTranslationFieldsByLocale,
   ): Promise<number> {
-    const rows = buildTranslationRows(mediaType, tmdbId, translations);
+    const rows = buildMediaTranslationRows(mediaType, tmdbId, translations);
     if (rows.length === 0) {
       return MediaTranslationRepository.deleteByTmdbIds(mediaType, [tmdbId]);
     }

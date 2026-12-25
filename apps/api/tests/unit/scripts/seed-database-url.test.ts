@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { resolveSeedDatabaseUrl } from "../../../scripts/seed-local/database-url";
+import { resolveBackfillDatabaseUrl, resolveSeedDatabaseUrl } from "../../../scripts/seed-local/database-url";
 
 describe("resolveSeedDatabaseUrl", () => {
   it("accepts local Postgres hosts including IPv6 loopback", () => {
@@ -26,5 +26,17 @@ describe("resolveSeedDatabaseUrl", () => {
     expect(() =>
       resolveSeedDatabaseUrl("postgres://u:p@localhost:5432/db?host=ep-test.us-east-1.aws.neon.tech"),
     ).toThrow("host query parameter");
+  });
+
+  it("applies the same local-only guard to the translation backfill script", () => {
+    expect(resolveBackfillDatabaseUrl("postgres://interis:interis@localhost:5432/interis")).toBe(
+      "postgres://interis:interis@localhost:5432/interis",
+    );
+    expect(() =>
+      resolveBackfillDatabaseUrl("postgres://u:p@ep-test.us-east-1.aws.neon.tech/db"),
+    ).toThrow("Refusing to backfill a Neon database");
+    expect(() => resolveBackfillDatabaseUrl("postgres://u:p@db.example.com/db")).toThrow(
+      'non-local Postgres host "db.example.com"',
+    );
   });
 });

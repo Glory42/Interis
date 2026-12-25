@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
 import * as RealFilms from "../../../src/infrastructure/tmdb/films";
 import * as RealFilmsRepositoryModule from "../../../src/modules/films/repositories/films.repository";
+import * as RealMediaTranslationServiceModule from "../../../src/modules/media/services/media-translation.service";
 
 const getFilmDetailsMock = mock(() => Promise.resolve<unknown>(null));
 const getFilmDirectorMock = mock(() => Promise.resolve<string | null>(null));
 const findByTmdbIdMock = mock(() => Promise.resolve<unknown>(null));
 const upsertCachedFilmMock = mock(() => Promise.resolve<unknown>(null));
+const hasTranslationsMock = mock(() => Promise.resolve(true));
+const ensureTranslationsMock = mock(() => Promise.resolve(0));
+const refreshTranslationsMock = mock(() => Promise.resolve(0));
 
 // Spread the real module's exports rather than replacing the module
 // wholesale - `bun test tests/unit` runs every file in one process, and
@@ -27,6 +31,16 @@ mock.module("../../../src/modules/films/repositories/films.repository", () => ({
   },
 }));
 
+mock.module("../../../src/modules/media/services/media-translation.service", () => ({
+  ...RealMediaTranslationServiceModule,
+  MediaTranslationService: {
+    ...RealMediaTranslationServiceModule.MediaTranslationService,
+    hasTranslations: hasTranslationsMock,
+    ensureTranslations: ensureTranslationsMock,
+    refreshTranslations: refreshTranslationsMock,
+  },
+}));
+
 const { FilmsCacheService } = await import(
   "../../../src/modules/films/services/films-cache.service"
 );
@@ -44,6 +58,9 @@ const tmdbDetail = {
   overview: "An insomniac office worker...",
   tagline: "Mischief. Mayhem. Soap.",
   genres: [{ id: 18, name: "Drama" }],
+  translations: {
+    tr: { title: "Dövüş Kulübü", overview: "Türkçe özet", tagline: "Türkçe slogan" },
+  },
 };
 
 const buildFilmRow = (overrides: Partial<Record<string, unknown>> = {}) => ({
@@ -65,12 +82,20 @@ const buildFilmRow = (overrides: Partial<Record<string, unknown>> = {}) => ({
 });
 
 describe("FilmsCacheService.findOrCreate (unit)", () => {
-  beforeEach(() => {
+  const resetMocks = () => {
     getFilmDetailsMock.mockReset();
     getFilmDirectorMock.mockReset();
     findByTmdbIdMock.mockReset();
     upsertCachedFilmMock.mockReset();
-  });
+    hasTranslationsMock.mockReset();
+    hasTranslationsMock.mockResolvedValue(true);
+    ensureTranslationsMock.mockReset();
+    ensureTranslationsMock.mockResolvedValue(1);
+    refreshTranslationsMock.mockReset();
+    refreshTranslationsMock.mockResolvedValue(1);
+  };
+
+  beforeEach(resetMocks);
 
   it("returns the cached row without calling TMDB when it is fresh", async () => {
     const freshRow = buildFilmRow();
@@ -80,6 +105,41 @@ describe("FilmsCacheService.findOrCreate (unit)", () => {
 
     expect(result).toBe(freshRow);
     expect(getFilmDetailsMock).not.toHaveBeenCalled();
+    expect(hasTranslationsMock).toHaveBeenCalledWith("movie", 550);
+    expect(ensureTranslationsMock).not.toHaveBeenCalled();
+  });
+
+  it("fetches and stores missing overlays for a fresh cached row on a write path", async () => {
+    const freshRow = buildFilmRow();
+    findByTmdbIdMock.mockResolvedValueOnce(freshRow);
+    hasTranslationsMock.mockResolvedValueOnce(false);
+    getFilmDetailsMock.mockResolvedValueOnce(tmdbDetail);
+
+    const result = await FilmsCacheService.findOrCreate(550);
+
+    expect(result).toBe(freshRow);
+    expect(getFilmDetailsMock).toHaveBeenCalledTimes(1);
+    expect(ensureTranslationsMock).toHaveBeenCalledWith("movie", 550, tmdbDetail.translations);
+    expect(upsertCachedFilmMock).not.toHaveBeenCalled();
+  });
+
+  it("still returns the fresh row when the overlay fetch or save fails", async () => {
+    const freshRow = buildFilmRow();
+    findByTmdbIdMock.mockResolvedValueOnce(freshRow);
+    hasTranslationsMock.mockResolvedValueOnce(false);
+    getFilmDetailsMock.mockRejectedValueOnce(new Error("TMDB down"));
+
+    const fetchedFail = await FilmsCacheService.findOrCreate(550);
+    expect(fetchedFail).toBe(freshRow);
+    expect(ensureTranslationsMock).not.toHaveBeenCalled();
+
+    findByTmdbIdMock.mockResolvedValueOnce(freshRow);
+    hasTranslationsMock.mockResolvedValueOnce(false);
+    getFilmDetailsMock.mockResolvedValueOnce(tmdbDetail);
+    ensureTranslationsMock.mockRejectedValueOnce(new Error("translation write failed"));
+
+    const saveFail = await FilmsCacheService.findOrCreate(550);
+    expect(saveFail).toBe(freshRow);
   });
 
   it("refetches and re-caches when the row is older than the 7-day TTL", async () => {
@@ -97,6 +157,11 @@ describe("FilmsCacheService.findOrCreate (unit)", () => {
 
     expect(getFilmDetailsMock).toHaveBeenCalledTimes(1);
     expect(upsertCachedFilmMock).toHaveBeenCalledTimes(1);
+    expect(refreshTranslationsMock).toHaveBeenCalledWith(
+      "movie",
+      550,
+      tmdbDetail.translations,
+    );
     expect(result).toBe(refreshedRow);
   });
 
@@ -135,16 +200,29 @@ describe("FilmsCacheService.findOrCreate (unit)", () => {
     expect(upsertCachedFilmMock).toHaveBeenCalledWith(
       expect.objectContaining({ tmdbId: 550, director: "David Fincher" }),
     );
+    expect(refreshTranslationsMock).toHaveBeenCalledWith(
+      "movie",
+      550,
+      tmdbDetail.translations,
+    );
   });
 });
 
 describe("FilmsCacheService.refreshForAdmin (unit)", () => {
-  beforeEach(() => {
+  const resetMocks = () => {
     getFilmDetailsMock.mockReset();
     getFilmDirectorMock.mockReset();
     findByTmdbIdMock.mockReset();
     upsertCachedFilmMock.mockReset();
-  });
+    hasTranslationsMock.mockReset();
+    hasTranslationsMock.mockResolvedValue(true);
+    ensureTranslationsMock.mockReset();
+    ensureTranslationsMock.mockResolvedValue(1);
+    refreshTranslationsMock.mockReset();
+    refreshTranslationsMock.mockResolvedValue(1);
+  };
+
+  beforeEach(resetMocks);
 
   it("always refetches from TMDB, bypassing the TTL and cache lookup entirely", async () => {
     const refreshedRow = buildFilmRow();
@@ -156,6 +234,23 @@ describe("FilmsCacheService.refreshForAdmin (unit)", () => {
 
     expect(findByTmdbIdMock).not.toHaveBeenCalled();
     expect(getFilmDetailsMock).toHaveBeenCalledTimes(1);
+    expect(refreshTranslationsMock).toHaveBeenCalledWith(
+      "movie",
+      550,
+      tmdbDetail.translations,
+    );
+    expect(result).toBe(refreshedRow);
+  });
+
+  it("keeps the canonical refresh when storing overlays fails", async () => {
+    const refreshedRow = buildFilmRow();
+    getFilmDetailsMock.mockResolvedValueOnce(tmdbDetail);
+    getFilmDirectorMock.mockResolvedValueOnce("David Fincher");
+    upsertCachedFilmMock.mockResolvedValueOnce(refreshedRow);
+    refreshTranslationsMock.mockRejectedValueOnce(new Error("translation write failed"));
+
+    const result = await FilmsCacheService.refreshForAdmin(550);
+
     expect(result).toBe(refreshedRow);
   });
 
@@ -168,12 +263,20 @@ describe("FilmsCacheService.refreshForAdmin (unit)", () => {
 });
 
 describe("FilmsCacheService.findForRead (unit)", () => {
-  beforeEach(() => {
+  const resetMocks = () => {
     getFilmDetailsMock.mockReset();
     getFilmDirectorMock.mockReset();
     findByTmdbIdMock.mockReset();
     upsertCachedFilmMock.mockReset();
-  });
+    hasTranslationsMock.mockReset();
+    hasTranslationsMock.mockResolvedValue(true);
+    ensureTranslationsMock.mockReset();
+    ensureTranslationsMock.mockResolvedValue(1);
+    refreshTranslationsMock.mockReset();
+    refreshTranslationsMock.mockResolvedValue(1);
+  };
+
+  beforeEach(resetMocks);
 
   it("returns an unsaved row for an uncached movie without inserting it", async () => {
     findByTmdbIdMock.mockResolvedValueOnce(null);
@@ -184,6 +287,8 @@ describe("FilmsCacheService.findForRead (unit)", () => {
 
     expect(result).toMatchObject({ id: 0, tmdbId: 550, title: "Fight Club", director: "David Fincher" });
     expect(upsertCachedFilmMock).not.toHaveBeenCalled();
+    expect(refreshTranslationsMock).not.toHaveBeenCalled();
+    expect(ensureTranslationsMock).not.toHaveBeenCalled();
   });
 
   it("skips the write when a stale row's TMDB data is unchanged", async () => {
@@ -214,5 +319,7 @@ describe("FilmsCacheService.findForRead (unit)", () => {
 
     expect(result).toBe(refreshedRow);
     expect(upsertCachedFilmMock).toHaveBeenCalledTimes(1);
+    expect(refreshTranslationsMock).not.toHaveBeenCalled();
+    expect(ensureTranslationsMock).not.toHaveBeenCalled();
   });
 });

@@ -24,6 +24,7 @@ const main = async (): Promise<void> => {
       [
         `  Accounts: ${summary.accounts}`,
         `  Catalog: ${summary.films} films, ${summary.series} series`,
+        `  Turkish overlays: ${summary.translations} titles`,
         `  Film logs: ${summary.filmLogs}`,
         `  Series logs: ${summary.seriesLogs}`,
         `  Series progress tracks: ${summary.seriesTracks}`,
