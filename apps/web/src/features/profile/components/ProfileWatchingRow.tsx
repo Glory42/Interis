@@ -1,28 +1,30 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ReelCells } from "@/components/film/ReelCells";
 import { useUpdateEpisodeInteraction } from "@/features/tv/hooks/useTv";
 import type { CurrentlyWatchingSeries } from "@/features/profile/api/schemas";
+import { formatWeekdayMonthDay } from "@/features/profile/utils/profile.utils";
 import { getPosterUrl } from "@/features/media/tmdb-images";
+import { formatNumber } from "@/lib/format-locale";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad = (value: number) => String(value).padStart(2, "0");
 
-const toLastWatched = (value: string, now: Date) => {
+const toLastWatched = (value: string, now: Date): string | null => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  const year = date.getFullYear() === now.getFullYear() ? "" : ` ${date.getFullYear()}`;
-  return `last watched ${WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}${year}`;
+  const year = date.getFullYear() === now.getFullYear() ? "" : ` ${formatNumber(date.getFullYear(), { useGrouping: false })}`;
+  return `${formatWeekdayMonthDay(date)}${year}`;
 };
 
 const MarkNextButton = ({ tmdbId, next }: { tmdbId: number; next: NonNullable<CurrentlyWatchingSeries["currentEpisode"]> }) => {
+  const { t } = useTranslation();
   const markWatched = useUpdateEpisodeInteraction(tmdbId, next.seasonNumber);
   const code = `S${pad(next.seasonNumber)}E${pad(next.episodeNumber)}`;
   return (
     <button
       type="button"
-      aria-label={`Mark ${code} watched`}
+      aria-label={t("profile.watchingRow.markWatchedAria", { code })}
       disabled={markWatched.isPending}
       onClick={() => markWatched.mutate({ episodeNumber: next.episodeNumber, input: { watched: true } })}
       className="mono-meta shrink-0 rounded-[3px] border border-[color:var(--line)] px-2.5 py-1.5 text-[color:var(--series)] hover:border-[color:var(--series)] disabled:opacity-50"
@@ -40,10 +42,19 @@ type ProfileWatchingRowProps = {
 
 // One show in progress: next up first, then a reel of watched episodes.
 export const ProfileWatchingRow = memo(function ProfileWatchingRow({ series, isOwner, now }: ProfileWatchingRowProps) {
+  const { t } = useTranslation();
   const next = series.currentEpisode;
   const total = series.numberOfEpisodes;
-  const lastWatched = toLastWatched(series.lastWatchedAt, now ?? new Date());
-  const progress = total ? `${series.watchedEpisodesCount}/${total} ep` : `${series.watchedEpisodesCount} episodes watched`;
+  const lastWatchedDate = toLastWatched(series.lastWatchedAt, now ?? new Date());
+  const lastWatched = lastWatchedDate
+    ? t("profile.watchingRow.lastWatched", { date: lastWatchedDate })
+    : null;
+  const progress = total
+    ? t("profile.watchingRow.progressWithTotal", {
+        watched: formatNumber(series.watchedEpisodesCount),
+        total: formatNumber(total),
+      })
+    : t("profile.watchingRow.progressCount", { formatted: formatNumber(series.watchedEpisodesCount) });
 
   return (
     <article className="flex items-start gap-3.5 border-b border-[color:var(--line)] py-3 last:border-b-0">
@@ -55,7 +66,7 @@ export const ProfileWatchingRow = memo(function ProfileWatchingRow({ series, isO
           </Link>
           {next ? (
             <span className="mono-meta shrink-0 uppercase text-[color:var(--series)]">
-              {`Next up · S${pad(next.seasonNumber)}E${pad(next.episodeNumber)}`}
+              {t("profile.watchingRow.nextUp", { code: `S${pad(next.seasonNumber)}E${pad(next.episodeNumber)}` })}
             </span>
           ) : null}
         </div>

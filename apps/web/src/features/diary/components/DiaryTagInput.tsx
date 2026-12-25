@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { normalizeDiaryTag } from "@/features/diary/diary-tags";
+import { formatNumber } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 import { DIARY_TAG_MAX_LENGTH, DIARY_TAGS_MAX } from "@/types/api";
 
@@ -134,7 +135,7 @@ export const DiaryTagInput = ({ value, onChange, suggestions, disabled = false }
             : null}
         </div>
         <span className="shrink-0 font-mono text-[10px] tabular-nums text-[color:var(--faint)]">
-          {`${value.length} / ${DIARY_TAGS_MAX}`}
+          {`${formatNumber(value.length)} / ${formatNumber(DIARY_TAGS_MAX)}`}
         </span>
       </div>
       {errorMessage ? (

@@ -1,4 +1,12 @@
 export const enLegal = {
+  head: {
+    title: "Legal · Interis",
+    description:
+      "Privacy Policy, Terms of Service, Cookie Policy and KVKK disclosures for Interis.",
+  },
+  routeError: {
+    title: "Legal document unavailable",
+  },
   page: {
     languageEnglish: "English",
     languageTurkish: "Türkçe",

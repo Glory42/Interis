@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Check, Film, Plus, Search, Tv } from "lucide-react";
 import { useListFormSearchFilms, useListFormSearchSeries } from "@/features/lists/hooks/useLists";
 import type { TmdbSearchFilm } from "@/types/api";
@@ -39,6 +40,7 @@ type ListItemSearchProps = {
 };
 
 export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProps) => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -83,7 +85,7 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
         htmlFor="list-title-search"
         className="mb-1.5 block font-mono text-[9px] font-semibold tracking-[0.15em] text-[color:var(--faint)] uppercase"
       >
-        Add films &amp; TV
+        {t("lists.search.label")}
       </label>
       <div className="relative" ref={searchRef}>
         <div className="relative">
@@ -100,7 +102,7 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
               setShowDropdown(true);
             }}
             onFocus={() => setShowDropdown(true)}
-            placeholder="Search by title..."
+            placeholder={t("lists.search.placeholder")}
             className="w-full rounded-[2px] border border-[color:var(--line)] bg-card/15 py-2.5 pr-3 pl-9 font-mono text-xs text-foreground transition-colors placeholder:text-[color:var(--faint)] hover:border-[color:var(--line-strong)] focus:border-primary/60 focus:bg-card/25 focus:outline-none"
           />
           {isSearchPending ? (
@@ -112,7 +114,7 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
           <div className="surface-card absolute top-[calc(100%+5px)] right-0 left-0 z-50 overflow-hidden rounded-[3px] shadow-[0_22px_46px_-18px_color-mix(in_srgb,var(--background)_90%,transparent)]">
             {searchResults.length === 0 ? (
               <p className="px-3.5 py-3 font-mono text-[10.5px] text-muted-foreground">
-                No results found.
+                {t("lists.search.empty")}
               </p>
             ) : (
               <ul>
@@ -155,7 +157,7 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
                               }`}
                             >
                               <TypeIcon aria-hidden className="size-2.5" />
-                              {isFilm ? "Film" : "TV"}
+                              {isFilm ? t("lists.kind.film") : t("lists.kind.tv")}
                             </span>
                           </p>
                         </div>
@@ -163,12 +165,12 @@ export const ListItemSearch = ({ existingTmdbIds, onSelect }: ListItemSearchProp
                           {alreadyAdded ? (
                             <>
                               <Check aria-hidden className="size-3" />
-                              Added
+                              {t("lists.search.added")}
                             </>
                           ) : (
                             <>
                               <Plus aria-hidden className="size-3" />
-                              Add
+                              {t("lists.search.add")}
                             </>
                           )}
                         </span>

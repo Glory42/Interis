@@ -1,5 +1,6 @@
 import { Flag, PenSquare, Trash2, X } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { ReportContentDialog } from "@/components/reports/ReportContentDialog";
@@ -21,6 +22,7 @@ export const PostActivityDialogCommentsList = ({
   isPending,
   isError,
 }: PostActivityDialogCommentsListProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const updateCommentMutation = useUpdatePostComment(postId);
   const deleteCommentMutation = useDeletePostComment(postId);
@@ -63,19 +65,19 @@ export const PostActivityDialogCommentsList = ({
   return (
     <div className="space-y-3">
       <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-        Comments
+        {t("feed.postDialog.commentsHeading")}
       </p>
 
       {isPending ? (
-        <p className="font-mono text-[11px] text-muted-foreground">loading comments...</p>
+        <p className="font-mono text-[11px] text-muted-foreground">{t("feed.postDialog.loadingComments")}</p>
       ) : null}
 
       {isError ? (
-        <p className="font-mono text-[11px] text-destructive">could not load comments.</p>
+        <p className="font-mono text-[11px] text-destructive">{t("feed.postDialog.loadCommentsError")}</p>
       ) : null}
 
       {!isPending && !isError && comments.length === 0 ? (
-        <p className="font-mono text-[11px] text-muted-foreground">no comments yet.</p>
+        <p className="font-mono text-[11px] text-muted-foreground">{t("feed.postDialog.noComments")}</p>
       ) : null}
 
       {comments.map((comment) => {
@@ -86,7 +88,7 @@ export const PostActivityDialogCommentsList = ({
           <div key={comment.id} className="rounded-lg border border-border/70 bg-background/35 px-3 py-2">
             <div className="flex items-center gap-2">
               <p className="min-w-0 flex-1 font-mono text-[10px] text-muted-foreground">
-                @{comment.authorUsername ?? "unknown"} · {getRelativeTime(comment.createdAt)}
+                @{comment.authorUsername ?? t("feed.postDialog.unknownAuthor")} · {getRelativeTime(comment.createdAt)}
               </p>
 
               {isOwnComment && !isEditing ? (
@@ -94,7 +96,7 @@ export const PostActivityDialogCommentsList = ({
                   <button
                     type="button"
                     onClick={() => startEditing(comment)}
-                    aria-label="Edit comment"
+                    aria-label={t("feed.postDialog.editCommentAria")}
                     className="text-muted-foreground transition-colors hover:text-primary"
                   >
                     <PenSquare className="h-3.5 w-3.5" />
@@ -103,7 +105,7 @@ export const PostActivityDialogCommentsList = ({
                     type="button"
                     onClick={() => setPendingDeleteId(comment.id)}
                     disabled={deleteCommentMutation.isPending}
-                    aria-label="Delete comment"
+                    aria-label={t("feed.postDialog.deleteCommentAria")}
                     className="text-muted-foreground transition-colors hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -113,7 +115,7 @@ export const PostActivityDialogCommentsList = ({
                 <button
                   type="button"
                   onClick={() => setReportingId(comment.id)}
-                  aria-label="Report comment"
+                  aria-label={t("feed.postDialog.reportCommentAria")}
                   className="shrink-0 text-muted-foreground transition-colors hover:text-destructive"
                 >
                   <Flag className="h-3.5 w-3.5" />
@@ -136,7 +138,7 @@ export const PostActivityDialogCommentsList = ({
                     className="inline-flex items-center gap-1 border border-border/70 px-2 py-1 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <X className="h-3 w-3" />
-                    cancel
+                    {t("feed.postDialog.cancel")}
                   </button>
                   <button
                     type="button"
@@ -149,7 +151,7 @@ export const PostActivityDialogCommentsList = ({
                     {updateCommentMutation.isPending ? (
                       <TickLoader />
                     ) : null}
-                    save
+                    {t("feed.postDialog.save")}
                   </button>
                 </div>
               </div>
@@ -164,9 +166,9 @@ export const PostActivityDialogCommentsList = ({
 
       <ConfirmDialog
         isOpen={pendingDeleteId !== null}
-        title="Delete this comment?"
-        description="This cannot be undone."
-        confirmLabel="Delete"
+        title={t("feed.postDialog.deleteCommentTitle")}
+        description={t("feed.postDialog.deleteCommentDescription")}
+        confirmLabel={t("feed.postDialog.deleteCommentConfirm")}
         isDestructive
         isConfirming={deleteCommentMutation.isPending}
         onConfirm={() => {

@@ -1,10 +1,12 @@
 import { memo, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { FeedFoldedNames, type FoldedName } from "@/features/feed/components/FeedFoldedNames";
 import { episodeCode, episodesSummary, followsVerb, titleRoute, titlesVerb } from "@/features/feed/components/feed-days";
 import type { FeedRow, FeedTitleGroup } from "@/features/feed/types";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { LikeMark } from "@/components/ui/LikeMark";
+import { formatRatingLabel } from "@/lib/rating";
 import { cn } from "@/lib/utils";
 
 type TitlesRow = Extract<FeedRow, { kind: "titles" }>;
@@ -54,6 +56,7 @@ const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slic
 
 // A run of liked or watchlisted titles: a few tiny posters and the names, all of them a click away.
 export const TitlesLine = ({ row, variant = "card" }: { row: TitlesRow; variant?: FoldedVariant }) => {
+  useTranslation();
   const [expanded, setExpanded] = useState(false);
   const names = useMemo(() => titleNames(row.titles), [row.titles]);
   const isCard = variant === "card";
@@ -89,6 +92,7 @@ export const TitlesLine = ({ row, variant = "card" }: { row: TitlesRow; variant?
 
 // A run of follows: the people, each linking to their profile.
 export const FollowsLine = ({ row, variant = "card" }: { row: FollowsRow; variant?: FoldedVariant }) => {
+  useTranslation();
   const [expanded, setExpanded] = useState(false);
   const names = useMemo(() => userNames(row.usernames), [row.usernames]);
   const isCard = variant === "card";
@@ -112,7 +116,7 @@ export const EpisodeList = ({ groups }: { groups: FeedTitleGroup[] }) => (
     {groups.map((group) => (
       <li key={group.id} className="flex items-center gap-1">
         <span className="text-foreground">{episodeCode(group)}</span>
-        {group.rating !== null ? <span>{`${group.rating}/10`}</span> : null}
+        {group.rating !== null ? <span>{formatRatingLabel(group.rating)}</span> : null}
         {group.liked ? <LikeMark /> : null}
       </li>
     ))}
@@ -120,30 +124,33 @@ export const EpisodeList = ({ groups }: { groups: FeedTitleGroup[] }) => (
 );
 
 // One show's seasons and episodes from one day, as a single card.
-export const EpisodesCard = ({ row }: { row: Extract<FeedRow, { kind: "episodes" }> }) => (
-  <article className="flex items-start gap-3 rounded-[3px] border border-[color:var(--line)] bg-card p-3">
-    <img
-      src={getPosterUrl(row.movie.posterPath)}
-      alt=""
-      className="aspect-2/3 w-[62px] shrink-0 rounded-[2px] border border-[color:var(--line)] object-cover"
-      loading="lazy"
-    />
-    <div className="min-w-0 flex-1">
-      <p className="flex items-baseline gap-1.5 text-xs">
-        <ActorLink username={row.actor.username} />
-        <span className="text-muted-foreground">{episodesSummary(row.groups)}</span>
-      </p>
-      <Link
-        to="/serials/$tmdbId"
-        params={{ tmdbId: String(row.movie.tmdbId) }}
-        className="display-4 mt-0.5 block text-foreground hover:underline"
-      >
-        {row.movie.title}
-        {row.movie.releaseYear ? <span className="mono-meta ml-1.5 font-normal text-muted-foreground">{row.movie.releaseYear}</span> : null}
-      </Link>
-      <div className="mt-1">
-        <EpisodeList groups={row.groups} />
+export const EpisodesCard = ({ row }: { row: Extract<FeedRow, { kind: "episodes" }> }) => {
+  useTranslation();
+  return (
+    <article className="flex items-start gap-3 rounded-[3px] border border-[color:var(--line)] bg-card p-3">
+      <img
+        src={getPosterUrl(row.movie.posterPath)}
+        alt=""
+        className="aspect-2/3 w-[62px] shrink-0 rounded-[2px] border border-[color:var(--line)] object-cover"
+        loading="lazy"
+      />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-baseline gap-1.5 text-xs">
+          <ActorLink username={row.actor.username} />
+          <span className="text-muted-foreground">{episodesSummary(row.groups)}</span>
+        </p>
+        <Link
+          to="/serials/$tmdbId"
+          params={{ tmdbId: String(row.movie.tmdbId) }}
+          className="display-4 mt-0.5 block text-foreground hover:underline"
+        >
+          {row.movie.title}
+          {row.movie.releaseYear ? <span className="mono-meta ml-1.5 font-normal text-muted-foreground">{row.movie.releaseYear}</span> : null}
+        </Link>
+        <div className="mt-1">
+          <EpisodeList groups={row.groups} />
+        </div>
       </div>
-    </div>
-  </article>
-);
+    </article>
+  );
+};

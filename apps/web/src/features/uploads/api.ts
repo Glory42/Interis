@@ -1,3 +1,4 @@
+import { translate } from "@/features/locale/i18n";
 import { apiRequest } from "@/lib/api-client";
 import {
   confirmUploadInputSchema,
@@ -38,7 +39,7 @@ export const uploadImageToSignedUrl = async (input: {
   });
 
   if (!response.ok) {
-    throw new Error("Could not upload image file.");
+    throw new Error(translate("uploads.errors.uploadFailed"));
   }
 };
 

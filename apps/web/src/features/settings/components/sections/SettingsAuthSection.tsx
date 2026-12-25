@@ -1,5 +1,6 @@
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { EmailForm, PasswordForm, RecoveryQuestionForm } from "@/features/settings/components/account/AccountForms";
 import { maskEmail } from "@/lib/mask-email";
@@ -18,35 +19,39 @@ type RowProps = {
   children: ReactNode;
 };
 
-const AccountRow = ({ label, value, action, actionLabel, isOpen, onToggle, children }: RowProps) => (
-  <div className="border-b border-[color:var(--line)] py-3.5">
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span className="w-full text-xs font-medium text-foreground sm:w-40 sm:shrink-0">{label}</span>
-      <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
-        {isOpen ? "Editing below" : value}
-      </span>
-      <button
-        type="button"
-        aria-label={actionLabel}
-        aria-expanded={isOpen}
-        onClick={onToggle}
-        className="ml-auto text-xs font-medium text-primary hover:underline"
-      >
-        {isOpen ? "Close" : action}
-      </button>
+const AccountRow = ({ label, value, action, actionLabel, isOpen, onToggle, children }: RowProps) => {
+  const { t } = useTranslation();
+  return (
+    <div className="border-b border-[color:var(--line)] py-3.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="w-full text-xs font-medium text-foreground sm:w-40 sm:shrink-0">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
+          {isOpen ? t("settings.account.editingBelow") : value}
+        </span>
+        <button
+          type="button"
+          aria-label={actionLabel}
+          aria-expanded={isOpen}
+          onClick={onToggle}
+          className="ml-auto text-xs font-medium text-primary hover:underline"
+        >
+          {isOpen ? t("settings.account.close") : action}
+        </button>
+      </div>
+      {isOpen ? <div className="mt-3 max-w-md">{children}</div> : null}
     </div>
-    {isOpen ? <div className="mt-3 max-w-md">{children}</div> : null}
-  </div>
-);
+  );
+};
 
 // One form opens at a time; each asks for the current password the same way.
 export const SettingsAuthSection = () => {
+  const { t } = useTranslation();
   const { user, isUserLoading } = useAuth();
   const [openForm, setOpenForm] = useState<OpenForm>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   if (isUserLoading || !user) {
-    return <SettingsSectionSkeleton label="Loading account settings" />;
+    return <SettingsSectionSkeleton label={t("settings.account.loading")} />;
   }
 
   const toggle = (form: Exclude<OpenForm, null>) => () => {
@@ -62,22 +67,44 @@ export const SettingsAuthSection = () => {
   return (
     <div>
       <SettingsSectionHeader
-        title="Account & security"
-        description="Email, password, recovery question and signed-in devices."
+        title={t("settings.account.title")}
+        description={t("settings.account.description")}
       />
       <section>
         <div className="border-t border-[color:var(--line)]">
-          <AccountRow label="Email" value={maskEmail(user.email)} action="Change" actionLabel="Change email" isOpen={openForm === "email"} onToggle={toggle("email")}>
+          <AccountRow
+            label={t("settings.account.labels.email")}
+            value={maskEmail(user.email)}
+            action={t("settings.account.change")}
+            actionLabel={t("settings.account.actions.changeEmail")}
+            isOpen={openForm === "email"}
+            onToggle={toggle("email")}
+          >
             <EmailForm onClose={close} onDone={done} />
           </AccountRow>
-          <AccountRow label="Password" value="••••••••" action="Change" actionLabel="Change password" isOpen={openForm === "password"} onToggle={toggle("password")}>
+          <AccountRow
+            label={t("settings.account.labels.password")}
+            value="••••••••"
+            action={t("settings.account.change")}
+            actionLabel={t("settings.account.actions.changePassword")}
+            isOpen={openForm === "password"}
+            onToggle={toggle("password")}
+          >
             <PasswordForm onClose={close} onDone={done} />
           </AccountRow>
           <AccountRow
-            label="Recovery question"
-            value={user.hasSecurityQuestion ? "Set" : "Not set"}
-            action={user.hasSecurityQuestion ? "Replace" : "Set up"}
-            actionLabel={user.hasSecurityQuestion ? "Replace recovery question" : "Set up recovery question"}
+            label={t("settings.account.labels.recoveryQuestion")}
+            value={user.hasSecurityQuestion ? t("settings.account.values.set") : t("settings.account.values.notSet")}
+            action={
+              user.hasSecurityQuestion
+                ? t("settings.account.actions.replace")
+                : t("settings.account.actions.setUp")
+            }
+            actionLabel={
+              user.hasSecurityQuestion
+                ? t("settings.account.actions.replaceQuestion")
+                : t("settings.account.actions.setUpQuestion")
+            }
             isOpen={openForm === "question"}
             onToggle={toggle("question")}
           >

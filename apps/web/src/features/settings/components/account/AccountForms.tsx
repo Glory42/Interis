@@ -1,27 +1,32 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { changeCurrentUserEmail, changeCurrentUserPassword } from "@/features/auth/api";
 import { authKeys, useSetSecurityQuestion } from "@/features/auth/hooks/useAuth";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULES } from "@/lib/password";
 import { sessionKeys } from "@/features/settings/hooks/useAccountSessions";
 import { FormField, PasswordLengthHint } from "@/components/ui/FormField";
 
 type FormProps = { onClose: () => void; onDone: (message: string) => void };
 
-const errorOf = (error: unknown, fallback: string) => (isApiError(error) ? error.message : fallback);
+const errorOf = (error: unknown, fallback: string) =>
+  localizedApiErrorMessage(error) ?? fallback;
 
-const FormActions = ({ onClose, submitLabel, disabled, isPending }: { onClose: () => void; submitLabel: string; disabled: boolean; isPending: boolean }) => (
-  <div className="flex items-center justify-end gap-2">
-    <Button type="button" variant="outline" size="md" onClick={onClose}>
-      Cancel
-    </Button>
-    <Button type="submit" size="md" disabled={disabled || isPending}>
-      {isPending ? "Saving…" : submitLabel}
-    </Button>
-  </div>
-);
+const FormActions = ({ onClose, submitLabel, disabled, isPending }: { onClose: () => void; submitLabel: string; disabled: boolean; isPending: boolean }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center justify-end gap-2">
+      <Button type="button" variant="outline" size="md" onClick={onClose}>
+        {t("settings.actions.cancel")}
+      </Button>
+      <Button type="submit" size="md" disabled={disabled || isPending}>
+        {isPending ? t("settings.status.saving") : submitLabel}
+      </Button>
+    </div>
+  );
+};
 
 const FormError = ({ message }: { message: string | null }) =>
   message ? (
@@ -31,6 +36,7 @@ const FormError = ({ message }: { message: string | null }) =>
   ) : null;
 
 export const EmailForm = ({ onClose, onDone }: FormProps) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: changeCurrentUserEmail,
@@ -45,23 +51,24 @@ export const EmailForm = ({ onClose, onDone }: FormProps) => {
     setError(null);
     try {
       await mutation.mutateAsync({ newEmail: newEmail.trim().toLowerCase(), currentPassword: password });
-      onDone("Email updated.");
+      onDone(t("settings.account.forms.success.emailUpdated"));
     } catch (caught) {
-      setError(errorOf(caught, "Could not update email right now."));
+      setError(errorOf(caught, t("settings.account.forms.errors.updateEmail")));
     }
   };
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-3">
-      <FormField id="settings-new-email" label="New email" type="email" autoComplete="email" value={newEmail} onValueChange={setNewEmail} />
-      <FormField id="settings-email-password" label="Current password" isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
+      <FormField id="settings-new-email" label={t("settings.account.forms.email.newEmail")} type="email" autoComplete="email" value={newEmail} onValueChange={setNewEmail} />
+      <FormField id="settings-email-password" label={t("settings.account.forms.email.currentPassword")} isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
       <FormError message={error} />
-      <FormActions onClose={onClose} submitLabel="Save new email" disabled={!newEmail.trim() || !password} isPending={mutation.isPending} />
+      <FormActions onClose={onClose} submitLabel={t("settings.account.forms.email.submit")} disabled={!newEmail.trim() || !password} isPending={mutation.isPending} />
     </form>
   );
 };
 
 export const PasswordForm = ({ onClose, onDone }: FormProps) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: changeCurrentUserPassword,
@@ -78,19 +85,19 @@ export const PasswordForm = ({ onClose, onDone }: FormProps) => {
     setError(null);
     try {
       await mutation.mutateAsync({ currentPassword, newPassword, revokeOtherSessions });
-      onDone("Password changed.");
+      onDone(t("settings.account.forms.success.passwordChanged"));
     } catch (caught) {
-      setError(errorOf(caught, "Could not change password right now."));
+      setError(errorOf(caught, t("settings.account.forms.errors.changePassword")));
     }
   };
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-3">
-      <FormField id="settings-current-password" label="Current password" isPassword autoComplete="current-password" value={currentPassword} onValueChange={setCurrentPassword} />
+      <FormField id="settings-current-password" label={t("settings.account.forms.password.currentPassword")} isPassword autoComplete="current-password" value={currentPassword} onValueChange={setCurrentPassword} />
       <div>
         <FormField
           id="settings-new-password"
-          label="New password"
+          label={t("settings.account.forms.password.newPassword")}
           isPassword
           autoComplete="new-password"
           maxLength={PASSWORD_MAX}
@@ -102,15 +109,16 @@ export const PasswordForm = ({ onClose, onDone }: FormProps) => {
       </div>
       <label className="body-s flex items-center gap-2 text-foreground">
         <input type="checkbox" checked={revokeOtherSessions} onChange={(event) => setRevokeOtherSessions(event.target.checked)} className="accent-[color:var(--primary)]" />
-        Sign me out on my other devices
+        {t("settings.account.forms.password.signOutOtherDevices")}
       </label>
       <FormError message={error} />
-      <FormActions onClose={onClose} submitLabel="Save new password" disabled={!currentPassword || remaining > 0} isPending={mutation.isPending} />
+      <FormActions onClose={onClose} submitLabel={t("settings.account.forms.password.submit")} disabled={!currentPassword || remaining > 0} isPending={mutation.isPending} />
     </form>
   );
 };
 
 export const RecoveryQuestionForm = ({ onClose, onDone, isReplacing }: FormProps & { isReplacing: boolean }) => {
+  const { t } = useTranslation();
   const mutation = useSetSecurityQuestion();
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -126,23 +134,23 @@ export const RecoveryQuestionForm = ({ onClose, onDone, isReplacing }: FormProps
         answer: answer.trim(),
         currentPassword: isReplacing ? password : undefined,
       });
-      onDone("Recovery question saved.");
+      onDone(t("settings.account.forms.success.questionSaved"));
     } catch (caught) {
-      setError(errorOf(caught, "Could not save the recovery question right now."));
+      setError(errorOf(caught, t("settings.account.forms.errors.saveQuestion")));
     }
   };
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-3">
-      <FormField id="settings-question" label="Question" maxLength={200} value={question} onValueChange={setQuestion} />
-      <FormField id="settings-answer" label="Answer" maxLength={200} autoComplete="off" value={answer} onValueChange={setAnswer} />
+      <FormField id="settings-question" label={t("settings.account.forms.question.question")} maxLength={200} value={question} onValueChange={setQuestion} />
+      <FormField id="settings-answer" label={t("settings.account.forms.question.answer")} maxLength={200} autoComplete="off" value={answer} onValueChange={setAnswer} />
       {isReplacing ? (
-        <FormField id="settings-question-password" label="Current password" isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
+        <FormField id="settings-question-password" label={t("settings.account.forms.question.currentPassword")} isPassword autoComplete="current-password" value={password} onValueChange={setPassword} />
       ) : null}
       <FormError message={error} />
       <FormActions
         onClose={onClose}
-        submitLabel="Save question"
+        submitLabel={t("settings.account.forms.question.submit")}
         disabled={question.trim().length < 4 || !answer.trim() || (isReplacing && !password)}
         isPending={mutation.isPending}
       />

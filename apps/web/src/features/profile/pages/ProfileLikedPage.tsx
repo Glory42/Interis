@@ -1,5 +1,6 @@
 import { LoadingRegion, TitleRowsSkeleton } from "@/components/ui/PageSkeletons";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ProfileTabEmptyState } from "@/features/profile/components/ProfileTabEmptyState";
 import { LikedMediaGrid, type MediaFilter } from "@/features/profile/components/LikedMediaGrid";
 import { LikedListCard } from "@/features/profile/components/LikedListCard";
@@ -17,32 +18,46 @@ import {
   useUserLikedReviews,
   useIsOwnProfile,
 } from "@/features/profile/hooks/useProfile";
+import { formatNumber } from "@/lib/format-locale";
 
 type LikedTab = "medias" | "reviews" | "lists";
 type ListFilter = "all" | "movie" | "serial" | "mixed";
 
-const topTabs: Array<SentenceOption<LikedTab>> = [
-  { value: "medias", word: "titles", label: "Titles" },
-  { value: "reviews", word: "reviews", label: "Reviews" },
-  { value: "lists", word: "lists", label: "Lists" },
-];
+const reviewKindKeys = {
+  all: "profile.liked.filterKinds.reviewsAll",
+  movie: "profile.liked.filterKinds.reviewsMovie",
+  serial: "profile.liked.filterKinds.reviewsSerial",
+} as const;
 
-const listSubFilters: Array<SentenceOption<ListFilter>> = [
-  { value: "all", word: "every kind", label: "Every kind" },
-  { value: "movie", word: "film lists", label: "Film lists" },
-  { value: "serial", word: "series lists", label: "Series lists" },
-  { value: "mixed", word: "mixed lists", label: "Mixed lists" },
-];
+const listKindKeys = {
+  all: "profile.liked.filterKinds.listsAll",
+  movie: "profile.liked.filterKinds.listsMovie",
+  serial: "profile.liked.filterKinds.listsSerial",
+  mixed: "profile.liked.filterKinds.listsMixed",
+} as const;
 
 type ProfileLikedPageProps = {
   username: string;
 };
 
 export const ProfileLikedPage = ({ username }: ProfileLikedPageProps) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<LikedTab>("medias");
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>("all");
   const [reviewFilter, setReviewFilter] = useState<MediaFilter>("all");
   const [listFilter, setListFilter] = useState<ListFilter>("all");
+
+  const topTabs: Array<SentenceOption<LikedTab>> = [
+    { value: "medias", word: t("profile.liked.tabs.titlesWord"), label: t("profile.liked.tabs.titlesLabel") },
+    { value: "reviews", word: t("profile.liked.tabs.reviewsWord"), label: t("profile.liked.tabs.reviewsLabel") },
+    { value: "lists", word: t("profile.liked.tabs.listsWord"), label: t("profile.liked.tabs.listsLabel") },
+  ];
+  const listSubFilters: Array<SentenceOption<ListFilter>> = [
+    { value: "all", word: t("profile.liked.listSubFilters.allWord"), label: t("profile.liked.listSubFilters.allLabel") },
+    { value: "movie", word: t("profile.liked.listSubFilters.movieWord"), label: t("profile.liked.listSubFilters.movieLabel") },
+    { value: "serial", word: t("profile.liked.listSubFilters.serialWord"), label: t("profile.liked.listSubFilters.serialLabel") },
+    { value: "mixed", word: t("profile.liked.listSubFilters.mixedWord"), label: t("profile.liked.listSubFilters.mixedLabel") },
+  ];
 
   const mediasQuery = useUserLikedFilms(username, toMediaShelfType(mediaFilter));
   const isOwner = useIsOwnProfile(username);
@@ -88,27 +103,34 @@ export const ProfileLikedPage = ({ username }: ProfileLikedPageProps) => {
         ? <SentenceSelect value={reviewFilter} options={reviewSubFilters} onChange={setReviewFilter} />
         : <SentenceSelect value={listFilter} options={listSubFilters} onChange={setListFilter} />;
 
+  const activeCount = countByTab[activeTab];
+
   return (
     <div>
       <p className="body-s mb-4 text-muted-foreground">
-        {countByTab[activeTab] !== undefined ? `Showing ${countByTab[activeTab]} liked ` : "Showing liked "}
+        {activeCount !== undefined
+          ? `${t("profile.liked.showingWithCount", { formatted: formatNumber(activeCount) })} `
+          : `${t("profile.liked.showing")} `}
         <SentenceSelect value={activeTab} options={topTabs} onChange={setActiveTab} />
         {" · "}
         {activeSubFilters}
         {"."}
       </p>
 
-      {/* Content */}
       {activeTab === "medias" ? (
         <>
           {mediasQuery.isPending ? (
-            <ProfileMediaGridSkeleton label="Loading liked titles" />
+            <ProfileMediaGridSkeleton label={t("profile.liked.loadingTitles")} />
           ) : mediasQuery.isError ? (
             <div className="rounded-lg border border-border/60 bg-card/30 p-4 text-sm text-destructive">
-              Could not load liked media.
+              {t("profile.liked.mediaError")}
             </div>
           ) : mediaTotal === 0 ? (
-            <ProfileTabEmptyState isOwner={isOwner} visitorText="No likes yet." ownerText="Like any title to keep it here." />
+            <ProfileTabEmptyState
+              isOwner={isOwner}
+              visitorText={t("profile.liked.noLikes")}
+              ownerText={t("profile.liked.noLikesOwner")}
+            />
           ) : (
             <LikedMediaGrid items={mediaItems} filter={mediaFilter} />
           )}
@@ -121,7 +143,7 @@ export const ProfileLikedPage = ({ username }: ProfileLikedPageProps) => {
                 onClick={() => { void mediasQuery.fetchNextPage(); }}
                 className="rounded-full border border-border/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {mediasQuery.isFetchingNextPage ? "Loading..." : "Load more"}
+                {mediasQuery.isFetchingNextPage ? t("profile.common.loadingMore") : t("profile.common.loadMore")}
               </button>
             </div>
           ) : null}
@@ -131,18 +153,20 @@ export const ProfileLikedPage = ({ username }: ProfileLikedPageProps) => {
       {activeTab === "reviews" ? (
         <>
           {reviewsQuery.isPending ? (
-            <LoadingRegion label="Loading liked reviews">
+            <LoadingRegion label={t("profile.liked.loadingReviews")}>
               <TitleRowsSkeleton count={3} />
             </LoadingRegion>
           ) : reviewsQuery.isError ? (
             <div className="rounded-lg border border-border/60 bg-card/30 p-4 text-sm text-destructive">
-              Could not load liked reviews.
+              {t("profile.liked.reviewsError")}
             </div>
           ) : reviewItems.length === 0 ? (
-            <ProfileTabEmptyState isOwner={isOwner} visitorText="No liked reviews yet." />
+            <ProfileTabEmptyState isOwner={isOwner} visitorText={t("profile.liked.noLikedReviews")} />
           ) : filteredReviews.length === 0 ? (
             <div className="border px-3 py-2 text-xs shell-border shell-muted surface">
-              No {reviewFilter === "all" ? "reviews" : reviewFilter} liked yet.
+              {t("profile.liked.noFilteredLiked", {
+                kind: t(reviewKindKeys[reviewFilter]),
+              })}
             </div>
           ) : (
             <div>
@@ -160,7 +184,7 @@ export const ProfileLikedPage = ({ username }: ProfileLikedPageProps) => {
                 onClick={() => { void reviewsQuery.fetchNextPage(); }}
                 className="rounded-full border border-border/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {reviewsQuery.isFetchingNextPage ? "Loading..." : "Load more"}
+                {reviewsQuery.isFetchingNextPage ? t("profile.common.loadingMore") : t("profile.common.loadMore")}
               </button>
             </div>
           ) : null}
@@ -170,18 +194,20 @@ export const ProfileLikedPage = ({ username }: ProfileLikedPageProps) => {
       {activeTab === "lists" ? (
         <>
           {listsQuery.isPending ? (
-            <LoadingRegion label="Loading liked lists">
+            <LoadingRegion label={t("profile.liked.loadingLists")}>
               <TitleRowsSkeleton count={3} />
             </LoadingRegion>
           ) : listsQuery.isError ? (
             <div className="rounded-lg border border-border/60 bg-card/30 p-4 text-sm text-destructive">
-              Could not load liked lists.
+              {t("profile.liked.listsError")}
             </div>
           ) : listItems.length === 0 ? (
-            <ProfileTabEmptyState isOwner={isOwner} visitorText="No liked lists yet." />
+            <ProfileTabEmptyState isOwner={isOwner} visitorText={t("profile.liked.noLikedLists")} />
           ) : filteredLists.length === 0 ? (
             <div className="border px-3 py-2 text-xs shell-border shell-muted surface">
-              No {listFilter === "all" ? "lists" : listFilter} liked yet.
+              {t("profile.liked.noFilteredLiked", {
+                kind: t(listKindKeys[listFilter]),
+              })}
             </div>
           ) : (
             <div>
@@ -199,7 +225,7 @@ export const ProfileLikedPage = ({ username }: ProfileLikedPageProps) => {
                 onClick={() => { void listsQuery.fetchNextPage(); }}
                 className="rounded-full border border-border/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {listsQuery.isFetchingNextPage ? "Loading..." : "Load more"}
+                {listsQuery.isFetchingNextPage ? t("profile.common.loadingMore") : t("profile.common.loadMore")}
               </button>
             </div>
           ) : null}

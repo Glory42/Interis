@@ -20,6 +20,21 @@ export const enSocial = {
     unfollow: "Unfollow",
     followAria: "{{label}} @{{username}}",
     unfollowAria: "Unfollow @{{username}}",
+    followBack: "Follow back",
+  },
+  followList: {
+    followersTitle: "Followers",
+    followingTitle: "Following",
+    closeFollowersAria: "Close followers dialog",
+    closeFollowingAria: "Close following dialog",
+    loadingFollowers: "Loading followers",
+    loadingFollowing: "Loading following",
+    errorFollowers: "Could not load followers.",
+    errorFollowing: "Could not load following.",
+    emptyFollowers: "No followers yet.",
+    emptyFollowing: "Not following anyone yet.",
+    removeAria: "Remove @{{username}} from your followers",
+    removeTitle: "Remove follower",
   },
 } as const;
 

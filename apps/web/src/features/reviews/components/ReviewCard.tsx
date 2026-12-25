@@ -1,8 +1,12 @@
+import { useTranslation } from "react-i18next";
 
-export const ReviewCard = () => (
-  <div className="surface">
-    <div className="p-4 text-sm text-muted-foreground">
-      Review UI lands in Phase 2 with spoiler flags, comments, and likes.
+export const ReviewCard = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="surface">
+      <div className="p-4 text-sm text-muted-foreground">
+        {t("reviews.detail.card.placeholder")}
+      </div>
     </div>
-  </div>
-);
+  );
+};

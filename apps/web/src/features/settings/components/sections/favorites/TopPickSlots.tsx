@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Ellipsis, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { TopPickCategoryKey, TopPickSlot } from "./models";
@@ -24,7 +25,10 @@ export const TopPickSlots = ({
   onMove,
   onRemove,
 }: TopPickSlotsProps) => {
-  const noun = category === "movie" ? "film" : "TV show";
+  const { t } = useTranslation();
+  const noun = category === "movie"
+    ? t("settings.profile.topPicks.nounMovie")
+    : t("settings.profile.topPicks.nounSeries");
   return (
     <div className="grid grid-cols-4 gap-2.5">
       {slots.map((slot, index) => {
@@ -34,7 +38,7 @@ export const TopPickSlots = ({
             key={`${category}-${slot.mediaSourceId}`}
             slot={slot}
             index={index}
-            label={`${slot.title}, ${noun} ${number} actions`}
+            label={t("settings.profile.topPicks.slotActions", { title: slot.title, noun, number })}
             isBusy={isBusy}
             onReplace={() => onPick(category, index)}
             onMove={(step) => onMove(category, index, step)}
@@ -46,7 +50,7 @@ export const TopPickSlots = ({
             type="button"
             disabled={isBusy}
             onClick={() => onPick(category, index)}
-            aria-label={`Add a ${noun} to slot ${number}`}
+            aria-label={t("settings.profile.topPicks.addSlot", { noun, number })}
             className="grid aspect-[2/3] w-full place-items-center rounded-[3px] border border-dashed border-[color:var(--line-strong)] text-muted-foreground transition-colors hover:border-[color:var(--primary)] hover:text-foreground disabled:opacity-40"
           >
             <Plus aria-hidden className="size-4" />
@@ -76,6 +80,7 @@ const FilledSlot = ({
   onMove,
   onRemove,
 }: FilledSlotProps) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const run = (action: () => void) => () => {
     setIsOpen(false);
@@ -107,7 +112,7 @@ const FilledSlot = ({
       {isOpen ? (
         <div role="menu" className={cn("surface-card absolute top-full right-0 z-40 mt-1 min-w-40 overflow-hidden")}>
           <button type="button" role="menuitem" className={menuItem} onClick={run(onReplace)}>
-            Replace…
+            {t("settings.profile.topPicks.replace")}
           </button>
           <button
             type="button"
@@ -116,7 +121,7 @@ const FilledSlot = ({
             disabled={index === 0}
             onClick={run(() => onMove(-1))}
           >
-            Move left
+            {t("settings.profile.topPicks.moveLeft")}
           </button>
           <button
             type="button"
@@ -125,7 +130,7 @@ const FilledSlot = ({
             disabled={index === 3}
             onClick={run(() => onMove(1))}
           >
-            Move right
+            {t("settings.profile.topPicks.moveRight")}
           </button>
           <button
             type="button"
@@ -133,7 +138,7 @@ const FilledSlot = ({
             className={cn(menuItem, "text-[color:var(--danger)]")}
             onClick={run(onRemove)}
           >
-            Remove from Top 4
+            {t("settings.profile.topPicks.remove")}
           </button>
         </div>
       ) : null}

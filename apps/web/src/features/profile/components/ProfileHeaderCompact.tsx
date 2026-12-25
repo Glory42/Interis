@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { getProfileDisplayName } from "@/features/profile/utils/profile.utils";
+import { useTranslation } from "react-i18next";
+import { formatJoinedDate, getProfileDisplayName } from "@/features/profile/utils/profile.utils";
 import { getProfileSocialLinks } from "@/components/profile/profile-socials";
+import { formatNumber } from "@/lib/format-locale";
+import { favoriteGenreLabel } from "@/lib/favorite-genre-label";
 import type { PublicProfile } from "@/types/api";
 
 type ProfileHeaderCompactProps = {
@@ -17,12 +20,10 @@ type ProfileHeaderCompactProps = {
   onFollowersClick?: () => void;
 };
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 const Count = ({ value, label, onClick }: { value: number; label: string; onClick?: () => void }) => {
   const content = (
     <>
-      <b className="font-semibold text-foreground">{value.toLocaleString("en-US")}</b> {label}
+      <b className="font-semibold text-foreground">{formatNumber(value)}</b> {label}
     </>
   );
   return onClick ? (
@@ -43,6 +44,7 @@ export const ProfileHeaderCompact = ({
   onFollowingClick,
   onFollowersClick,
 }: ProfileHeaderCompactProps) => {
+  const { t } = useTranslation();
   const displayName = getProfileDisplayName(profile);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const avatarUrl = profile.avatarUrl && profile.avatarUrl !== failedAvatarUrl ? profile.avatarUrl : null;
@@ -55,9 +57,9 @@ export const ProfileHeaderCompact = ({
   return (
     <div className="rounded-[3px] border border-[color:var(--line)]">
       <div className="slate mono-meta rounded-t-[3px] uppercase">
-        <span>{`Profile · ${profile.username}`}</span>
-        {joined && !Number.isNaN(joined.getTime()) ? (
-          <span>{`Joined ${MONTHS[joined.getMonth()]} ${joined.getFullYear()}`}</span>
+        <span>{t("profile.header.slate", { username: profile.username })}</span>
+        {joined && !Number.isNaN(joined.getTime()) && profile.createdAt ? (
+          <span>{t("profile.header.joined", { date: formatJoinedDate(profile.createdAt) })}</span>
         ) : null}
       </div>
 
@@ -78,13 +80,13 @@ export const ProfileHeaderCompact = ({
         <div className="min-w-0 flex-1">
           <h1 className="user-text display-2 leading-none text-foreground">{displayName}</h1>
           <p className="mono-meta mt-2 text-muted-foreground">
-            <Count value={stats.logged} label="logged" />
+            <Count value={stats.logged} label={t("profile.header.logged")} />
             {" · "}
-            <Count value={stats.reviews} label="reviews" />
+            <Count value={stats.reviews} label={t("profile.header.reviews")} />
             {" · "}
-            <Count value={stats.following} label="following" onClick={onFollowingClick} />
+            <Count value={stats.following} label={t("profile.header.following")} onClick={onFollowingClick} />
             {" · "}
-            <Count value={stats.followers} label="followers" onClick={onFollowersClick} />
+            <Count value={stats.followers} label={t("profile.header.followers")} onClick={onFollowersClick} />
           </p>
           {bio ? <p className="user-text body mt-2.5 max-w-xl text-foreground">{bio}</p> : null}
           {location || genres.length > 0 ? (
@@ -93,27 +95,31 @@ export const ProfileHeaderCompact = ({
               {location && genres.length > 0 ? " · " : null}
               {genres.length > 0 ? (
                 <>
-                  <span className="text-primary">enjoys</span> {genres.join(" · ")}
+                  <span className="text-primary">{t("profile.header.enjoys")}</span>{" "}
+                  {genres.map(favoriteGenreLabel).join(" · ")}
                 </>
               ) : null}
             </p>
           ) : null}
           {socials.length > 0 ? (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              {socials.map(({ platform, label, icon: Icon, url, display }) => (
-                <a
-                  key={platform}
-                  href={url}
-                  target="_blank"
-                  rel="me noopener noreferrer"
-                  aria-label={`${label}: ${display}`}
-                  title={label}
-                  className="user-text body-s inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span>{display}</span>
-                </a>
-              ))}
+              {socials.map(({ platform, label, icon: Icon, url, display }) => {
+                const socialLabel = platform === "website" ? t("profile.header.socialWebsite") : label;
+                return (
+                  <a
+                    key={platform}
+                    href={url}
+                    target="_blank"
+                    rel="me noopener noreferrer"
+                    aria-label={t("profile.header.socialAria", { label: socialLabel, display })}
+                    title={socialLabel}
+                    className="user-text body-s inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{display}</span>
+                  </a>
+                );
+              })}
             </div>
           ) : null}
           {actionError ? (

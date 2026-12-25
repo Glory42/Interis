@@ -1,3 +1,4 @@
+import { translate } from "@/features/locale/i18n";
 import {
   IMAGE_UPLOAD_MIME_TYPE_SET,
   MAX_IMAGE_UPLOAD_BYTES,
@@ -5,11 +6,11 @@ import {
 
 export const getImageValidationError = (file: File): string | null => {
   if (!IMAGE_UPLOAD_MIME_TYPE_SET.has(file.type)) {
-    return "Unsupported file type. Use JPEG, PNG, or WebP.";
+    return translate("settings.profile.validation.unsupportedType");
   }
 
   if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
-    return "File too large. Max 10MB.";
+    return translate("settings.profile.validation.tooLarge");
   }
 
   return null;

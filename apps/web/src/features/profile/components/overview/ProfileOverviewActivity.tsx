@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LoadingRegion, TitleRowsSkeleton } from "@/components/ui/PageSkeletons";
 import { toFeedDays } from "@/features/feed/components/feed-days";
 import { FeedRowView } from "@/features/feed/components/FeedRowView";
@@ -11,18 +12,19 @@ type ProfileOverviewActivityProps = {
 
 // The profile's recent activity, one row per title per day under thin date lines.
 export const ProfileOverviewActivity = ({ rows, isPending, isError }: ProfileOverviewActivityProps) => {
+  const { t } = useTranslation();
   if (isPending) {
     return (
-      <LoadingRegion label="Loading activity">
+      <LoadingRegion label={t("profile.overview.activity.loading")}>
         <TitleRowsSkeleton count={3} posterWidth="w-9" />
       </LoadingRegion>
     );
   }
-  if (isError) return <p className="body-s text-[color:var(--danger)]">Could not load recent activity.</p>;
+  if (isError) return <p className="body-s text-[color:var(--danger)]">{t("profile.overview.activity.loadError")}</p>;
   if (rows.length === 0) return null;
 
   return (
-    <section aria-label="Recent activity" className="space-y-4">
+    <section aria-label={t("profile.overview.activity.sectionAria")} className="space-y-4">
       {toFeedDays(rows).map((day, index) => (
         <div key={day.key}>
           <div className="mono-meta mb-2 flex items-center gap-2 uppercase text-muted-foreground">

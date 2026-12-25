@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FeedCardHeader } from "@/features/feed/components/FeedCardHeader";
 import { FeedListPreviewCard } from "@/features/feed/components/FeedListPreviewCard";
 import type { FeedRow } from "@/features/feed/types";
+import { formatNumber } from "@/lib/format-locale";
 
 type ListsRow = Extract<FeedRow, { kind: "lists" }>;
 
@@ -11,6 +13,7 @@ const INITIAL_VISIBLE = 3;
 // Several lists created in one same-day run: one actor header, then compact
 // list summaries with covers + description instead of repeated activity cards.
 export const FeedListsRow = ({ row }: { row: ListsRow }) => {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? row.lists : row.lists.slice(0, INITIAL_VISIBLE);
   const hiddenCount = row.lists.length - visible.length;
@@ -34,7 +37,9 @@ export const FeedListsRow = ({ row }: { row: ListsRow }) => {
           createdAt={row.createdAt}
         />
         <p className="mt-0.5 text-[15px] leading-snug text-foreground/90">
-          {`Created ${row.lists.length} lists`}
+          {t(row.lists.length === 1 ? "feed.lists.createdOne" : "feed.lists.createdMany", {
+            formattedCount: formatNumber(row.lists.length),
+          })}
         </p>
 
         <div className="mt-3 flex flex-col border-t border-[color:var(--line)]">
@@ -56,8 +61,10 @@ export const FeedListsRow = ({ row }: { row: ListsRow }) => {
             className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-foreground underline decoration-[color:var(--line-strong)] underline-offset-2 hover:text-primary"
           >
             {expanded
-              ? "Show fewer lists"
-              : `+${hiddenCount} more ${hiddenCount === 1 ? "list" : "lists"}`}
+              ? t("feed.lists.showFewer")
+              : t(hiddenCount === 1 ? "feed.lists.moreOne" : "feed.lists.moreMany", {
+                  formattedCount: formatNumber(hiddenCount),
+                })}
           </button>
         ) : null}
       </div>

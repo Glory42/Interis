@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getFilmByTmdbId } from "@/features/films/api";
 import { useUserTopPicks } from "@/features/profile/hooks/useProfile";
 import { getSeriesByTmdbId, type TmdbSearchSeries } from "@/features/tv/api";
 import type { TmdbSearchFilm } from "@/types/api";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import {
   asTopPickSlot,
   resolveCategorySlots,
@@ -32,6 +33,7 @@ type SlotDraftOverrides = {
 
 // Top 4 is edited as a draft; the page's single Save changes button commits it.
 export const useSettingsTopPicksDraft = (username: string, onEdit: () => void) => {
+  const { t } = useTranslation();
   const topPicksQuery = useUserTopPicks(username);
 
   const categories = topPicksQuery.data?.categories ?? [];
@@ -128,7 +130,8 @@ export const useSettingsTopPicksDraft = (username: string, onEdit: () => void) =
       updateDraft("movie", next);
     } catch (error) {
       setPickError(
-        isApiError(error) ? error.message : "Could not select this favorite right now.",
+        localizedApiErrorMessage(error) ??
+          t("settings.profile.topPicks.selectFavoriteError"),
       );
     } finally {
       setIsSelectingMovie(false);
@@ -158,7 +161,8 @@ export const useSettingsTopPicksDraft = (username: string, onEdit: () => void) =
       updateDraft("serial", next);
     } catch (error) {
       setPickError(
-        isApiError(error) ? error.message : "Could not select this TV show right now.",
+        localizedApiErrorMessage(error) ??
+          t("settings.profile.topPicks.selectSeriesError"),
       );
     } finally {
       setIsSelectingSeries(false);

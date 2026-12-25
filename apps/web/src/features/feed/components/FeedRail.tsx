@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LoadingRegion } from "@/components/ui/PageSkeletons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Link } from "@tanstack/react-router";
@@ -7,6 +8,7 @@ import { toIsoWeek } from "@interis/core";
 import type { MeFeedSummary, TrendingFilm } from "@/features/feed/types";
 import type { TrendingSeries } from "@/features/tv/api";
 import { getPosterUrl } from "@/features/media/tmdb-images";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 
 type FeedRailProps = {
   films: TrendingFilm[];
@@ -33,47 +35,57 @@ const RankedList = ({ items, to }: { items: RankedTitle[]; to: "/movies/$tmdbId"
 );
 
 // Right rail: what's showing this week, ranked, and your own week in real numbers.
-export const FeedRail = ({ films, shows, week, isLoading, now }: FeedRailProps) => (
-  <div className="space-y-6">
-    <section aria-label="Now showing">
-      <p className="kicker text-[color:var(--film)]">{`Now showing · WK ${toIsoWeek(now ?? new Date())}`}</p>
-      {isLoading ? (
-        <LoadingRegion label="Loading now showing" className="mt-1.5">
-          {Array.from({ length: 5 }, (_, index) => (
-            <div key={index} className="flex items-center gap-2.5 border-b border-[color:var(--line)] py-2 last:border-b-0">
-              <Skeleton className="h-4 w-4 rounded-sm" />
-              <Skeleton className="h-3 rounded-sm" style={{ width: `${55 + ((index * 13) % 30)}%` }} />
-            </div>
-          ))}
-        </LoadingRegion>
-      ) : (
-        <>
-          <RankedList items={films.slice(0, 5)} to="/movies/$tmdbId" />
-          {shows.length > 0 ? (
-            <>
-              <p className="kicker mt-4 text-[color:var(--series)]">On TV</p>
-              <RankedList items={shows.slice(0, 5)} to="/serials/$tmdbId" />
-            </>
-          ) : null}
-        </>
-      )}
-    </section>
+export const FeedRail = ({ films, shows, week, isLoading, now }: FeedRailProps) => {
+  const { t } = useTranslation();
 
-    {week ? (
-      <section aria-label="Your week">
-        <p className="kicker text-muted-foreground">Your week</p>
-        <CreditsList
-          className="mt-1"
-          rows={[
-            { label: "Logged", value: String(week.logs) },
-            {
-              label: "Avg rating",
-              value: <span className="text-primary">{week.averageRating !== null ? week.averageRating.toFixed(1) : "—"}</span>,
-            },
-            { label: "Episodes", value: String(week.episodes) },
-          ]}
-        />
+  return (
+    <div className="space-y-6">
+      <section aria-label={t("feed.rail.nowShowingAria")}>
+        <p className="kicker text-[color:var(--film)]">
+          {t("feed.rail.nowShowingKicker", { week: formatNumber(toIsoWeek(now ?? new Date())) })}
+        </p>
+        {isLoading ? (
+          <LoadingRegion label={t("feed.rail.loadingNowShowing")} className="mt-1.5">
+            {Array.from({ length: 5 }, (_, index) => (
+              <div key={index} className="flex items-center gap-2.5 border-b border-[color:var(--line)] py-2 last:border-b-0">
+                <Skeleton className="h-4 w-4 rounded-sm" />
+                <Skeleton className="h-3 rounded-sm" style={{ width: `${55 + ((index * 13) % 30)}%` }} />
+              </div>
+            ))}
+          </LoadingRegion>
+        ) : (
+          <>
+            <RankedList items={films.slice(0, 5)} to="/movies/$tmdbId" />
+            {shows.length > 0 ? (
+              <>
+                <p className="kicker mt-4 text-[color:var(--series)]">{t("feed.rail.onTv")}</p>
+                <RankedList items={shows.slice(0, 5)} to="/serials/$tmdbId" />
+              </>
+            ) : null}
+          </>
+        )}
       </section>
-    ) : null}
-  </div>
-);
+
+      {week ? (
+        <section aria-label={t("feed.rail.yourWeek")}>
+          <p className="kicker text-muted-foreground">{t("feed.rail.yourWeek")}</p>
+          <CreditsList
+            className="mt-1"
+            rows={[
+              { label: t("feed.rail.logged"), value: formatNumber(week.logs) },
+              {
+                label: t("feed.rail.avgRating"),
+                value: (
+                  <span className="text-primary">
+                    {week.averageRating !== null ? formatOneDecimal(week.averageRating) : "—"}
+                  </span>
+                ),
+              },
+              { label: t("feed.rail.episodes"), value: formatNumber(week.episodes) },
+            ]}
+          />
+        </section>
+      ) : null}
+    </div>
+  );
+};

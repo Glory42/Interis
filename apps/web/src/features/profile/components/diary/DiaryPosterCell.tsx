@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toPosterFallbackLabel } from "./diary-model";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 
@@ -8,6 +9,7 @@ type DiaryPosterCellProps = {
 };
 
 export const DiaryPosterCell = ({ title, posterPath }: DiaryPosterCellProps) => {
+  const { t } = useTranslation();
   const [didPosterFail, setDidPosterFail] = useState(false);
   const posterUrl = posterPath ? getPosterUrl(posterPath) : null;
   const shouldShowPoster = Boolean(posterUrl && !didPosterFail);
@@ -23,7 +25,7 @@ export const DiaryPosterCell = ({ title, posterPath }: DiaryPosterCellProps) => 
       {shouldShowPoster ? (
         <img
           src={posterUrl ?? undefined}
-          alt={`${title} poster`}
+          alt={t("profile.diary.posterAlt", { title })}
           className="h-full w-full object-cover"
           loading="lazy"
           onError={() => {

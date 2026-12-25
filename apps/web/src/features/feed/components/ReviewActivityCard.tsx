@@ -1,5 +1,6 @@
 import { memo, useState, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { TriangleAlert } from "lucide-react";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import {
@@ -23,45 +24,12 @@ type ReviewActivityCardProps = {
 
 const AVATAR_GRADIENT = "linear-gradient(135deg, var(--primary), var(--accent))";
 
-// Verb only — the movie title is always rendered separately, as a real
-// inline link, right after this. Kinds that reference someone else's
-// review ("of") vs. ones that act on the title directly.
-const getReviewVerbPrefix = (item: FeedItem): string => {
-  switch (item.kind) {
-    case "review":
-      return "Reviewed";
-    case "diary_entry":
-      return "Logged";
-    case "liked_review":
-      return item.metadata.targetUsername
-        ? `Liked @${item.metadata.targetUsername}'s review`
-        : "Liked a review";
-    case "commented":
-      return item.metadata.targetUsername
-        ? `Commented on @${item.metadata.targetUsername}'s review`
-        : "Commented on a review";
-    default:
-      return "Updated a review";
-  }
-};
-
 const NEEDS_OF_PREPOSITION_KINDS: FeedItem["kind"][] = ["liked_review", "commented"];
-
-const getReviewBodyFallback = (item: FeedItem): string => {
-  if (item.kind === "commented") {
-    return "Left a comment on a review.";
-  }
-
-  if (item.kind === "liked_review") {
-    return "Liked a review.";
-  }
-
-  return "Shared a review.";
-};
 
 export const ReviewActivityCard = memo(function ReviewActivityCard({
   item,
 }: ReviewActivityCardProps) {
+  const { t } = useTranslation();
   const {
     user,
     actorName,
@@ -87,7 +55,33 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
   const seLabel = toSeasonEpisodeLabel(item);
   const ratingValue = rating === null ? null : Number.parseFloat(rating);
   const reviewId = item.review?.id ?? item.metadata.reviewId ?? null;
-  const verbPrefix = getReviewVerbPrefix(item);
+  let verbPrefix: string;
+  switch (item.kind) {
+    case "review":
+      verbPrefix = t("feed.reviewCard.verbs.reviewed");
+      break;
+    case "diary_entry":
+      verbPrefix = t("feed.reviewCard.verbs.logged");
+      break;
+    case "liked_review":
+      verbPrefix = item.metadata.targetUsername
+        ? t("feed.reviewCard.verbs.likedTarget", { username: item.metadata.targetUsername })
+        : t("feed.reviewCard.verbs.liked");
+      break;
+    case "commented":
+      verbPrefix = item.metadata.targetUsername
+        ? t("feed.reviewCard.verbs.commentedTarget", { username: item.metadata.targetUsername })
+        : t("feed.reviewCard.verbs.commented");
+      break;
+    default:
+      verbPrefix = t("feed.reviewCard.verbs.default");
+  }
+  const fallbackBody =
+    item.kind === "commented"
+      ? t("feed.reviewCard.fallbackCommented")
+      : item.kind === "liked_review"
+        ? t("feed.reviewCard.fallbackLiked")
+        : t("feed.reviewCard.fallbackReview");
   const needsOf = NEEDS_OF_PREPOSITION_KINDS.includes(item.kind);
   const showRating = item.kind === "review" || item.kind === "diary_entry";
   const isOwnReview = Boolean(showRating && user && reviewId && user.id === item.actor.id);
@@ -131,7 +125,14 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
             {verbPrefix}
             {movie ? (
               <>
-                {needsOf ? " of " : " "}
+                {needsOf ? (
+                  <>
+                    {" "}
+                    {t("feed.reviewCard.of")}{" "}
+                  </>
+                ) : (
+                  " "
+                )}
                 <Link
                   to={movie.mediaType === "tv" ? "/serials/$tmdbId" : "/movies/$tmdbId"}
                   params={{ tmdbId: String(movie.tmdbId) }}
@@ -145,7 +146,7 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
             ) : null}
             {seLabel ? <span className="text-muted-foreground"> · {seLabel}</span> : null}
             {item.metadata.rewatch ? (
-              <span className="text-muted-foreground"> · rewatch</span>
+              <span className="text-muted-foreground"> · {t("feed.reviewCard.rewatch")}</span>
             ) : null}
           </p>
 
@@ -170,11 +171,11 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
               }}
             >
               <TriangleAlert className="h-3.5 w-3.5" />
-              Contains spoilers — reveal
+              {t("feed.reviewCard.revealSpoilers")}
             </button>
           ) : (
             <p className="user-text mt-2 line-clamp-4 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90 transition-colors group-hover:text-foreground">
-              {reviewContent || getReviewBodyFallback(item)}
+              {reviewContent || fallbackBody}
             </p>
           )}
 
@@ -189,7 +190,8 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
                     {movie ? (
                       <>
                         {" "}
-                        on <span className="font-medium text-foreground/80">{movie.title}</span>
+                        {t("feed.reviewCard.quotedOn")}{" "}
+                        <span className="font-medium text-foreground/80">{movie.title}</span>
                       </>
                     ) : null}
                     {" — "}
@@ -203,7 +205,7 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
           {showPoster && movie?.posterPath ? (
             <img
               src={getPosterUrl(movie.posterPath)}
-              alt={`${movie.title} poster`}
+              alt={t("feed.reviewCard.posterAlt", { title: movie.title })}
               loading="lazy"
               className="mt-3 h-32 w-[88px] rounded-lg object-cover"
             />

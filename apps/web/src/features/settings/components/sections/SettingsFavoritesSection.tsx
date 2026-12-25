@@ -1,24 +1,27 @@
+import { useTranslation } from "react-i18next";
 import { Film, Tv } from "lucide-react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { LoadingRegion } from "@/components/ui/PageSkeletons";
 import { useProfileSettingsDraft } from "@/features/settings/components/profile/ProfileSettingsDraftContext";
 import { FavoritesPickerDialogs } from "./favorites/FavoritesPickerDialogs";
 import { TopPickSlots } from "./favorites/TopPickSlots";
+import { formatNumber } from "@/lib/format-locale";
 
 export const SettingsFavoritesSection = () => {
+  const { t } = useTranslation();
   const { topPicks, isSaving } = useProfileSettingsDraft();
 
   const groups = [
     {
       category: "movie" as const,
-      label: "Favorite Films",
+      label: t("settings.profile.favorites.movies"),
       Icon: Film,
       slots: topPicks.movieSlots,
       count: topPicks.selectedMovieCount,
     },
     {
       category: "serial" as const,
-      label: "Favorite TV",
+      label: t("settings.profile.favorites.tv"),
       Icon: Tv,
       slots: topPicks.serialSlots,
       count: topPicks.selectedSerialCount,
@@ -26,15 +29,15 @@ export const SettingsFavoritesSection = () => {
   ];
 
   return (
-    <section id="top-4" aria-label="Top 4" className="min-w-0 scroll-mt-20">
+    <section id="top-4" aria-label={t("settings.profile.favorites.aria")} className="min-w-0 scroll-mt-20">
       {topPicks.topPicksQuery.isPending ? (
-        <LoadingRegion label="Loading your Top 4" className="grid grid-cols-4 gap-2.5">
+        <LoadingRegion label={t("settings.profile.favorites.loading")} className="grid grid-cols-4 gap-2.5">
           {Array.from({ length: 8 }, (_, index) => (
             <Skeleton key={index} shape="poster" className="rounded-[3px]" />
           ))}
         </LoadingRegion>
       ) : topPicks.topPicksQuery.isError ? (
-        <p className="text-xs text-[color:var(--danger)]">Could not load your Top 4.</p>
+        <p className="text-xs text-[color:var(--danger)]">{t("settings.profile.favorites.loadError")}</p>
       ) : (
         <div className="flex flex-col gap-8">
           {groups.map((group) => {
@@ -47,7 +50,7 @@ export const SettingsFavoritesSection = () => {
                     {group.label}
                   </h3>
                   <span className="font-mono text-[9px] text-muted-foreground">
-                    {group.count}/4
+                    {t("settings.profile.favorites.count", { formatted: formatNumber(group.count) })}
                   </span>
                 </div>
                 <TopPickSlots

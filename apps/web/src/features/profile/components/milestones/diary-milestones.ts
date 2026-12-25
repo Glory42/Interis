@@ -1,3 +1,6 @@
+import { translate } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
+
 export type DiaryMilestone = {
   id: "double-feature" | "one-week-run" | "century-screening";
   label: string;
@@ -49,22 +52,24 @@ export const toDiaryMilestones = (
   if (hasDoubleFeature) {
     milestones.push({
       id: "double-feature",
-      label: "Double feature",
-      detail: "Two or more logs on one day.",
+      label: translate("profile.diary.milestones.doubleFeature.label"),
+      detail: translate("profile.diary.milestones.doubleFeature.detail"),
     });
   }
   if (longestStreak >= 7) {
     milestones.push({
       id: "one-week-run",
-      label: "One week run",
-      detail: `${longestStreak} days in a row.`,
+      label: translate("profile.diary.milestones.oneWeekRun.label"),
+      detail: translate("profile.diary.milestones.oneWeekRun.detail", {
+        formatted: formatNumber(longestStreak),
+      }),
     });
   }
   if (totalLogs >= 100) {
     milestones.push({
       id: "century-screening",
-      label: "Century screening",
-      detail: "100 logs and counting.",
+      label: translate("profile.diary.milestones.centuryScreening.label"),
+      detail: translate("profile.diary.milestones.centuryScreening.detail"),
     });
   }
 

@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLocale } from "@/features/locale/useLocale";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { FeedDayList } from "@/features/feed/components/FeedDayList";
 import { FeedFilterSentence } from "@/features/feed/components/FeedFilterSentence";
@@ -14,6 +16,8 @@ import { useTrendingSeries } from "@/features/tv/hooks/useTv";
 import { UpNextStrip } from "@/features/tv/components/up-next/UpNextStrip";
 
 export const HomePage = () => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { user, isUserLoading } = useAuth();
   const [activeFilter, setActiveFilter] = useState<FeedFilter>("all");
 
@@ -24,8 +28,8 @@ export const HomePage = () => {
   const summaryQuery = useMyFeedSummary(isFollowingEnabled);
 
   const feedDays = useMemo(
-    () => toFeedDays(followingFeedQuery.data?.pages.flatMap((page) => page.rows) ?? []),
-    [followingFeedQuery.data],
+    () => toFeedDays(followingFeedQuery.data?.pages.flatMap((page) => page.rows) ?? [], locale),
+    [followingFeedQuery.data, locale],
   );
   const isFeedLoading = isUserLoading || (isFollowingEnabled && followingFeedQuery.isPending);
   const isFeedError = isFollowingEnabled ? followingFeedQuery.isError : false;
@@ -80,7 +84,7 @@ export const HomePage = () => {
                 }}
                 className="theme-kicker border border-border/60 px-5 py-2 text-[10px] uppercase text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isFetchingMoreFeed ? "Loading…" : "Show more"}
+                {isFetchingMoreFeed ? t("feed.home.loadingMore") : t("feed.home.showMore")}
               </button>
             </div>
           ) : null}

@@ -1,29 +1,40 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { CreditsList } from "@/components/film/CreditsList";
 import type { ReviewDetail } from "@/features/reviews/api";
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const toDayLabel = (value: string) => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : `${WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()}`;
-};
+import { formatReviewDayLabel } from "@/features/reviews/components/profile-review-detail/utils";
+import { formatNumber } from "@/lib/format-locale";
 
 // The review's facts as one credits block, plus the way to the title itself.
 export const ProfileReviewSidebar = ({ detail }: { detail: ReviewDetail }) => {
+  const { t } = useTranslation();
   const isTv = detail.mediaType === "tv";
+  const reviewedLabel = formatReviewDayLabel(detail.createdAt);
   return (
     <aside className="space-y-3.5 lg:sticky lg:top-6">
-      <section aria-label="Credits" className="surface-card p-4 sm:p-[17px]">
-        <p className="kicker text-muted-foreground">Credits</p>
+      <section aria-label={t("reviews.detail.sidebar.creditsAria")} className="surface-card p-4 sm:p-[17px]">
+        <p className="kicker text-muted-foreground">{t("reviews.detail.sidebar.heading")}</p>
         <CreditsList
           className="mt-2"
           rows={[
-            { label: "Reviewed", value: toDayLabel(detail.createdAt) },
-            { label: "Rating", value: detail.rating !== null ? `${detail.rating} / 10` : null },
-            { label: "Likes", value: String(detail.engagement.likeCount) },
-            { label: "Comments", value: String(detail.engagement.commentCount) },
+            { label: t("reviews.detail.sidebar.reviewed"), value: reviewedLabel },
+            {
+              label: t("reviews.detail.sidebar.rating"),
+              value:
+                detail.rating !== null
+                  ? t("reviews.detail.sidebar.ratingValue", {
+                      rating: formatNumber(detail.rating),
+                    })
+                  : null,
+            },
+            {
+              label: t("reviews.detail.sidebar.likes"),
+              value: formatNumber(detail.engagement.likeCount),
+            },
+            {
+              label: t("reviews.detail.sidebar.comments"),
+              value: formatNumber(detail.engagement.commentCount),
+            },
           ]}
         />
       </section>
@@ -34,7 +45,7 @@ export const ProfileReviewSidebar = ({ detail }: { detail: ReviewDetail }) => {
         className="mono-meta inline-flex items-center gap-2 px-0.5 uppercase text-muted-foreground hover:text-foreground"
         viewTransition
       >
-        {isTv ? "Open the series →" : "Open the film →"}
+        {isTv ? t("reviews.detail.sidebar.openSeries") : t("reviews.detail.sidebar.openFilm")}
       </Link>
     </aside>
   );

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useUserRecentActivity, useUserTopPicks } from "@/features/profile/hooks/useProfile";
 import { ProfileTopPicksRow } from "./ProfileTopPicksRow";
@@ -8,13 +9,14 @@ type ProfileOverviewContentProps = {
 };
 
 export const ProfileOverviewContent = ({ username }: ProfileOverviewContentProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const isOwner = user?.username.toLowerCase() === username.toLowerCase();
   const recentActivityQuery = useUserRecentActivity(username);
   const topPicksQuery = useUserTopPicks(username);
 
   if (recentActivityQuery.isError && topPicksQuery.isError) {
-    return <p className="body-s text-[color:var(--danger)]">Could not load profile overview.</p>;
+    return <p className="body-s text-[color:var(--danger)]">{t("profile.overview.loadError")}</p>;
   }
 
   const categoriesByKey = new Map((topPicksQuery.data?.categories ?? []).map((category) => [category.key, category]));

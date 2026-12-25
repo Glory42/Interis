@@ -1,7 +1,11 @@
 import type { FeedChannel } from "@/features/feed/components/feed-row.utils";
 import type { AttachedReview } from "@/features/media/log-editor/log-subject";
 import type { DiaryItem } from "@/features/profile/api";
-import { parseDateOnly } from "@/lib/time";
+import type { Locale } from "@interis/contracts";
+import { translate } from "@/features/locale/i18n";
+import { getActiveLocale } from "@/features/locale/locale-store";
+import { toIntlLocale } from "@/lib/format-locale";
+import { formatDateOnlyLabel, parseDateOnly } from "@/lib/time";
 
 export type DiaryRow = {
   id: string;
@@ -39,11 +43,17 @@ export type DiaryMonth = {
 };
 
 export const channelDisplayLabel: Record<FeedChannel, string> = {
-  movie: "Movie",
-  serial: "Serial",
+  get movie() {
+    return translate("profile.diary.channels.movie");
+  },
+  get serial() {
+    return translate("profile.diary.channels.serial");
+  },
 };
 
-export const toDateParts = (value: string): {
+const upperInLocale = (value: string, locale: Locale): string => value.toLocaleUpperCase(toIntlLocale(locale));
+
+export const toDateParts = (value: string, locale: Locale = getActiveLocale()): {
   month: string;
   day: string;
   year: string;
@@ -53,24 +63,20 @@ export const toDateParts = (value: string): {
 
   if (Number.isNaN(date.getTime())) {
     return {
-      month: "UNK",
+      month: translate("profile.diary.unknownMonth", undefined, locale),
       day: "--",
       year: "----",
       monthKey: "unknown",
     };
   }
 
-  const month = new Intl.DateTimeFormat("en-US", { month: "short" })
-    .format(date)
-    .toUpperCase();
+  const month = upperInLocale(formatDateOnlyLabel(value, { month: "short" }, locale), locale);
   const day = String(date.getDate()).padStart(2, "0");
   const year = String(date.getFullYear());
   const monthKey = `${year}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
   return { month, day, year, monthKey };
 };
-
-const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 const channelByMediaType: Record<DiaryItem["mediaType"], FeedChannel> = {
   movie: "movie",
@@ -80,13 +86,13 @@ const channelByMediaType: Record<DiaryItem["mediaType"], FeedChannel> = {
 export const toPosterFallbackLabel = (title: string): string => {
   const trimmed = title.trim();
   if (!trimmed) {
-    return "No Art";
+    return translate("profile.diary.noArt");
   }
 
   return trimmed.split(/\s+/).slice(0, 2).join(" ");
 };
 
-export const toDiaryRows = (diaryItems: DiaryItem[]): DiaryRow[] => {
+export const toDiaryRows = (diaryItems: DiaryItem[], locale: Locale = getActiveLocale()): DiaryRow[] => {
   // diaryItems arrives pre-sorted by watchedDate desc, createdAt desc from
   // PublicService.getDiary (the source of getUserDiary), and pages are
   // fetched/flattened in that same offset order, so no re-sort is needed
@@ -122,9 +128,9 @@ export const toDiaryRows = (diaryItems: DiaryItem[]): DiaryRow[] => {
   }
 
   return normalizedRows.map((row, index) => {
-    const dateParts = toDateParts(row.watchedDate);
+    const dateParts = toDateParts(row.watchedDate, locale);
     const previous = index > 0 ? normalizedRows[index - 1]?.watchedDate : undefined;
-    const previousMonthKey = previous ? toDateParts(previous).monthKey : null;
+    const previousMonthKey = previous ? toDateParts(previous, locale).monthKey : null;
     const weekday = parseDateOnly(row.watchedDate);
 
     return {
@@ -136,24 +142,31 @@ export const toDiaryRows = (diaryItems: DiaryItem[]): DiaryRow[] => {
           ? null
           : {
               day: dateParts.day,
-              weekday: WEEKDAYS[weekday.getDay()],
+              weekday: upperInLocale(formatDateOnlyLabel(row.watchedDate, { weekday: "short" }, locale), locale),
               count: logsPerDate.get(row.watchedDate) ?? 1,
             },
     };
   });
 };
 
-const MONTH_NAMES = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
-
 // Month sections with a slate label and count; hasMore means the last month may be cut off.
-export const toDiaryMonths = (rows: DiaryRow[], hasMore: boolean): DiaryMonth[] => {
+export const toDiaryMonths = (
+  rows: DiaryRow[],
+  hasMore: boolean,
+  locale: Locale = getActiveLocale(),
+): DiaryMonth[] => {
   const months: DiaryMonth[] = [];
   for (const row of rows) {
     const key = row.dateParts.monthKey;
     let current = months.at(-1);
     if (!current || current.key !== key) {
       const [year, month] = key.split("-");
-      const label = month ? `${MONTH_NAMES[Number(month) - 1]} ${year}` : "UNDATED";
+      const monthName = month
+        ? formatDateOnlyLabel(`${year}-${month.padStart(2, "0")}-01`, { month: "long" }, locale)
+        : null;
+      const label = monthName
+        ? `${upperInLocale(monthName, locale)} ${year}`
+        : translate("profile.diary.undated", undefined, locale);
       current = { key, label, count: 0, rows: [] };
       months.push(current);
     }

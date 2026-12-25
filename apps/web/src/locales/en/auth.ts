@@ -65,6 +65,14 @@ export const enAuth = {
     continue: "Continue",
   },
   setupQuestion: {
+    head: {
+      title: "Security question · Interis",
+      description:
+        "Set a recovery question only you can answer so you can get back into your account.",
+    },
+    routeError: {
+      title: "Security question setup unavailable",
+    },
     title: "Set a question only you can answer.",
     subtitle:
       "Interis doesn't send reset emails. If you forget your password, this question is how you get back in.",

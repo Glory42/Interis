@@ -4,6 +4,7 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { Check, Link2, Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +31,7 @@ export const ProfileSocialLinksFields = ({
   values,
   onChange,
 }: ProfileSocialLinksFieldsProps) => {
+  const { t } = useTranslation();
   const [activePlatforms, setActivePlatforms] = useState<ProfileSocialPlatform[]>(
     () => platformsWithValues(values),
   );
@@ -47,11 +49,40 @@ export const ProfileSocialLinksFields = ({
   const pendingDetection = linkValue.trim()
     ? detectSocialPlatformFromLink(linkValue)
     : null;
+  const platformLabel = (platform: ProfileSocialPlatform) =>
+    platform === "website"
+      ? t("settings.profile.fields.website")
+      : PROFILE_SOCIAL_PLATFORM_CONFIG[platform].label;
+
+  const socialErrorMessage = (
+    detection: Exclude<ReturnType<typeof detectSocialPlatformFromLink>, { ok: true }>,
+  ): string => {
+    const platform = detection.platform ? platformLabel(detection.platform) : "";
+    const host = detection.host ?? "";
+    switch (detection.code) {
+      case "invalidHandle":
+        return t("settings.profile.socials.errors.invalidHandle", { platform });
+      case "wrongHost":
+        return t("settings.profile.socials.errors.wrongHost", { platform });
+      case "profileLinkOrHandle":
+        return t("settings.profile.socials.errors.profileLinkOrHandle", { platform });
+      case "pasteProfileLink":
+        return t("settings.profile.socials.errors.pasteProfileLink");
+      case "httpScheme":
+        return t("settings.profile.socials.errors.httpScheme");
+      case "invalidLink":
+        return t("settings.profile.socials.errors.invalidLink");
+      case "fullProfileLink":
+        return t("settings.profile.socials.errors.fullProfileLink", { host });
+      case "invalidProfile":
+        return t("settings.profile.socials.errors.invalidProfile");
+    }
+  };
 
   const applyLink = (raw: string): boolean => {
     const detection = detectSocialPlatformFromLink(raw);
     if (!detection.ok) {
-      setLinkError(detection.message);
+      setLinkError(socialErrorMessage(detection));
       return false;
     }
 
@@ -71,7 +102,7 @@ export const ProfileSocialLinksFields = ({
 
   const handleAddLink = () => {
     if (!linkValue.trim()) {
-      setLinkError("Paste a profile link, like https://instagram.com/yourname.");
+      setLinkError(t("settings.profile.socials.emptyError"));
       return;
     }
     applyLink(linkValue);
@@ -112,30 +143,30 @@ export const ProfileSocialLinksFields = ({
   };
 
   const pendingLabel =
-    pendingDetection?.ok
-      ? PROFILE_SOCIAL_PLATFORM_CONFIG[pendingDetection.platform].label
-      : null;
+    pendingDetection?.ok ? platformLabel(pendingDetection.platform) : null;
 
   const finishEditing = () => {
     setEditingPlatform(null);
   };
 
   return (
-    <section aria-label="Social links" className="min-w-0">
+    <section aria-label={t("settings.profile.socials.title")} className="min-w-0">
       <span className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
         <Link2 aria-hidden className="size-3 text-[color:var(--faint)]" />
-        Social links
+        {t("settings.profile.socials.title")}
       </span>
 
       {orderedPlatforms.length > 0 ? (
         <div className="grid gap-2.5 md:grid-cols-2">
           {orderedPlatforms.map((platform) => {
             const Icon = SOCIAL_PLATFORM_ICONS[platform];
-            const { label } = PROFILE_SOCIAL_PLATFORM_CONFIG[platform];
+            const label = platformLabel(platform);
             const inputId = `settings-social-${platform}`;
             const isEditing = editingPlatform === platform;
             const rawValue = values[platform] ?? "";
-            const display = displayByPlatform.get(platform) ?? (rawValue.trim() || "No link set");
+            const display =
+              displayByPlatform.get(platform) ??
+              (rawValue.trim() || t("settings.profile.socials.emptyValue"));
 
             return (
               <div key={platform} className="min-w-0">
@@ -188,7 +219,7 @@ export const ProfileSocialLinksFields = ({
                     {isEditing ? (
                       <button
                         type="button"
-                        aria-label={`Done editing ${label}`}
+                        aria-label={t("settings.profile.socials.doneEditingAria", { platform: label })}
                         onClick={finishEditing}
                         className="inline-flex size-6 items-center justify-center rounded-[2px] text-muted-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground"
                       >
@@ -197,7 +228,7 @@ export const ProfileSocialLinksFields = ({
                     ) : (
                       <button
                         type="button"
-                        aria-label={`Edit ${label}`}
+                        aria-label={t("settings.profile.socials.editAria", { platform: label })}
                         onClick={() => setEditingPlatform(platform)}
                         className="inline-flex size-6 items-center justify-center rounded-[2px] text-muted-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground"
                       >
@@ -206,7 +237,7 @@ export const ProfileSocialLinksFields = ({
                     )}
                     <button
                       type="button"
-                      aria-label={`Remove ${label}`}
+                      aria-label={t("settings.profile.socials.removeAria", { platform: label })}
                       onClick={() => handleRemove(platform)}
                       className="inline-flex size-6 items-center justify-center rounded-[2px] text-muted-foreground/65 transition-colors hover:bg-destructive/10 hover:text-destructive"
                     >
@@ -229,8 +260,8 @@ export const ProfileSocialLinksFields = ({
           autoComplete="off"
           spellCheck={false}
           className="min-w-0 flex-1 border-0 bg-transparent py-1 text-[13px] text-foreground placeholder:text-[color:var(--faint)] focus:outline-none"
-          placeholder="Paste any profile link…"
-          aria-label="Add social"
+          placeholder={t("settings.profile.socials.addPlaceholder")}
+          aria-label={t("settings.profile.socials.addAria")}
           value={linkValue}
           onChange={handleLinkChange}
           onPaste={handleLinkPaste}
@@ -252,7 +283,7 @@ export const ProfileSocialLinksFields = ({
           disabled={!linkValue.trim()}
           className="h-7 shrink-0 border-0 bg-transparent px-2 font-mono text-[9px] font-semibold tracking-[0.08em] text-primary uppercase hover:bg-primary/10"
         >
-          Add link
+          {t("settings.profile.socials.addButton")}
         </Button>
       </div>
 

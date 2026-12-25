@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ReelCells } from "@/components/film/ReelCells";
 import { DayHeatmap } from "@/features/profile/components/stats/DayHeatmap";
 import { toDayHeatmap } from "@/features/profile/components/stats/day-heatmap-model";
@@ -8,6 +9,7 @@ import { useDetailedStats } from "@/features/profile/hooks/useProfileStats";
 import { StatsSkeleton } from "@/components/ui/PageSkeletons";
 import { WatchGoalCard } from "@/features/profile/components/goal/WatchGoalCard";
 import { RecapEntryCard } from "@/features/year-review/components/RecapEntryCard";
+import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 
 type ProfileStatsPageProps = {
   username: string;
@@ -34,18 +36,20 @@ const Block = ({ title, aside, children }: BlockProps) => (
 );
 
 export const ProfileStatsPage = ({ username, now: nowProp }: ProfileStatsPageProps) => {
+  const { t } = useTranslation();
   const now = nowProp ?? new Date();
   const statsQuery = useDetailedStats(username);
   const profileQuery = useUserProfile(username);
   const isOwner = useIsOwnProfile(username);
   const logged = (profileQuery.data?.stats?.movieEntryCount ?? 0) + (profileQuery.data?.stats?.serialEntryCount ?? 0);
+  const yearText = formatNumber(now.getFullYear(), { useGrouping: false });
 
   if (statsQuery.isPending || profileQuery.isPending) {
     return <StatsSkeleton />;
   }
 
   if (statsQuery.isError) {
-    return <p className="body-s text-[color:var(--danger)]">Could not load stats right now.</p>;
+    return <p className="body-s text-[color:var(--danger)]">{t("stats.page.loadError")}</p>;
   }
 
   const goal = (
@@ -61,7 +65,9 @@ export const ProfileStatsPage = ({ username, now: nowProp }: ProfileStatsPagePro
         {goal}
         <div className="border-t border-[color:var(--line)] pt-4">
           <p className="body-s text-muted-foreground">
-            {isOwner ? `${STATS_MIN_LOGS - logged} more logs to start your stats.` : "Not enough logs for stats yet."}
+            {isOwner
+              ? t("stats.page.ownerMoreLogs", { formatted: formatNumber(Math.max(0, STATS_MIN_LOGS - logged)) })
+              : t("stats.page.visitorLowLogs")}
           </p>
           {isOwner ? <ReelCells total={STATS_MIN_LOGS} watched={logged} tone="film" className="mt-2" /> : null}
         </div>
@@ -71,28 +77,33 @@ export const ProfileStatsPage = ({ username, now: nowProp }: ProfileStatsPagePro
 
   const stats = statsQuery.data;
   const reviews = profileQuery.data?.stats?.reviewCount ?? 0;
+  const averageRatingValue = stats.averageRating !== null ? formatOneDecimal(stats.averageRating) : "—";
+  const hoursText = t("stats.page.hoursValue", { hours: formatNumber(Math.round(stats.hoursWatched)) });
+  const ratingsTitle = t("stats.page.blocks.ratingsTitle", {
+    formatted: formatNumber(stats.ratedLogCount),
+  });
 
   return (
     <div className="space-y-7">
       <div className="grid grid-cols-2 gap-4 border-b border-[color:var(--line)] pb-4 sm:grid-cols-4">
-        <Headline value={logged.toLocaleString("en-US")} label="logged" />
-        <Headline value={reviews.toLocaleString("en-US")} label="reviews" />
-        <Headline value={stats.averageRating !== null ? stats.averageRating.toFixed(1) : "—"} label="avg rating" />
-        <Headline value={`${Math.round(stats.hoursWatched).toLocaleString("en-US")}h`} label="watched" />
+        <Headline value={formatNumber(logged)} label={t("stats.page.headline.logged")} />
+        <Headline value={formatNumber(reviews)} label={t("stats.page.headline.reviews")} />
+        <Headline value={averageRatingValue} label={t("stats.page.headline.averageRating")} />
+        <Headline value={hoursText} label={t("stats.page.headline.watched")} />
       </div>
 
       {goal}
 
-      <Block title={`${now.getFullYear()} in reels · one cell per day`}>
+      <Block title={t("stats.page.blocks.heatmapTitle", { year: yearText })}>
         <DayHeatmap weeks={toDayHeatmap(stats.logsPerDay, now)} year={now.getFullYear()} />
       </Block>
 
       <div className="grid gap-6 md:grid-cols-[1fr_1.5fr]">
-        <Block title="Logs per month · last 12">
+        <Block title={t("stats.page.blocks.monthTitle")}>
           <MonthBars months={fillLastTwelveMonths(stats.entriesPerMonth, now)} />
         </Block>
         <Block
-          title={`Ratings · ${stats.ratedLogCount.toLocaleString("en-US")} rated logs`}
+          title={ratingsTitle}
           aside={stats.averageRating !== null ? <AverageRating average={stats.averageRating} /> : null}
         >
           <RatingBars buckets={toRatingBuckets(stats.ratingDistribution)} />
@@ -100,18 +111,18 @@ export const ProfileStatsPage = ({ username, now: nowProp }: ProfileStatsPagePro
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Block title="Top genres">
+        <Block title={t("stats.page.blocks.topGenres")}>
           {stats.topGenres.length > 0 ? (
             <RankedBars rows={stats.topGenres.map((row) => ({ label: row.genre, count: row.count }))} />
           ) : (
-            <p className="body-s text-muted-foreground">Not enough data yet.</p>
+            <p className="body-s text-muted-foreground">{t("stats.page.blocks.notEnoughData")}</p>
           )}
         </Block>
-        <Block title="Top directors">
+        <Block title={t("stats.page.blocks.topDirectors")}>
           {stats.topDirectors.length > 0 ? (
             <RankedBars rows={stats.topDirectors.map((row) => ({ label: row.director, count: row.count, slug: row.slug }))} />
           ) : (
-            <p className="body-s text-muted-foreground">Not enough data yet.</p>
+            <p className="body-s text-muted-foreground">{t("stats.page.blocks.notEnoughData")}</p>
           )}
         </Block>
       </div>

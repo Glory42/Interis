@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronUp, Film, GripVertical, Tv, X } from "lucide-react";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { ListEntryNoteField } from "@/features/lists/components/ListEntryNoteField";
+import { formatNumber } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
@@ -46,6 +48,7 @@ export const ListItemsEditor = ({
   onDescriptionChange,
   onDescriptionBlur,
 }: ListItemsEditorProps) => {
+  const { t } = useTranslation();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
@@ -81,7 +84,7 @@ export const ListItemsEditor = ({
       <div className="border-t border-b border-[color:var(--line)] py-8 text-center">
         <Film aria-hidden className="mx-auto mb-2 size-5 text-[color:var(--faint)]" />
         <p className="text-[13px] text-muted-foreground">
-          No titles yet. Search above to add a film or TV show.
+          {t("lists.itemsEditor.empty")}
         </p>
       </div>
     );
@@ -92,6 +95,7 @@ export const ListItemsEditor = ({
       {items.map((item, idx) => {
         const itemId = item.id;
         const itemTitle = item.title;
+        const fallbackTitle = itemTitle ?? t("lists.itemsEditor.fallbackTitle");
         const isFilm = item.itemType === "movie";
         const TypeIcon = isFilm ? Film : Tv;
         const isThisItemRemoving =
@@ -126,7 +130,7 @@ export const ListItemsEditor = ({
 
             {showRanked ? (
               <span
-                aria-label={`Rank ${idx + 1}`}
+                aria-label={t("lists.itemsEditor.rankAria", { rank: formatNumber(idx + 1) })}
                 className="pt-0.5 text-center font-display text-[19px] leading-none font-semibold text-primary italic tabular-nums sm:text-[21px]"
               >
                 {String(idx + 1).padStart(2, "0")}
@@ -149,7 +153,7 @@ export const ListItemsEditor = ({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="user-text font-display text-[18px] leading-[1.15] font-bold text-foreground sm:text-[19px]">
-                    {itemTitle ?? "Unknown"}
+                    {itemTitle ?? t("lists.itemsEditor.unknown")}
                   </p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[9px] tracking-[0.06em] text-[color:var(--faint)]">
                     {item.releaseYear ? (
@@ -165,7 +169,7 @@ export const ListItemsEditor = ({
                       )}
                     >
                       <TypeIcon aria-hidden className="size-2.5" />
-                      {isFilm ? "Film" : "TV"}
+                      {isFilm ? t("lists.kind.film") : t("lists.kind.tv")}
                     </span>
                   </p>
                 </div>
@@ -175,7 +179,7 @@ export const ListItemsEditor = ({
                     type="button"
                     disabled={idx === 0 || isReorderPending}
                     onClick={() => { void handleMoveItem(idx, -1); }}
-                    aria-label={`Move ${itemTitle ?? "title"} up`}
+                    aria-label={t("lists.itemsEditor.moveUpAria", { title: fallbackTitle })}
                     className="grid size-8 place-items-center rounded-full border border-[color:var(--line)] text-muted-foreground transition-colors hover:border-[color:var(--line-strong)] hover:bg-foreground/5 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
                   >
                     <ChevronUp className="size-3.5" />
@@ -184,7 +188,7 @@ export const ListItemsEditor = ({
                     type="button"
                     disabled={idx === items.length - 1 || isReorderPending}
                     onClick={() => { void handleMoveItem(idx, 1); }}
-                    aria-label={`Move ${itemTitle ?? "title"} down`}
+                    aria-label={t("lists.itemsEditor.moveDownAria", { title: fallbackTitle })}
                     className="grid size-8 place-items-center rounded-full border border-[color:var(--line)] text-muted-foreground transition-colors hover:border-[color:var(--line-strong)] hover:bg-foreground/5 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
                   >
                     <ChevronDown className="size-3.5" />
@@ -193,7 +197,7 @@ export const ListItemsEditor = ({
                     type="button"
                     disabled={isAnyRemovePending}
                     onClick={() => onRemove(itemId)}
-                    aria-label={`Remove ${itemTitle ?? "title"}`}
+                    aria-label={t("lists.itemsEditor.removeAria", { title: fallbackTitle })}
                     className="grid size-8 place-items-center rounded-full border border-[color:var(--line)] text-muted-foreground/70 transition-colors hover:border-destructive/55 hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
                   >
                     {isThisItemRemoving ? (
@@ -208,7 +212,7 @@ export const ListItemsEditor = ({
               <ListEntryNoteField
                 id={`list-item-description-${safeId(itemId)}`}
                 value={item.description}
-                title={itemTitle ?? "this title"}
+                title={itemTitle ?? t("lists.itemsEditor.fallbackThisTitle")}
                 onChange={(value) => onDescriptionChange(itemId, value)}
                 onBlur={onDescriptionBlur ? () => onDescriptionBlur(itemId) : undefined}
               />

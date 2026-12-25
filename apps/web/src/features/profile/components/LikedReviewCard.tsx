@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import type { LikedReview } from "@/features/profile/api";
 import { formatRelativeTime } from "@/lib/time";
@@ -9,6 +10,7 @@ export const LikedReviewCard = memo(function LikedReviewCard({
 }: {
   review: LikedReview;
 }) {
+  const { t } = useTranslation();
   const route = review.mediaType === "movie" ? "/movies/$tmdbId" : "/serials/$tmdbId";
   const tmdbId = review.mediaTmdbId;
 
@@ -59,8 +61,8 @@ export const LikedReviewCard = memo(function LikedReviewCard({
           </p>
 
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] text-muted-foreground">
-              by{" "}
+            <span className="flex items-center gap-1 font-mono text-[10px] text-muted-foreground">
+              {t("profile.likedReview.byPrefix")}{" "}
               <Link
                 to="/profile/$username"
                 params={{ username: review.reviewerUsername }}
@@ -71,7 +73,7 @@ export const LikedReviewCard = memo(function LikedReviewCard({
             </span>
             <span className="font-mono text-[10px] text-muted-foreground">·</span>
             <span className="font-mono text-[10px] text-muted-foreground">
-              liked {formatRelativeTime(review.likedAt)}
+              {t("profile.likedReview.liked", { time: formatRelativeTime(review.likedAt) })}
             </span>
           </div>
         </div>

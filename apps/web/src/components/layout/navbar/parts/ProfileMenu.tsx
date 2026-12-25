@@ -52,7 +52,7 @@ export const ProfileMenu = ({
         {shouldShowProfileImage ? (
           <img
             src={profileImageUrl ?? undefined}
-            alt={`${user.username} avatar`}
+            alt={t("nav.profileMenu.avatarAlt", { username: user.username })}
             className="h-4 w-4 rounded-full border object-cover"
             style={{ borderColor: "var(--line-strong)" }}
             onError={() => {

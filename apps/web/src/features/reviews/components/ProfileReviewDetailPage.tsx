@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { ProfileReviewCommentsSection } from "@/features/reviews/components/profile-review-detail/ProfileReviewCommentsSection";
@@ -20,6 +21,7 @@ import {
 } from "@/features/reviews/hooks/useReviews";
 import { useDeleteReview } from "@/features/reviews/hooks/useDeleteReview";
 import { ReportContentDialog } from "@/components/reports/ReportContentDialog";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import { runDialogSubmit } from "@/lib/fire-and-forget";
 
 type ProfileReviewDetailPageProps = {
@@ -31,6 +33,7 @@ export function ProfileReviewDetailPage({
   username,
   reviewId,
 }: ProfileReviewDetailPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -159,9 +162,9 @@ export function ProfileReviewDetailPage({
           />
           <ConfirmDialog
             isOpen={isDeleteDialogOpen}
-            title="Delete this review?"
-            description="Its likes and comments go with it. This can't be undone."
-            confirmLabel="Delete"
+            title={t("reviews.detail.deleteDialog.title")}
+            description={t("reviews.detail.deleteDialog.description")}
+            confirmLabel={t("reviews.detail.deleteDialog.confirm")}
             isDestructive
             isConfirming={deleteReviewMutation.isPending}
             onConfirm={() => {
@@ -171,9 +174,8 @@ export function ProfileReviewDetailPage({
           >
             {deleteReviewMutation.isError ? (
               <p className="mt-2 text-xs text-destructive">
-                {deleteReviewMutation.error instanceof Error
-                  ? deleteReviewMutation.error.message
-                  : "Could not delete review."}
+                {localizedApiErrorMessage(deleteReviewMutation.error) ??
+                  t("reviews.detail.deleteDialog.error")}
               </p>
             ) : null}
           </ConfirmDialog>

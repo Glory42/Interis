@@ -8,16 +8,42 @@ export * from "./profile-social-catalog";
 
 export type ProfileSocialValues = Partial<Record<ProfileSocialPlatform, string>>;
 
+export type SocialLinkErrorCode =
+  | "invalidHandle"
+  | "wrongHost"
+  | "profileLinkOrHandle"
+  | "pasteProfileLink"
+  | "httpScheme"
+  | "invalidLink"
+  | "fullProfileLink"
+  | "invalidProfile";
+
+type SocialLinkErrorDetails = {
+  platform?: ProfileSocialPlatform;
+  host?: string;
+};
+
 export class SocialLinkValidationError extends Error {
-  constructor(message: string) {
+  readonly code: SocialLinkErrorCode;
+  readonly platform?: ProfileSocialPlatform;
+  readonly host?: string;
+
+  constructor(code: SocialLinkErrorCode, message: string, details: SocialLinkErrorDetails = {}) {
     super(message);
     this.name = "SocialLinkValidationError";
+    this.code = code;
+    this.platform = details.platform;
+    this.host = details.host;
   }
 }
 
 const invalidSocialError = (platform: ProfileSocialPlatform): SocialLinkValidationError => {
   const { label } = PROFILE_SOCIAL_PLATFORM_CONFIG[platform];
-  return new SocialLinkValidationError(`Enter a valid ${label} handle or profile link`);
+  return new SocialLinkValidationError(
+    "invalidHandle",
+    `Enter a valid ${label} handle or profile link`,
+    { platform },
+  );
 };
 
 const hostMatches = (host: string, hosts?: readonly string[]): boolean =>
@@ -52,11 +78,19 @@ const normalizeParsedUrl = (platform: ProfileSocialPlatform, parsed: URL): strin
       throw invalidSocialError(platform);
     }
   } else if (!hostMatches(host, config.hosts)) {
-    throw new SocialLinkValidationError(`${config.label} link must point to ${config.label}`);
+    throw new SocialLinkValidationError(
+      "wrongHost",
+      `${config.label} link must point to ${config.label}`,
+      { platform },
+    );
   }
 
   if (platform !== "website" && (parsed.pathname === "/" || parsed.pathname === "")) {
-    throw new SocialLinkValidationError(`Enter your ${config.label} profile link or handle`);
+    throw new SocialLinkValidationError(
+      "profileLinkOrHandle",
+      `Enter your ${config.label} profile link or handle`,
+      { platform },
+    );
   }
 
   const protocol = platform === "website" ? parsed.protocol : "https:";
@@ -165,12 +199,29 @@ const HOST_ENTRIES = PROFILE_SOCIAL_PLATFORMS.flatMap((platform) =>
 
 export type SocialLinkDetection =
   | { ok: true; platform: ProfileSocialPlatform; url: string }
-  | { ok: false; message: string };
+  | {
+      ok: false;
+      code: SocialLinkErrorCode;
+      message: string;
+      platform?: ProfileSocialPlatform;
+      host?: string;
+    };
 
-const invalid = (message: string): SocialLinkDetection => ({
+const invalid = (
+  code: SocialLinkErrorCode,
+  message: string,
+  details: SocialLinkErrorDetails = {},
+): SocialLinkDetection => ({
   ok: false,
+  code,
   message,
+  ...details,
 });
+
+const invalidFromError = (error: unknown): SocialLinkDetection =>
+  error instanceof SocialLinkValidationError
+    ? invalid(error.code, error.message, { platform: error.platform, host: error.host })
+    : invalid("invalidProfile", "That link is not a valid profile.");
 
 const platformForHost = (host: string): ProfileSocialPlatform | null => {
   const match = HOST_ENTRIES.find(
@@ -182,11 +233,11 @@ const platformForHost = (host: string): ProfileSocialPlatform | null => {
 export const detectSocialPlatformFromLink = (raw: string): SocialLinkDetection => {
   const value = raw.trim();
   if (value.length === 0 || value.length > MAX_SOCIAL_LENGTH) {
-    return invalid("Paste a profile link, like https://instagram.com/yourname.");
+    return invalid("pasteProfileLink", "Paste a profile link, like https://instagram.com/yourname.");
   }
 
   if (/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^https?:\/\//i.test(value)) {
-    return invalid("Links must start with http:// or https://.");
+    return invalid("httpScheme", "Links must start with http:// or https://.");
   }
 
   const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
@@ -195,16 +246,16 @@ export const detectSocialPlatformFromLink = (raw: string): SocialLinkDetection =
   try {
     parsed = new URL(candidate);
   } catch {
-    return invalid("That doesn't look like a link. Paste your full profile URL.");
+    return invalid("invalidLink", "That doesn't look like a link. Paste your full profile URL.");
   }
 
   if (parsed.username || parsed.password) {
-    return invalid("That doesn't look like a link. Paste your full profile URL.");
+    return invalid("invalidLink", "That doesn't look like a link. Paste your full profile URL.");
   }
 
   const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
   if (!host.includes(".")) {
-    return invalid("That doesn't look like a link. Paste your full profile URL.");
+    return invalid("invalidLink", "That doesn't look like a link. Paste your full profile URL.");
   }
 
   const platform = platformForHost(host);
@@ -212,12 +263,16 @@ export const detectSocialPlatformFromLink = (raw: string): SocialLinkDetection =
 
   if (platform) {
     if (!hasProfilePath) {
-      return invalid(`Paste your full profile link from that site, not just ${host}.`);
+      return invalid(
+        "fullProfileLink",
+        `Paste your full profile link from that site, not just ${host}.`,
+        { platform, host },
+      );
     }
     try {
       return { ok: true, platform, url: normalizeParsedUrl(platform, parsed) };
     } catch (error) {
-      return invalid(error instanceof Error ? error.message : "That link is not a valid profile.");
+      return invalidFromError(error);
     }
   }
 
@@ -229,7 +284,7 @@ export const detectSocialPlatformFromLink = (raw: string): SocialLinkDetection =
   try {
     return { ok: true, platform: resolvedPlatform, url: normalizeParsedUrl(resolvedPlatform, parsed) };
   } catch (error) {
-    return invalid(error instanceof Error ? error.message : "That link is not a valid profile.");
+    return invalidFromError(error);
   }
 };
 

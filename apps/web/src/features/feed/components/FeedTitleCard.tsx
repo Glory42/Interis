@@ -1,5 +1,6 @@
 import { memo, useState, type MouseEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import { EditButton, LikeButton } from "@/features/feed/components/EngagementActionBar";
 import { FeedTitleEditDialog } from "@/features/feed/components/FeedTitleEditDialog";
@@ -9,6 +10,8 @@ import type { FeedTitleGroup } from "@/features/feed/types";
 import { verbFor, watchedDayLabel } from "@/features/feed/components/feed-days";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { isCardBackgroundClick } from "@/lib/card-click";
+import { formatRatingLabel } from "@/lib/rating";
+import { formatDateValue } from "@/lib/format-locale";
 import { LikeMark } from "@/components/ui/LikeMark";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -31,6 +34,7 @@ const ReviewLike = ({ reviewId, engagement }: { reviewId: string; engagement: Fe
 
 // One watch, one card: who, when, the title, the score, the like and the review.
 export const FeedTitleCard = memo(function FeedTitleCard({ group, day }: { group: FeedTitleGroup; day: string }) {
+  const { t } = useTranslation();
   const [showSpoilers, setShowSpoilers] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const { user } = useAuth();
@@ -85,10 +89,12 @@ export const FeedTitleCard = memo(function FeedTitleCard({ group, day }: { group
           <span className="text-muted-foreground">{verbFor(group)}</span>
           <time
             dateTime={group.createdAt}
-            title={`Logged ${createdAt.toLocaleString()}`}
+            title={t("feed.card.loggedTitle", {
+              date: formatDateValue(createdAt, { dateStyle: "medium", timeStyle: "short" }),
+            })}
             className="mono-meta ml-auto text-[color:var(--faint)]"
           >
-            {`${pad(createdAt.getHours())}:${pad(createdAt.getMinutes())}`}
+            {formatDateValue(createdAt, { hour: "2-digit", minute: "2-digit", hour12: false })}
           </time>
         </p>
         <Link
@@ -110,7 +116,7 @@ export const FeedTitleCard = memo(function FeedTitleCard({ group, day }: { group
             {group.rating !== null ? (
               <>
                 <RocketDisplay rating={group.rating} size="sm" />
-                <span className="mono-meta text-muted-foreground">{`${group.rating}/10`}</span>
+                <span className="mono-meta text-muted-foreground">{formatRatingLabel(group.rating)}</span>
               </>
             ) : null}
             {group.liked ? (
@@ -123,7 +129,7 @@ export const FeedTitleCard = memo(function FeedTitleCard({ group, day }: { group
           <>
             {review.containsSpoilers && !showSpoilers ? (
               <button type="button" onClick={() => setShowSpoilers(true)} className="body-s mt-2 text-muted-foreground underline">
-                Show spoilers
+                {t("feed.card.showSpoilers")}
               </button>
             ) : (
               <Link
@@ -142,7 +148,7 @@ export const FeedTitleCard = memo(function FeedTitleCard({ group, day }: { group
                 params={{ username: actor.username, reviewId: review.id }}
                 className="uppercase hover:text-foreground"
               >
-                Reply
+                {t("feed.card.reply")}
               </Link>
               {canEdit ? <EditButton onClick={() => setIsEditing(true)} /> : null}
             </div>

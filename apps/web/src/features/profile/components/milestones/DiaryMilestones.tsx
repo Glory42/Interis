@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Ticket } from "lucide-react";
 import type { DiaryItem } from "@/features/profile/api";
+import { formatNumber } from "@/lib/format-locale";
 import { toDiaryMilestones } from "./diary-milestones";
 
 type DiaryMilestonesProps = {
@@ -9,6 +11,7 @@ type DiaryMilestonesProps = {
 
 // The earned diary milestones, shown as a little marquee strip above the diary months.
 export const DiaryMilestones = ({ items, totalLogs }: DiaryMilestonesProps) => {
+  const { t } = useTranslation();
   const milestones = toDiaryMilestones(
     items.map((item) => item.watchedDate),
     totalLogs,
@@ -19,10 +22,10 @@ export const DiaryMilestones = ({ items, totalLogs }: DiaryMilestonesProps) => {
   }
 
   return (
-    <section aria-label="Diary milestones" className="mb-4">
+    <section aria-label={t("profile.diary.milestones.aria")} className="mb-4">
       <div className="slate mono-meta uppercase">
-        <span>Marquee</span>
-        <span>{milestones.length === 1 ? "1 earned" : `${milestones.length} earned`}</span>
+        <span>{t("profile.diary.milestones.marquee")}</span>
+        <span>{t("profile.diary.milestones.earned", { formatted: formatNumber(milestones.length) })}</span>
       </div>
       <ul className="flex flex-wrap gap-2 rounded-b-[3px] border border-t-0 border-[color:var(--line)] p-3">
         {milestones.map((milestone) => (

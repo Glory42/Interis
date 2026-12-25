@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Ellipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ListRole } from "@/features/lists/api";
@@ -26,21 +27,22 @@ export const ListDetailActionsMenu = ({
   onLeave,
   onReport,
 }: ListDetailActionsMenuProps) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
   const actions: Action[] =
     role === "owner"
       ? [
-          { label: "Edit", onSelect: onEdit },
-          { label: "Manage collaborators", onSelect: onManageCollaborators },
-          { label: "Delete", onSelect: onDelete, isDestructive: true },
+          { label: t("lists.actions.edit"), onSelect: onEdit },
+          { label: t("lists.actions.manageCollaborators"), onSelect: onManageCollaborators },
+          { label: t("lists.actions.delete"), onSelect: onDelete, isDestructive: true },
         ]
       : role === "collaborator"
         ? [
-            { label: "Edit entries", onSelect: onEdit },
-            { label: "Leave list", onSelect: onLeave, isDestructive: true },
+            { label: t("lists.actions.editEntries"), onSelect: onEdit },
+            { label: t("lists.actions.leaveList"), onSelect: onLeave, isDestructive: true },
           ]
-        : [{ label: "Report list", onSelect: onReport }];
+        : [{ label: t("lists.actions.reportList"), onSelect: onReport }];
 
   return (
     <div
@@ -51,7 +53,7 @@ export const ListDetailActionsMenu = ({
       <Button
         variant="icon"
         size="md"
-        aria-label="List actions"
+        aria-label={t("lists.actions.aria")}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}

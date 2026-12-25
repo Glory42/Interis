@@ -1,3 +1,5 @@
+import type { ErrorComponentProps } from "@tanstack/react-router";
+import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 import { LegalDocumentPage } from "./components/LegalDocumentPage";
 import { legalPageHead } from "./head";
 import { getLegalDocument } from "./registry";
@@ -10,5 +12,8 @@ export const legalRouteOptions = (id: LegalDocumentId) => {
   return {
     head: () => legalPageHead(document),
     component: () => <LegalDocumentPage document={document} />,
+    errorComponent: (props: ErrorComponentProps) => (
+      <RouteErrorBoundary {...props} titleKey="legal.routeError.title" />
+    ),
   };
 };

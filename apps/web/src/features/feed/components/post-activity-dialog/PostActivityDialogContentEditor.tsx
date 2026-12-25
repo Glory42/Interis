@@ -1,6 +1,7 @@
-
+import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/ui/textarea";
 import { TickLoader } from "@/components/ui/tick-loader";
+import { formatNumber } from "@/lib/format-locale";
 
 type PostActivityDialogContentEditorProps = {
   isEditing: boolean;
@@ -25,6 +26,8 @@ export const PostActivityDialogContentEditor = ({
   onCancelEditing,
   onSaveEditing,
 }: PostActivityDialogContentEditorProps) => {
+  const { t } = useTranslation();
+
   if (isEditing) {
     return (
       <div className="space-y-2">
@@ -39,7 +42,7 @@ export const PostActivityDialogContentEditor = ({
         />
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[10px] text-muted-foreground">
-            {currentEditDraft.length}/250
+            {formatNumber(currentEditDraft.length)}/{formatNumber(250)}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -47,7 +50,7 @@ export const PostActivityDialogContentEditor = ({
               onClick={onCancelEditing}
               className="rounded-full border border-border/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
             >
-              cancel
+              {t("feed.postDialog.cancel")}
             </button>
             <button
               type="button"
@@ -57,10 +60,10 @@ export const PostActivityDialogContentEditor = ({
             >
               {isSaving ? (
                 <span className="inline-flex items-center gap-1">
-                  <TickLoader /> saving
+                  <TickLoader /> {t("feed.postDialog.saving")}
                 </span>
               ) : (
-                "save"
+                t("feed.postDialog.save")
               )}
             </button>
           </div>

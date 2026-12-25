@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { PostActivityDialogActions } from "@/features/feed/components/post-activity-dialog/PostActivityDialogActions";
@@ -32,6 +33,7 @@ export const PostActivityDialog = ({
   mode,
   onClose,
 }: PostActivityDialogProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -73,13 +75,7 @@ export const PostActivityDialog = ({
     commentDraft.trim().length <= 1000 &&
     !addCommentMutation.isPending;
 
-  const dialogTitle = useMemo(() => {
-    if (item.movie?.title) {
-      return item.movie.title;
-    }
-
-    return "Network post";
-  }, [item.movie?.title]);
+  const dialogTitle = item.movie?.title ?? t("feed.postDialog.titleFallback");
 
   const goToLogin = async () => {
     const redirectPath = `${window.location.pathname}${window.location.search}`;
@@ -138,7 +134,7 @@ export const PostActivityDialog = ({
     <ModalShell
       onClose={onClose}
       containerClassName="max-w-2xl px-4 py-6 sm:py-10"
-      ariaCloseLabel="Close post dialog"
+      ariaCloseLabel={t("feed.postDialog.closeAria")}
     >
       <section className="theme-modal-panel relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden border border-border/80 bg-card/95 p-0 animate-fade-up">
         <PostActivityDialogHeader dialogTitle={dialogTitle} onClose={onClose} />

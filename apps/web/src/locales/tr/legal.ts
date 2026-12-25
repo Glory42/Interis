@@ -2,6 +2,14 @@ import type { WidenStrings } from "../types";
 import type { enLegal } from "../en/legal";
 
 export const trLegal = {
+  head: {
+    title: "Yasal · Interis",
+    description:
+      "Interis gizlilik politikası, hizmet koşulları, çerez politikası ve KVKK aydınlatma metni.",
+  },
+  routeError: {
+    title: "Yasal belge kullanılamıyor",
+  },
   page: {
     languageEnglish: "İngilizce",
     languageTurkish: "Türkçe",

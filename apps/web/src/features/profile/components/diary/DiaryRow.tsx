@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Ellipsis, Lock } from "lucide-react";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
@@ -18,15 +19,16 @@ type DiaryRowProps = {
 
 // One log line: the day (first row of the day only), poster, title, rockets and like, rewatch, review marks.
 export const DiaryRow = ({ row, username, isOwner = false }: DiaryRowProps) => {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   // Ten rockets don't fit beside the title on a phone; one rocket and the score do.
   const isPhone = useMediaQuery(PHONE_QUERY);
   const canEdit = isOwner && row.tmdbId !== null;
   const isSeries = row.channel === "serial";
   const kicker = [
-    isSeries ? "Series" : "Film",
-    row.rewatch ? "rewatch" : null,
-    row.dayLabel && row.dayLabel.count >= 2 ? "double feature" : null,
+    isSeries ? t("profile.mediaKinds.series") : t("profile.mediaKinds.film"),
+    row.rewatch ? t("profile.diary.row.rewatch") : null,
+    row.dayLabel && row.dayLabel.count >= 2 ? t("profile.diary.row.doubleFeature") : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -52,7 +54,7 @@ export const DiaryRow = ({ row, username, isOwner = false }: DiaryRowProps) => {
         <p className={`kicker text-[9px] ${isSeries ? "text-[color:var(--series)]" : "text-[color:var(--film)]"}`}>{kicker}</p>
         {row.note ? (
           <p className="body-s mt-0.5 flex items-center gap-1 text-muted-foreground" title={row.note}>
-            <Lock aria-label="Private note" className="size-3 shrink-0" />
+            <Lock aria-label={t("profile.diary.row.privateNoteAria")} className="size-3 shrink-0" />
             <span className="truncate italic">{row.note}</span>
           </p>
         ) : null}
@@ -60,12 +62,12 @@ export const DiaryRow = ({ row, username, isOwner = false }: DiaryRowProps) => {
       {row.rating !== null ? <RocketDisplay rating={row.rating} size="sm" variant={isPhone ? "compact" : "row"} /> : null}
       <span className="flex w-14 shrink-0 items-center justify-end gap-1.5 text-sm">
         {row.isLiked ? <LikeMark /> : null}
-        {row.rewatch ? <span aria-label="Rewatch" className="text-primary">↻</span> : null}
+        {row.rewatch ? <span aria-label={t("profile.diary.row.rewatchAria")} className="text-primary">↻</span> : null}
         {row.review ? (
           <Link
             to="/reviews/$username/$reviewId"
             params={{ username, reviewId: row.review.id }}
-            aria-label="Review"
+            aria-label={t("profile.diary.row.reviewAria")}
             className="text-primary"
             viewTransition
           >
@@ -78,7 +80,7 @@ export const DiaryRow = ({ row, username, isOwner = false }: DiaryRowProps) => {
           type="button"
           onClick={() => setIsEditing(true)}
           className="flex size-8 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"
-          aria-label={`Edit log of ${row.title}`}
+          aria-label={t("profile.diary.row.editLogAria", { title: row.title })}
         >
           <Ellipsis aria-hidden className="size-4" />
         </button>

@@ -1,27 +1,30 @@
 import { memo, useState, type MouseEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import { toIsoWeek } from "@interis/core";
 import type { UserReview } from "@/features/profile/api";
+import { formatWeekdayMonthDay } from "@/features/profile/utils/profile.utils";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { isCardBackgroundClick } from "@/lib/card-click";
-
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const kickerFor = (review: UserReview) => {
-  const kind = review.mediaType === "tv" ? "Series" : "Film";
-  const date = new Date(review.createdAt);
-  if (Number.isNaN(date.getTime())) return `${kind} · reviewed`;
-  return `${kind} · reviewed ${WEEKDAYS[date.getDay()]} ${MONTHS[date.getMonth()]} ${date.getDate()} · WK ${toIsoWeek(date)}`;
-};
+import { formatNumber } from "@/lib/format-locale";
 
 // One review in a hairline row: dated kicker, title and rockets, then the review as a serif quote.
 export const ProfileReviewRow = memo(function ProfileReviewRow({ review, username }: { review: UserReview; username: string }) {
+  const { t } = useTranslation();
   const [isRevealed, setIsRevealed] = useState(false);
   const to = review.mediaType === "tv" ? "/serials/$tmdbId" : "/movies/$tmdbId";
   const isTv = review.mediaType === "tv";
   const navigate = useNavigate();
+  const kind = isTv ? t("profile.mediaKinds.series") : t("profile.mediaKinds.film");
+  const date = new Date(review.createdAt);
+  const kicker = Number.isNaN(date.getTime())
+    ? t("profile.reviewRow.kickerNoDate", { kind })
+    : t("profile.reviewRow.kicker", {
+        kind,
+        date: formatWeekdayMonthDay(date),
+        week: formatNumber(toIsoWeek(date), { useGrouping: false }),
+      });
 
   // The whole row opens the review.
   const openReview = (event: MouseEvent<HTMLElement>) => {
@@ -38,7 +41,7 @@ export const ProfileReviewRow = memo(function ProfileReviewRow({ review, usernam
         <img src={getPosterUrl(review.posterPath)} alt="" className="aspect-2/3 w-14 rounded-[2px] object-cover" loading="lazy" />
       </Link>
       <div className="min-w-0 flex-1">
-        <p className={`kicker ${isTv ? "text-[color:var(--series)]" : "text-[color:var(--film)]"}`}>{kickerFor(review)}</p>
+        <p className={`kicker ${isTv ? "text-[color:var(--series)]" : "text-[color:var(--film)]"}`}>{kicker}</p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2">
           <Link to={to} params={{ tmdbId: String(review.tmdbId) }} className="display-4 text-foreground hover:underline" viewTransition>
             {review.title}
@@ -48,7 +51,7 @@ export const ProfileReviewRow = memo(function ProfileReviewRow({ review, usernam
         </p>
         {review.containsSpoilers && !isRevealed ? (
           <button type="button" onClick={() => setIsRevealed(true)} className="mono-meta mt-2 uppercase text-[color:var(--warning)] hover:underline">
-            ⚠ Spoilers · reveal
+            {t("profile.reviewRow.spoilersReveal")}
           </button>
         ) : (
           <Link
@@ -66,7 +69,7 @@ export const ProfileReviewRow = memo(function ProfileReviewRow({ review, usernam
           className="mono-meta mt-2 inline-block uppercase text-muted-foreground hover:text-foreground"
           viewTransition
         >
-          Read →
+          {t("profile.reviewRow.read")}
         </Link>
       </div>
     </article>

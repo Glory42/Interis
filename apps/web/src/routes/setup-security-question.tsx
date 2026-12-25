@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { SetupSecurityQuestionForm } from "@/features/auth/components/SetupSecurityQuestionForm";
+import { translate } from "@/features/locale/i18n";
 import { requireAuthenticatedUser } from "@/lib/router/auth-guards";
+import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 
 export const Route = createFileRoute("/setup-security-question")({
   beforeLoad: async ({ context }) => {
@@ -10,7 +12,16 @@ export const Route = createFileRoute("/setup-security-question")({
       skipSecurityQuestionCheck: true,
     });
   },
+  head: () => ({
+    meta: [
+      { title: translate("auth.setupQuestion.head.title") },
+      { name: "description", content: translate("auth.setupQuestion.head.description") },
+    ],
+  }),
   component: SetupSecurityQuestionPage,
+  errorComponent: (props) => (
+    <RouteErrorBoundary {...props} titleKey="auth.setupQuestion.routeError.title" />
+  ),
 });
 
 function SetupSecurityQuestionPage() {

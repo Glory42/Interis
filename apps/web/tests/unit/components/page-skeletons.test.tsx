@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { http } from "msw";
-import { screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient } from "@tanstack/react-query";
 import { server } from "../../support/msw/server";
@@ -29,6 +29,8 @@ import { ProfileReviewsPage } from "@/features/profile/pages/ProfileReviewsPage"
 import { ProfileWatchingPage } from "@/features/profile/pages/ProfileWatchingPage";
 import { FollowListDialog } from "@/features/social/components/FollowListDialog";
 import { AdminPanelState } from "@/features/admin/components/AdminPanelState";
+import { ProfileHeaderSkeleton, SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { SettingsBlockedSection } from "@/features/settings/components/sections/SettingsBlockedSection";
 
 const signedIn = () => {
@@ -111,5 +113,27 @@ describe("section skeletons", () => {
       expect(await screen.findByRole("status", { name: `Loading liked ${to}` })).toBeInTheDocument();
       expect(screen.queryByText(/Loading/)).not.toBeInTheDocument();
     }
+  });
+});
+
+describe("localized shared skeletons", () => {
+  it("renders the shared profile and settings skeleton labels in Turkish", async () => {
+    setActiveLocale("tr", { persist: false });
+    renderWithProviders(
+      <>
+        <ProfileHeaderSkeleton />
+        <SettingsSectionSkeleton />
+      </>,
+    );
+
+    expect(
+      await screen.findByRole("status", { name: "Profil yükleniyor" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "Ayarlar yükleniyor" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Loading/)).not.toBeInTheDocument();
+    cleanup();
+    setActiveLocale("en", { persist: false });
   });
 });

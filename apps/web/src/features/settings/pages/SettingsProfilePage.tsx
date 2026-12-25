@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -10,6 +11,7 @@ import { useProfileSettingsDraft } from "@/features/settings/hooks/useProfileSet
 import type { MeProfile } from "@/types/api";
 
 const ProfileSettingsEditor = ({ user }: { user: MeProfile }) => {
+  const { t } = useTranslation();
   const draft = useProfileSettingsDraft(user);
 
   return (
@@ -20,12 +22,12 @@ const ProfileSettingsEditor = ({ user }: { user: MeProfile }) => {
           void draft.saveChanges();
         }}
       >
-        <h2 className="sr-only">Profile</h2>
+        <h2 className="sr-only">{t("settings.profile.title")}</h2>
         <div className="grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
           <div className="min-w-0">
             <SettingsProfileSection />
           </div>
-          <aside className="flex min-w-0 flex-col gap-8" aria-label="Favorites and genres">
+          <aside className="flex min-w-0 flex-col gap-8" aria-label={t("settings.profile.asideAria")}>
             <SettingsFavoritesSection />
             <SettingsGenresSection />
           </aside>
@@ -37,13 +39,15 @@ const ProfileSettingsEditor = ({ user }: { user: MeProfile }) => {
             size="md"
             disabled={!draft.isDirty || draft.isSaving}
           >
-            {draft.isSaving ? "Saving..." : "Save changes"}
+            {draft.isSaving
+              ? t("settings.status.savingDots")
+              : t("settings.actions.saveChanges")}
           </Button>
           <SettingsSaveStatus
             error={draft.saveError}
             isSaving={draft.isSaving}
             success={draft.saveSuccess}
-            hint={draft.isDirty && !draft.isSaving ? "Unsaved changes." : null}
+            hint={draft.isDirty && !draft.isSaving ? t("settings.status.unsavedChanges") : null}
             className="min-w-0"
           />
         </div>
@@ -55,10 +59,11 @@ const ProfileSettingsEditor = ({ user }: { user: MeProfile }) => {
 // Combined Profile tab: details on the left, Top 4 and genres on the right.
 // One Save changes button commits every draft on this page together.
 export const SettingsProfilePage = () => {
+  const { t } = useTranslation();
   const { user, isUserLoading } = useAuth();
 
   if (isUserLoading || !user) {
-    return <SettingsSectionSkeleton label="Loading profile settings" />;
+    return <SettingsSectionSkeleton label={t("settings.profile.loading")} />;
   }
 
   return <ProfileSettingsEditor user={user} />;

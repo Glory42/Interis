@@ -23,6 +23,7 @@ export const enNav = {
   profileMenu: {
     openAria: "Open profile menu",
     menuAria: "Profile options",
+    avatarAlt: "{{username}} avatar",
     profile: "Profile",
     admin: "Admin",
     theme: "Theme",
