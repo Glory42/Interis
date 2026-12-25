@@ -15,6 +15,7 @@ import { formatOneDecimal } from "@/lib/format-locale";
 type FilmDetailsMainSectionProps = {
   detail: FilmDetailResponse;
   actionsSlot?: ReactNode;
+  notice?: ReactNode;
 };
 
 // Language and country sit on the hero slate; money rounds out the credits.
@@ -33,7 +34,7 @@ const buildFactRows = (
   ];
 };
 
-export const FilmDetailsMainSection = ({ detail, actionsSlot }: FilmDetailsMainSectionProps) => {
+export const FilmDetailsMainSection = ({ detail, actionsSlot, notice }: FilmDetailsMainSectionProps) => {
   const { t } = useTranslation();
   const movie = detail.movie;
   const communityRatingLabel =
@@ -62,6 +63,7 @@ export const FilmDetailsMainSection = ({ detail, actionsSlot }: FilmDetailsMainS
       runtimeLabel={formatRuntimeLabel(movie.runtime)}
       actionsSlot={actionsSlot}
       followingSlot={<MediaFollowingPanel kind="film" tmdbId={movie.tmdbId} />}
+      notice={notice}
     />
   );
 };

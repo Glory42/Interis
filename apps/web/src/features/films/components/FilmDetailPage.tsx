@@ -10,7 +10,9 @@ import { useFilmDetailView } from "@/features/films/hooks/useFilms";
 import { LetterboxHero } from "@/features/media/detail/LetterboxHero";
 import { MediaDetailActionCard } from "@/features/media/detail/MediaDetailActionCard";
 import { MediaDetailFallback } from "@/features/media/detail/MediaDetailFallback";
+import { TranslationFallbackNotice } from "@/features/media/detail/TranslationFallbackNotice";
 import { isValidTmdbId, useMediaDetail } from "@/features/media/detail/use-media-detail";
+import { useLocale } from "@/features/locale/useLocale";
 import { BELOW_MD_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { MediaSimilarSection } from "@/features/media/detail/MediaSimilarSection";
 import { MediaActionsSidebar } from "@/features/media/detail/MediaActionsSidebar";
@@ -24,6 +26,7 @@ type FilmDetailPageProps = {
 
 export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const isValidId = isValidTmdbId(tmdbId);
   const [reviewsSort, setReviewsSort] =
     useState<FilmDetailReviewSort>("popular");
@@ -123,7 +126,15 @@ export function FilmDetailPage({ tmdbId }: FilmDetailPageProps) {
             {isBelowMd ? null : actionCard}
           </MediaActionsSidebar>
 
-          <FilmDetailsMainSection detail={detail} actionsSlot={isBelowMd ? actionCard : null} />
+          <FilmDetailsMainSection
+            detail={detail}
+            actionsSlot={isBelowMd ? actionCard : null}
+            notice={
+              locale === "tr" && movie.translationFallback ? (
+                <TranslationFallbackNotice />
+              ) : null
+            }
+          />
         </div>
 
         <FilmReviewsSection

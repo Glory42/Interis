@@ -116,6 +116,9 @@ describe("FilmDetailPage in Turkish", () => {
     renderWithProviders(<FilmDetailPage tmdbId={550} />, { queryClient: signedOutClient() });
 
     expect(await screen.findByRole("heading", { level: 1, name: "Dövüş Kulübü" })).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Bu başlık için henüz Türkçe çeviri yok — İngilizce gösteriliyor.",
+    );
     expect(screen.getByText("Interis · Film · 1999")).toBeInTheDocument();
     expect(screen.getByText("İngilizce · US")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Filmler" })).toHaveAttribute("href", "/movies");
@@ -153,5 +156,38 @@ describe("FilmDetailPage in Turkish", () => {
     expect(screen.getByText("Bu filmi takip et")).toBeInTheDocument();
     expect(screen.getByText("Kaydetmek, puanlamak ve incelemek için giriş yap.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Giriş yap" })).toHaveAttribute("href", "/login");
+  });
+
+  it.each([
+    { label: "English UI", locale: "en" as const, fallback: true },
+    { label: "translated metadata", locale: "tr" as const, fallback: false },
+  ])("omits the fallback notice for $label", async ({ locale, fallback }) => {
+    setActiveLocale(locale, { persist: false });
+    server.use(
+      http.get("*/api/movies/550/detail", () =>
+        HttpResponse.json({
+          ...detailResponse,
+          movie: { ...detailResponse.movie, translationFallback: fallback },
+        }),
+      ),
+      http.get("*/api/movies/550/watch-providers", () =>
+        HttpResponse.json({
+          region: "US",
+          link: null,
+          flatrate: [],
+          free: [],
+          ads: [],
+          rent: [],
+          buy: [],
+          availableRegions: [],
+        }),
+      ),
+    );
+    renderWithProviders(<FilmDetailPage tmdbId={550} />, { queryClient: signedOutClient() });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Dövüş Kulübü" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
   });
 });

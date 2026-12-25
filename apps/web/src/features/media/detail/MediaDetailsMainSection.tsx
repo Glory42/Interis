@@ -46,6 +46,8 @@ type MediaDetailsMainSectionProps = {
   actionsSlot?: ReactNode;
   // "From people you follow", signed-in viewers only.
   followingSlot?: ReactNode;
+  // Localized notice when localized metadata fell back to English.
+  notice?: ReactNode;
 };
 
 const VISIBLE_CAST = 3;
@@ -70,6 +72,7 @@ export const MediaDetailsMainSection = ({
   runtimeLabel,
   actionsSlot,
   followingSlot,
+  notice,
 }: MediaDetailsMainSectionProps) => {
   const { t } = useTranslation();
   const [isCastExpanded, setIsCastExpanded] = useState(false);
@@ -128,6 +131,7 @@ export const MediaDetailsMainSection = ({
               {tagline}
             </p>
           ) : null}
+          {notice}
         </div>
       </div>
 

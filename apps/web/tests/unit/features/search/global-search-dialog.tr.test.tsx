@@ -54,6 +54,7 @@ describe("GlobalSearchDialog in Turkish", () => {
 
     const sections = await screen.findAllByRole("group");
     expect(sections.map((section) => section.getAttribute("aria-label"))).toEqual(["Diziler", "Filmler"]);
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
     const tv = within(sections[0]!).getByRole("option", { name: /Breaking Bad/ });
     expect(tv).toHaveTextContent("Dizi · 2008 · Vince Gilligan");
     expect(screen.getByText("2 sonuç")).toBeInTheDocument();

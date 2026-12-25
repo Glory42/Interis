@@ -54,6 +54,8 @@ export const trMediaDetail = {
   ratingBreakdown: {
     title: "Puan Dağılımı",
   },
+  translationFallbackNotice:
+    "Bu başlık için henüz Türkçe çeviri yok — İngilizce gösteriliyor.",
   unwatch: {
     title: "İzlenmedi olarak işaretlensin mi?",
     descriptionMovie: "Bu filmi beğendin veya puanladın.",

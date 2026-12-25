@@ -50,6 +50,7 @@ export const enMediaDetail = {
   ratingBreakdown: {
     title: "Rating Breakdown",
   },
+  translationFallbackNotice: "No Turkish translation yet — showing English.",
   unwatch: {
     title: "Mark as not watched?",
     descriptionMovie: "You've liked or rated this movie.",

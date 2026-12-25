@@ -13,6 +13,7 @@ import { formatOneDecimal } from "@/lib/format-locale";
 type SeriesDetailsMainSectionProps = {
   detail: SeriesDetailResponse;
   actionsSlot?: ReactNode;
+  notice?: ReactNode;
 };
 
 const formatRatingLabel = (value: number | null): string =>
@@ -21,6 +22,7 @@ const formatRatingLabel = (value: number | null): string =>
 export const SeriesDetailsMainSection = ({
   detail,
   actionsSlot,
+  notice,
 }: SeriesDetailsMainSectionProps) => {
   const { t } = useTranslation();
   const series = detail.series;
@@ -53,6 +55,7 @@ export const SeriesDetailsMainSection = ({
       runtimeLabel={formatEpisodeRuntimeLabel(series.episodeRuntime)}
       actionsSlot={actionsSlot}
       followingSlot={<MediaFollowingPanel kind="tv" tmdbId={series.tmdbId} />}
+      notice={notice}
     />
   );
 };
