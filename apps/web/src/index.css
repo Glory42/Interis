@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./theme-tokens.css";
+@import "./theme-transitions.css";
 
 @theme inline {
   /* Corners are 2–4px everywhere; rounded-full stays for avatars and dots. */
@@ -865,7 +866,15 @@
 
 @supports (view-transition-name: root) {
   ::view-transition {
-    background-color: var(--background);
+    background-color: var(--theme-transition-backdrop-color, var(--background));
+    background-image: var(--theme-transition-backdrop-image, none);
+    background-size: var(--theme-transition-backdrop-size, auto);
+    background-position: var(--theme-transition-backdrop-position, 0 0);
+    background-repeat: var(--theme-transition-backdrop-repeat, repeat);
+    animation-name: var(--theme-transition-backdrop-animation, none);
+    animation-duration: var(--theme-transition-duration, 620ms);
+    animation-timing-function: linear;
+    animation-fill-mode: both;
   }
 
   ::view-transition-old(root),
