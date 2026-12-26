@@ -10,6 +10,13 @@ export const trLegal = {
   routeError: {
     title: "Yasal belge kullanılamıyor",
   },
+  index: {
+    title: "Yasal belgeler",
+    description:
+      "Gizlilik Politikası, Hizmet Koşulları, Çerez Politikası ve KVKK aydınlatma metinlerinin İngilizce ve Türkçe yayınlanmış sürümleri.",
+    englishHeading: "İngilizce belgeler",
+    turkishHeading: "Türkçe belgeler",
+  },
   page: {
     languageEnglish: "İngilizce",
     languageTurkish: "Türkçe",

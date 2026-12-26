@@ -5,7 +5,7 @@ lawyer. They are intentionally tracked outside the published legal copy so the
 register stays factual. Tick items off and update the register/documents when
 resolved.
 
-Last reviewed: 2026-12-22
+Last reviewed: 2026-12-26
 
 ## Priority for a free, non-commercial side project
 
@@ -53,14 +53,16 @@ push subscriptions) because the site is publicly reachable.
 - Provider DPA/SCC/region paperwork and the KVKK Art. 9 transfer mechanism.
 - Formal retention schedules/anonymisation for moderation and audit records.
 - Storing Terms/Privacy acceptance versions at signup.
-- Account-level profile privacy controls and Turkish translations of Terms/Privacy.
+- Account-level profile privacy controls.
 - Moving from an individual to a company.
 
 ## Before relying on the documents as final
 
 - [ ] **Turkish legal review.** Have a lawyer qualified in KVKK (and EU/UK GDPR
-      if serving those users) review `privacy`, `kvkk`, `terms` and `cookies`.
-      The current text is an engineering-maintained draft, not legal advice.
+      if serving those users) review `privacy`, `kvkk`, `terms`, `cookies` and
+      the published Turkish translations `privacy-tr`, `terms-tr`, `cookies-tr`.
+      The current text and translations are engineering-maintained drafts, not
+      legal advice.
 - [ ] **Notification address.** KVKK aydınlatma metni expects the controller's
       address; the current notice says it is provided on request by email. Add a
       correspondence/tebligat address (or confirm the email-only approach with
@@ -131,7 +133,9 @@ push subscriptions) because the site is publicly reachable.
 
 ## Language and audience
 
-- [ ] **Turkish Terms / privacy.** Turkish data subjects get the KVKK notice in
-      Turkish, while Terms and Privacy Policy are English. Consider Turkish
-      translations if the Turkish audience grows; if added, register the new
-      document in `registry.ts` and add routes/footer/guard coverage.
+- [x] **Turkish Terms / privacy / cookies.** Resolved 2026-12-26: published
+      Turkish translations at `/legal/privacy-tr`, `/legal/terms-tr` and
+      `/legal/cookies-tr`, cross-linked with the English documents and the KVKK
+      notice, listed on `/legal/` and in the footer, and covered by
+      `audit:legal`. Formal Turkish legal review of the English and translated
+      text remains open above.

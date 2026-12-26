@@ -7,6 +7,13 @@ export const enLegal = {
   routeError: {
     title: "Legal document unavailable",
   },
+  index: {
+    title: "Legal documents",
+    description:
+      "Published Privacy Policy, Terms of Service, Cookie Policy and KVKK disclosures in English and Turkish.",
+    englishHeading: "English documents",
+    turkishHeading: "Türkçe belgeler",
+  },
   page: {
     languageEnglish: "English",
     languageTurkish: "Türkçe",

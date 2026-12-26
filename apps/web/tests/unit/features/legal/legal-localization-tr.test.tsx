@@ -6,6 +6,7 @@ import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { LEGAL_CONTROLLER } from "@/features/legal/controller";
 import { LegalConsentNotice } from "@/features/legal/components/LegalConsentNotice";
 import { LegalDocumentPage } from "@/features/legal/components/LegalDocumentPage";
+import { LegalIndexPage } from "@/features/legal/components/LegalIndexPage";
 import { getLegalDocument } from "@/features/legal/registry";
 import { Route as LegalIndexRoute } from "@/routes/legal/index";
 import { Route as LegalCookiesRoute } from "@/routes/legal/cookies";
@@ -32,7 +33,7 @@ describe("legal page chrome in Turkish", () => {
       await screen.findByRole("heading", { level: 1, name: "Cookie Policy" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("İngilizce · Yasal · Sürüm 1.2 · Yürürlük 2026-12-25"),
+      screen.getByText("İngilizce · Yasal · Sürüm 1.3 · Yürürlük 2026-12-26"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "2. Strictly necessary cookies" }),
@@ -44,15 +45,25 @@ describe("legal page chrome in Turkish", () => {
       screen.getAllByRole("link", { name: LEGAL_CONTROLLER.email })[0],
     ).toHaveAttribute("href", `mailto:${LEGAL_CONTROLLER.email}`);
 
+    const relatedPaths = [
+      "/legal/privacy",
+      "/legal/privacy-tr",
+      "/legal/kvkk",
+      "/legal/terms",
+      "/legal/terms-tr",
+      "/legal/cookies-tr",
+    ];
     const relatedLinks = screen.getAllByRole("link").filter((link) =>
-      ["/legal/privacy", "/legal/kvkk", "/legal/terms"].includes(
-        link.getAttribute("href") ?? "",
-      ),
+      relatedPaths.includes(link.getAttribute("href") ?? ""),
     );
-    expect(relatedLinks).toHaveLength(3);
+    expect(relatedLinks).toHaveLength(6);
     expect(screen.getByRole("link", { name: "Privacy — How we handle your personal data" })).toHaveAttribute(
       "href",
       "/legal/privacy",
+    );
+    expect(screen.getByRole("link", { name: "Gizlilik — Turkish translation" })).toHaveAttribute(
+      "href",
+      "/legal/privacy-tr",
     );
     expect(
       screen.getByRole("link", { name: "KVKK — KVKK Aydınlatma Metni (Türkçe)" }),
@@ -60,6 +71,14 @@ describe("legal page chrome in Turkish", () => {
     expect(screen.getByRole("link", { name: "Terms — Terms of Service" })).toHaveAttribute(
       "href",
       "/legal/terms",
+    );
+    expect(screen.getByRole("link", { name: "Koşullar — Turkish translation" })).toHaveAttribute(
+      "href",
+      "/legal/terms-tr",
+    );
+    expect(screen.getByRole("link", { name: "Çerezler — Turkish translation" })).toHaveAttribute(
+      "href",
+      "/legal/cookies-tr",
     );
   });
 
@@ -73,9 +92,47 @@ describe("legal page chrome in Turkish", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "KVKK Aydınlatma Metni" }),
     ).toBeInTheDocument();
-    expect(container).toHaveTextContent("Türkçe · Yasal · Sürüm 1.2 · Yürürlük 2026-12-25");
+    expect(container).toHaveTextContent("Türkçe · Yasal · Sürüm 1.3 · Yürürlük 2026-12-26");
     expect(screen.getByText("İçindekiler")).toBeInTheDocument();
     expect(screen.getByText("İlgili belgeler")).toBeInTheDocument();
+  });
+
+  it("renders the Turkish Privacy, Terms and Cookies translations with cross links", async () => {
+    setActiveLocale("tr", { persist: false });
+    const privacy = getLegalDocument("privacy-tr");
+    const { container } = renderWithProviders(<LegalDocumentPage document={privacy} />, {
+      routePath: "/legal/privacy-tr",
+    });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Gizlilik Politikası" }),
+    ).toBeInTheDocument();
+    expect(container).toHaveTextContent("Türkçe · Yasal · Sürüm 1.0 · Yürürlük 2026-12-26");
+    expect(
+      screen.getByRole("link", { name: "Privacy — İngilizce sürüm" }),
+    ).toHaveAttribute("href", "/legal/privacy");
+    expect(
+      screen.getByRole("link", { name: "KVKK — KVKK Aydınlatma Metni" }),
+    ).toHaveAttribute("href", "/legal/kvkk");
+    cleanup();
+
+    const terms = getLegalDocument("terms-tr");
+    renderWithProviders(<LegalDocumentPage document={terms} />, { routePath: "/legal/terms-tr" });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Hizmet Koşulları" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "3. İçeriğiniz" })).toBeInTheDocument();
+    cleanup();
+
+    const cookies = getLegalDocument("cookies-tr");
+    renderWithProviders(<LegalDocumentPage document={cookies} />, { routePath: "/legal/cookies-tr" });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Çerez Politikası" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Cookies — İngilizce sürüm" })).toHaveAttribute(
+      "href",
+      "/legal/cookies",
+    );
   });
 
   it("renders the consent notice in Turkish with links to authored documents", async () => {
@@ -91,13 +148,13 @@ describe("legal page chrome in Turkish", () => {
     expect(checkbox).not.toBeChecked();
     expect(checkbox).toBeRequired();
     expect(screen.getByText(/Okuyun:/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Hizmet Koşulları" })).toHaveAttribute(
       "href",
-      "/legal/terms",
+      "/legal/terms-tr",
     );
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Gizlilik Politikası" })).toHaveAttribute(
       "href",
-      "/legal/privacy",
+      "/legal/privacy-tr",
     );
     expect(screen.getByRole("link", { name: "KVKK Aydınlatma Metni" })).toHaveAttribute(
       "href",
@@ -113,6 +170,20 @@ describe("legal route chrome in Turkish", () => {
     expect(metaTitle(LegalIndexRoute)).toBe("Yasal · Interis");
     expect(metaTitle(LegalCookiesRoute)).toBe("Cookie Policy · Interis");
     expect(metaTitle(LegalKvkkRoute)).toBe("KVKK Aydınlatma Metni · Interis");
+  });
+
+  it("renders the legal index with English and Turkish headings in Turkish", async () => {
+    setActiveLocale("tr", { persist: false });
+    renderWithProviders(<LegalIndexPage />, { routePath: "/legal/" });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Yasal belgeler" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "İngilizce belgeler" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Türkçe belgeler" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Gizlilik Politikası" })).toHaveAttribute(
+      "href",
+      "/legal/privacy-tr",
+    );
   });
 
   it("renders the localized legal route error fallback", async () => {
@@ -153,6 +224,9 @@ describe("legal page related navigation", () => {
       expect(within(card).getByRole("link", { name: "KVKK — KVKK Aydınlatma Metni (Türkçe)" })).toBeInTheDocument();
       expect(within(card).getByRole("link", { name: "Cookies — Which cookies and browser storage we use" })).toBeInTheDocument();
       expect(within(card).getByRole("link", { name: "Terms — The rules for using Interis" })).toBeInTheDocument();
+      expect(within(card).getByRole("link", { name: "Gizlilik — Turkish translation" })).toBeInTheDocument();
+      expect(within(card).getByRole("link", { name: "Koşullar — Turkish translation" })).toBeInTheDocument();
+      expect(within(card).getByRole("link", { name: "Çerezler — Turkish translation" })).toBeInTheDocument();
     }
   });
 });

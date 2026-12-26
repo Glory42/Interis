@@ -18,6 +18,9 @@ const legalLabelKeys = {
   terms: "common.footer.legalLabels.terms",
   cookies: "common.footer.legalLabels.cookies",
   kvkk: "common.footer.legalLabels.kvkk",
+  "privacy-tr": "common.footer.legalLabels.privacyTr",
+  "terms-tr": "common.footer.legalLabels.termsTr",
+  "cookies-tr": "common.footer.legalLabels.cookiesTr",
 } as const satisfies Record<LegalDocumentId, string>;
 
 // A two-tier slate footer: brand/motto/product links on the navbar grid,

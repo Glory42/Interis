@@ -1,7 +1,8 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 
-// Shared shell for the public legal pages (/legal/privacy, /legal/kvkk,
-// /legal/terms, /legal/cookies). The root layout already supplies navbar/footer.
+// Shared shell for the public legal pages under /legal/* (English documents,
+// Turkish translations, KVKK notice and the legal index). The root layout
+// already supplies navbar/footer.
 export const Route = createFileRoute("/legal")({
   component: LegalLayoutRoute,
 });

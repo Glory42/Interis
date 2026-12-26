@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-26
 Maintained by: Görkem Karyol (`me@gorkemkaryol.dev`)
-Baseline: KVKK (Türkiye) + GDPR-aware, English policies + Turkish KVKK notice
+Baseline: KVKK (Türkiye) + GDPR-aware, English and Turkish policies (Privacy, Terms, Cookies) + Turkish KVKK notice
 
 This register is the engineering source of truth for how Interis handles personal
 data. Published user-facing documents are generated from the same facts in
@@ -69,7 +69,8 @@ No marketing, profiling or automated decision-making is performed.
 ## Processors and recipients
 
 Machine-readable manifest: [`processors.json`](processors.json). Every processor
-is named in the published Privacy Policy and KVKK notice. `audit:legal` verifies
+is named in the published English Privacy Policy, Turkish Gizlilik Politikası
+and KVKK notice. `audit:legal` verifies
 that every external env key in `apps/api/.env.example` is assigned to a
 processor or to the internal allowlist, and that no stale keys remain.
 
@@ -168,7 +169,7 @@ template is in [`templates/kvkk-application-form.md`](templates/kvkk-application
 Technical and legal follow-ups are tracked in [`open-questions.md`](open-questions.md)
 so the register stays factual. Summary:
 
-1. Formal Turkish legal review of the policies, KVKK notice and Terms.
+1. Formal Turkish legal review of the policies (English and Turkish translations), KVKK notice and Terms.
 2. Add a KVKK notification/postal address (or confirm email-only is acceptable).
 3. Confirm vendor DPAs/SCCs and actual hosting regions; document KVKK Art. 9 basis.
 4. Define and implement retention/cleanup for old reports/moderation records
@@ -219,3 +220,12 @@ so the register stays factual. Summary:
   fallback); public share meta and cards accept explicit `?locale=tr` URLs
   cached separately from English. No new personal-data category, processor,
   storage key or retention change.
+- **2026-12-26 — v1.0.6:** Published Turkish translations of the Privacy
+  Policy (`privacy-tr` v1.0), Terms of Service (`terms-tr` v1.0) and Cookie
+  Policy (`cookies-tr` v1.0) at `/legal/{privacy,terms,cookies}-tr`, listed on
+  the `/legal/` index and linked from the footer; every legal document now
+  cross-links all English/Turkish variants and the KVKK notice. Bumped English
+  Privacy/Cookies to v1.3, Terms to v1.1 and KVKK to v1.3 (related translation
+  links), with matching effective date 2026-12-26. Engineering-maintained
+  translations, not lawyer-reviewed; tracked in `open-questions.md`. No new
+  personal-data category, processor, storage key or retention change.

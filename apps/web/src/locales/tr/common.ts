@@ -26,10 +26,13 @@ export const trCommon = {
     productNav: "Alt bilgi",
     legalNav: "Yasal",
     legalLabels: {
-      privacy: "Gizlilik",
-      terms: "Koşullar",
-      cookies: "Çerezler",
+      privacy: "Privacy (EN)",
+      terms: "Terms (EN)",
+      cookies: "Cookies (EN)",
       kvkk: "KVKK",
+      privacyTr: "Gizlilik",
+      termsTr: "Koşullar",
+      cookiesTr: "Çerezler",
     },
   },
   notFound: {

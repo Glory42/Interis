@@ -9,11 +9,12 @@ export const cookiesDocument: LegalDocumentContent = {
   title: "Cookie Policy",
   description:
     "Which cookies and browser storage Interis uses, why we use them, how long they last and how you can control them.",
-  version: "1.2",
-  effectiveDate: "2026-12-25",
+  version: "1.3",
+  effectiveDate: "2026-12-26",
   intro: [
     "This policy explains how Interis uses cookies and similar browser storage. It complements our Privacy Policy (/legal/privacy) and KVKK Aydınlatma Metni (/legal/kvkk).",
     "Short version: we use only strictly necessary authentication cookies and browser-local preferences. We do not use advertising cookies, third-party trackers or analytics, so there is no tracking to opt out of and no consent banner is needed today. If we ever add optional cookies or analytics, we will ask for consent first and update this policy.",
+    "A Turkish translation of this policy is available at /legal/cookies-tr.",
   ],
   sections: [
     {
@@ -79,7 +80,10 @@ export const cookiesDocument: LegalDocumentContent = {
   ],
   related: [
     { id: "privacy", note: "How we handle your personal data" },
+    { id: "privacy-tr", note: "Turkish translation" },
     { id: "kvkk", note: "KVKK Aydınlatma Metni (Türkçe)" },
     { id: "terms", note: "Terms of Service" },
+    { id: "terms-tr", note: "Turkish translation" },
+    { id: "cookies-tr", note: "Turkish translation" },
   ],
 };

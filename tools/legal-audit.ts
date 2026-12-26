@@ -7,11 +7,29 @@ import {
   LEGAL_FOOTER_LINKS,
   getLegalDocument,
 } from "../apps/web/src/features/legal/registry";
-import type { LegalDocument, LegalDocumentId } from "../apps/web/src/features/legal/types";
+import type { LegalDocument, LegalDocumentId, LegalLanguage } from "../apps/web/src/features/legal/types";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
-const REQUIRED_DOCUMENT_IDS: readonly LegalDocumentId[] = ["privacy", "kvkk", "terms", "cookies"];
+const REQUIRED_DOCUMENT_IDS: readonly LegalDocumentId[] = [
+  "privacy",
+  "terms",
+  "cookies",
+  "privacy-tr",
+  "terms-tr",
+  "cookies-tr",
+  "kvkk",
+];
+
+const REQUIRED_DOCUMENT_LANGUAGES = {
+  privacy: "en",
+  terms: "en",
+  cookies: "en",
+  kvkk: "tr",
+  "privacy-tr": "tr",
+  "terms-tr": "tr",
+  "cookies-tr": "tr",
+} as const satisfies Record<LegalDocumentId, LegalLanguage>;
 
 const REQUIRED_REGISTER_HEADINGS = [
   "## Data controller",
@@ -133,7 +151,7 @@ export const validateDocument = (
   if (document.intro.length === 0) errors.push(`${label} has no intro paragraphs`);
   if (document.sections.length < 5) errors.push(`${label} needs at least 5 sections`);
 
-  const expectedLanguage = document.id === "kvkk" ? "tr" : "en";
+  const expectedLanguage = REQUIRED_DOCUMENT_LANGUAGES[document.id];
   if (document.language !== expectedLanguage) {
     errors.push(`${label} language must be "${expectedLanguage}"`);
   }
@@ -231,7 +249,7 @@ export const validateEnvCoverage = (
 export const validateProcessorMentions = (
   manifest: ProcessorManifest,
   registerText: string,
-  privacyText: string,
+  privacyTexts: readonly string[],
   kvkkText: string,
 ): string[] => {
   const errors: string[] = [];
@@ -239,8 +257,10 @@ export const validateProcessorMentions = (
     if (!registerText.includes(processor.name)) {
       errors.push(`compliance register does not mention processor "${processor.name}"`);
     }
-    if (!privacyText.includes(processor.name)) {
-      errors.push(`privacy policy does not mention processor "${processor.name}"`);
+    for (const privacyText of privacyTexts) {
+      if (!privacyText.includes(processor.name)) {
+        errors.push(`privacy policy does not mention processor "${processor.name}"`);
+      }
     }
     if (!kvkkText.includes(processor.name)) {
       errors.push(`KVKK notice does not mention processor "${processor.name}"`);
@@ -366,6 +386,19 @@ const validateRoutes = (rootDir: string): string[] => {
     errors.push("apps/web/src/routes/legal.tsx layout route is missing");
   }
 
+  const indexRoutePath = "apps/web/src/routes/legal/index.tsx";
+  const indexPagePath = "apps/web/src/features/legal/components/LegalIndexPage.tsx";
+  if (!existsSync(resolve(rootDir, indexRoutePath))) {
+    errors.push(`${indexRoutePath} is missing`);
+  } else if (!read(rootDir, indexRoutePath).includes("LegalIndexPage")) {
+    errors.push(`${indexRoutePath} must render LegalIndexPage`);
+  }
+  if (!existsSync(resolve(rootDir, indexPagePath))) {
+    errors.push(`${indexPagePath} is missing`);
+  } else if (!read(rootDir, indexPagePath).includes("LEGAL_DOCUMENTS")) {
+    errors.push(`${indexPagePath} must list LEGAL_DOCUMENTS`);
+  }
+
   for (const document of LEGAL_DOCUMENTS) {
     const routeFile = `apps/web/src/routes${document.path}.tsx`;
     if (!existsSync(resolve(rootDir, routeFile))) {
@@ -381,7 +414,7 @@ const validateRoutes = (rootDir: string): string[] => {
     }
     if (!routeTree) {
       errors.push(`${routeTreePath} is missing; run pnpm --filter @interis/web routes:generate`);
-    } else if (!routeTree.includes(document.path)) {
+    } else if (!routeTree.includes(`'${document.path}':`)) {
       errors.push(`${routeTreePath} does not include route "${document.path}"; run routes:generate`);
     }
   }
@@ -410,10 +443,13 @@ const validateFooterAndSignup = (rootDir: string): string[] => {
     errors.push(`${noticePath} is missing`);
   } else {
     const notice = read(rootDir, noticePath);
-    for (const id of ["terms", "privacy", "kvkk"]) {
-      if (!notice.includes(`getLegalDocument("${id}")`)) {
-        errors.push(`${noticePath} does not link to ${id} through the legal catalog`);
+    for (const id of ["terms", "privacy"]) {
+      if (!notice.includes(`getLegalDocumentForLocale("${id}", locale)`)) {
+        errors.push(`${noticePath} does not link to ${id} through the locale-aware legal catalog`);
       }
+    }
+    if (!notice.includes('getLegalDocument("kvkk")')) {
+      errors.push(`${noticePath} does not link to kvkk through the legal catalog`);
     }
     const enAuthCatalogue = read(rootDir, "apps/web/src/locales/en/auth.ts");
     const trAuthCatalogue = read(rootDir, "apps/web/src/locales/tr/auth.ts");
@@ -504,15 +540,23 @@ export const runLegalAudit = (rootDir: string = ROOT): string[] => {
   const processors = JSON.parse(read(rootDir, "docs/legal/processors.json")) as ProcessorManifest;
   const inventory = JSON.parse(read(rootDir, "docs/legal/storage-inventory.json")) as StorageInventory;
   const registerText = read(rootDir, "docs/legal/compliance-register.md");
-  const privacyText = serializeDocument(getLegalDocument("privacy"));
+  const privacyTexts = [
+    serializeDocument(getLegalDocument("privacy")),
+    serializeDocument(getLegalDocument("privacy-tr")),
+  ];
   const kvkkText = serializeDocument(getLegalDocument("kvkk"));
-  const cookieText = serializeDocument(getLegalDocument("cookies"));
+  const cookieTexts = [
+    serializeDocument(getLegalDocument("cookies")),
+    serializeDocument(getLegalDocument("cookies-tr")),
+  ];
 
   errors.push(...validateEnvCoverage(parseEnvExampleKeys(envSource), processors));
-  errors.push(...validateProcessorMentions(processors, registerText, privacyText, kvkkText));
+  errors.push(...validateProcessorMentions(processors, registerText, privacyTexts, kvkkText));
 
   const { usageByFile, existingFiles } = scanWebStorage(rootDir);
-  errors.push(...validateStorageInventory({ inventory, cookieText, usageByFile, existingFiles }));
+  for (const cookieText of cookieTexts) {
+    errors.push(...validateStorageInventory({ inventory, cookieText, usageByFile, existingFiles }));
+  }
 
   return errors;
 };

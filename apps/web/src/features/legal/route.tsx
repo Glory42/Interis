@@ -5,8 +5,8 @@ import { legalPageHead } from "./head";
 import { getLegalDocument } from "./registry";
 import type { LegalDocumentId } from "./types";
 
-// Shared head + page wiring for the four legal route files; each route file
-// still declares its literal createFileRoute(path) call for the router.
+// Shared head + page wiring for each legal document route file; each route
+// file still declares its literal createFileRoute(path) call for the router.
 export const legalRouteOptions = (id: LegalDocumentId) => {
   const document = getLegalDocument(id);
   return {

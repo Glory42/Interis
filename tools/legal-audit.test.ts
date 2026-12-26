@@ -64,6 +64,14 @@ describe("validateDocument", () => {
     expect(validateDocument(makeDocument(), knownIds)).toEqual([]);
   });
 
+  it("enforces each document's published language", () => {
+    const errors = validateDocument(
+      makeDocument({ id: "privacy-tr", language: "en", related: [] }),
+      new Set(["privacy-tr"] as const),
+    );
+    expect(errors.some((error) => error.includes('language must be "tr"'))).toBe(true);
+  });
+
   it("flags placeholders, missing email, missing related docs and bad metadata", () => {
     const errors = validateDocument(
       makeDocument({
