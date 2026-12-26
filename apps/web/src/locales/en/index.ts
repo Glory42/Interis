@@ -21,6 +21,7 @@ import { enReports } from "./reports";
 import { enReviews } from "./reviews";
 import { enSearch } from "./search";
 import { enSettings } from "./settings";
+import { enThemes } from "./themes";
 import { enShare } from "./share";
 import { enShared } from "./shared";
 import { enSocial } from "./social";
@@ -60,6 +61,7 @@ export const en = {
   yearReviewStory: enYearReviewStory,
   share: enShare,
   shared: enShared,
+  themes: enThemes,
   social: enSocial,
   lists: enLists,
   reviews: enReviews,

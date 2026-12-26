@@ -113,6 +113,32 @@ describe("profile lists pages in Turkish", () => {
     expect(container).toHaveTextContent("1 liste gösteriliyor · dizi listeleri · yalnızca gizli.");
   });
 
+  it("formats list filter hint counts with Turkish grouping", async () => {
+    const user = userEvent.setup();
+    const manyLists = Array.from({ length: 1000 }, (_, index) =>
+      listSummary(
+        `list-${index}`,
+        `Liste ${index}`,
+        index === 0 ? "movie" : "serial",
+        index % 2 === 0,
+      ),
+    );
+    server.use(http.get("*/api/users/karya/lists", () => HttpResponse.json(manyLists)));
+    renderWithProviders(<ProfileListsPage username="karya" />, {
+      queryClient: signedInAs("karya"),
+    });
+
+    expect(await screen.findByText("Liste 999")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Listeleri türe göre filtrele" }));
+    expect(screen.getByRole("menuitemradio", { name: /Tüm türler 1\.000/ })).toBeInTheDocument();
+    expect(screen.getByRole("menuitemradio", { name: /Dizi listeleri 999/ })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "Listeleri görünürlüğe göre filtrele" }));
+    expect(screen.getByRole("menuitemradio", { name: /Tüm görünürlükler 1\.000/ })).toBeInTheDocument();
+    expect(screen.getByRole("menuitemradio", { name: /Yalnızca herkese açık 500/ })).toBeInTheDocument();
+  });
+
   it("explains an empty filtered list and resets the filters", async () => {
     const user = userEvent.setup();
     server.use(

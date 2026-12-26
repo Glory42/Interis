@@ -176,6 +176,26 @@ describe("settings theme and notifications in Turkish", () => {
     expect(screen.getByRole("button", { name: /Nitrate/ })).toBeInTheDocument();
     expect(screen.getAllByText("Günlük").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Gösterim odası").length).toBeGreaterThan(0);
+    expect(
+      within(screen.getByRole("button", { name: /Rose Pine/ })).getByText(
+        "Gerçek Rosé Pine paleti: eylemler için iris, filmler için gül, diziler için köpük.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("button", { name: /NULL:\/\/LOG/ })).getByText(
+        "Saf siyah AMOLED terminal: eylemler için yeşil fosfor, filmler için kehribar, diziler için turkuaz.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("button", { name: /Nitrate/ })).getByText(
+        "Eski nitrat film stoğu: kahverengi-siyah selüloit, kehribar projeksiyon ışığı, filmler için kırmızı-turuncu ve diziler için bakır yeşili.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("button", { name: /This Is Cinema/ })).getByText(
+        "Gümüş perde noir: mürekkep siyahı, sıcak fildişi ve film şeridi grileri, beğeniler için tek bir kırmızı vurgu.",
+      ),
+    ).toBeInTheDocument();
 
     const saveButton = screen.getByRole("button", { name: "Değişiklikleri kaydet" });
     expect(saveButton).toBeDisabled();

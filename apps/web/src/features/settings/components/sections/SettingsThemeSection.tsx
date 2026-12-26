@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ThemeId } from "@interis/theme";
 import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,15 @@ import { SettingsSaveStatus } from "@/features/settings/components/SettingsSaveS
 import { cn } from "@/lib/utils";
 import { applyAndPersistTheme } from "@/features/theme/theme-runtime";
 import { localizedApiErrorMessage } from "@/lib/api-error-message";
+import type { TranslationKey } from "@/features/locale/i18n";
+
+const THEME_DESCRIPTION_KEYS: Record<ThemeId, TranslationKey> = {
+  "rose-pine": "themes.descriptions.rosePine",
+  "null-log": "themes.descriptions.nullLog",
+  nitrate: "themes.descriptions.nitrate",
+  "this-is-cinema": "themes.descriptions.thisIsCinema",
+  "red-room": "themes.descriptions.redRoom",
+};
 
 export const SettingsThemeSection = () => {
   const { t } = useTranslation();
@@ -193,7 +203,7 @@ const ThemeCard = ({
           </span>
         </span>
         <span className="mt-1 block text-[11px] leading-[1.45] text-muted-foreground">
-          {theme.description}
+          {t(THEME_DESCRIPTION_KEYS[theme.id])}
         </span>
         <span className="mt-2 flex gap-1.5" aria-hidden>
           {(theme.preview?.swatches ?? []).map((color) => (

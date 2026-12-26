@@ -23,6 +23,7 @@ import { trReports } from "./reports";
 import { trReviews } from "./reviews";
 import { trSearch } from "./search";
 import { trSettings } from "./settings";
+import { trThemes } from "./themes";
 import { trShare } from "./share";
 import { trShared } from "./shared";
 import { trSocial } from "./social";
@@ -62,6 +63,7 @@ export const tr = {
   yearReviewStory: trYearReviewStory,
   share: trShare,
   shared: trShared,
+  themes: trThemes,
   social: trSocial,
   lists: trLists,
   reviews: trReviews,

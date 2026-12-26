@@ -69,7 +69,7 @@ export const ProfileListsPage = ({ username }: ProfileListsPageProps) => {
   });
   const kindOptions = kindFilterOptions.map((option) => ({
     ...option,
-    hint: String(
+    hint: formatNumber(
       option.value === "all"
         ? kindPool.length
         : kindPool.filter((list) => list.derivedType === option.value).length,
@@ -79,7 +79,7 @@ export const ProfileListsPage = ({ username }: ProfileListsPageProps) => {
   const visibilityPool = visibleLists.filter((list) => kindMatches(list, kindFilter));
   const visibilityOptions = visibilityFilterOptions.map((option) => ({
     ...option,
-    hint: String(
+    hint: formatNumber(
       option.value === "all"
         ? visibilityPool.length
         : visibilityPool.filter((list) =>
