@@ -9,7 +9,7 @@ React + Vite frontend for Interis.
 - TV archive, series detail, and per-season pages
 - Director and actor pages, ⌘K search, lists, and review detail pages
 - Auth flows (sign in, join, recover, recovery question) with session cookies
-- Settings pages (profile, language, account & security, favorites, genres, theme, blocked, data, delete account)
+- Settings pages (profile, preferences, account & security, favorites, genres, blocked, data, delete account)
 - Admin console and developer page
 - Feature-driven UI architecture with TanStack Router + Query
 
@@ -113,7 +113,7 @@ pnpm --filter @interis/web test
 | `/actor/:slug` | Actor page |
 | `/reviews/:username/:reviewId` | Review detail |
 | `/profile/:username/*` | Profile tabs (overview, diary, reviews, liked, watching, watchlist, stats, lists) |
-| `/settings/*` | Profile, language, auth, favorites, genres, theme, blocked, data, delete-account |
+| `/settings/*` | Profile, preferences, auth, favorites, genres, blocked, data, delete-account |
 | `/login`, `/register`, `/forgot-password` | Auth |
 | `/setup-security-question` | Recovery question setup |
 | `/developer` | Public API terms and widget snippets |
@@ -169,12 +169,13 @@ feature/
 | `interactions/` | Like/watchlist/rating interactions |
 | `landing/` | Guest landing page |
 | `lists/` | User-curated lists |
-| `locale/` | Locale runtime, i18n provider and language switcher (en/tr) |
+| `locale/` | Locale runtime, i18n provider and locale preference control (en/tr) |
 | `media/` | Shared film/TV archive + detail UI (`MediaArchivePage`, `MediaActionsSidebar`, `MediaDetailsMainSection`, ...) |
 | `moderation/` | Block and mute |
 | `notifications/` | Notifications bell |
 | `people/` | Director/actor pages |
 | `posts/` | Short posts |
+| `preferences/` | Shared theme/language preference pickers for the profile menu and guest popover |
 | `profile/` | User profiles with tabs |
 | `reports/` | Reporting content |
 | `reviews/` | Review display and detail |

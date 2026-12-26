@@ -7,7 +7,7 @@ import { renderWithProviders } from "../../../support/render/render-with-provide
 import { AppNavbar } from "@/components/layout/AppNavbar";
 import { AppFooter } from "@/components/layout/AppFooter";
 import { SettingsLayout } from "@/features/settings/components/SettingsLayout";
-import { SettingsLanguageSection } from "@/features/settings/components/sections/SettingsLanguageSection";
+import { SettingsPreferencesSection } from "@/features/settings/components/sections/SettingsPreferencesSection";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import { initializeLocaleRuntime, setActiveLocale } from "@/features/locale/locale-runtime";
@@ -94,10 +94,10 @@ describe("Turkish shell on a fresh Turkish browser", () => {
       expect(document.documentElement.lang).toBe("tr");
       const footer = screen.getByRole("contentinfo");
       expect(within(footer).getByText("Kaydedildi, filtrelenmedi")).toBeInTheDocument();
-      expect(screen.getAllByRole("button", { name: "TR" }).length).toBeGreaterThan(0);
-      for (const button of screen.getAllByRole("button", { name: "TR" })) {
-        expect(button).toHaveAttribute("aria-pressed", "true");
-      }
+      const preferencesTrigger = screen.getAllByRole("button", { name: "Tercihler" });
+      expect(preferencesTrigger).toHaveLength(1);
+      expect(preferencesTrigger[0]).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByRole("button", { name: "Dil" })).not.toBeInTheDocument();
     } finally {
       if (originalLanguage) {
         Object.defineProperty(navigator, "language", originalLanguage);
@@ -119,29 +119,32 @@ describe("Turkish settings UI", () => {
 
     renderWithProviders(
       <SettingsLayout>
-        <SettingsLanguageSection />
+        <SettingsPreferencesSection />
       </SettingsLayout>,
-      { routePath: "/settings/language", queryClient },
+      { routePath: "/settings/preferences", queryClient },
     );
 
     expect(
       await screen.findByRole("heading", { name: "Hesap Ayarları" }),
     ).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Ayar bölümleri" });
-    expect(within(nav).getByRole("link", { name: "Dil" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Tercihler" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     expect(
-      screen.getByRole("heading", { level: 2, name: "Dil" }),
+      await screen.findByRole("heading", { level: 2, name: "Tercihler" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Arayüz ve film bilgileri için dili seç."),
+      screen.getByText("Görünümünü ve dilini seç — değişiklikler anında uygulanır."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "TR" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const languageRegion = screen.getByRole("region", { name: "Dil" });
+    expect(
+      within(languageRegion).getByRole("button", { name: /Türkçe/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(languageRegion).getByRole("button", { name: /English/ }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 });
 

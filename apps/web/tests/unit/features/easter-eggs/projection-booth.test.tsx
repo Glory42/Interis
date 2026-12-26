@@ -29,7 +29,7 @@ describe("ProjectionBoothPage", () => {
     unlockSecretTheme();
     renderWithProviders(<ProjectionBoothPage />);
 
-    expect(await screen.findByText(/Red Room lives in Settings → Theme/)).toBeInTheDocument();
+    expect(await screen.findByText(/Red Room lives in Settings → Preferences/)).toBeInTheDocument();
   });
 
   it("calls out the holiday print while Red Room is running", async () => {

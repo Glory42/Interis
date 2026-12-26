@@ -6,13 +6,9 @@ export const enSettings = {
       title: "Profile settings · Interis",
       description: "Update your profile, Top 4 favorites and favorite genres.",
     },
-    theme: {
-      title: "Theme settings · Interis",
-      description: "Pick a theme and save it to your account.",
-    },
-    language: {
-      title: "Language settings · Interis",
-      description: "Choose the language for the interface and film metadata.",
+    preferences: {
+      title: "Preferences settings · Interis",
+      description: "Choose your theme and language — changes apply instantly.",
     },
     auth: {
       title: "Account & security · Interis",
@@ -46,12 +42,10 @@ export const enSettings = {
   headerTitle: "Account Settings",
   loadingSection: "Loading settings",
   sectionsAria: "Settings sections",
-  accountLine: "@{{username}}{{theme}}",
   signOut: "Sign out",
   tabs: {
     profile: "Profile",
-    theme: "Theme",
-    language: "Language",
+    preferences: "Preferences",
     auth: "Account & security",
     blocked: "Blocked & muted",
     data: "Your data",
@@ -69,12 +63,6 @@ export const enSettings = {
     saving: "Saving…",
     savingDots: "Saving...",
     unsavedChanges: "Unsaved changes.",
-  },
-  language: {
-    title: "Language",
-    description: "Choose the language for the interface and film metadata.",
-    accountHint: "Your choice is saved to your account and this browser.",
-    guestHint: "Your choice is saved in this browser.",
   },
   account: {
     loading: "Loading account settings",
@@ -290,21 +278,6 @@ export const enSettings = {
     },
     save: {
       errorFallback: "Could not save profile settings right now.",
-    },
-  },
-  theme: {
-    loading: "Loading theme settings",
-    title: "Theme",
-    description: "Pick a theme, then save it to your account.",
-    saveError: "Could not save theme right now.",
-    current: "Current",
-    selected: "Selected",
-    secret: "Secret",
-    default: "Default",
-    preview: {
-      diary: "Diary",
-      screeningRoom: "Screening room",
-      meta: "Late Night, Lights Low · 12 films",
     },
   },
   notifications: {

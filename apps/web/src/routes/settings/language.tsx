@@ -1,19 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { translate } from "@/features/locale/i18n";
-import { SettingsLanguageSection } from "@/features/settings/components/sections/SettingsLanguageSection";
-import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/settings/language")({
-  head: () => ({
-    meta: [
-      { title: translate("settings.head.language.title") },
-      { name: "description", content: translate("settings.head.language.description") },
-    ],
-  }),
-  component: SettingsLanguagePage,
-  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="common.routeError.titles.settings" />,
+  beforeLoad: () => {
+    throw redirect({ to: "/settings/preferences" });
+  },
 });
-
-function SettingsLanguagePage() {
-  return <SettingsLanguageSection />;
-}

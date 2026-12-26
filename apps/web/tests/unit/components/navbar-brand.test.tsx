@@ -108,7 +108,7 @@ describe("NavbarBrand", () => {
     }
 
     expect(await screen.findByText("Secret theme unlocked")).toBeInTheDocument();
-    expect(screen.getByText("The secret print is yours — it lives in Settings → Theme.")).toBeInTheDocument();
+    expect(screen.getByText("The secret print is yours — it lives in Settings → Preferences.")).toBeInTheDocument();
     await waitFor(() => expect(saved).toEqual([{ themeId: "red-room" }]));
     expect(window.localStorage.getItem("tic-theme-id")).toBe("red-room");
     expect(window.localStorage.getItem("tic-secret-theme-pending-save")).toBeNull();

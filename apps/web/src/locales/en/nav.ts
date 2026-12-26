@@ -26,12 +26,9 @@ export const enNav = {
     avatarAlt: "{{username}} avatar",
     profile: "Profile",
     admin: "Admin",
-    theme: "Theme",
     settings: "Settings",
     signOut: "Sign out",
     signingOut: "Signing out",
-    themeMenuAria: "Theme options",
-    active: "Active",
   },
   notifications: {
     openAria: "Open notifications",

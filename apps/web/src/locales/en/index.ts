@@ -15,6 +15,7 @@ import { enMediaLogEditor } from "./mediaLogEditor";
 import { enNav } from "./nav";
 import { enOnboarding } from "./onboarding";
 import { enPeople } from "./people";
+import { enPreferences } from "./preferences";
 import { enProfile } from "./profile";
 import { enPush } from "./push";
 import { enReports } from "./reports";
@@ -64,6 +65,7 @@ export const en = {
   lists: enLists,
   reviews: enReviews,
   stats: enStats,
+  preferences: enPreferences,
   profile: enProfile,
   diary: enDiary,
   feed: enFeed,

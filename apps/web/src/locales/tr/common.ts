@@ -6,11 +6,6 @@ export const trCommon = {
   week: {
     label: "HF {{week}} · {{range}}",
   },
-  locale: {
-    switcherLabel: "Dil",
-    english: "İngilizce",
-    turkish: "Türkçe",
-  },
   meta: {
     title: "Interis",
     description:
@@ -72,6 +67,8 @@ export const trCommon = {
   toast: {
     languageErrorTitle: "Dil değiştirilemedi",
     languageErrorDetail: "Dil tercihin kaydedilemedi. Lütfen tekrar dene.",
+    themeErrorTitle: "Tema değiştirilemedi",
+    themeErrorDetail: "Tema tercihin kaydedilemedi. Lütfen tekrar dene.",
   },
   apiErrors: {
     network: "Sunucuya ulaşılamıyor. Bağlantını kontrol edip tekrar dene.",

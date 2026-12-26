@@ -115,8 +115,8 @@ export const ProjectionBoothPage = () => {
           <p className="body-s mt-5 text-muted-foreground">
             {isThemeUnlocked
               ? isRedRoomTheme
-                ? `The holiday print is running: ${SECRET_THEME_LABEL} lives in Settings → Theme. Merry screening.`
-                : `The projectionist's print is unlocked: ${SECRET_THEME_LABEL} lives in Settings → Theme.`
+                ? `The holiday print is running: ${SECRET_THEME_LABEL} lives in Settings → Preferences. Merry screening.`
+                : `The projectionist's print is unlocked: ${SECRET_THEME_LABEL} lives in Settings → Preferences.`
               : "The projectionist's tip: ten quick taps on the logo unlocks a hidden print."}
           </p>
         </div>

@@ -1,11 +1,9 @@
 import { useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import { dropdownItemClass } from "@/components/layout/navbar/navbar.constants";
-import { NavbarThemeSubmenu } from "@/components/layout/navbar/parts/NavbarThemeSubmenu";
 import type { NavbarUser } from "@/components/layout/navbar/parts/types";
-import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
+import { ProfilePreferencesMenu } from "@/components/layout/navbar/parts/ProfilePreferencesMenu";
 
 type ProfileMenuProps = {
   user: NavbarUser;
@@ -34,7 +32,6 @@ export const ProfileMenu = ({
 }: ProfileMenuProps) => {
   const { t } = useTranslation();
   const [failedProfileImageUrl, setFailedProfileImageUrl] = useState<string | null>(null);
-  const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
   const shouldShowProfileImage = Boolean(
     profileImageUrl && profileImageUrl !== failedProfileImageUrl,
   );
@@ -61,7 +58,7 @@ export const ProfileMenu = ({
           />
         ) : (
           <span
-            className="inline-flex h-4 w-4 items-center justify-center rounded-full border text-[9px] font-bold"
+            className="grid h-4 w-4 shrink-0 place-items-center rounded-full border font-display text-[9px] leading-none font-bold"
             style={{
               borderColor: "var(--line-strong)",
               background: "color-mix(in srgb, var(--primary) 14%, transparent)",
@@ -100,22 +97,6 @@ export const ProfileMenu = ({
               {t("nav.profileMenu.admin")}
             </Link>
           ) : null}
-          <div>
-            <button
-              type="button"
-              onClick={() => setIsThemeMenuOpen((prev) => !prev)}
-              className={dropdownItemClass + " justify-between"}
-            >
-              {t("nav.profileMenu.theme")}
-              <ChevronRight
-                size={10}
-                className={"text-muted-foreground/60 transition-transform duration-200 " + (isThemeMenuOpen ? "rotate-90" : "")}
-              />
-            </button>
-            {isThemeMenuOpen ? (
-              <NavbarThemeSubmenu />
-            ) : null}
-          </div>
           <Link
             to="/settings"
             viewTransition
@@ -124,9 +105,7 @@ export const ProfileMenu = ({
           >
             {t("nav.profileMenu.settings")}
           </Link>
-          <div className="flex items-center justify-between border-t border-border/40 px-2.5 pt-1.5 pb-1 mt-1">
-            <LanguageSwitcher />
-          </div>
+          <ProfilePreferencesMenu />
           <button
             type="button"
             onClick={() => void onSignOut()}

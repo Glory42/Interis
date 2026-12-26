@@ -5,15 +5,13 @@ import {
   Bell,
   Download,
   EyeOff,
-  Languages,
   LogOut,
-  Palette,
   Shield,
+  SlidersHorizontal,
   Trash2,
   User,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { getThemeById } from "@/features/theme/theme-registry";
 import { cn } from "@/lib/utils";
 
 type SettingsLayoutProps = {
@@ -22,8 +20,7 @@ type SettingsLayoutProps = {
 
 const tabs = [
   { id: "profile", labelKey: "settings.tabs.profile", to: "/settings/profile", icon: User },
-  { id: "theme", labelKey: "settings.tabs.theme", to: "/settings/theme", icon: Palette },
-  { id: "language", labelKey: "settings.tabs.language", to: "/settings/language", icon: Languages },
+  { id: "preferences", labelKey: "settings.tabs.preferences", to: "/settings/preferences", icon: SlidersHorizontal },
   { id: "auth", labelKey: "settings.tabs.auth", to: "/settings/auth", icon: Shield },
   { id: "blocked", labelKey: "settings.tabs.blocked", to: "/settings/blocked", icon: EyeOff },
   { id: "data", labelKey: "settings.tabs.data", to: "/settings/data", icon: Download },
@@ -38,7 +35,7 @@ type IndicatorRect = { left: number; width: number };
 // underline, and the active section rendered below. The same tabs scroll on phones.
 export const SettingsLayout = ({ children }: SettingsLayoutProps) => {
   const { t } = useTranslation();
-  const { user, logout, isLogoutPending } = useAuth();
+  const { logout, isLogoutPending } = useAuth();
   const matchRoute = useMatchRoute();
   const tabRefs = useRef<Partial<Record<SettingsTabId, HTMLAnchorElement | null>>>({});
   const [indicator, setIndicator] = useState<IndicatorRect | null>(null);
@@ -62,36 +59,21 @@ export const SettingsLayout = ({ children }: SettingsLayoutProps) => {
     return () => window.removeEventListener("resize", measure);
   }, [activeTab?.id]);
 
-  const username = user?.username ?? "";
-  const themeLabel = user ? getThemeById(user.themeId).label : "";
-  const initial = username.slice(0, 1).toUpperCase() || "U";
-
   return (
     <div className="mx-auto w-full max-w-[1120px] px-4 pt-10 pb-28 sm:px-7">
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3.5 sm:mb-6">
         <h1 className="font-display text-[clamp(32px,4vw,40px)] leading-none font-bold tracking-[-0.015em]">
           {t("settings.headerTitle")}
         </h1>
-        <div className="flex items-center gap-2.5 pb-0.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/40 bg-primary/10 font-display text-[15px] leading-none font-bold text-primary">
-            {initial}
-          </span>
-          <span className="font-mono text-[9px] tracking-[0.06em] text-muted-foreground uppercase">
-            {t("settings.accountLine", {
-              username,
-              theme: themeLabel ? ` · ${themeLabel}` : "",
-            })}
-          </span>
-          <button
-            type="button"
-            disabled={isLogoutPending}
-            onClick={() => void logout()}
-            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
-          >
-            <LogOut aria-hidden className="size-3.5" />
-            {t("settings.signOut")}
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={isLogoutPending}
+          onClick={() => void logout()}
+          className="inline-flex items-center gap-1.5 pb-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+        >
+          <LogOut aria-hidden className="size-3.5" />
+          {t("settings.signOut")}
+        </button>
       </header>
 
       <nav

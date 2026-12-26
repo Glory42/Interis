@@ -76,7 +76,7 @@ Commit both generated files. Never edit `theme-tokens.css` or `theme-registry.js
 
 **Files:** `apps/web/tests/unit/features/theme/theme-registry.test.ts` and `apps/web/tests/unit/features/settings/settings-theme.test.tsx`
 
-Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check over `ALL_THEME_IDS` (`THEME_IDS` plus the secret theme); the settings test checks every theme gets a tile, deriving its tile count from the lists. The settings picker (`SettingsThemeSection.tsx`), navbar theme menu (`NavbarThemeSubmenu.tsx`) and backend/web validation read IDs, labels and preview metadata from `@interis/theme`; theme descriptions come from the web `themes` catalogue mapped in `theme-descriptions.ts` as described in Step 2.
+Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check over `ALL_THEME_IDS` (`THEME_IDS` plus the secret theme); the settings test checks every theme gets a tile, deriving its tile count from the lists. The settings picker (`ThemePreviewCard.tsx` in `features/settings/components/preferences/`), the shared profile/guest picker (`ThemeOptionList.tsx` in `features/preferences/components/`) and backend/web validation read IDs, labels and preview metadata from `@interis/theme`; theme descriptions come from the web `themes` catalogue mapped in `theme-descriptions.ts` as described in Step 2.
 
 ---
 
@@ -100,7 +100,7 @@ Fix any type errors before reporting done.
 
 Then manually verify by running both servers (`pnpm dev` from the repo root) and:
 1. Log in
-2. Go to Settings → Theme (`/settings/theme`)
+2. Go to Settings → Preferences (`/settings/preferences`)
 3. Select the new theme — it should appear in the picker
 4. Confirm it applies immediately with no flash
 5. Reload — theme should persist

@@ -9,7 +9,8 @@ import { server } from "../../../support/msw/server";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 import { SECRET_THEME_ID, unlockSecretTheme } from "@/features/theme/secret-theme";
 import { authKeys } from "@/features/auth/hooks/useAuth";
-import { SettingsThemeSection } from "@/features/settings/components/sections/SettingsThemeSection";
+import { SettingsPreferencesSection } from "@/features/settings/components/sections/SettingsPreferencesSection";
+import { Toaster } from "@/components/ui/Toaster";
 
 const THEME_IDS = ["rose-pine", "null-log", "nitrate", "this-is-cinema"];
 const ALL_THEME_IDS = [...THEME_IDS, SECRET_THEME_ID];
@@ -25,25 +26,35 @@ const signedIn = (themeId: string) => {
   return queryClient;
 };
 
+const renderPreferences = (queryClient: QueryClient) =>
+  renderWithProviders(
+    <>
+      <SettingsPreferencesSection />
+      <Toaster />
+    </>,
+    { queryClient },
+  );
+
 describe("theme tiles", () => {
   it("previews every theme in its own colours and marks the default and the current one", async () => {
-    renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("null-log") });
+    renderPreferences(signedIn("null-log"));
 
-    const tiles = await screen.findAllByRole("button", { pressed: false });
-    const current = screen.getByRole("button", { pressed: true });
-    expect([current, ...tiles]).toHaveLength(THEME_IDS.length);
+    const themeRegion = await screen.findByRole("region", { name: "Theme" });
+    const current = within(themeRegion).getByRole("button", { pressed: true });
+    expect(within(themeRegion).getAllByRole("button")).toHaveLength(THEME_IDS.length);
     expect(current).toHaveAccessibleName(/NULL:\/\/LOG/);
 
     for (const id of THEME_IDS) {
       expect(document.querySelector(`[data-theme-preview="${id}"]`), id).not.toBeNull();
     }
-    const roseTile = screen.getByRole("button", { name: /Rose Pine/ });
+    const roseTile = within(themeRegion).getByRole("button", { name: /Rose Pine/ });
     expect(within(roseTile).getByText("Default")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /This Is Cinema/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Red Room/ })).not.toBeInTheDocument();
+    expect(within(themeRegion).getByRole("button", { name: /This Is Cinema/ })).toBeInTheDocument();
+    expect(within(themeRegion).queryByRole("button", { name: /Red Room/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
   });
 
-  it("keeps the selected theme as a draft until Save changes is clicked", async () => {
+  it("applies a clicked theme immediately and saves it without a Save button", async () => {
     const user = userEvent.setup();
     let saved: unknown = null;
     let serverThemeId = "rose-pine";
@@ -72,33 +83,57 @@ describe("theme tiles", () => {
         }),
       ),
     );
-    renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
+    renderPreferences(signedIn("rose-pine"));
 
-    const saveButton = await screen.findByRole("button", { name: "Save changes" });
-    expect(saveButton).toBeDisabled();
+    const themeRegion = await screen.findByRole("region", { name: "Theme" });
+    await user.click(within(themeRegion).getByRole("button", { name: /Nitrate/ }));
 
-    await user.click(await screen.findByRole("button", { name: /Nitrate/ }));
-    expect(saved).toBeNull();
-    expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: /Rose Pine/ })).toHaveTextContent("Current");
-    expect(saveButton).toBeEnabled();
-
-    await user.click(saveButton);
-    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(within(themeRegion).getByRole("button", { name: /Nitrate/ })).toHaveAttribute("aria-pressed", "true");
+    expect(within(themeRegion).getByRole("button", { name: /Rose Pine/ })).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-theme-id", "nitrate"));
+    expect(window.localStorage.getItem("tic-theme-id")).toBe("nitrate");
+    await waitFor(() => expect(saved).toEqual({ themeId: "nitrate" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Current"),
+      expect(within(themeRegion).getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Current"),
     );
-    expect(screen.getByText("Saved.")).toBeInTheDocument();
-    expect(document.documentElement).toHaveAttribute("data-theme-id", "nitrate");
-    expect(saved).toEqual({ themeId: "nitrate" });
-    expect(saveButton).toBeDisabled();
+    expect(within(themeRegion).getByRole("button", { name: /Rose Pine/ })).not.toHaveTextContent("Current");
+    expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+  });
+
+  it("rolls back and shows a toast when the theme save fails", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.put("*/api/users/me/theme", () =>
+        HttpResponse.json(
+          { error: { message: "Service unavailable", code: "SERVICE_UNAVAILABLE" } },
+          { status: 503 },
+        ),
+      ),
+    );
+    renderPreferences(signedIn("rose-pine"));
+
+    const themeRegion = await screen.findByRole("region", { name: "Theme" });
+    await user.click(within(themeRegion).getByRole("button", { name: /Nitrate/ }));
+
+    const toast = await screen.findByRole("status");
+    expect(toast).toHaveTextContent("Couldn't change theme");
+    expect(toast).toHaveTextContent("Service unavailable");
+
+    await waitFor(() =>
+      expect(within(themeRegion).getByRole("button", { name: /Rose Pine/ })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(within(themeRegion).getByRole("button", { name: /Nitrate/ })).toHaveAttribute("aria-pressed", "false");
+    expect(document.documentElement).toHaveAttribute("data-theme-id", "rose-pine");
+    expect(window.localStorage.getItem("tic-theme-id")).toBe("rose-pine");
   });
 
   it("tracks an account theme change made outside settings", async () => {
     const queryClient = signedIn("rose-pine");
-    renderWithProviders(<SettingsThemeSection />, { queryClient });
+    renderPreferences(queryClient);
 
-    expect(await screen.findByRole("button", { name: /Rose Pine/ })).toHaveTextContent("Current");
+    const themeRegion = await screen.findByRole("region", { name: "Theme" });
+    expect(within(themeRegion).getByRole("button", { name: /Rose Pine/ })).toHaveAttribute("aria-pressed", "true");
+
     act(() => {
       queryClient.setQueryData(authKeys.me, {
         id: "user_1",
@@ -111,20 +146,19 @@ describe("theme tiles", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Current"),
+      expect(within(themeRegion).getByRole("button", { name: /Nitrate/ })).toHaveAttribute("aria-pressed", "true"),
     );
-    expect(screen.getByRole("button", { name: /Rose Pine/ })).not.toHaveTextContent("Current");
-    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    expect(within(themeRegion).getByRole("button", { name: /Rose Pine/ })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("adds Red Room to the picker once the projection booth is unlocked", async () => {
     unlockSecretTheme();
-    renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("rose-pine") });
+    renderPreferences(signedIn("rose-pine"));
 
-    const redRoom = await screen.findByRole("button", { name: /Red Room/ });
-    expect(redRoom).toBeInTheDocument();
+    const themeRegion = await screen.findByRole("region", { name: "Theme" });
+    const redRoom = within(themeRegion).getByRole("button", { name: /Red Room/ });
+    expect(within(themeRegion).getAllByRole("button")).toHaveLength(ALL_THEME_IDS.length);
     expect(within(redRoom).getByText("Secret")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(ALL_THEME_IDS.length - 1);
   });
 });
 

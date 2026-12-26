@@ -25,6 +25,7 @@ import { Route as LegalIndexRouteImport } from './routes/legal/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as SettingsThemeRouteImport } from './routes/settings/theme'
 import { Route as SettingsProfileRouteImport } from './routes/settings/profile'
+import { Route as SettingsPreferencesRouteImport } from './routes/settings/preferences'
 import { Route as SettingsNotificationsRouteImport } from './routes/settings/notifications'
 import { Route as SettingsLanguageRouteImport } from './routes/settings/language'
 import { Route as SettingsGenresRouteImport } from './routes/settings/genres'
@@ -150,6 +151,11 @@ const SettingsThemeRoute = SettingsThemeRouteImport.update({
 const SettingsProfileRoute = SettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsPreferencesRoute = SettingsPreferencesRouteImport.update({
+  id: '/preferences',
+  path: '/preferences',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const SettingsNotificationsRoute = SettingsNotificationsRouteImport.update({
@@ -431,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/settings/genres': typeof SettingsGenresRoute
   '/settings/language': typeof SettingsLanguageRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
+  '/settings/preferences': typeof SettingsPreferencesRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
   '/admin/': typeof AdminIndexRoute
@@ -491,6 +498,7 @@ export interface FileRoutesByTo {
   '/settings/genres': typeof SettingsGenresRoute
   '/settings/language': typeof SettingsLanguageRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
+  '/settings/preferences': typeof SettingsPreferencesRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
   '/admin': typeof AdminIndexRoute
@@ -557,6 +565,7 @@ export interface FileRoutesById {
   '/settings/genres': typeof SettingsGenresRoute
   '/settings/language': typeof SettingsLanguageRoute
   '/settings/notifications': typeof SettingsNotificationsRoute
+  '/settings/preferences': typeof SettingsPreferencesRoute
   '/settings/profile': typeof SettingsProfileRoute
   '/settings/theme': typeof SettingsThemeRoute
   '/admin/': typeof AdminIndexRoute
@@ -623,6 +632,7 @@ export interface FileRouteTypes {
     | '/settings/genres'
     | '/settings/language'
     | '/settings/notifications'
+    | '/settings/preferences'
     | '/settings/profile'
     | '/settings/theme'
     | '/admin/'
@@ -683,6 +693,7 @@ export interface FileRouteTypes {
     | '/settings/genres'
     | '/settings/language'
     | '/settings/notifications'
+    | '/settings/preferences'
     | '/settings/profile'
     | '/settings/theme'
     | '/admin'
@@ -748,6 +759,7 @@ export interface FileRouteTypes {
     | '/settings/genres'
     | '/settings/language'
     | '/settings/notifications'
+    | '/settings/preferences'
     | '/settings/profile'
     | '/settings/theme'
     | '/admin/'
@@ -911,6 +923,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/settings/profile'
       preLoaderRoute: typeof SettingsProfileRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/preferences': {
+      id: '/settings/preferences'
+      path: '/preferences'
+      fullPath: '/settings/preferences'
+      preLoaderRoute: typeof SettingsPreferencesRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/settings/notifications': {
@@ -1278,6 +1297,7 @@ interface SettingsRouteRouteChildren {
   SettingsGenresRoute: typeof SettingsGenresRoute
   SettingsLanguageRoute: typeof SettingsLanguageRoute
   SettingsNotificationsRoute: typeof SettingsNotificationsRoute
+  SettingsPreferencesRoute: typeof SettingsPreferencesRoute
   SettingsProfileRoute: typeof SettingsProfileRoute
   SettingsThemeRoute: typeof SettingsThemeRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
@@ -1292,6 +1312,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsGenresRoute: SettingsGenresRoute,
   SettingsLanguageRoute: SettingsLanguageRoute,
   SettingsNotificationsRoute: SettingsNotificationsRoute,
+  SettingsPreferencesRoute: SettingsPreferencesRoute,
   SettingsProfileRoute: SettingsProfileRoute,
   SettingsThemeRoute: SettingsThemeRoute,
   SettingsIndexRoute: SettingsIndexRoute,

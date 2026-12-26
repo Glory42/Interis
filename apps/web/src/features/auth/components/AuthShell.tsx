@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { DuotoneBackdrop } from "@/components/film/DuotoneBackdrop";
 import { useTrendingNow } from "@/features/feed/hooks/useFeed";
-import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
 import { toWeekLabel } from "@/lib/week-label";
 import { useTrendingSeries } from "@/features/tv/hooks/useTv";
 import { cn } from "@/lib/utils";
@@ -68,9 +67,6 @@ export const AuthShell = ({ children }: { children: ReactNode }) => {
         </div>
 
         <div className="p-5 sm:p-8">
-          <div className="mb-4 flex justify-end">
-            <LanguageSwitcher />
-          </div>
           <nav aria-label={t("auth.shell.accountStepsAria")} className="mono-meta mb-6 flex gap-4 uppercase">
             {STEPS.map((candidate) => {
               const label = t(candidate.labelKey);

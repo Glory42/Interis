@@ -29,12 +29,9 @@ export const trNav = {
     avatarAlt: "{{username}} avatarı",
     profile: "Profil",
     admin: "Yönetim",
-    theme: "Tema",
     settings: "Ayarlar",
     signOut: "Çıkış yap",
     signingOut: "Çıkış yapılıyor",
-    themeMenuAria: "Tema seçenekleri",
-    active: "Etkin",
   },
   notifications: {
     openAria: "Bildirimleri aç",

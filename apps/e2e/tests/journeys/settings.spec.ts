@@ -35,10 +35,14 @@ test("edits profile, theme, Top4 favorites, and manages blocked users from setti
     });
 
     await test.step("switches theme and it persists across reload", async () => {
-      await page.goto("/settings/theme");
+      await page.goto("/settings/preferences");
+      const themeSave = page.waitForResponse(
+        (response) =>
+          response.url().includes("/api/users/me/theme") &&
+          response.request().method() === "PUT",
+      );
       await page.getByRole("button", { name: /Nitrate/ }).click();
-      await page.getByRole("button", { name: "Save changes" }).click();
-      await expect(page.getByText("Saved.")).toBeVisible({ timeout: 10_000 });
+      await themeSave;
       await expect(page.locator("html")).toHaveAttribute("data-theme-id", "nitrate");
 
       await page.reload();
