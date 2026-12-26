@@ -2,10 +2,13 @@ import { expect, type Page } from "@playwright/test";
 
 // ProfileMenu opens on hover (onMouseEnter) as well as toggling on click -
 // a plain .click() hovers first (opening it) then the click's own toggle
-// immediately closes it again. Hovering alone opens it without that
-// double-toggle.
+// immediately closes it again. Synthetic hover after a route change proved
+// timing-sensitive in CI, so open it with keyboard activation (onClick only)
+// and then click Sign out normally.
 export const signOutUser = async (page: Page): Promise<void> => {
-  await page.getByRole("button", { name: "Open profile menu" }).hover();
+  const menuButton = page.getByRole("button", { name: "Open profile menu" });
+  await menuButton.focus();
+  await page.keyboard.press("Enter");
 
   const signedOutResponse = page.waitForResponse(
     (response) =>
