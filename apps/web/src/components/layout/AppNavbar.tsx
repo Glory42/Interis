@@ -33,7 +33,7 @@ export const AppNavbar = () => {
 
   return (
     <>
-      <header className="theme-navbar-shell sticky top-0 z-40 border-b border-[color:var(--line)] [view-transition-name:navbar]">
+      <header className="theme-navbar-shell theme-vt-chrome sticky top-0 z-40 border-b border-[color:var(--line)] [view-transition-name:navbar]">
 
         <div className="mx-auto grid h-11 md:h-14 w-full max-w-400 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4">
           <div className="col-start-1 flex min-w-0 items-center">

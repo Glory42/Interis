@@ -948,5 +948,6 @@ See [ADDING-THEMES.md](ADDING-THEMES.md) for the complete step-by-step guide, wh
 - How the theme system architecture works
 - All required CSS token categories
 - Step-by-step instructions for adding a theme
+- Theme-switch transition signatures and where they live (`src/theme-transitions.css`)
 - How to retire a theme without breaking existing users
 - File checklist for verification

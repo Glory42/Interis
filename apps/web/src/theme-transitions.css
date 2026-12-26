@@ -1,0 +1,600 @@
+/* Theme-switch view transitions: each target theme paints its own signature. */
+
+:root[data-theme-transition] {
+  --theme-transition-duration: 620ms;
+  --theme-transition-backdrop-color: var(--background);
+  --theme-transition-backdrop-image: none;
+  --theme-transition-backdrop-size: auto;
+  --theme-transition-backdrop-position: 0 0;
+  --theme-transition-backdrop-repeat: repeat;
+  --theme-transition-backdrop-animation: none;
+}
+
+/* Theme switches are full-screen moments: fold the chrome into the root snapshot. */
+:root[data-theme-transition] .theme-vt-chrome {
+  view-transition-name: none;
+}
+
+/* Rose Pine: a soft diagonal veil sweeps across while petals drift through the iris glow. */
+:root[data-theme-transition="rose-pine"] {
+  --theme-transition-duration: 720ms;
+  --theme-transition-backdrop-color: #191724;
+  --theme-transition-backdrop-image:
+    radial-gradient(circle at 20% 30%, rgba(196, 167, 231, 0.38) 0%, transparent 42%),
+    radial-gradient(circle at 78% 68%, rgba(235, 188, 186, 0.34) 0%, transparent 46%),
+    radial-gradient(circle, rgba(246, 193, 190, 0.75) 0 2.2px, transparent 3.2px),
+    radial-gradient(circle, rgba(196, 167, 231, 0.65) 0 1.8px, transparent 2.8px);
+  --theme-transition-backdrop-size: 100% 100%, 100% 100%, 190px 260px, 260px 320px;
+  --theme-transition-backdrop-position: center, center, 20px 10px, 80px 120px;
+  --theme-transition-backdrop-animation: vt-rose-pine-petals;
+}
+
+/* NULL://LOG: the CRT collapses to a scanline, then powers back on. */
+:root[data-theme-transition="null-log"] {
+  --theme-transition-duration: 560ms;
+  --theme-transition-backdrop-color: #000000;
+  --theme-transition-backdrop-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.28) 0%, transparent 58%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 136, 0.16) 0 1px,
+      transparent 1px 4px
+    );
+  --theme-transition-backdrop-size: 100% 100%, 100% 8px;
+  --theme-transition-backdrop-position: center, 0 0;
+  --theme-transition-backdrop-animation: vt-null-log-scan;
+}
+
+/* Nitrate: the frames are pulled through the projector gate in flickering advances,
+   exposing the amber-lit film base and sprocket holes in the frame gap. */
+:root[data-theme-transition="nitrate"] {
+  --theme-transition-duration: 820ms;
+  --theme-transition-backdrop-color: #0b0704;
+  --theme-transition-backdrop-image:
+    radial-gradient(
+      ellipse at 50% 46%,
+      rgba(255, 205, 110, 0.8) 0%,
+      rgba(242, 163, 58, 0.36) 28%,
+      rgba(20, 16, 12, 0) 62%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(242, 170, 74, 0.82) 0 11px,
+      #1b1108 11px 14px,
+      #1b1108 14px 26px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(242, 170, 74, 0.82) 0 11px,
+      #1b1108 11px 14px,
+      #1b1108 14px 26px
+    ),
+    linear-gradient(
+      90deg,
+      #080503 0%,
+      #241407 30%,
+      #3a210a 50%,
+      #241407 70%,
+      #080503 100%
+    );
+  --theme-transition-backdrop-size: 100% 100%, 16px 26px, 16px 26px, 100% 100%;
+  --theme-transition-backdrop-position: center, 20px 0, calc(100% - 36px) 0, center;
+  --theme-transition-backdrop-repeat: no-repeat, repeat-y, repeat-y, no-repeat;
+  --theme-transition-backdrop-animation: vt-nitrate-lamp;
+}
+
+/* This Is Cinema: a black-and-ivory center slit parts like stage curtains. */
+:root[data-theme-transition="this-is-cinema"] {
+  --theme-transition-duration: 760ms;
+  --theme-transition-backdrop-color: #070605;
+  --theme-transition-backdrop-image:
+    linear-gradient(
+      90deg,
+      rgba(229, 57, 53, 0.32) 0%,
+      rgba(7, 6, 5, 0) 14%,
+      rgba(242, 237, 225, 0.18) 44%,
+      rgba(242, 237, 225, 0.55) 50%,
+      rgba(242, 237, 225, 0.18) 56%,
+      rgba(7, 6, 5, 0) 86%,
+      rgba(229, 57, 53, 0.32) 100%
+    ),
+    radial-gradient(ellipse at 50% 46%, rgba(242, 237, 225, 0.34), transparent 58%);
+  --theme-transition-backdrop-size: 100% 100%, 100% 100%;
+  --theme-transition-backdrop-position: center, center;
+  --theme-transition-backdrop-animation: vt-cinema-beam;
+}
+
+/* Red Room: snow rises in a drifting bank and the holiday print floods up from below. */
+:root[data-theme-transition="red-room"] {
+  --theme-transition-duration: 980ms;
+  --theme-transition-backdrop-color: #2a0509;
+  --theme-transition-backdrop-image:
+    radial-gradient(
+      circle at 50% 38%,
+      rgba(255, 214, 122, 0.78) 0%,
+      rgba(255, 116, 128, 0.5) 18%,
+      rgba(79, 13, 21, 0.88) 42%,
+      rgba(20, 4, 7, 0) 72%
+    ),
+    radial-gradient(circle, rgba(255, 248, 236, 0.95) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle, rgba(255, 209, 102, 0.9) 0 1.4px, transparent 2px),
+    radial-gradient(circle, rgba(159, 224, 179, 0.82) 0 1.5px, transparent 2.1px);
+  --theme-transition-backdrop-size: 150% 150%, 150px 200px, 220px 280px, 180px 240px;
+  --theme-transition-backdrop-position: center, 10px 20px, 70px 110px, 30px 80px;
+  --theme-transition-backdrop-animation: vt-red-room-snowfall;
+}
+
+@keyframes vt-null-log-scan {
+  0%,
+  100% {
+    background-position: center, 0 0;
+    background-color: #000000;
+  }
+  35% {
+    background-position: center, 0 20px;
+    background-color: #04170b;
+  }
+  55% {
+    background-position: center, 0 32px;
+    background-color: #000000;
+  }
+  78% {
+    background-position: center, 0 44px;
+    background-color: #05200f;
+  }
+}
+
+@keyframes vt-rose-pine-petals {
+  from {
+    background-position: center, center, 20px 10px, 80px 120px;
+    background-color: #191724;
+  }
+  50% {
+    background-color: #211c30;
+  }
+  to {
+    background-position: center, center, -40px 280px, 220px 440px;
+    background-color: #191724;
+  }
+}
+
+@keyframes vt-nitrate-lamp {
+  0% {
+    background-color: #0b0704;
+  }
+  8% {
+    background-color: #2a1808;
+  }
+  12% {
+    background-color: #120b06;
+  }
+  20% {
+    background-color: #3a2009;
+  }
+  24% {
+    background-color: #0b0704;
+  }
+  43% {
+    background-color: #331c08;
+  }
+  47% {
+    background-color: #0d0804;
+  }
+  62% {
+    background-color: #3d2209;
+  }
+  66% {
+    background-color: #0b0704;
+  }
+  80% {
+    background-color: #2b1908;
+  }
+  84% {
+    background-color: #0b0704;
+  }
+  100% {
+    background-color: #0b0704;
+  }
+}
+
+@keyframes vt-cinema-beam {
+  0%,
+  100% {
+    background-color: #070605;
+  }
+  45% {
+    background-color: #120f0c;
+  }
+}
+
+@keyframes vt-red-room-snowfall {
+  from {
+    background-position: center, 10px 20px, 70px 110px, 30px 80px;
+    background-color: #2a0509;
+  }
+  35% {
+    background-color: #3c0810;
+  }
+  to {
+    background-position: center, 60px 320px, -90px 420px, 70px 380px;
+    background-color: #2a0509;
+  }
+}
+
+@keyframes vt-rose-pine-veil {
+  0% {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+    transform: scale(1.015);
+    filter: brightness(1.12) saturate(1.14);
+  }
+  60% {
+    transform: scale(1.006);
+    filter: brightness(1.05) saturate(1.06);
+  }
+  100% {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes vt-rose-pine-drift {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  to {
+    opacity: 0.82;
+    transform: translate3d(-2%, -1.5%, 0) scale(1.02) rotate(-0.2deg);
+    filter: blur(3px) saturate(0.92);
+  }
+}
+
+@keyframes vt-null-log-on {
+  0% {
+    clip-path: inset(49.6% 0 49.6% 0);
+    transform: scaleX(0.94);
+    filter: brightness(2.6) contrast(1.45) saturate(1.3);
+  }
+  14% {
+    clip-path: inset(47% 0 47% 0);
+    transform: scaleX(1);
+    filter: brightness(1.6) contrast(1.25);
+  }
+  24% {
+    clip-path: inset(31% 0 38% 0);
+    filter: brightness(1.15) contrast(1.15);
+  }
+  36% {
+    clip-path: inset(18% 0 27% 0);
+    transform: translateX(0.15%);
+    filter: brightness(1.7) contrast(1.3);
+  }
+  48% {
+    clip-path: inset(8% 0 18% 0);
+    transform: translateX(-0.15%);
+    filter: brightness(1.05);
+  }
+  60% {
+    clip-path: inset(0 0 9% 0);
+    transform: translateX(0);
+    filter: brightness(1.45) contrast(1.18);
+  }
+  72% {
+    clip-path: inset(0 0 4% 0);
+    filter: brightness(0.92);
+  }
+  84% {
+    clip-path: inset(0 0 0 0);
+    filter: brightness(1.2) contrast(1.1);
+  }
+  92% {
+    filter: brightness(0.95);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: scaleX(1);
+    filter: none;
+  }
+}
+
+@keyframes vt-null-log-off {
+  0% {
+    opacity: 1;
+    transform: scaleY(1);
+    filter: none;
+  }
+  16% {
+    transform: translateX(0.2%) skewX(-0.35deg);
+    filter: brightness(1.4) contrast(1.2);
+  }
+  30% {
+    transform: translateX(-0.2%) skewX(0.25deg);
+    filter: brightness(1.9) contrast(1.35) hue-rotate(14deg);
+  }
+  46% {
+    opacity: 0.92;
+    transform: scaleY(1);
+    filter: brightness(0.9) contrast(1.25);
+  }
+  70% {
+    opacity: 0.85;
+    transform: scaleY(0.45) scaleX(1.02);
+    filter: brightness(1.8) contrast(1.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.012) scaleX(1.05);
+    filter: brightness(3.4) contrast(2);
+  }
+}
+
+@keyframes vt-nitrate-advance {
+  0% {
+    transform: translate3d(0, 106%, 0) scale(1.02);
+    filter: sepia(0.45) brightness(1.55) contrast(1.15);
+  }
+  8% {
+    transform: translate3d(-0.25%, 96%, 0) scale(1.02) rotate(0.06deg);
+    filter: sepia(0.4) brightness(0.82) contrast(1.18);
+  }
+  13% {
+    transform: translate3d(0.2%, 96%, 0) scale(1.02) rotate(-0.05deg);
+    filter: sepia(0.36) brightness(1.4) contrast(1.1);
+  }
+  27% {
+    transform: translate3d(-0.25%, 70%, 0) scale(1.02) rotate(0.06deg);
+    filter: sepia(0.42) brightness(0.82) contrast(1.18);
+  }
+  32% {
+    transform: translate3d(0.18%, 70%, 0) scale(1.02) rotate(-0.05deg);
+    filter: sepia(0.34) brightness(1.38) contrast(1.08);
+  }
+  48% {
+    transform: translate3d(-0.2%, 42%, 0) scale(1.02) rotate(0.05deg);
+    filter: sepia(0.38) brightness(0.84) contrast(1.16);
+  }
+  53% {
+    transform: translate3d(0.14%, 42%, 0) scale(1.02) rotate(-0.04deg);
+    filter: sepia(0.3) brightness(1.32) contrast(1.06);
+  }
+  69% {
+    transform: translate3d(-0.15%, 18%, 0) scale(1.02) rotate(0.04deg);
+    filter: sepia(0.32) brightness(0.86) contrast(1.12);
+  }
+  75% {
+    transform: translate3d(0.1%, 12%, 0) scale(1.02) rotate(-0.03deg);
+    filter: sepia(0.28) brightness(1.22) contrast(1.05);
+  }
+  83% {
+    transform: translate3d(0, 0, 0) scale(1.02);
+    filter: sepia(0.2) brightness(0.92) contrast(1.08);
+  }
+  91% {
+    transform: translate3d(0, 0, 0) scale(1.008);
+    filter: sepia(0.1) brightness(1.1) contrast(1.03);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+}
+
+@keyframes vt-nitrate-rewind {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.02);
+    filter: none;
+  }
+  8% {
+    transform: translate3d(0.25%, -10%, 0) scale(1.02) rotate(-0.06deg);
+    filter: sepia(0.25) brightness(0.8) contrast(1.1);
+  }
+  13% {
+    transform: translate3d(-0.2%, -10%, 0) scale(1.02) rotate(0.05deg);
+    filter: sepia(0.2) brightness(1.22) contrast(1.04);
+  }
+  27% {
+    transform: translate3d(0.22%, -36%, 0) scale(1.02) rotate(-0.06deg);
+    filter: sepia(0.3) brightness(0.78) contrast(1.12);
+  }
+  32% {
+    transform: translate3d(-0.16%, -36%, 0) scale(1.02) rotate(0.05deg);
+    filter: sepia(0.24) brightness(1.16) contrast(1.04);
+  }
+  48% {
+    transform: translate3d(0.18%, -64%, 0) scale(1.02) rotate(-0.05deg);
+    filter: sepia(0.34) brightness(0.76) contrast(1.14);
+  }
+  53% {
+    transform: translate3d(-0.12%, -64%, 0) scale(1.02) rotate(0.04deg);
+    filter: sepia(0.26) brightness(1.12) contrast(1.04);
+  }
+  69% {
+    transform: translate3d(0.14%, -88%, 0) scale(1.02) rotate(-0.04deg);
+    filter: sepia(0.3) brightness(0.8) contrast(1.1);
+  }
+  75% {
+    transform: translate3d(-0.1%, -94%, 0) scale(1.02) rotate(0.03deg);
+    filter: sepia(0.26) brightness(1.04) contrast(1.04);
+  }
+  83% {
+    opacity: 1;
+    transform: translate3d(0, -106%, 0) scale(1.02);
+    filter: sepia(0.34) brightness(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -106%, 0) scale(1.02);
+    filter: sepia(0.34) brightness(0.72);
+  }
+}
+
+@keyframes vt-cinema-curtain {
+  0% {
+    clip-path: inset(0 50% 0 50%);
+    filter: grayscale(1) contrast(1.3) brightness(1.4);
+  }
+  52% {
+    filter: grayscale(0.4) contrast(1.14) brightness(1.12);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    filter: none;
+  }
+}
+
+@keyframes vt-cinema-dim {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.045);
+    filter: grayscale(0.7) brightness(0.3) contrast(1.25);
+  }
+}
+
+@keyframes vt-red-room-drift-up {
+  0% {
+    clip-path: polygon(
+      -5% 112%,
+      8% 116%,
+      22% 109%,
+      36% 118%,
+      50% 112%,
+      64% 120%,
+      78% 110%,
+      92% 117%,
+      105% 112%,
+      105% 132%,
+      -5% 132%
+    );
+    filter: brightness(1.85) saturate(1.4) blur(1px);
+  }
+  38% {
+    filter: brightness(1.4) saturate(1.24) blur(0);
+  }
+  72% {
+    filter: brightness(1.1) saturate(1.07);
+  }
+  100% {
+    clip-path: polygon(
+      -5% -4%,
+      8% -6%,
+      22% -3%,
+      36% -5%,
+      50% -2%,
+      64% -5%,
+      78% -3%,
+      92% -6%,
+      105% -4%,
+      105% 105%,
+      -5% 105%
+    );
+    filter: none;
+  }
+}
+
+@keyframes vt-red-room-eclipse {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+    filter: none;
+  }
+  40% {
+    opacity: 0.75;
+    transform: scale(1.03) rotate(0.2deg);
+    filter: brightness(0.8) saturate(1.16) blur(1px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08) rotate(0.5deg);
+    filter: brightness(0.35) saturate(1.35) blur(7px);
+  }
+}
+
+@supports (view-transition-name: root) {
+  :root[data-theme-transition]::view-transition-old(root),
+  :root[data-theme-transition]::view-transition-new(root) {
+    animation-duration: var(--theme-transition-duration, 620ms);
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+
+  :root[data-theme-transition="rose-pine"]::view-transition-new(root) {
+    animation-name: vt-rose-pine-veil;
+    animation-timing-function: cubic-bezier(0.3, 0.5, 0.2, 1);
+    -webkit-mask-image: linear-gradient(
+      112deg,
+      #000 0%,
+      #000 45%,
+      rgba(0, 0, 0, 0.35) 55%,
+      transparent 62%
+    );
+    mask-image: linear-gradient(
+      112deg,
+      #000 0%,
+      #000 45%,
+      rgba(0, 0, 0, 0.35) 55%,
+      transparent 62%
+    );
+    -webkit-mask-size: 260% 100%;
+    mask-size: 260% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  :root[data-theme-transition="rose-pine"]::view-transition-old(root) {
+    animation-name: vt-rose-pine-drift;
+    animation-duration: calc(var(--theme-transition-duration) * 0.9);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  :root[data-theme-transition="null-log"]::view-transition-new(root) {
+    animation-name: vt-null-log-on;
+    animation-timing-function: linear;
+  }
+
+  :root[data-theme-transition="null-log"]::view-transition-old(root) {
+    animation-name: vt-null-log-off;
+    animation-timing-function: linear;
+  }
+
+  :root[data-theme-transition="nitrate"]::view-transition-new(root) {
+    animation-name: vt-nitrate-advance;
+    animation-timing-function: linear;
+  }
+
+  :root[data-theme-transition="nitrate"]::view-transition-old(root) {
+    animation-name: vt-nitrate-rewind;
+    animation-timing-function: linear;
+  }
+
+  :root[data-theme-transition="this-is-cinema"]::view-transition-new(root) {
+    animation-name: vt-cinema-curtain;
+    animation-timing-function: cubic-bezier(0.16, 0.84, 0.24, 1);
+  }
+
+  :root[data-theme-transition="this-is-cinema"]::view-transition-old(root) {
+    animation-name: vt-cinema-dim;
+    animation-duration: calc(var(--theme-transition-duration) * 0.55);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  :root[data-theme-transition="red-room"]::view-transition-new(root) {
+    animation-name: vt-red-room-drift-up;
+    animation-timing-function: cubic-bezier(0.22, 0.45, 0.2, 1);
+  }
+
+  :root[data-theme-transition="red-room"]::view-transition-old(root) {
+    animation-name: vt-red-room-eclipse;
+    animation-duration: calc(var(--theme-transition-duration) * 0.65);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}

@@ -97,11 +97,16 @@ is the boxed panel treatment when one is needed.
 ## Motion
 
 One quiet orchestrated entrance (`animate-fade-up`, `animate-route-enter`),
-plus `animate-like-pop` and `animate-poster-crossfade`, all in `index.css`;
-theme switches and nav links use view transitions (the theme one is
-skipped under reduced motion). No motion library. Under `prefers-reduced-motion` the
-entrances drop to a 150ms fade and the like pop is off. Focus rings appear
-instantly, never transitioned in.
+plus `animate-like-pop` and `animate-poster-crossfade`, all in `index.css`.
+Route changes and nav links use view transitions. Theme switches paint a
+per-theme view-transition signature from `src/theme-transitions.css` keyed by
+`data-theme-transition="<target-theme-id>"` (Rose Pine diagonal veil, NULL://LOG
+CRT power cycle, Nitrate film-gate pull, This Is Cinema curtain slit, Red Room
+rising snowbank). Language switches use a short app-shell opacity fade. Both
+switch effects are skipped under `prefers-reduced-motion: reduce`, where the
+theme swaps instantly and the route entrance drops to a 150ms fade. The like
+pop is off under reduced motion. Focus rings appear instantly, never
+transitioned in. No motion library.
 
 ## Microinteractions stance
 

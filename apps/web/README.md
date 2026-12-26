@@ -214,4 +214,4 @@ feature/
 - In local dev, keep `VITE_API_BASE_URL` empty so `/api` calls go through the Vite proxy.
 - If routes change, run `pnpm --filter @interis/web routes:generate` (also included in build/typecheck scripts).
 - Run `pnpm --filter @interis/web typecheck`, `lint`, `lint:types`, `test` and `build` before opening a PR touching web code; `pnpm audit:repo` and `pnpm contracts:check` cover repo-wide and contract drift checks.
-- Supported themes: rose-pine, null-log, nitrate, this-is-cinema, red-room (secret) (see `ADDING-THEMES.md` at the repo root).
+- Supported themes: rose-pine, null-log, nitrate, this-is-cinema, red-room (secret) (see `ADDING-THEMES.md` at the repo root). Theme-switch signatures live in `src/theme-transitions.css` keyed by the target theme; language switches use a short app-shell fade. Both respect `prefers-reduced-motion`.

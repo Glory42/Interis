@@ -109,7 +109,9 @@ Also add the localized picker descriptions: copy the English `description` into 
 
 Add a `"your-theme-id"` entry with every token key that the non-default themes define (copy an existing theme such as `nitrate` and adjust the values). Keys omit the leading `--`; values are CSS value strings (hex/rgba, gradients, font stacks, numbers). Keep the derived library names in step with the roles (`background: <bg>`, `card: <surface>`, `border: <line-strong over bg>`, `module-movie: <film>`, `module-serial: <series>`, …). The default theme also keeps the shared extras (`slate`, `ease-out`, `radius` and anything else only it defines).
 
-Optional visual effects keyed by `data-theme-id` (brand overrides, animations, `.duotone`, `.slate`) can still be added in `apps/web/src/index.css` under `@layer utilities`/`@keyframes`. If the theme names a new font in `theme-body-font` / `theme-display-font` / `theme-kicker-font`, add the `@fontsource` package and import it in `apps/web/src/main.tsx`; `typography.test.ts` checks every named first family is loaded.
+Optional visual effects keyed by `data-theme-id` (brand overrides, animations, `.duotone`, `.slate`) can still be added in `apps/web/src/index.css` under `@layer utilities`/`@keyframes`/`@supports`. If the theme names a new font in `theme-body-font` / `theme-display-font` / `theme-kicker-font`, add the `@fontsource` package and import it in `apps/web/src/main.tsx`; `typography.test.ts` checks every named first family is loaded.
+
+Theme-switch transitions are driven by `data-theme-transition="<target-theme-id>"` while `document.startViewTransition` runs. `apps/web/src/theme-transitions.css` holds each theme's reveal keyframes (with the base crossfade as fallback); add a `:root[data-theme-transition="your-theme-id"]` block + `::view-transition-old/new(root)` rules there for a theme-specific switch signature.
 
 ### Step 4: Generate web CSS and the public registry
 
@@ -155,6 +157,7 @@ Then test manually: start both services (`pnpm dev`), log in, open Settings → 
 | `apps/web/src/theme-tokens.css` | **Generated** by `pnpm themes:sync` |
 | `apps/web/public/theme-registry.js` | **Generated** by `pnpm themes:sync` |
 | `apps/web/src/index.css` | Optional only: theme-specific selector/keyframe overrides |
+| `apps/web/src/theme-transitions.css` | Optional: the theme's switch transition signature keyed by `data-theme-transition` |
 | `apps/web/src/main.tsx` | Only if the theme introduces a new font family |
 | `apps/web/tests/unit/features/theme/theme-registry.test.ts` | Add id to `THEME_IDS` |
 | `apps/web/tests/unit/features/settings/settings-theme.test.tsx` | Add id to `THEME_IDS` |

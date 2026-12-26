@@ -42,7 +42,7 @@ export const MobileTabBar = ({ username }: { username: string | null }) => {
   return (
     <nav
       aria-label={t("nav.mobile.sectionsAria")}
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[color:var(--line)] bg-[color:var(--slate)] pb-[env(safe-area-inset-bottom)] [view-transition-name:tabbar] md:hidden"
+      className="theme-vt-chrome fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[color:var(--line)] bg-[color:var(--slate)] pb-[env(safe-area-inset-bottom)] [view-transition-name:tabbar] md:hidden"
     >
       {tabs.map(({ key, to, params, labelKey, icon: Icon, color, exact = false }) => (
         <Link

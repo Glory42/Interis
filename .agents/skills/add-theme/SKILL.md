@@ -55,7 +55,7 @@ Also add the localized picker descriptions: copy the English `description` into 
 
 Add a `"your-theme-id"` entry with every token key that the non-default themes define (copy an existing theme such as `nitrate` and adjust the values). Keys omit the leading `--`; values are CSS value strings (hex/rgba, gradients, font stacks, numbers). Keep the derived library names in step with the roles (`background: <bg>`, `card: <surface>`, `border: <line-strong over bg>`, `module-movie: <film>`, `module-serial: <series>`, …). The default theme also keeps the shared extras (`slate`, `ease-out`, `radius` and anything else only it defines).
 
-Optional visual effects keyed by `data-theme-id` (brand overrides, animations, `.duotone`, `.slate`) can still be added in `apps/web/src/index.css` under `@layer utilities`/`@keyframes`. If the theme names a new font in `theme-body-font` / `theme-display-font` / `theme-kicker-font`, add the `@fontsource` package and import it in `apps/web/src/main.tsx`; `typography.test.ts` checks every named first family is loaded.
+Optional visual effects keyed by `data-theme-id` (brand overrides, animations, `.duotone`, `.slate`) can still be added in `apps/web/src/index.css` under `@layer utilities`/`@keyframes`/`@supports`, and an optional theme-switch reveal signature goes in `apps/web/src/theme-transitions.css` keyed by `data-theme-transition` (see `ADDING-THEMES.md`). If the theme names a new font in `theme-body-font` / `theme-display-font` / `theme-kicker-font`, add the `@fontsource` package and import it in `apps/web/src/main.tsx`; `typography.test.ts` checks every named first family is loaded.
 
 ---
 

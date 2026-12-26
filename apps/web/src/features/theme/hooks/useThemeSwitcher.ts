@@ -45,7 +45,7 @@ export const useThemeSwitcher = () => {
       const persistedThemeId = await updateTheme.mutateAsync(appliedThemeId);
       setActiveOverride(applyAndPersistTheme(persistedThemeId));
     } catch (error) {
-      applyAndPersistTheme(previousThemeId);
+      applyAndPersistTheme(previousThemeId, { animate: false });
       setActiveOverride(null);
       showToast(
         translate("common.toast.themeErrorTitle"),
