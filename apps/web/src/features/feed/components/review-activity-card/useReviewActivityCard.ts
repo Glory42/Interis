@@ -4,7 +4,6 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import type { FeedItem } from "@/features/feed/types";
 import { useLikeReview, useUnlikeReview } from "@/features/reviews/hooks/useReviews";
 import { navigateWithViewTransitionFallback } from "@/lib/view-transition";
-import { formatRatingLabel } from "@/lib/rating";
 
 type ReviewActivityCardViewModel = {
   user: ReturnType<typeof useAuth>["user"];
@@ -17,7 +16,7 @@ type ReviewActivityCardViewModel = {
   movie: FeedItem["movie"];
   itemId: string;
   reviewOwnerUsername: string;
-  rating: string | null;
+  rating: number | null;
   commentCount: number;
   likeCount: number;
   viewerHasLiked: boolean;
@@ -66,7 +65,8 @@ export const useReviewActivityCard = (item: FeedItem): ReviewActivityCardViewMod
   const likeCount = item.engagement.likeCount;
   const viewerHasLiked = item.engagement.viewerHasLiked === true;
 
-  const rating = formatRatingLabel(item.review?.rating ?? item.metadata.rating, { withSuffix: false });
+  const rawRating = item.review?.rating ?? item.metadata.rating ?? null;
+  const rating = rawRating !== null && !Number.isNaN(rawRating) ? rawRating : null;
 
   const goToLogin = async () => {
     const redirectPath = `${window.location.pathname}${window.location.search}`;

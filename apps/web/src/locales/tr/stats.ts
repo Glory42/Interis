@@ -33,8 +33,6 @@ export const trStats = {
     filmMany: "{{formatted}} film",
     tvShowOne: "{{formatted}} dizi",
     tvShowMany: "{{formatted}} dizi",
-    progressPart: "{{target}} hedefinden {{watched}}",
-    join: " ve ",
     sectionAria: "İzleme hedefi",
     goalYearAria: "Hedef yılı",
     yearGoal: "{{year}} hedefi",

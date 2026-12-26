@@ -30,8 +30,6 @@ export const enStats = {
     filmMany: "{{formatted}} films",
     tvShowOne: "{{formatted}} TV show",
     tvShowMany: "{{formatted}} TV shows",
-    progressPart: "{{watched}} of {{target}}",
-    join: " and ",
     sectionAria: "Watch goal",
     goalYearAria: "Goal year",
     yearGoal: "{{year}} goal",

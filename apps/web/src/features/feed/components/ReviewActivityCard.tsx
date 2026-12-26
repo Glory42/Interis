@@ -17,6 +17,7 @@ import { toSeasonEpisodeLabel, truncateQuote } from "@/features/feed/components/
 import type { FeedItem } from "@/features/feed/types";
 import { useReviewActivityCard } from "./review-activity-card/useReviewActivityCard";
 import { getPosterUrl } from "@/features/media/tmdb-images";
+import { formatRatingLabel } from "@/lib/rating";
 
 type ReviewActivityCardProps = {
   item: FeedItem;
@@ -53,7 +54,7 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
   } = useReviewActivityCard(item);
 
   const seLabel = toSeasonEpisodeLabel(item);
-  const ratingValue = rating === null ? null : Number.parseFloat(rating);
+  const ratingLabel = formatRatingLabel(rating, { withSuffix: false });
   const reviewId = item.review?.id ?? item.metadata.reviewId ?? null;
   let verbPrefix: string;
   switch (item.kind) {
@@ -150,13 +151,13 @@ export const ReviewActivityCard = memo(function ReviewActivityCard({
             ) : null}
           </p>
 
-          {showRating && rating !== null ? (
+          {showRating && rating !== null && ratingLabel !== null ? (
             <div className="mt-2 flex items-center gap-2">
               <span className="text-sm font-bold text-foreground">
-                {rating}
+                {ratingLabel}
                 <span className="text-xs font-normal text-muted-foreground">/10</span>
               </span>
-              <RocketDisplay rating={ratingValue} size="sm" />
+              <RocketDisplay rating={rating} size="sm" />
             </div>
           ) : null}
 

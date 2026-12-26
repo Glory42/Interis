@@ -310,6 +310,19 @@ describe("Review activity in Turkish", () => {
     expect(screen.getByText("Gizli son")).toBeInTheDocument();
   });
 
+  it("keeps Turkish half-step ratings intact for rockets and visible copy", async () => {
+    setActiveLocale("tr", { persist: false });
+    const item = reviewItem({
+      review: { id: "r1", content: "Yarım puanlık inceleme", containsSpoilers: false, rating: 8.5 },
+      metadata: { ...metadata, rating: 8.5 },
+    });
+    const { container } = renderWithProviders(<ReviewActivityCard item={item} />);
+
+    expect(await screen.findByText("Yarım puanlık inceleme")).toBeInTheDocument();
+    expect(container).toHaveTextContent("8,5/10");
+    expect(screen.getByRole("img", { name: "10 üzerinden 8,5" })).toBeInTheDocument();
+  });
+
   it("renders the review dialog chrome and error in Turkish", async () => {
     setActiveLocale("tr", { persist: false });
     server.use(
