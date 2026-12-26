@@ -1,4 +1,5 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { invalidateFollowingFeed, patchFeed, restoreFeed } from "@/features/feed/hooks/feed-cache";
 import {
   addPostComment,
@@ -139,10 +140,11 @@ export const useDeletePostComment = (postId: string) => {
 };
 
 export const useLikePost = (postId: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation({
-    meta: { errorToast: "Couldn't like this post" },
+    meta: { errorToast: t("feed.postToasts.likeError") },
     mutationFn: () => likePost(postId),
     onMutate: async () => {
       const previousFeedQueries = await patchFeed(queryClient, { post: postId }, { type: "liked" });
@@ -170,10 +172,11 @@ export const useLikePost = (postId: string) => {
 };
 
 export const useUnlikePost = (postId: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation({
-    meta: { errorToast: "Couldn't unlike this post" },
+    meta: { errorToast: t("feed.postToasts.unlikeError") },
     mutationFn: () => unlikePost(postId),
     onMutate: async () => {
       const previousFeedQueries = await patchFeed(queryClient, { post: postId }, { type: "unliked" });

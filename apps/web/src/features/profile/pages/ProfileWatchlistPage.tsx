@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ProfileMediaInteractionGridSection } from "@/features/profile/components/ProfileMediaInteractionGridSection";
 import {
   toMediaShelfType,
@@ -13,20 +14,21 @@ type ProfileWatchlistPageProps = {
 export const ProfileWatchlistPage = ({
   username,
 }: ProfileWatchlistPageProps) => {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<MediaShelfFilter>("all");
   const watchlistQuery = useUserWatchlist(username, toMediaShelfType(filter));
   const isOwner = useIsOwnProfile(username);
 
   return (
     <ProfileMediaInteractionGridSection
-      errorLabel="Could not load watchlist."
-      sentenceSuffix="on the watchlist"
-      interactionVerb="added"
+      errorLabel={t("profile.watchlist.loadError")}
+      sentenceSuffix={t("profile.watchlist.sentenceSuffix")}
+      interactionVerb={t("profile.mediaGrid.addedVerb")}
       isOwner={isOwner}
       emptyState={{
-        visitorText: "Nothing on the watchlist.",
-        ownerText: "Add titles from any film or series page.",
-        ownerAction: { label: "Browse films →", to: "/movies" },
+        visitorText: t("profile.watchlist.empty"),
+        ownerText: t("profile.watchlist.emptyOwner"),
+        ownerAction: { label: t("profile.watchlist.emptyAction"), to: "/movies" },
       }}
       isPending={watchlistQuery.isPending}
       isError={watchlistQuery.isError}

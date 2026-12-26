@@ -106,29 +106,32 @@ export const MediaDetailSkeleton = ({ label }: { label: string }) => (
 );
 
 // Profile header card (slate, avatar, name, counts) over the tab row.
-export const ProfileHeaderSkeleton = () => (
-  <LoadingRegion label="Loading profile" className="mx-auto w-full max-w-5xl px-4 py-10">
-    <div className="mb-5 rounded-[3px] border border-[color:var(--line)]">
-      <SlateSkeleton />
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
-        <Skeleton shape="avatar" className="size-16 shrink-0 sm:size-[76px]" />
-        <div className="flex-1 space-y-2.5">
-          <Skeleton className="h-8 w-48 rounded-sm" />
-          <Skeleton className="h-3 w-72 max-w-full rounded-sm" />
-          <Skeleton className="h-3 w-56 max-w-full rounded-sm" />
+export const ProfileHeaderSkeleton = () => {
+  const { t } = useTranslation();
+  return (
+    <LoadingRegion label={t("profile.layout.loading")} className="mx-auto w-full max-w-5xl px-4 py-10">
+      <div className="mb-5 rounded-[3px] border border-[color:var(--line)]">
+        <SlateSkeleton />
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
+          <Skeleton shape="avatar" className="size-16 shrink-0 sm:size-[76px]" />
+          <div className="flex-1 space-y-2.5">
+            <Skeleton className="h-8 w-48 rounded-sm" />
+            <Skeleton className="h-3 w-72 max-w-full rounded-sm" />
+            <Skeleton className="h-3 w-56 max-w-full rounded-sm" />
+          </div>
         </div>
       </div>
-    </div>
-    <div className="flex gap-6 border-b border-[color:var(--line)] px-4 py-3">
-      {Array.from({ length: 6 }, (_, index) => (
-        <Skeleton key={index} className="h-3 w-14 rounded-sm" />
-      ))}
-    </div>
-    <div className="mt-8">
-      <TitleRowsSkeleton count={3} />
-    </div>
-  </LoadingRegion>
-);
+      <div className="flex gap-6 border-b border-[color:var(--line)] px-4 py-3">
+        {Array.from({ length: 6 }, (_, index) => (
+          <Skeleton key={index} className="h-3 w-14 rounded-sm" />
+        ))}
+      </div>
+      <div className="mt-8">
+        <TitleRowsSkeleton count={3} />
+      </div>
+    </LoadingRegion>
+  );
+};
 
 // A slate-headed card with a title block and body lines: review, list and person pages.
 export const DocumentSkeleton = ({
@@ -185,14 +188,17 @@ export const StatsSkeleton = () => {
 };
 
 // Settings section: a heading, then labelled fields.
-export const SettingsSectionSkeleton = ({ label = "Loading settings" }: { label?: string }) => (
-  <LoadingRegion label={label} className="space-y-5">
-    <Skeleton className="h-5 w-40 rounded-sm" />
-    {Array.from({ length: 3 }, (_, index) => (
-      <div key={index} className="space-y-2">
-        <Skeleton className="h-2.5 w-24 rounded-sm" />
-        <Skeleton className="h-10 w-full max-w-md rounded-[3px]" />
-      </div>
-    ))}
-  </LoadingRegion>
-);
+export const SettingsSectionSkeleton = ({ label }: { label?: string }) => {
+  const { t } = useTranslation();
+  return (
+    <LoadingRegion label={label ?? t("settings.loadingSection")} className="space-y-5">
+      <Skeleton className="h-5 w-40 rounded-sm" />
+      {Array.from({ length: 3 }, (_, index) => (
+        <div key={index} className="space-y-2">
+          <Skeleton className="h-2.5 w-24 rounded-sm" />
+          <Skeleton className="h-10 w-full max-w-md rounded-[3px]" />
+        </div>
+      ))}
+    </LoadingRegion>
+  );
+};

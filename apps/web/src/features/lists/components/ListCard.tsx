@@ -1,27 +1,32 @@
 import { memo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { formatNumber } from "@/lib/format-locale";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/time";
 import type { ListSummary } from "@/features/lists/api";
 import { ListCoverStack } from "@/components/lists/ListCoverStack";
 import { listKindMeta } from "@/components/lists/list-kind";
 
-const VisibilityTag = ({ isPublic }: { isPublic: boolean }) => (
-  <span
-    className="inline-flex items-center rounded-[2px] border px-1 py-0.5 font-mono text-[8px] leading-none font-medium uppercase tracking-[0.1em]"
-    style={{
-      borderColor: isPublic
-        ? "color-mix(in srgb, var(--series) 40%, transparent)"
-        : "color-mix(in srgb, var(--foreground) 22%, transparent)",
-      color: isPublic
-        ? "var(--series)"
-        : "color-mix(in srgb, var(--foreground) 58%, transparent)",
-    }}
-  >
-    {isPublic ? "Public" : "Private"}
-  </span>
-);
+const VisibilityTag = ({ isPublic }: { isPublic: boolean }) => {
+  const { t } = useTranslation();
+  return (
+    <span
+      className="inline-flex items-center rounded-[2px] border px-1 py-0.5 font-mono text-[8px] leading-none font-medium uppercase tracking-[0.1em]"
+      style={{
+        borderColor: isPublic
+          ? "color-mix(in srgb, var(--series) 40%, transparent)"
+          : "color-mix(in srgb, var(--foreground) 22%, transparent)",
+        color: isPublic
+          ? "var(--series)"
+          : "color-mix(in srgb, var(--foreground) 58%, transparent)",
+      }}
+    >
+      {isPublic ? t("lists.card.public") : t("lists.card.private")}
+    </span>
+  );
+};
 
 const TinyTag = ({ children }: { children: ReactNode }) => (
   <span className="inline-flex items-center rounded-[2px] border border-[color:var(--line-strong)] px-1 py-0.5 font-mono text-[8px] leading-none font-medium uppercase tracking-[0.1em] text-muted-foreground">
@@ -43,12 +48,16 @@ export const ListCard = memo(function ListCard({
   index,
   showVisibility,
 }: ListCardProps) {
+  const { t } = useTranslation();
   // A List shared with this profile's user lives under its owner's profile.
   const isShared = list.role === "collaborator";
   const linkUsername = isShared && list.ownerUsername ? list.ownerUsername : username;
 
   const kind = listKindMeta(list.derivedType);
   const KindIcon = kind?.Icon ?? null;
+  const kindLabel = kind ? t(kind.labelKey) : null;
+  const itemCount = formatNumber(list.itemCount);
+  const relativeUpdated = formatRelativeTime(list.updatedAt);
 
   return (
     <Link
@@ -77,12 +86,12 @@ export const ListCard = memo(function ListCard({
 
         <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[9.5px] text-muted-foreground lg:hidden">
           <span>
-            <span className="font-semibold text-primary">{list.itemCount}</span> items
+            <span className="font-semibold text-primary">{itemCount}</span> {t("lists.card.items")}
           </span>
           <span className="text-[color:var(--faint)]">·</span>
-          <span>updated {formatRelativeTime(list.updatedAt)}</span>
+          <span>{t("lists.card.updatedAt", { time: relativeUpdated })}</span>
           <span className="text-[color:var(--faint)]">·</span>
-          {kind && KindIcon ? (
+          {kind && KindIcon && kindLabel ? (
             <span
               className={cn(
                 "inline-flex items-center gap-1 font-semibold uppercase tracking-[0.12em]",
@@ -90,27 +99,27 @@ export const ListCard = memo(function ListCard({
               )}
             >
               <KindIcon aria-hidden className="size-3" />
-              {kind.label}
+              {kindLabel}
             </span>
           ) : null}
           {showVisibility ? <VisibilityTag isPublic={list.isPublic} /> : null}
-          {isShared ? <TinyTag>Shared</TinyTag> : null}
-          {list.isRanked ? <TinyTag>Ranked</TinyTag> : null}
+          {isShared ? <TinyTag>{t("lists.card.shared")}</TinyTag> : null}
+          {list.isRanked ? <TinyTag>{t("lists.card.ranked")}</TinyTag> : null}
         </span>
       </span>
 
       <span className="hidden text-right font-mono text-[11px] whitespace-nowrap text-muted-foreground lg:block">
-        <span className="font-semibold text-foreground">{list.itemCount}</span> items
+        <span className="font-semibold text-foreground">{itemCount}</span> {t("lists.card.items")}
       </span>
 
       <span className="hidden font-mono text-[9.5px] leading-[1.4] whitespace-nowrap text-[color:var(--faint)] lg:block">
-        updated
+        {t("lists.card.updated")}
         <br />
-        {formatRelativeTime(list.updatedAt)}
+        {relativeUpdated}
       </span>
 
       <span className="hidden lg:flex lg:flex-col lg:items-start lg:gap-1">
-        {kind && KindIcon ? (
+        {kind && KindIcon && kindLabel ? (
           <span
             className={cn(
               "inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.12em]",
@@ -118,12 +127,12 @@ export const ListCard = memo(function ListCard({
             )}
           >
             <KindIcon aria-hidden className="size-3" />
-            {kind.label}
+            {kindLabel}
           </span>
         ) : null}
         {showVisibility ? <VisibilityTag isPublic={list.isPublic} /> : null}
-        {isShared ? <TinyTag>Shared</TinyTag> : null}
-        {list.isRanked ? <TinyTag>Ranked</TinyTag> : null}
+        {isShared ? <TinyTag>{t("lists.card.shared")}</TinyTag> : null}
+        {list.isRanked ? <TinyTag>{t("lists.card.ranked")}</TinyTag> : null}
       </span>
 
       <span

@@ -26,6 +26,7 @@ export const trNav = {
   profileMenu: {
     openAria: "Profil menüsünü aç",
     menuAria: "Profil seçenekleri",
+    avatarAlt: "{{username}} avatarı",
     profile: "Profil",
     admin: "Yönetim",
     theme: "Tema",

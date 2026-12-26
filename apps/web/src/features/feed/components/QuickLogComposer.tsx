@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -7,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreatePost } from "@/features/posts/hooks/usePosts";
 import type { MeProfile } from "@/types/api";
 import { TickLoader } from "@/components/ui/tick-loader";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
+import { formatNumber } from "@/lib/format-locale";
 import { PHONE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 
 type QuickLogComposerProps = {
@@ -14,21 +17,24 @@ type QuickLogComposerProps = {
 };
 
 export const QuickLogComposer = ({ user }: QuickLogComposerProps) => {
+  const { t } = useTranslation();
   const createPostMutation = useCreatePost();
   const [content, setContent] = useState("");
-  const prompt = useMediaQuery(PHONE_QUERY) ? "What did you watch?" : "What did you watch tonight?";
+  const prompt = useMediaQuery(PHONE_QUERY)
+    ? t("feed.quickLog.promptPhone")
+    : t("feed.quickLog.promptDefault");
 
   if (!user) {
     return (
       <div>
         <p className="theme-kicker text-[10px] text-muted-foreground">
-          Log console locked
+          {t("feed.quickLog.lockedKicker")}
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
-          Sign in to publish quick log entries.
+          {t("feed.quickLog.lockedBody")}
         </p>
         <Button asChild size="sm" className="mt-3">
-          <Link to="/login">Sign in</Link>
+          <Link to="/login">{t("feed.quickLog.signIn")}</Link>
         </Button>
       </div>
     );
@@ -59,6 +65,10 @@ export const QuickLogComposer = ({ user }: QuickLogComposerProps) => {
     event.preventDefault();
     handleSubmit();
   };
+
+  const submitError = createPostMutation.isError
+    ? (localizedApiErrorMessage(createPostMutation.error) ?? t("feed.quickLog.error"))
+    : null;
 
   return (
     <div>
@@ -92,23 +102,17 @@ export const QuickLogComposer = ({ user }: QuickLogComposerProps) => {
           onClick={handleSubmit}
         >
           {createPostMutation.isPending ? <TickLoader /> : <PenLine aria-hidden className="size-4" />}
-          <span className="max-[359px]:sr-only">Log</span>
+          <span className="max-[359px]:sr-only">{t("feed.quickLog.log")}</span>
         </Button>
       </div>
 
       {content.length > 0 ? (
         <p className="theme-kicker mt-1 truncate pl-10 text-[9px] text-muted-foreground sm:pl-13">
-          Enter posts · Shift+Enter newline · {content.length}/250
+          {t("feed.quickLog.hint", { formattedLength: formatNumber(content.length) })}
         </p>
       ) : null}
 
-      {createPostMutation.isError ? (
-        <p className="mt-2 text-xs text-destructive">
-          {createPostMutation.error instanceof Error
-            ? createPostMutation.error.message
-            : "Could not publish post."}
-        </p>
-      ) : null}
+      {submitError ? <p className="mt-2 text-xs text-destructive">{submitError}</p> : null}
     </div>
   );
 };

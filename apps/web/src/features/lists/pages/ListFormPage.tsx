@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { ListMetadataFields } from "@/features/lists/components/ListMetadataFiel
 import { ListItemSearch, type SearchResult } from "@/features/lists/components/ListItemSearch";
 import { ListItemsEditor, type ListEditorItem } from "@/features/lists/components/ListItemsEditor";
 import { useListNoteSaves } from "@/features/lists/hooks/useListNoteSaves";
+import { formatNumber } from "@/lib/format-locale";
 import { runDialogSubmit } from "@/lib/fire-and-forget";
 import { TickLoader } from "@/components/ui/tick-loader";
 import { SettingsSectionSkeleton } from "@/components/ui/PageSkeletons";
@@ -26,6 +28,7 @@ type EditProps = { mode: "edit"; username: string; listId: string };
 type ListFormPageProps = CreateProps | EditProps;
 
 export const ListFormPage = (props: ListFormPageProps) => {
+  const { t } = useTranslation();
   const { mode, username } = props;
   const listId = mode === "edit" ? props.listId : "";
 
@@ -33,23 +36,15 @@ export const ListFormPage = (props: ListFormPageProps) => {
   const list = mode === "edit" ? (detailQuery.data ?? null) : null;
 
   if (mode === "edit" && detailQuery.isPending) {
-    return <SettingsSectionSkeleton label="Loading list" />;
+    return <SettingsSectionSkeleton label={t("lists.page.loading")} />;
   }
 
   if (mode === "edit" && (detailQuery.isError || !list)) {
-    return (
-      <div className="rounded-[3px] border border-[color:var(--line-strong)] px-4 py-3 text-sm text-destructive">
-        This list could not be loaded.
-      </div>
-    );
+    return <div className="rounded-[3px] border border-[color:var(--line-strong)] px-4 py-3 text-sm text-destructive">{t("lists.page.loadError")}</div>;
   }
 
   if (list && list.viewerRole !== "owner" && list.viewerRole !== "collaborator") {
-    return (
-      <div className="rounded-[3px] border border-[color:var(--line-strong)] px-4 py-3 text-sm text-muted-foreground">
-        You can't edit this list.
-      </div>
-    );
+    return <div className="rounded-[3px] border border-[color:var(--line-strong)] px-4 py-3 text-sm text-muted-foreground">{t("lists.page.noAccess")}</div>;
   }
 
   return (
@@ -79,6 +74,7 @@ const ListFormPageContent = ({
   listId,
   list,
 }: ListFormPageContentProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState(() => list?.title ?? "");
@@ -253,6 +249,8 @@ const ListFormPageContent = ({
           description: noteDrafts[item.id] ?? item.note ?? "",
         }));
   const describedCount = editorItems.filter((item) => item.description.trim().length > 0).length;
+  const editorTitleKey =
+    mode === "create" ? "lists.page.newTitle" : isCollaborator ? "lists.page.editEntriesTitle" : "lists.page.editTitle";
 
   return (
     <div>
@@ -262,24 +260,24 @@ const ListFormPageContent = ({
         className="mb-3 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:text-foreground"
       >
         <ArrowLeft aria-hidden className="size-3" />
-        Lists
+        {t("lists.page.back")}
       </Link>
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-5 gap-y-3.5 border-b border-[color:var(--line-strong)] pb-4">
         <h1 className="font-display text-[clamp(32px,4.6vw,42px)] leading-none font-bold tracking-[-0.015em]">
-          {mode === "create" ? "New list" : isCollaborator ? "Edit entries" : "Edit list"}
+          {t(editorTitleKey)}
         </h1>
         {isCollaborator ? (
           <Button asChild variant="primary" size="md">
             <Link to="/profile/$username/lists/$listId" params={{ username, listId }}>
-              Done
+              {t("lists.page.done")}
             </Link>
           </Button>
         ) : (
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <Button asChild variant="outline" size="md" className="flex-1 sm:flex-none">
               <Link to="/profile/$username/lists" params={{ username }}>
-                Cancel
+                {t("lists.page.cancel")}
               </Link>
             </Button>
             <Button
@@ -292,12 +290,12 @@ const ListFormPageContent = ({
             >
               {isSaving ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <TickLoader /> Saving
+                  <TickLoader /> {t("lists.page.saving")}
                 </span>
               ) : mode === "create" ? (
-                "Create list"
+                t("lists.page.create")
               ) : (
-                "Save changes"
+                t("lists.page.saveChanges")
               )}
             </Button>
           </div>
@@ -317,20 +315,21 @@ const ListFormPageContent = ({
         />
       )}
 
-      <section aria-label="Titles" className="border-t border-[color:var(--line-strong)] pt-[18px]">
+      <section aria-label={t("lists.page.titlesAria")} className="border-t border-[color:var(--line-strong)] pt-[18px]">
         <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="font-mono text-[9px] font-semibold tracking-[0.16em] text-primary uppercase">
-              02 · Titles
+              {t("lists.page.stepTitles")}
             </p>
             <h2 className="mt-1 font-display text-[24px] leading-[1.1] font-bold">
-              On this list
+              {t("lists.page.onThisList")}
             </h2>
           </div>
           <p className="font-mono text-[10px] tracking-[0.06em] text-[color:var(--faint)] uppercase">
-            <b className="font-semibold text-muted-foreground">{editorItems.length}</b>{" "}
-            {editorItems.length === 1 ? "title" : "titles"} ·{" "}
-            <b className="font-semibold text-muted-foreground">{describedCount}</b> with descriptions
+            <b className="font-semibold text-muted-foreground">{formatNumber(editorItems.length)}</b>{" "}
+            {editorItems.length === 1 ? t("lists.page.titleOne") : t("lists.page.titleMany")} ·{" "}
+            <b className="font-semibold text-muted-foreground">{formatNumber(describedCount)}</b>{" "}
+            {t("lists.page.withDescriptions")}
           </p>
         </div>
 

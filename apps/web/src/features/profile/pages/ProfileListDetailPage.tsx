@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Heart, LayoutGrid, Rows3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { ManageCollaboratorsDialog } from "@/features/lists/components/ManageCol
 import { cn } from "@/lib/utils";
 import { DocumentSkeleton, PosterGridSkeleton } from "@/components/ui/PageSkeletons";
 import { LikeMark } from "@/components/ui/LikeMark";
+import { formatDateValue, formatNumber } from "@/lib/format-locale";
 
 type ProfileListDetailPageProps = {
   username: string;
@@ -23,20 +25,8 @@ type ProfileListDetailPageProps = {
 
 type ListView = "rows" | "grid";
 
-const VIEW_OPTIONS = [
-  { value: "rows", label: "Ranked rows", Icon: Rows3 },
-  { value: "grid", label: "Poster grid", Icon: LayoutGrid },
-] as const;
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const kindLabel = (derivedType: string | null, count: number) => {
-  if (derivedType === "movie") return `${count} ${count === 1 ? "film" : "films"}`;
-  if (derivedType === "serial") return `${count} TV ${count === 1 ? "show" : "shows"}`;
-  return `${count} ${count === 1 ? "title" : "titles"}`;
-};
-
 export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPageProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const detailQuery = useListDetail(listId);
@@ -57,26 +47,52 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
 
   if (detailQuery.isPending) {
     return (
-      <DocumentSkeleton label="Loading list" withPoster={false} className="max-w-none px-0 py-0">
+      <DocumentSkeleton label={t("profile.listDetail.loading")} withPoster={false} className="max-w-none px-0 py-0">
         <PosterGridSkeleton count={6} />
       </DocumentSkeleton>
     );
   }
 
   if (detailQuery.isError || !list) {
-    return <p className="body-s text-[color:var(--danger)]">This list could not be loaded.</p>;
+    return <p className="body-s text-[color:var(--danger)]">{t("profile.listDetail.loadError")}</p>;
   }
+
+  const kindLabel = (derivedType: string | null, count: number): string => {
+    const formatted = formatNumber(count);
+    if (derivedType === "movie") {
+      return t(count === 1 ? "profile.listDetail.kind.filmOne" : "profile.listDetail.kind.filmMany", { formatted });
+    }
+    if (derivedType === "serial") {
+      return t(count === 1 ? "profile.listDetail.kind.showOne" : "profile.listDetail.kind.showMany", { formatted });
+    }
+    return t(count === 1 ? "profile.listDetail.kind.titleOne" : "profile.listDetail.kind.titleMany", { formatted });
+  };
 
   const isLiked = list.likedByViewer;
   const isLikePending = likeMutation.isPending || unlikeMutation.isPending;
   const updated = new Date(list.updatedAt);
-  const slateLeft = ["List", list.isRanked ? "Ranked" : null, kindLabel(list.derivedType, list.itemCount), list.isPublic ? "Public" : "Private"]
+  const updatedLabel = Number.isNaN(updated.getTime())
+    ? null
+    : formatDateValue(updated, { month: "short", day: "numeric" });
+  const slateLeft = [
+    t("profile.listDetail.slate.list"),
+    list.isRanked ? t("profile.listDetail.slate.ranked") : null,
+    kindLabel(list.derivedType, list.itemCount),
+    list.isPublic ? t("profile.listDetail.slate.public") : t("profile.listDetail.slate.private"),
+  ]
     .filter(Boolean)
     .join(" · ");
-  const slateRight = [`By ${ownerUsername}`, Number.isNaN(updated.getTime()) ? null : `Updated ${MONTHS[updated.getMonth()]} ${updated.getDate()}`]
+  const slateRight = [
+    t("profile.listDetail.byOwner", { owner: ownerUsername }),
+    updatedLabel ? t("profile.listDetail.updated", { date: updatedLabel }) : null,
+  ]
     .filter(Boolean)
     .join(" · ");
-  const editLabel = role === "collaborator" ? "Edit entries" : "Edit list";
+  const editLabel = role === "collaborator" ? t("profile.listDetail.editEntries") : t("profile.listDetail.editList");
+  const viewOptions = [
+    { value: "rows" as const, label: t("profile.listDetail.viewRows"), Icon: Rows3 },
+    { value: "grid" as const, label: t("profile.listDetail.viewGrid"), Icon: LayoutGrid },
+  ];
 
   const deleteList = async () => {
     await deleteMutation.mutateAsync();
@@ -101,7 +117,7 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
         className="mb-3.5 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:text-foreground"
       >
         <ArrowLeft aria-hidden className="size-3" />
-        Lists
+        {t("profile.listDetail.back")}
       </Link>
 
       {role === "invitee" ? <ListInviteBanner listId={list.id} ownerUsername={ownerUsername} /> : null}
@@ -144,18 +160,20 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
                 <Button
                   variant="outline"
                   size="md"
-                  aria-label={isLiked ? "Unlike this list" : "Like this list"}
+                  aria-label={isLiked ? t("profile.listDetail.unlikeAria") : t("profile.listDetail.likeAria")}
                   aria-pressed={isLiked}
                   disabled={isLikePending}
                   onClick={() => (isLiked ? unlikeMutation.mutate() : likeMutation.mutate())}
                 >
                   <Heart aria-hidden className={cn("size-3.5 text-[color:var(--like)]", isLiked && "fill-current")} />
-                  {list.likeCount > 0 ? `Like · ${list.likeCount}` : "Like"}
+                  {list.likeCount > 0
+                    ? t("profile.listDetail.likeWithCount", { formatted: formatNumber(list.likeCount) })
+                    : t("profile.listDetail.like")}
                 </Button>
               ) : !user && list.likeCount > 0 ? (
                 <span className="mono-meta inline-flex items-center gap-1 text-muted-foreground">
                   <LikeMark />
-                  {list.likeCount}
+                  {formatNumber(list.likeCount)}
                 </span>
               ) : null}
 
@@ -176,17 +194,17 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
 
           {list.items.length === 0 ? (
             <p className="body-s mt-5 border-t border-[color:var(--line)] pt-4 text-muted-foreground">
-              {canEditEntries ? "Edit this list to add films and TV shows." : "This list is empty."}
+              {canEditEntries ? t("profile.listDetail.emptyEditable") : t("profile.listDetail.empty")}
             </p>
           ) : (
             <>
               <div className="mt-5 flex flex-wrap items-end justify-between gap-2.5 border-b border-[color:var(--line-strong)]">
                 <p className="pb-[9px] font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
                   <b className="font-semibold text-foreground">{kindLabel(list.derivedType, list.itemCount)}</b>
-                  {` · ${list.isRanked ? `ranked by ${ownerUsername}` : `by ${ownerUsername}`}`}
+                  {` · ${list.isRanked ? t("profile.listDetail.rankedBy", { owner: ownerUsername }) : t("profile.listDetail.byLower", { owner: ownerUsername })}`}
                 </p>
-                <div role="group" aria-label="List view" className="flex gap-4 sm:gap-[18px]">
-                  {VIEW_OPTIONS.map(({ value, label, Icon }) => {
+                <div role="group" aria-label={t("profile.listDetail.viewAria")} className="flex gap-4 sm:gap-[18px]">
+                  {viewOptions.map(({ value, label, Icon }) => {
                     const isActive = view === value;
                     return (
                       <button
@@ -229,11 +247,11 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
 
       <ConfirmDialog
         isOpen={isConfirmingDelete}
-        context="List · Delete"
-        title="Delete this list?"
-        description="The list and its notes go for good. The films and TV shows stay in your diary."
-        confirmLabel="Delete list"
-        cancelLabel="Keep list"
+        context={t("profile.listDetail.deleteDialog.context")}
+        title={t("profile.listDetail.deleteDialog.title")}
+        description={t("profile.listDetail.deleteDialog.description")}
+        confirmLabel={t("profile.listDetail.deleteDialog.confirm")}
+        cancelLabel={t("profile.listDetail.deleteDialog.cancel")}
         isDestructive
         isConfirming={deleteMutation.isPending}
         onConfirm={() => void deleteList()}
@@ -241,11 +259,11 @@ export const ProfileListDetailPage = ({ username, listId }: ProfileListDetailPag
       />
       <ConfirmDialog
         isOpen={isConfirmingLeave}
-        context="List · Leave"
-        title="Leave this list?"
-        description="You'll stop being able to edit it. The titles you added stay on the list."
-        confirmLabel="Leave list"
-        cancelLabel="Stay"
+        context={t("profile.listDetail.leaveDialog.context")}
+        title={t("profile.listDetail.leaveDialog.title")}
+        description={t("profile.listDetail.leaveDialog.description")}
+        confirmLabel={t("profile.listDetail.leaveDialog.confirm")}
+        cancelLabel={t("profile.listDetail.leaveDialog.cancel")}
         isDestructive
         isConfirming={leaveMutation.isPending}
         onConfirm={() => void leaveList()}

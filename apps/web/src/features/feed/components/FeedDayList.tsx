@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LoadingRegion, TitleRowsSkeleton } from "@/components/ui/PageSkeletons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { FeedRowView } from "@/features/feed/components/FeedRowView";
@@ -11,9 +12,11 @@ type FeedDayListProps = {
 
 // The feed as days: a slate line per day, then one card per watch and one row per folded run.
 export const FeedDayList = ({ isLoading, isError, days }: FeedDayListProps) => {
+  const { t } = useTranslation();
+
   if (isLoading) {
     return (
-      <LoadingRegion label="Loading feed" className="space-y-3">
+      <LoadingRegion label={t("feed.dayList.loading")} className="space-y-3">
         <Skeleton className="h-2.5 w-28 rounded-sm" />
         <TitleRowsSkeleton count={4} posterWidth="w-[62px]" bordered />
       </LoadingRegion>
@@ -21,11 +24,11 @@ export const FeedDayList = ({ isLoading, isError, days }: FeedDayListProps) => {
   }
 
   if (isError) {
-    return <p className="body-s border-l-2 border-[color:var(--danger)]/50 pl-4 text-[color:var(--danger)]">Could not load your feed right now.</p>;
+    return <p className="body-s border-l-2 border-[color:var(--danger)]/50 pl-4 text-[color:var(--danger)]">{t("feed.dayList.error")}</p>;
   }
 
   if (days.length === 0) {
-    return <p className="body-s border-l-2 border-[color:var(--line)] pl-4 text-muted-foreground">Nothing here yet for this filter.</p>;
+    return <p className="body-s border-l-2 border-[color:var(--line)] pl-4 text-muted-foreground">{t("feed.dayList.empty")}</p>;
   }
 
   return (

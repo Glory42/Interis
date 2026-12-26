@@ -1,15 +1,7 @@
+import { translate } from "@/features/locale/i18n";
+import { formatDateValue } from "@/lib/format-locale";
 import { formatRelativeTime } from "@/lib/time";
 import type { PublicProfile } from "@/types/api";
-
-const monthYearShortFormatter = new Intl.DateTimeFormat("en", {
-  month: "short",
-  year: "numeric",
-});
-
-const monthYearLongFormatter = new Intl.DateTimeFormat("en", {
-  month: "long",
-  year: "numeric",
-});
 
 export const getProfileDisplayName = (profile: PublicProfile): string => {
   return profile.displayUsername ?? profile.name ?? profile.username;
@@ -20,7 +12,7 @@ export const formatJoinedDate = (
   variant: "short" | "long" = "short",
 ): string => {
   if (!value) {
-    return "Unknown";
+    return translate("profile.utils.unknown");
   }
 
   const date = new Date(value);
@@ -28,14 +20,15 @@ export const formatJoinedDate = (
     return value;
   }
 
-  return variant === "long"
-    ? monthYearLongFormatter.format(date)
-    : monthYearShortFormatter.format(date);
+  return formatDateValue(date, {
+    month: variant === "long" ? "long" : "short",
+    year: "numeric",
+  });
 };
 
 export const getRelativeTime = (value: string | null | undefined): string => {
   if (!value) {
-    return "No activity yet";
+    return translate("profile.utils.noActivity");
   }
 
   return formatRelativeTime(value, { maxUnit: "year" });

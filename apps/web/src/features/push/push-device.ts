@@ -1,3 +1,5 @@
+import { translate } from "@/features/locale/i18n";
+
 // What this browser can do with Web Push, and its subscription. No network calls to the API here.
 export type PushDeviceState =
   | { kind: "unsupported" }
@@ -10,7 +12,11 @@ export class PushPermissionError extends Error {
   readonly permission: NotificationPermission;
 
   constructor(permission: NotificationPermission) {
-    super(permission === "denied" ? "Notifications are blocked" : "Notifications weren't allowed");
+    super(
+      permission === "denied"
+        ? translate("push.permissionErrors.blocked")
+        : translate("push.permissionErrors.notAllowed"),
+    );
     this.name = "PushPermissionError";
     this.permission = permission;
   }
@@ -65,7 +71,7 @@ const serviceWorkerReady = (): Promise<ServiceWorkerRegistration> =>
   Promise.race([
     navigator.serviceWorker.ready,
     new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("The service worker isn't running")), SERVICE_WORKER_TIMEOUT_MS),
+      setTimeout(() => reject(new Error(translate("push.serviceWorkerTimeout"))), SERVICE_WORKER_TIMEOUT_MS),
     ),
   ]);
 

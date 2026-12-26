@@ -33,27 +33,81 @@ export const seasonLabel = (seasonNumber: number) => {
   return season.specials ? "Specials" : `Season ${season.number}`;
 };
 
+export type ReviewShareParts = {
+  authorName: string;
+  mediaTitle: string;
+  containsSpoilers: boolean;
+  excerpt: string | null;
+};
+
+export const reviewShareParts = (input: {
+  authorName: string;
+  mediaTitle: string;
+  content: string;
+  containsSpoilers: boolean;
+}): ReviewShareParts => ({
+  authorName: input.authorName,
+  mediaTitle: input.mediaTitle,
+  containsSpoilers: input.containsSpoilers,
+  excerpt: input.containsSpoilers ? null : shareExcerpt(input.content),
+});
+
 export const reviewShareText = (input: {
   authorName: string;
   mediaTitle: string;
   content: string;
   containsSpoilers: boolean;
-}): ShareText => ({
-  title: `${input.authorName}'s review of ${input.mediaTitle}`,
-  description: input.containsSpoilers
-    ? `Contains spoilers for ${input.mediaTitle}. Read on Interis.`
-    : shareExcerpt(input.content),
+}): ShareText => {
+  const parts = reviewShareParts(input);
+  return {
+    title: `${parts.authorName}'s review of ${parts.mediaTitle}`,
+    description: parts.containsSpoilers
+      ? `Contains spoilers for ${parts.mediaTitle}. Read on Interis.`
+      : (parts.excerpt ?? ""),
+  };
+};
+
+export type ProfileShareParts = { title: string; bioExcerpt: string | null };
+
+export const profileShareParts = (input: {
+  username: string;
+  displayName: string;
+  bio: string | null;
+}): ProfileShareParts => ({
+  title: `${input.displayName} (@${input.username})`,
+  bioExcerpt: input.bio?.trim() ? shareExcerpt(input.bio) : null,
 });
 
 export const profileShareText = (input: {
   username: string;
   displayName: string;
   bio: string | null;
-}): ShareText => ({
-  title: `${input.displayName} (@${input.username})`,
-  description: input.bio?.trim()
-    ? shareExcerpt(input.bio)
-    : `${input.displayName}'s movie and TV journal on Interis.`,
+}): ShareText => {
+  const parts = profileShareParts(input);
+  return {
+    title: parts.title,
+    description:
+      parts.bioExcerpt ?? `${input.displayName}'s movie and TV journal on Interis.`,
+  };
+};
+
+export type ListShareParts = {
+  title: string;
+  ownerName: string;
+  excerpt: string | null;
+  entryCount: number;
+};
+
+export const listShareParts = (input: {
+  title: string;
+  ownerName: string;
+  description: string | null;
+  entryCount: number;
+}): ListShareParts => ({
+  title: input.title,
+  ownerName: input.ownerName,
+  excerpt: input.description?.trim() ? shareExcerpt(input.description) : null,
+  entryCount: input.entryCount,
 });
 
 export const listShareText = (input: {
@@ -61,12 +115,15 @@ export const listShareText = (input: {
   ownerName: string;
   description: string | null;
   entryCount: number;
-}): ShareText => ({
-  title: `${input.title} · a list by ${input.ownerName}`,
-  description: input.description?.trim()
-    ? shareExcerpt(input.description)
-    : `${input.entryCount} ${input.entryCount === 1 ? "title" : "titles"} curated by ${input.ownerName} on Interis.`,
-});
+}): ShareText => {
+  const parts = listShareParts(input);
+  return {
+    title: `${parts.title} · a list by ${parts.ownerName}`,
+    description:
+      parts.excerpt ??
+      `${parts.entryCount} ${parts.entryCount === 1 ? "title" : "titles"} curated by ${parts.ownerName} on Interis.`,
+  };
+};
 
 export type MediaShareParts = { title: string; excerpt: string | null };
 

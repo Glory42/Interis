@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -16,21 +17,25 @@ export const SettingsSaveStatus = ({
   success,
   hint,
   className,
-}: SettingsSaveStatusProps) => (
-  <div className={cn("min-h-5 text-xs", className)}>
-    {error ? (
-      <p role="alert" className="text-[color:var(--danger)]">
-        {error}
-      </p>
-    ) : isSaving ? (
-      <p className="text-muted-foreground">Saving…</p>
-    ) : success ? (
-      <p role="status" className="inline-flex items-center gap-1.5 text-primary">
-        <Check aria-hidden className="size-3" />
-        <span>{success}</span>
-      </p>
-    ) : hint ? (
-      <p className="text-[11px] text-[color:var(--faint)]">{hint}</p>
-    ) : null}
-  </div>
-);
+}: SettingsSaveStatusProps) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className={cn("min-h-5 text-xs", className)}>
+      {error ? (
+        <p role="alert" className="text-[color:var(--danger)]">
+          {error}
+        </p>
+      ) : isSaving ? (
+        <p className="text-muted-foreground">{t("settings.status.saving")}</p>
+      ) : success ? (
+        <p role="status" className="inline-flex items-center gap-1.5 text-primary">
+          <Check aria-hidden className="size-3" />
+          <span>{success}</span>
+        </p>
+      ) : hint ? (
+        <p className="text-[11px] text-[color:var(--faint)]">{hint}</p>
+      ) : null}
+    </div>
+  );
+};

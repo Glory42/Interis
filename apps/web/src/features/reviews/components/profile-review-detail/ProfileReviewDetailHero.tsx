@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, Heart, Layers } from "lucide-react";
 import { DuotoneBackdrop } from "@/components/film/DuotoneBackdrop";
@@ -7,6 +8,9 @@ import { toIsoWeek } from "@interis/core";
 import type { ReviewDetail } from "@/features/reviews/api";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { formatWatchedLabel } from "@/features/media/detail/watched-label";
+import { formatWeekdayMonthDay } from "@/lib/time";
+import { formatNumber } from "@/lib/format-locale";
+import { formatRatingLabel } from "@/lib/rating";
 import { cssVariables } from "@/lib/css-variables";
 import { cn } from "@/lib/utils";
 
@@ -17,19 +21,23 @@ type ProfileReviewDetailHeroProps = {
   authorAvatar: string | null;
 };
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 // Opening credit for a review: compact duotone banner, poster + title,
 // compact score block and the reviewer / watch-log line below it.
 export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, authorAvatar }: ProfileReviewDetailHeroProps) => {
+  const { t } = useTranslation();
   const isTv = detail.mediaType === "tv";
   const reviewed = new Date(detail.createdAt);
   const hasDate = !Number.isNaN(reviewed.getTime());
+  const reviewDay = hasDate ? formatWeekdayMonthDay(reviewed) : null;
+  const mediaKind = isTv ? t("reviews.detail.hero.slateTv") : t("reviews.detail.hero.slateFilm");
   const credit = isTv
-    ? detail.media.creator && `Created by ${detail.media.creator}`
-    : detail.media.director && `Directed by ${detail.media.director}`;
-  const slate = ["Review", isTv ? "TV" : "Film", detail.media.releaseYear ? String(detail.media.releaseYear) : null]
+    ? detail.media.creator && t("reviews.detail.hero.createdBy", { creator: detail.media.creator })
+    : detail.media.director && t("reviews.detail.hero.directedBy", { director: detail.media.director });
+  const slate = [
+    t("reviews.detail.hero.slateReview"),
+    mediaKind,
+    detail.media.releaseYear ? String(detail.media.releaseYear) : null,
+  ]
     .filter(Boolean)
     .join(" · ");
   const mediaTo = isTv ? "/serials/$tmdbId" : "/movies/$tmdbId";
@@ -40,6 +48,7 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
     .join(" · ");
   const hasMeta = Boolean(detail.liked || detail.log?.rewatch || watched);
   const showPanel = detail.rating !== null || hasMeta;
+  const ratingLabel = formatRatingLabel(detail.rating);
 
   return (
     <section
@@ -54,11 +63,15 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
           viewTransition
         >
           <ArrowLeft aria-hidden className="size-3" />
-          Reviews
+          {t("reviews.detail.backToReviews")}
         </Link>
         <div className="mono-meta flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase text-muted-foreground">
           <span>{slate}</span>
-          {hasDate ? <span>{`WK ${toIsoWeek(reviewed)}`}</span> : null}
+          {hasDate ? (
+            <span>
+              {t("reviews.detail.hero.week", { week: formatNumber(toIsoWeek(reviewed)) })}
+            </span>
+          ) : null}
         </div>
       </div>
 
@@ -74,7 +87,11 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
           <Link
             to={mediaTo}
             params={{ tmdbId: String(detail.media.tmdbId) }}
-            aria-label={`Open the ${isTv ? "series" : "film"} page for ${detail.media.title}`}
+            aria-label={
+              isTv
+                ? t("reviews.detail.hero.openSeriesAria", { title: detail.media.title })
+                : t("reviews.detail.hero.openFilmAria", { title: detail.media.title })
+            }
             className="row-span-2 block self-end overflow-hidden rounded-[2px] border border-[color:var(--line-strong)] shadow-[0_22px_42px_-22px_color-mix(in_srgb,var(--background)_90%,transparent)] transition-transform hover:-translate-y-0.5 sm:row-span-1"
             viewTransition
           >
@@ -83,7 +100,7 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
 
           <div className="min-w-0 self-end">
             <p className="mono-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold uppercase text-foreground/85">
-              <span style={{ color: "var(--review-accent)" }}>{isTv ? "TV" : "Film"}</span>
+              <span style={{ color: "var(--review-accent)" }}>{mediaKind}</span>
               {genres ? (
                 <>
                   <span aria-hidden className="text-foreground/35">·</span>
@@ -104,11 +121,11 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
             <div className="col-start-2 flex flex-col gap-2.5 self-end rounded-[3px] border border-[color:var(--line-strong)] bg-background/80 px-3 py-2.5 backdrop-blur-md sm:col-start-auto sm:min-w-[204px] sm:max-w-[252px] sm:px-4 sm:py-3.5">
               {detail.rating !== null ? (
                 <>
-                  <p className="mono-meta text-[9px] uppercase text-foreground/60">Rating</p>
+                  <p className="mono-meta text-[9px] uppercase text-foreground/60">{t("reviews.detail.hero.rating")}</p>
                   <div className="flex flex-col gap-2 sm:gap-2.5">
                     <RocketDisplay rating={detail.rating} size="md" />
                     <span className="font-display text-[28px] leading-none font-bold tracking-[-0.02em]" style={{ color: "var(--review-accent)" }}>
-                      {`${detail.rating}/10`}
+                      {ratingLabel}
                     </span>
                   </div>
                 </>
@@ -119,13 +136,13 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
                   {detail.liked ? (
                     <span className="inline-flex items-center gap-1 rounded-[2px] border border-[color:var(--line-strong)] bg-foreground/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-foreground/85">
                       <Heart aria-hidden className="size-3 fill-[color:var(--like)] text-[color:var(--like)]" />
-                      Liked
+                      {t("reviews.detail.hero.liked")}
                     </span>
                   ) : null}
                   {detail.log?.rewatch ? (
                     <span className="inline-flex items-center gap-1 rounded-[2px] border border-[color:var(--line-strong)] bg-foreground/5 px-1.5 py-1 font-mono text-[8.5px] font-medium uppercase tracking-[0.06em] text-foreground/85">
                       <Layers aria-hidden className="size-3" style={{ color: "var(--review-accent)" }} />
-                      Rewatch
+                      {t("reviews.detail.hero.rewatch")}
                     </span>
                   ) : null}
                   {watched ? (
@@ -157,10 +174,12 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
           {displayAuthorName}
         </Link>
         <span className="font-mono text-[10px] text-muted-foreground">{`@${detail.author.username}`}</span>
-        {hasDate ? (
+        {reviewDay ? (
           <>
             <span aria-hidden className="text-muted-foreground">·</span>
-            <span className="body-s text-muted-foreground">{`reviewed it ${WEEKDAYS[reviewed.getDay()]} ${MONTHS[reviewed.getMonth()]} ${reviewed.getDate()}`}</span>
+            <span className="body-s text-muted-foreground">
+              {t("reviews.detail.hero.reviewedIt", { date: reviewDay })}
+            </span>
           </>
         ) : null}
       </div>

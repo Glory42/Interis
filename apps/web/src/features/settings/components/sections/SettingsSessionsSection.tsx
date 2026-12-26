@@ -1,4 +1,5 @@
 import { memo, useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { AccountSession } from "@/features/settings/api";
@@ -7,10 +8,12 @@ import {
   useRevokeAccountSession,
   useRevokeOtherAccountSessions,
 } from "@/features/settings/hooks/useAccountSessions";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
+import { formatNumber } from "@/lib/format-locale";
 import { formatDateLabel, formatRelativeTime } from "@/lib/time";
 
-const errorOf = (error: unknown, fallback: string) => (isApiError(error) ? error.message : fallback);
+const errorOf = (error: unknown, fallback: string) =>
+  localizedApiErrorMessage(error) ?? fallback;
 
 type SessionRowProps = {
   session: AccountSession;
@@ -19,8 +22,19 @@ type SessionRowProps = {
 };
 
 const SessionRow = memo(({ session, isRevoking, onRevoke }: SessionRowProps) => {
-  const lastActive = session.isCurrent ? "Active now" : `Active ${formatRelativeTime(session.lastActiveAt, { maxUnit: "year" })}`;
-  const meta = [session.ipAddressMasked, lastActive, `Signed in ${formatDateLabel(session.createdAt)}`].filter(Boolean).join(" · ");
+  const { t } = useTranslation();
+  const lastActive = session.isCurrent
+    ? t("settings.account.sessions.activeNow")
+    : t("settings.account.sessions.activeAgo", {
+        time: formatRelativeTime(session.lastActiveAt, { maxUnit: "year" }),
+      });
+  const meta = [
+    session.ipAddressMasked,
+    lastActive,
+    t("settings.account.sessions.signedInAt", {
+      date: formatDateLabel(session.createdAt),
+    }),
+  ].filter(Boolean).join(" · ");
 
   return (
     <li className="flex items-center gap-3 border-b border-[color:var(--line)] py-3">
@@ -28,7 +42,9 @@ const SessionRow = memo(({ session, isRevoking, onRevoke }: SessionRowProps) => 
         <p className="flex flex-wrap items-center gap-2 text-[13px] text-foreground">
           <span className="truncate">{session.deviceLabel}</span>
           {session.isCurrent ? (
-            <span className="rounded-[2px] border border-primary/60 px-1.5 py-px font-mono text-[9px] tracking-[0.08em] uppercase text-primary">This device</span>
+            <span className="rounded-[2px] border border-primary/60 px-1.5 py-px font-mono text-[9px] tracking-[0.08em] uppercase text-primary">
+              {t("settings.account.sessions.thisDevice")}
+            </span>
           ) : null}
         </p>
         <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">{meta}</p>
@@ -40,9 +56,9 @@ const SessionRow = memo(({ session, isRevoking, onRevoke }: SessionRowProps) => 
           loading={isRevoking}
           disabled={isRevoking}
           onClick={() => onRevoke(session.id)}
-          aria-label={`Sign out ${session.deviceLabel}`}
+          aria-label={t("settings.account.sessions.signOutAria", { device: session.deviceLabel })}
         >
-          Sign out
+          {t("settings.account.sessions.signOut")}
         </Button>
       )}
     </li>
@@ -52,6 +68,7 @@ SessionRow.displayName = "SessionRow";
 
 // Where the account is signed in; ending this device's session stays with the normal sign-out.
 export const SettingsSessionsSection = () => {
+  const { t } = useTranslation();
   const sessionsQuery = useAccountSessions();
   const revokeMutation = useRevokeAccountSession();
   const revokeOthersMutation = useRevokeOtherAccountSessions();
@@ -66,9 +83,9 @@ export const SettingsSessionsSection = () => {
   const revokeOne = useCallback(
     (sessionId: string) => {
       setNotice(null);
-      revokeSession(sessionId, { onSuccess: () => setNotice("Signed out that device.") });
+      revokeSession(sessionId, { onSuccess: () => setNotice(t("settings.account.sessions.revokedDevice")) });
     },
-    [revokeSession],
+    [revokeSession, t],
   );
 
   const revokeOthers = (password?: string) => {
@@ -76,7 +93,13 @@ export const SettingsSessionsSection = () => {
     revokeOthersMutation.mutate(password, {
       onSuccess: ({ revokedCount }) => {
         setIsConfirmOpen(false);
-        setNotice(revokedCount === 1 ? "Signed out 1 other session." : `Signed out ${revokedCount} other sessions.`);
+        setNotice(
+          revokedCount === 1
+            ? t("settings.account.sessions.revokedOtherOne")
+            : t("settings.account.sessions.revokedOtherMany", {
+                formatted: formatNumber(revokedCount),
+              }),
+        );
       },
     });
   };
@@ -90,7 +113,7 @@ export const SettingsSessionsSection = () => {
     <section aria-labelledby="settings-sessions-title" className="mt-12">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="settings-sessions-title" className="font-display text-[22px] leading-none font-bold text-foreground">
-          Where you&apos;re signed in
+          {t("settings.account.sessions.heading")}
         </h2>
         {hasOtherSessions ? (
           <Button
@@ -101,16 +124,18 @@ export const SettingsSessionsSection = () => {
               setIsConfirmOpen(true);
             }}
           >
-            Sign out all other sessions
+            {t("settings.account.sessions.signOutAllOthers")}
           </Button>
         ) : null}
       </div>
 
       {sessionsQuery.isPending ? (
-        <p className="mt-3 text-xs text-muted-foreground">Loading sessions…</p>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {t("settings.account.sessions.loading")}
+        </p>
       ) : sessionsQuery.isError ? (
         <p role="alert" className="mt-3 text-xs text-[color:var(--danger)]">
-          Could not load your sessions right now.
+          {t("settings.account.sessions.loadError")}
         </p>
       ) : (
         <ul className="mt-3 border-t border-[color:var(--line)]">
@@ -126,25 +151,31 @@ export const SettingsSessionsSection = () => {
       )}
 
       {sessionsQuery.data?.hasMore ? (
-        <p className="mt-2 text-xs text-muted-foreground">Showing your most recent sessions.</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {t("settings.account.sessions.showingRecent")}
+        </p>
       ) : null}
       {revokeMutation.isError ? (
         <p role="alert" className="mt-3 text-xs text-[color:var(--danger)]">
-          {errorOf(revokeMutation.error, "Could not sign out that device right now.")}
+          {errorOf(revokeMutation.error, t("settings.account.sessions.revokeError"))}
         </p>
       ) : null}
       {notice ? <p className="mt-3 text-xs text-primary">{notice}</p> : null}
 
       <ConfirmDialog
         isOpen={isConfirmOpen}
-        context="Account · Sessions"
-        title="Sign out all other sessions?"
-        description="Every other browser and device signed in to this account is signed out. This one stays signed in."
-        confirmLabel="Sign out others"
+        context={t("settings.account.sessions.confirm.context")}
+        title={t("settings.account.sessions.confirm.title")}
+        description={t("settings.account.sessions.confirm.description")}
+        confirmLabel={t("settings.account.sessions.confirm.confirm")}
         isDestructive
         requirePassword
         isConfirming={revokeOthersMutation.isPending}
-        error={revokeOthersMutation.isError ? errorOf(revokeOthersMutation.error, "Could not sign out other sessions right now.") : null}
+        error={
+          revokeOthersMutation.isError
+            ? errorOf(revokeOthersMutation.error, t("settings.account.sessions.revokeOthersError"))
+            : null
+        }
         onConfirm={revokeOthers}
         onClose={closeConfirm}
       />

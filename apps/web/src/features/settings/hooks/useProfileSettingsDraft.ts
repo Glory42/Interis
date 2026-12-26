@@ -1,5 +1,11 @@
-import { buildSocialsPatch, buildUpdatedSocials } from "@interis/core";
+import {
+  buildSocialsPatch,
+  buildUpdatedSocials,
+  normalizeSocialValue,
+  SocialLinkValidationError,
+} from "@interis/core";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { normalizeUsername, validateUsernameInput } from "@/lib/username";
 import { useUpdateMyProfile } from "@/features/profile/hooks/useProfile";
@@ -8,7 +14,8 @@ import {
   FAVORITE_GENRE_OPTIONS,
   MAX_FAVORITE_GENRES,
 } from "@/features/settings/model/settings.constants";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
+import { socialLinkErrorMessage } from "@/features/settings/model/social-link-error";
 import type {
   FavoriteGenre,
   MeProfile,
@@ -50,6 +57,7 @@ const snapshotFromUser = (user: MeProfile): SavedProfileSnapshot => ({
 });
 
 export const useProfileSettingsDraft = (user: MeProfile) => {
+  const { t } = useTranslation();
   const { updateIdentity, isUpdateIdentityPending } = useAuth();
   const updateProfileMutation = useUpdateMyProfile();
 
@@ -143,6 +151,17 @@ export const useProfileSettingsDraft = (user: MeProfile) => {
     }
 
     const nextSocialsPatch = buildSocialsPatch(savedProfile.socials, desired.socials);
+    for (const platform of Object.keys(nextSocialsPatch) as ProfileSocialPlatform[]) {
+      try {
+        normalizeSocialValue(platform, nextSocialsPatch[platform] ?? "");
+      } catch (error) {
+        if (error instanceof SocialLinkValidationError) {
+          setSaveError(socialLinkErrorMessage(error));
+          return;
+        }
+        throw error;
+      }
+    }
     const socialsNeedSave = Object.keys(nextSocialsPatch).length > 0;
     const bioNeedsSave = desired.bio !== savedProfile.bio;
     const locationNeedsSave = desired.location !== savedProfile.location;
@@ -239,13 +258,13 @@ export const useProfileSettingsDraft = (user: MeProfile) => {
         );
       }
       setSavedProfile(nextSaved);
-      setSaveSuccess("Saved.");
+      setSaveSuccess(t("settings.status.saved"));
     } catch (error) {
       if (savedPartially) {
         setSavedProfile(nextSaved);
       }
       setSaveError(
-        isApiError(error) ? error.message : "Could not save profile settings right now.",
+        localizedApiErrorMessage(error) ?? t("settings.profile.save.errorFallback"),
       );
     } finally {
       setIsSavingLocal(false);

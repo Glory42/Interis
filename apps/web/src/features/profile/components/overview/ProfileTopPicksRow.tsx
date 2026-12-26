@@ -1,24 +1,34 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Film, Tv, type LucideIcon } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { UserTopPickCategory, UserTopPickItem } from "@/features/profile/api";
+import type { TranslationKey } from "@/features/locale/i18n";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 
 export type TopPickCategoryKey = "movie" | "serial";
 
 const topPickCategoryMeta: Record<
   TopPickCategoryKey,
-  { label: string; color: string; icon: LucideIcon; defaultSupported: boolean }
+  {
+    labelKey: TranslationKey;
+    chooseKey: TranslationKey;
+    color: string;
+    icon: LucideIcon;
+    defaultSupported: boolean;
+  }
 > = {
   movie: {
-    label: "Favourite films",
+    labelKey: "profile.topPicks.favouriteFilms",
+    chooseKey: "profile.topPicks.chooseFilms",
     color: "var(--module-movie)",
     icon: Film,
     defaultSupported: true,
   },
   serial: {
-    label: "Favourite series",
+    labelKey: "profile.topPicks.favouriteSeries",
+    chooseKey: "profile.topPicks.chooseSeries",
     color: "var(--module-serial)",
     icon: Tv,
     defaultSupported: true,
@@ -70,12 +80,14 @@ const TopPickSlot = ({
   isCategorySupported: boolean;
   style?: CSSProperties;
 }) => {
+  const { t } = useTranslation();
   const [didPosterFail, setDidPosterFail] = useState(false);
   const meta = topPickCategoryMeta[categoryKey];
   const CategoryIcon = meta.icon;
   const tmdbId = resolveTmdbId(item);
   const title =
-    item?.title?.trim() || (isCategorySupported ? "Not set" : "Not supported");
+    item?.title?.trim() ||
+    (isCategorySupported ? t("profile.topPicks.notSet") : t("profile.topPicks.notSupported"));
   const posterUrl = item?.posterPath ? getPosterUrl(item.posterPath) : null;
   const showPoster = Boolean(posterUrl && !didPosterFail);
 
@@ -162,6 +174,7 @@ export const ProfileTopPicksRow = ({
   isError,
   isOwner,
 }: ProfileTopPicksRowProps) => {
+  const { t } = useTranslation();
   const meta = topPickCategoryMeta[categoryKey];
   const Icon = meta.icon;
   const allSlots = toSlotItems(category);
@@ -172,7 +185,7 @@ export const ProfileTopPicksRow = ({
   if (!isPending && !isError && filledCount === 0) {
     return isOwner ? (
       <Link to="/settings/favorites" className="body-s text-muted-foreground hover:text-foreground">
-        {`Choose your ${meta.label.toLowerCase()} →`}
+        {t(meta.chooseKey)}
       </Link>
     ) : null;
   }
@@ -182,7 +195,7 @@ export const ProfileTopPicksRow = ({
       <div className="mb-3 flex items-center gap-2">
         <Icon className="h-4 w-4 shrink-0" style={{ color: meta.color }} aria-hidden="true" />
         <span className="text-sm" style={{ color: meta.color }}>
-          {meta.label}
+          {t(meta.labelKey)}
         </span>
       </div>
 
@@ -193,7 +206,7 @@ export const ProfileTopPicksRow = ({
           ))}
         </div>
       ) : isError ? (
-        <p className="text-xs text-destructive">Could not load top picks.</p>
+        <p className="text-xs text-destructive">{t("profile.topPicks.error")}</p>
       ) : (
         <div className="grid grid-cols-4 gap-3">
           {slots.map((slotItem, index) => (

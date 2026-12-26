@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getListDetail } from "@/features/lists/api";
 import { listKeys } from "@/features/lists/hooks/useLists";
 import { ProfileListDetailPage } from "@/features/profile/pages/ProfileListDetailPage";
-import { listShareText } from "@interis/core";
+import { localizedListShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/profile/$username/lists/$listId/")({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/profile/$username/lists/$listId/")({
       .catch(() => null),
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
-    const text = listShareText({
+    const text = localizedListShareText({
       title: loaderData.title,
       ownerName: loaderData.ownerUsername ?? params.username,
       description: loaderData.description,

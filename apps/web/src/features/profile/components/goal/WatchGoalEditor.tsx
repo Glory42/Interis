@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { fieldInput } from "@/components/ui/FormField";
 import { WATCH_GOAL_MAX_TARGET, type WatchGoal } from "@/features/profile/goal-api";
 import { useClearWatchGoal, useSetWatchGoal } from "@/features/profile/hooks/useWatchGoal";
+import { formatNumber } from "@/lib/format-locale";
 
 type WatchGoalEditorProps = {
   year: number;
@@ -18,6 +20,7 @@ const parseTarget = (raw: string): number | undefined => {
 
 // Inline form for the owner: a Film target, a TV target or both.
 export const WatchGoalEditor = ({ year, goal, onDone }: WatchGoalEditorProps) => {
+  const { t } = useTranslation();
   const [films, setFilms] = useState(goal?.targetFilms ? String(goal.targetFilms) : "");
   const [series, setSeries] = useState(goal?.targetSeries ? String(goal.targetSeries) : "");
   const save = useSetWatchGoal();
@@ -36,10 +39,14 @@ export const WatchGoalEditor = ({ year, goal, onDone }: WatchGoalEditorProps) =>
   };
 
   return (
-    <form aria-label={`${year} watch goal`} onSubmit={submit} className="animate-fade-up">
+    <form
+      aria-label={t("stats.goal.editor.aria", { year: formatNumber(year, { useGrouping: false }) })}
+      onSubmit={submit}
+      className="animate-fade-up"
+    >
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
-          <span className="kicker mb-1 block text-muted-foreground">Films</span>
+          <span className="kicker mb-1 block text-muted-foreground">{t("stats.goal.filmsLabel")}</span>
           <input
             type="number"
             inputMode="numeric"
@@ -52,7 +59,7 @@ export const WatchGoalEditor = ({ year, goal, onDone }: WatchGoalEditorProps) =>
           />
         </label>
         <label className="block">
-          <span className="kicker mb-1 block text-muted-foreground">TV</span>
+          <span className="kicker mb-1 block text-muted-foreground">{t("stats.goal.tvLabel")}</span>
           <input
             type="number"
             inputMode="numeric"
@@ -66,19 +73,22 @@ export const WatchGoalEditor = ({ year, goal, onDone }: WatchGoalEditorProps) =>
         </label>
       </div>
       <p className="mono-meta mt-1 text-[10px] text-muted-foreground">
-        {`Set Films, TV or both. Distinct titles you log in ${year}; rewatches count once. Up to ${WATCH_GOAL_MAX_TARGET.toLocaleString("en-US")}.`}
+        {t("stats.goal.editor.hint", {
+          year: formatNumber(year, { useGrouping: false }),
+          max: formatNumber(WATCH_GOAL_MAX_TARGET),
+        })}
       </p>
       {failed ? (
         <p role="alert" className="body-s mt-2 text-[color:var(--danger)]">
-          Could not save the goal. Try again.
+          {t("stats.goal.editor.saveError")}
         </p>
       ) : null}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" loading={save.isPending} disabled={!isValid || clear.isPending}>
-          Save goal
+          {t("stats.goal.editor.save")}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onDone}>
-          Cancel
+          {t("stats.goal.editor.cancel")}
         </Button>
         {goal ? (
           <Button
@@ -90,7 +100,7 @@ export const WatchGoalEditor = ({ year, goal, onDone }: WatchGoalEditorProps) =>
             disabled={save.isPending}
             onClick={() => clear.mutate(year, { onSuccess: onDone })}
           >
-            Remove
+            {t("stats.goal.editor.remove")}
           </Button>
         ) : null}
       </div>

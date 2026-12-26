@@ -42,6 +42,15 @@ const invalidateListActivity = (queryClient: QueryClient, ownerUsername: string)
 const FORM_SEARCH_MIN_QUERY_LENGTH = 2;
 const FORM_SEARCH_STALE_TIME_MS = 30_000;
 
+// A like shows on the list's own detail and in the liker's liked-lists tab.
+const invalidateListLike = (queryClient: QueryClient, listId: string, viewerUsername?: string) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
+    ...(viewerUsername
+      ? [queryClient.invalidateQueries({ queryKey: profileKeys.likedLists(viewerUsername) })]
+      : []),
+  ]);
+
 export const useListFormSearchFilms = (query: string) =>
   useQuery({
     queryKey: listKeys.formSearch("movies", query),
@@ -106,9 +115,10 @@ export const useCreateList = (ownerUsername: string) => {
 };
 
 export const useUpdateList = (listId: string, ownerUsername: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { errorToast: "Couldn't save the list" },
+    meta: { errorToast: t("lists.toasts.updateError") },
     mutationFn: (data: Parameters<typeof updateList>[1]) =>
       updateList(listId, data),
     onSuccess: async () => {
@@ -228,11 +238,12 @@ export const useReorderListItems = (listId: string, ownerUsername: string) => {
 };
 
 export const useLikeList = (listId: string, viewerUsername?: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const queryKey = listKeys.detail(listId);
 
   return useMutation({
-    meta: { errorToast: "Couldn't like this list" },
+    meta: { errorToast: t("lists.toasts.likeError") },
     mutationFn: () => likeList(listId),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey });
@@ -252,23 +263,17 @@ export const useLikeList = (listId: string, viewerUsername?: string) => {
         queryClient.setQueryData(queryKey, context.previous);
       }
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey });
-      if (viewerUsername) {
-        await queryClient.invalidateQueries({
-          queryKey: profileKeys.likedLists(viewerUsername),
-        });
-      }
-    },
+    onSuccess: () => invalidateListLike(queryClient, listId, viewerUsername),
   });
 };
 
 export const useUnlikeList = (listId: string, viewerUsername?: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const queryKey = listKeys.detail(listId);
 
   return useMutation({
-    meta: { errorToast: "Couldn't unlike this list" },
+    meta: { errorToast: t("lists.toasts.unlikeError") },
     mutationFn: () => unlikeList(listId),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey });
@@ -290,14 +295,7 @@ export const useUnlikeList = (listId: string, viewerUsername?: string) => {
         queryClient.setQueryData(queryKey, context.previous);
       }
     },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey });
-      if (viewerUsername) {
-        await queryClient.invalidateQueries({
-          queryKey: profileKeys.likedLists(viewerUsername),
-        });
-      }
-    },
+    onSuccess: () => invalidateListLike(queryClient, listId, viewerUsername),
   });
 };
 

@@ -1,4 +1,5 @@
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
+import { useTranslation } from "react-i18next";
 import { Flag, PenSquare, Send, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { formatNumber } from "@/lib/format-locale";
 import type { ReviewComment, ReviewDetail } from "@/features/reviews/api";
 import { useDeleteReviewComment, useUpdateReviewComment } from "@/features/reviews/hooks/useReviews";
 import { formatRelativeTime } from "@/features/reviews/components/profile-review-detail/utils";
@@ -35,6 +37,7 @@ export const ProfileReviewCommentsSection = ({
   addCommentError,
   onSubmitComment,
 }: ProfileReviewCommentsSectionProps) => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const updateCommentMutation = useUpdateReviewComment(detail.id, detail.mediaType);
   const deleteCommentMutation = useDeleteReviewComment(detail.id, detail.mediaType);
@@ -43,6 +46,8 @@ export const ProfileReviewCommentsSection = ({
   const [editDraft, setEditDraft] = useState("");
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [reportingId, setReportingId] = useState<string | null>(null);
+
+  const youLabel = t("reviews.detail.comments.you");
 
   const startEditing = (comment: ReviewComment) => {
     setEditingCommentId(comment.id);
@@ -77,24 +82,28 @@ export const ProfileReviewCommentsSection = ({
   return (
     <section id="review-comments" className="surface-card scroll-mt-5 px-4 pb-4 pt-1 sm:px-[18px] sm:pb-[18px]">
       <div className="flex items-baseline justify-between gap-3 pt-4 pb-2">
-        <h2 className="display-1 text-foreground">Comments</h2>
+        <h2 className="display-1 text-foreground">{t("reviews.detail.comments.heading")}</h2>
         <span className="mono-meta text-[9px] uppercase text-muted-foreground">
-          {detail.engagement.commentCount} total
+          {t("reviews.detail.comments.total", {
+            formattedCount: formatNumber(detail.engagement.commentCount),
+          })}
         </span>
       </div>
 
       <div>
         {commentsPending ? (
-          <LoadingRegion label="Loading comments">
+          <LoadingRegion label={t("reviews.detail.comments.loading")}>
             <LineRowsSkeleton count={2} />
           </LoadingRegion>
         ) : null}
 
-        {commentsError ? <p className="py-4 text-xs text-destructive">Could not load comments.</p> : null}
+        {commentsError ? (
+          <p className="py-4 text-xs text-destructive">{t("reviews.detail.comments.loadError")}</p>
+        ) : null}
 
         {!commentsPending && !commentsError && comments.length === 0 ? (
           <p className="border-t border-[color:var(--line)] py-5 text-[13px] text-muted-foreground">
-            No comments yet. Leave the first note on this review.
+            {t("reviews.detail.comments.empty")}
           </p>
         ) : null}
 
@@ -128,7 +137,7 @@ export const ProfileReviewCommentsSection = ({
                           <button
                             type="button"
                             onClick={() => startEditing(comment)}
-                            aria-label="Edit comment"
+                            aria-label={t("reviews.detail.comments.editAria")}
                             className="transition-colors hover:text-primary"
                           >
                             <PenSquare aria-hidden className="size-3.5" />
@@ -137,7 +146,7 @@ export const ProfileReviewCommentsSection = ({
                             type="button"
                             onClick={() => setPendingDeleteId(comment.id)}
                             disabled={deleteCommentMutation.isPending}
-                            aria-label="Delete comment"
+                            aria-label={t("reviews.detail.comments.deleteAria")}
                             className="transition-colors hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Trash2 aria-hidden className="size-3.5" />
@@ -147,7 +156,7 @@ export const ProfileReviewCommentsSection = ({
                         <button
                           type="button"
                           onClick={() => setReportingId(comment.id)}
-                          aria-label="Report comment"
+                          aria-label={t("reviews.detail.comments.reportAria")}
                           className="shrink-0 text-muted-foreground opacity-70 transition-colors group-hover:opacity-100 hover:text-destructive"
                         >
                           <Flag aria-hidden className="size-3.5" />
@@ -166,7 +175,7 @@ export const ProfileReviewCommentsSection = ({
                         <div className="flex items-center justify-end gap-2">
                           <Button type="button" size="sm" variant="ghost" onClick={cancelEditing}>
                             <X aria-hidden className="size-3.5" />
-                            Cancel
+                            {t("reviews.detail.comments.cancel")}
                           </Button>
                           <Button
                             type="button"
@@ -177,7 +186,7 @@ export const ProfileReviewCommentsSection = ({
                             }}
                           >
                             {updateCommentMutation.isPending ? <TickLoader /> : null}
-                            Save
+                            {t("reviews.detail.comments.save")}
                           </Button>
                         </div>
                       </div>
@@ -196,19 +205,21 @@ export const ProfileReviewCommentsSection = ({
       <div className="mt-2 flex items-start gap-3 border-t border-[color:var(--line)] pt-4">
         <UserAvatar
           avatarUrl={null}
-          username={user?.username ?? "you"}
-          initial={(user?.username ?? "Y").slice(0, 1).toUpperCase()}
+          username={user?.username ?? youLabel}
+          initial={(user?.username ?? youLabel).slice(0, 1).toUpperCase()}
           className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[color:var(--line)] bg-[color:color-mix(in_srgb,var(--surface)_50%,transparent)] text-[10px] font-semibold text-foreground"
         />
         <div className="min-w-0 flex-1">
           <Textarea
             value={commentDraft}
             onChange={(event) => onCommentDraftChange(event.target.value.slice(0, 2000))}
-            placeholder="Write a comment…"
+            placeholder={t("reviews.detail.comments.placeholder")}
             className="min-h-16 text-sm"
           />
           <div className="mt-2 flex items-center justify-between gap-2">
-            <p className="font-mono text-[9px] tracking-[0.04em] text-muted-foreground">{commentDraft.length}/2000</p>
+            <p className="font-mono text-[9px] tracking-[0.04em] text-muted-foreground">
+              {formatNumber(commentDraft.length)}/{formatNumber(2000)}
+            </p>
             <Button
               type="button"
               size="sm"
@@ -218,18 +229,20 @@ export const ProfileReviewCommentsSection = ({
               }}
             >
               {addCommentPending ? <TickLoader /> : <Send aria-hidden className="size-3.5" />}
-              Post comment
+              {t("reviews.detail.comments.post")}
             </Button>
           </div>
-          {addCommentError ? <p className="mt-2 text-xs text-destructive">Could not post comment.</p> : null}
+          {addCommentError ? (
+            <p className="mt-2 text-xs text-destructive">{t("reviews.detail.comments.postError")}</p>
+          ) : null}
         </div>
       </div>
 
       <ConfirmDialog
         isOpen={pendingDeleteId !== null}
-        title="Delete this comment?"
-        description="This cannot be undone."
-        confirmLabel="Delete"
+        title={t("reviews.detail.comments.deleteDialog.title")}
+        description={t("reviews.detail.comments.deleteDialog.description")}
+        confirmLabel={t("reviews.detail.comments.deleteDialog.confirm")}
         isDestructive
         isConfirming={deleteCommentMutation.isPending}
         onConfirm={() => {

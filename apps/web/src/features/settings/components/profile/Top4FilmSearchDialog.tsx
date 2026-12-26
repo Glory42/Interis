@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ModalShell } from "@/components/ui/ModalShell";
@@ -25,6 +26,7 @@ export const Top4FilmSearchDialog = ({
   onSelectMovie,
   isSelectingMovie,
 }: Top4FilmSearchDialogProps) => {
+  const { t } = useTranslation();
   const deferredQuery = useDebouncedValue(query);
   const searchQuery = useFilmSearch(deferredQuery);
   const suggestions = (searchQuery.data ?? []).slice(0, 10);
@@ -37,7 +39,7 @@ export const Top4FilmSearchDialog = ({
     <ModalShell
       onClose={onClose}
       containerClassName="max-w-2xl items-start px-4 pt-16 sm:pt-20"
-      ariaCloseLabel="Close movie picker"
+      ariaCloseLabel={t("settings.profile.picker.closeMovieAria")}
     >
         <section
           role="dialog"
@@ -50,7 +52,7 @@ export const Top4FilmSearchDialog = ({
               <Input
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
-                placeholder="Search movies for this slot..."
+                placeholder={t("settings.profile.picker.moviePlaceholder")}
                 className="h-11  border-border/70 bg-background/45 pl-9 pr-11"
                 autoComplete="off"
               />
@@ -58,7 +60,7 @@ export const Top4FilmSearchDialog = ({
                 type="button"
                 onClick={onClose}
                 className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary/55 hover:text-foreground"
-                aria-label="Close picker"
+                aria-label={t("settings.profile.picker.closeButtonAria")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -68,13 +70,13 @@ export const Top4FilmSearchDialog = ({
           <div className="max-h-[min(62dvh,30rem)] overflow-y-auto p-2 sm:p-3">
             {query.trim().length < 2 ? (
               <p className="rounded-lg border border-dashed border-border/70 px-3 py-4 text-sm text-muted-foreground">
-                Type at least 2 characters to search.
+                {t("settings.profile.picker.minChars")}
               </p>
             ) : null}
 
             {query.trim().length >= 2 && searchQuery.isFetching ? (
               <p className="flex items-center gap-2 px-3 py-4 text-sm text-muted-foreground">
-                <TickLoader /> Finding movies...
+                <TickLoader /> {t("settings.profile.picker.findingMovies")}
               </p>
             ) : null}
 
@@ -82,7 +84,7 @@ export const Top4FilmSearchDialog = ({
             !searchQuery.isFetching &&
             suggestions.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border/70 px-3 py-4 text-sm text-muted-foreground">
-                No matches found.
+                {t("settings.profile.picker.noMatches")}
               </p>
             ) : null}
 
@@ -103,7 +105,7 @@ export const Top4FilmSearchDialog = ({
                       >
                         <img
                           src={getPosterUrl(movie.poster_path)}
-                          alt={`${movie.title} poster`}
+                          alt={t("settings.profile.picker.posterAlt", { title: movie.title })}
                           className="h-14 w-10 rounded-md object-cover"
                           loading="lazy"
                         />
@@ -112,7 +114,7 @@ export const Top4FilmSearchDialog = ({
                             {movie.title}
                           </span>
                           <span className="block text-xs text-muted-foreground">
-                            {releaseYear ?? "Unknown year"}
+                            {releaseYear ?? t("settings.profile.picker.unknownYear")}
                           </span>
                         </span>
                       </button>

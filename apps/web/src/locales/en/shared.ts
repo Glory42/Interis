@@ -34,6 +34,26 @@ export const enShared = {
     ler: "{{decade}}s",
     lar: "{{decade}}s",
   },
+  favoriteGenres: {
+    action: "Action",
+    adventure: "Adventure",
+    animation: "Animation",
+    comedy: "Comedy",
+    crime: "Crime",
+    documentary: "Documentary",
+    drama: "Drama",
+    family: "Family",
+    fantasy: "Fantasy",
+    history: "History",
+    horror: "Horror",
+    music: "Music",
+    mystery: "Mystery",
+    romance: "Romance",
+    scienceFiction: "Science Fiction",
+    thriller: "Thriller",
+    war: "War",
+    western: "Western",
+  },
 } as const;
 
 export type EnShared = typeof enShared;

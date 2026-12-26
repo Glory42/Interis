@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { notificationKeys } from "@/features/notifications/hooks/useNotifications";
 import { listKeys } from "@/features/lists/hooks/useLists";
 import {
@@ -23,9 +24,10 @@ const invalidateNotifications = (queryClient: QueryClient) =>
   ]);
 
 export const useInviteListCollaborator = (listId: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { errorToast: "Couldn't send the invite" },
+    meta: { errorToast: t("lists.toasts.inviteError") },
     mutationFn: (username: string) => inviteListCollaborator(listId, username),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
   });
@@ -33,18 +35,20 @@ export const useInviteListCollaborator = (listId: string) => {
 
 // The owner removing someone, or the viewer leaving a List they collaborate on.
 export const useRemoveListCollaborator = (listId: string, viewerUsername: string | undefined) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { errorToast: "Couldn't update collaborators" },
+    meta: { errorToast: t("lists.toasts.removeCollaboratorError") },
     mutationFn: (userId: string) => removeListCollaborator(listId, userId),
     onSuccess: () => invalidateMembership(queryClient, listId, viewerUsername),
   });
 };
 
 export const useAcceptListInvite = (viewerUsername: string | undefined) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { errorToast: "Couldn't accept the invite" },
+    meta: { errorToast: t("lists.toasts.acceptInviteError") },
     mutationFn: (listId: string) => acceptListInvite(listId),
     onSuccess: (_data, listId) =>
       Promise.all([invalidateMembership(queryClient, listId, viewerUsername), invalidateNotifications(queryClient)]),
@@ -52,9 +56,10 @@ export const useAcceptListInvite = (viewerUsername: string | undefined) => {
 };
 
 export const useDeclineListInvite = (viewerId: string | undefined, viewerUsername: string | undefined) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { errorToast: "Couldn't decline the invite" },
+    meta: { errorToast: t("lists.toasts.declineInviteError") },
     mutationFn: (listId: string) => removeListCollaborator(listId, viewerId ?? ""),
     onSuccess: (_data, listId) =>
       Promise.all([invalidateMembership(queryClient, listId, viewerUsername), invalidateNotifications(queryClient)]),
@@ -62,10 +67,11 @@ export const useDeclineListInvite = (viewerId: string | undefined, viewerUsernam
 };
 
 export const useUpdateListItemNote = (listId: string) => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const queryKey = listKeys.detail(listId);
   return useMutation({
-    meta: { errorToast: "Couldn't save the note" },
+    meta: { errorToast: t("lists.toasts.saveNoteError") },
     mutationFn: ({ itemId, note }: { itemId: string; note: string | null }) => updateListItemNote(listId, itemId, note),
     onSuccess: (saved) => {
       queryClient.setQueryData<ListDetail>(queryKey, (old) =>

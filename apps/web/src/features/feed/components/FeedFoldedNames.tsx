@@ -1,5 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-locale";
 
 export type FoldedName = { key: string; node: ReactNode };
 
@@ -19,6 +21,7 @@ const countFirstLine = (list: HTMLElement): number => {
 
 // A folded run's names on one line, as many as fit, then "+N more" to list them all.
 export const FeedFoldedNames = ({ names, expanded, onToggle, className }: FeedFoldedNamesProps) => {
+  const { t } = useTranslation();
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const [fitCount, setFitCount] = useState(names.length);
@@ -55,7 +58,9 @@ export const FeedFoldedNames = ({ names, expanded, onToggle, className }: FeedFo
           onClick={onToggle}
           className="shrink-0 whitespace-nowrap text-foreground underline decoration-[color:var(--line-strong)] underline-offset-2 hover:text-primary"
         >
-          {expanded ? "Show less" : `+${hidden} more`}
+          {expanded
+            ? t("feed.folded.showLess")
+            : t("feed.folded.more", { formattedCount: formatNumber(hidden) })}
         </button>
       ) : null}
     </div>

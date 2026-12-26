@@ -1,6 +1,8 @@
-
+import { useTranslation } from "react-i18next";
 import { Textarea } from "@/components/ui/textarea";
 import { TickLoader } from "@/components/ui/tick-loader";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
+import { formatNumber } from "@/lib/format-locale";
 
 type PostActivityDialogCommentComposerProps = {
   commentDraft: string;
@@ -19,6 +21,11 @@ export const PostActivityDialogCommentComposer = ({
   onCommentDraftChange,
   onSubmitComment,
 }: PostActivityDialogCommentComposerProps) => {
+  const { t } = useTranslation();
+  const errorMessage = submitError
+    ? (localizedApiErrorMessage(submitError) ?? t("feed.postDialog.commentSubmitError"))
+    : null;
+
   return (
     <div className="space-y-2 border-t border-border/60 pt-4">
       <Textarea
@@ -28,12 +35,12 @@ export const PostActivityDialogCommentComposer = ({
             onCommentDraftChange(event.target.value);
           }
         }}
-        placeholder="write a comment..."
+        placeholder={t("feed.postDialog.commentPlaceholder")}
         className="min-h-18 border-border/75 bg-background/45 font-mono text-sm"
       />
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[10px] text-muted-foreground">
-          {commentDraft.length}/1000
+          {formatNumber(commentDraft.length)}/{formatNumber(1000)}
         </span>
         <button
           type="button"
@@ -43,18 +50,16 @@ export const PostActivityDialogCommentComposer = ({
         >
           {isSubmittingComment ? (
             <span className="inline-flex items-center gap-1">
-              <TickLoader /> posting
+              <TickLoader /> {t("feed.postDialog.posting")}
             </span>
           ) : (
-            "comment"
+            t("feed.postDialog.comment")
           )}
         </button>
       </div>
 
-      {submitError ? (
-        <p className="font-mono text-[11px] text-destructive">
-          {submitError instanceof Error ? submitError.message : "could not post comment."}
-        </p>
+      {errorMessage ? (
+        <p className="font-mono text-[11px] text-destructive">{errorMessage}</p>
       ) : null}
     </div>
   );

@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Check, Eye, Flag, Heart, MessageSquare, Pencil, Share2, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatNumber } from "@/lib/format-locale";
 import type { ReviewDetail } from "@/features/reviews/api";
 import { cssVariables } from "@/lib/css-variables";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,7 @@ export const ProfileReviewSection = ({
   onReport,
   ownerActions,
 }: ProfileReviewSectionProps) => {
+  const { t } = useTranslation();
   const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "failed">("idle");
   const isTv = detail.mediaType === "tv";
   const isLiked = detail.engagement.viewerHasLiked === true;
@@ -35,10 +38,13 @@ export const ProfileReviewSection = ({
 
   const shareReview = async () => {
     try {
-      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
-      const shareUrl = `${window.location.origin}/reviews/${encodeURIComponent(detail.author.username)}/${encodeURIComponent(detail.id)}`;
-      await navigator.clipboard.writeText(shareUrl);
-      setShareStatus("copied");
+      if (!navigator.clipboard) {
+        setShareStatus("failed");
+      } else {
+        const shareUrl = `${window.location.origin}/reviews/${encodeURIComponent(detail.author.username)}/${encodeURIComponent(detail.id)}`;
+        await navigator.clipboard.writeText(shareUrl);
+        setShareStatus("copied");
+      }
     } catch {
       setShareStatus("failed");
     }
@@ -47,7 +53,7 @@ export const ProfileReviewSection = ({
 
   return (
     <section
-      aria-label="Review"
+      aria-label={t("reviews.detail.actions.aria")}
       className="min-w-0"
       style={cssVariables({ "--review-accent": isTv ? "var(--module-serial)" : "var(--module-movie)" })}
     >
@@ -57,8 +63,10 @@ export const ProfileReviewSection = ({
             <TriangleAlert aria-hidden className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="display-4 text-foreground">This review contains spoilers</p>
-            <p className="body-s mt-1 text-muted-foreground">{`Reveal it only if you've already seen ${detail.media.title}.`}</p>
+            <p className="display-4 text-foreground">{t("reviews.detail.spoiler.title")}</p>
+            <p className="body-s mt-1 text-muted-foreground">
+              {t("reviews.detail.spoiler.body", { title: detail.media.title })}
+            </p>
           </div>
           <Button
             type="button"
@@ -68,7 +76,7 @@ export const ProfileReviewSection = ({
             className="border-[color:color-mix(in_srgb,var(--warning)_55%,transparent)] text-[color:var(--warning)] hover:bg-[color:color-mix(in_srgb,var(--warning)_12%,transparent)]"
           >
             <Eye aria-hidden className="size-3.5" />
-            Reveal review
+            {t("reviews.detail.spoiler.reveal")}
           </Button>
         </div>
       ) : null}
@@ -108,15 +116,15 @@ export const ProfileReviewSection = ({
                 className={cn("size-3.5", isLiked && "fill-current text-[color:var(--like)]")}
               />
             )}
-            <span>{isLiked ? "Liked" : "Like"}</span>
-            <span className="font-mono tabular-nums">{detail.engagement.likeCount}</span>
+            <span>{isLiked ? t("reviews.detail.actions.liked") : t("reviews.detail.actions.like")}</span>
+            <span className="font-mono tabular-nums">{formatNumber(detail.engagement.likeCount)}</span>
           </Button>
 
           <Button asChild variant="outline" size="sm">
             <a href="#review-comments">
               <MessageSquare aria-hidden className="size-3.5" />
-              <span>Comments</span>
-              <span className="font-mono tabular-nums">{detail.engagement.commentCount}</span>
+              <span>{t("reviews.detail.actions.comments")}</span>
+              <span className="font-mono tabular-nums">{formatNumber(detail.engagement.commentCount)}</span>
             </a>
           </Button>
 
@@ -132,7 +140,13 @@ export const ProfileReviewSection = ({
             ) : (
               <Share2 aria-hidden className="size-3.5" />
             )}
-            <span>{shareStatus === "copied" ? "Link copied" : shareStatus === "failed" ? "Couldn't copy" : "Share"}</span>
+            <span>
+              {shareStatus === "copied"
+                ? t("reviews.detail.actions.copied")
+                : shareStatus === "failed"
+                  ? t("reviews.detail.actions.copyFailed")
+                  : t("reviews.detail.actions.share")}
+            </span>
           </Button>
         </div>
 
@@ -146,7 +160,7 @@ export const ProfileReviewSection = ({
               onClick={onReport}
             >
               <Flag aria-hidden className="size-3.5" />
-              Report
+              {t("reviews.detail.actions.report")}
             </Button>
           ) : null}
 
@@ -156,22 +170,22 @@ export const ProfileReviewSection = ({
                 type="button"
                 variant="outline"
                 size="sm"
-                aria-label="Edit review"
+                aria-label={t("reviews.detail.actions.editAria")}
                 onClick={ownerActions.onEdit}
               >
                 <Pencil aria-hidden className="size-3.5" />
-                Edit
+                {t("reviews.detail.actions.edit")}
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 className="text-muted-foreground hover:border-destructive/55 hover:text-destructive"
-                aria-label="Delete review"
+                aria-label={t("reviews.detail.actions.deleteAria")}
                 onClick={ownerActions.onDelete}
               >
                 <Trash2 aria-hidden className="size-3.5" />
-                Delete
+                {t("reviews.detail.actions.delete")}
               </Button>
             </>
           ) : null}

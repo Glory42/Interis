@@ -4,6 +4,7 @@ import { ChevronRight, PenLine, Plus } from "lucide-react";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
 import type { MyTitleReview } from "@/features/reviews/api";
+import { formatNumber } from "@/lib/format-locale";
 import { formatRatingLabel } from "@/lib/rating";
 import { formatDateLabel, formatDateOnlyLabel } from "@/lib/time";
 
@@ -100,7 +101,7 @@ const ReviewChooserDialogContent = ({
               <span className="font-mono text-xs uppercase tracking-[0.12em] text-foreground">
                 {onlyReview
                   ? t("reviews.chooser.editOwnFrom", { date: reviewDateLabel(onlyReview) })
-                  : t("reviews.chooser.editExisting", { number: reviews.length })}
+                  : t("reviews.chooser.editExisting", { number: formatNumber(reviews.length) })}
               </span>
             </button>
           </div>

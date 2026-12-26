@@ -1,5 +1,6 @@
 import { memo, useState, type MouseEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import {
   CommentButton,
@@ -26,6 +27,7 @@ type PostActivityCardProps = {
 };
 
 export const PostActivityCard = memo(function PostActivityCard({ item }: PostActivityCardProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -42,12 +44,16 @@ export const PostActivityCard = memo(function PostActivityCard({ item }: PostAct
   // original post instead of silently re-showing it as if it were new.
   const isCommentOnPost = item.kind === "commented_post";
   const isLikeOnPost = item.kind === "liked_post";
-  const verb = isCommentOnPost ? "Commented on a post" : isLikeOnPost ? "Liked a post" : null;
+  const verb = isCommentOnPost
+    ? t("feed.postCard.commentedOnPost")
+    : isLikeOnPost
+      ? t("feed.postCard.likedPost")
+      : null;
   const primaryText = isCommentOnPost
-    ? item.metadata.excerpt || "Left a comment on a post."
+    ? item.metadata.excerpt || t("feed.postCard.commentFallback")
     : isLikeOnPost
       ? null
-      : (item.post?.content ?? item.metadata.excerpt ?? "Shared a post.");
+      : (item.post?.content ?? item.metadata.excerpt ?? t("feed.postCard.postFallback"));
   const quotedOriginal = verb ? (item.post?.content ?? null) : null;
   const isOwnPost = item.kind === "post" && Boolean(user && user.id === item.actor.id);
 

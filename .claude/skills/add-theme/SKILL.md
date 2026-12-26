@@ -45,6 +45,8 @@ The `ThemeId` type, backend validation in `apps/api/src/modules/users/constants/
 
 Add the entry to `THEME_REGISTRY` with `id`, `label`, `description`, `favicon` and `preview` (`mode` plus four `swatches`: bg, surface, primary, film). Add `secret: true` and include the id in `SECRET_THEME_IDS` in `ids.ts` to keep a theme out of the picker until the viewer unlocks it (like `red-room`).
 
+Also add the localized picker descriptions: copy the English `description` into `apps/web/src/locales/en/themes.ts`, translate it into `apps/web/src/locales/tr/themes.ts`, and map the theme id to its catalogue key in `apps/web/src/features/theme/theme-descriptions.ts`. `theme-registry.test.ts` verifies the English catalogue matches the package registry description.
+
 ---
 
 ## Step 3 — Add token values
@@ -74,7 +76,7 @@ Commit both generated files. Never edit `theme-tokens.css` or `theme-registry.js
 
 **Files:** `apps/web/tests/unit/features/theme/theme-registry.test.ts` and `apps/web/tests/unit/features/settings/settings-theme.test.tsx`
 
-Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check over `ALL_THEME_IDS` (`THEME_IDS` plus the secret theme); the settings test checks every theme gets a tile, deriving its tile count from the lists. The settings picker (`SettingsThemeSection.tsx`), navbar theme menu (`NavbarThemeSubmenu.tsx`) and backend/web validation read from `@interis/theme`, so no other code changes are needed.
+Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check over `ALL_THEME_IDS` (`THEME_IDS` plus the secret theme); the settings test checks every theme gets a tile, deriving its tile count from the lists. The settings picker (`SettingsThemeSection.tsx`), navbar theme menu (`NavbarThemeSubmenu.tsx`) and backend/web validation read IDs, labels and preview metadata from `@interis/theme`; theme descriptions come from the web `themes` catalogue mapped in `theme-descriptions.ts` as described in Step 2.
 
 ---
 

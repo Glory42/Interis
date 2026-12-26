@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import type { UserInteractionFilm } from "@/features/profile/api";
 import { getRelativeTime } from "@/features/profile/utils/profile.utils";
@@ -14,7 +15,12 @@ type MediaPosterGridItemProps = {
 };
 
 export const MediaPosterGridItem = ({ item, interactionVerb }: MediaPosterGridItemProps) => {
+  const { t } = useTranslation();
   const mediaRoute = routeByMediaType[item.mediaType];
+  const interaction = t("profile.mediaGrid.interaction", {
+    verb: interactionVerb,
+    time: getRelativeTime(item.lastInteractionAt),
+  });
 
   const card = (
     <>
@@ -31,7 +37,7 @@ export const MediaPosterGridItem = ({ item, interactionVerb }: MediaPosterGridIt
         {item.title}
       </p>
       <p className="mt-0.5 text-[10px] text-muted-foreground/85">
-        {[item.releaseYear, `${interactionVerb} ${getRelativeTime(item.lastInteractionAt)}`].filter(Boolean).join(" · ")}
+        {[item.releaseYear, interaction].filter(Boolean).join(" · ")}
       </p>
     </>
   );

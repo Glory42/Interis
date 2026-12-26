@@ -2,6 +2,7 @@ import { LoadingRegion } from "@/components/ui/PageSkeletons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -33,6 +34,7 @@ export const ReviewActivityDialog = ({
   isOpen,
   onClose,
 }: ReviewActivityDialogProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -99,12 +101,12 @@ export const ReviewActivityDialog = ({
     <ModalShell
       onClose={onClose}
       containerClassName="max-w-2xl px-4 py-6 sm:py-10"
-      ariaCloseLabel="Close review dialog"
+      ariaCloseLabel={t("feed.reviewDialog.closeAria")}
     >
         <section className="theme-modal-panel relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden border border-border/80 bg-card/95 animate-fade-up">
           <div className="flex items-start justify-between border-b border-border/70 px-4 py-3">
             <div className="min-w-0">
-              <p className="theme-kicker text-[10px] text-muted-foreground">Review thread</p>
+              <p className="theme-kicker text-[10px] text-muted-foreground">{t("feed.reviewDialog.label")}</p>
               <p className="truncate text-sm font-semibold text-foreground">
                 {detail?.media.title ?? <Skeleton className="mt-1 h-3.5 w-40 rounded-sm" />}
               </p>
@@ -112,7 +114,7 @@ export const ReviewActivityDialog = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close review dialog"
+              aria-label={t("feed.reviewDialog.closeAria")}
               className="inline-flex h-7 w-7 shrink-0 items-center justify-center border border-border/70 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -121,7 +123,7 @@ export const ReviewActivityDialog = ({
 
           <div className="space-y-4 overflow-y-auto px-4 py-4">
             {detailQuery.isPending ? (
-              <LoadingRegion label="Loading review" className="space-y-2">
+              <LoadingRegion label={t("feed.reviewDialog.loading")} className="space-y-2">
                 <Skeleton shape="line" />
                 <Skeleton shape="line" />
                 <Skeleton shape="line" className="w-2/3" />
@@ -129,7 +131,7 @@ export const ReviewActivityDialog = ({
             ) : null}
 
             {detailQuery.isError || !detail ? (
-              <p className="text-xs text-destructive">Could not load this review.</p>
+              <p className="text-xs text-destructive">{t("feed.reviewDialog.error")}</p>
             ) : (
               <>
                 <ProfileReviewSection

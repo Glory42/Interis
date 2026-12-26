@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Ellipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,11 +32,12 @@ export const ProfileActions = ({
   onToggleBlock,
 }: ProfileActionsProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { t } = useTranslation();
 
   if (mode === "owner") {
     return (
       <Button asChild variant="outline" size="md">
-        <Link to="/settings/profile">Edit profile</Link>
+        <Link to="/settings/profile">{t("profile.actions.editProfile")}</Link>
       </Button>
     );
   }
@@ -44,7 +46,7 @@ export const ProfileActions = ({
     return (
       <Button asChild variant="primary" size="md">
         <Link to="/login" search={{ redirect: `/profile/${username}` }}>
-          Follow
+          {t("profile.actions.follow")}
         </Link>
       </Button>
     );
@@ -64,17 +66,17 @@ export const ProfileActions = ({
       <Button
         variant={isFollowing ? "outline" : "primary"}
         size="md"
-        aria-label="Follow user"
+        aria-label={t("profile.actions.followAria")}
         disabled={isBusy || isBlocked}
         onClick={onToggleFollow}
       >
-        {isFollowing ? "Following" : "Follow"}
+        {isFollowing ? t("profile.actions.following") : t("profile.actions.follow")}
       </Button>
       <div className="relative">
         <Button
           variant="icon"
           size="md"
-          aria-label="More actions"
+          aria-label={t("profile.actions.moreAria")}
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen((open) => !open)}
@@ -83,11 +85,25 @@ export const ProfileActions = ({
         </Button>
         {isMenuOpen ? (
           <div role="menu" className="surface-card absolute top-full right-0 z-40 mt-1 min-w-36 overflow-hidden">
-            <button type="button" role="menuitem" aria-label={isMuted ? "Unmute user" : "Mute user"} disabled={isBusy} onClick={choose(onToggleMute)} className={menuItem}>
-              {isMuted ? "Muted · unmute" : "Mute"}
+            <button
+              type="button"
+              role="menuitem"
+              aria-label={isMuted ? t("profile.actions.unmuteAria") : t("profile.actions.muteAria")}
+              disabled={isBusy}
+              onClick={choose(onToggleMute)}
+              className={menuItem}
+            >
+              {isMuted ? t("profile.actions.mutedUnmute") : t("profile.actions.mute")}
             </button>
-            <button type="button" role="menuitem" aria-label={isBlocked ? "Unblock user" : "Block user"} disabled={isBusy} onClick={choose(onToggleBlock)} className={menuItem}>
-              {isBlocked ? "Blocked · unblock" : "Block"}
+            <button
+              type="button"
+              role="menuitem"
+              aria-label={isBlocked ? t("profile.actions.unblockAria") : t("profile.actions.blockAria")}
+              disabled={isBusy}
+              onClick={choose(onToggleBlock)}
+              className={menuItem}
+            >
+              {isBlocked ? t("profile.actions.blockedUnblock") : t("profile.actions.block")}
             </button>
           </div>
         ) : null}

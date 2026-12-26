@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { FeedCardHeader } from "@/features/feed/components/FeedCardHeader";
 import { FeedFilmPreviewCard } from "@/features/feed/components/FeedFilmPreviewCard";
@@ -17,32 +18,9 @@ type FeedActivityCardProps = {
   item: FeedItem;
 };
 
-// Tier C copy: short verb only — the attached media/list card (below)
-// carries the actual title, so this never repeats it.
-const getTimelineVerb = (item: FeedItem): string => {
-  const seLabel = toSeasonEpisodeLabel(item);
-  switch (item.kind) {
-    case "diary_entry":
-      return "Logged a watch";
-    case "liked_movie":
-      if (seLabel && item.metadata.rating !== null) return `Rated ${seLabel}`;
-      return seLabel ? `Liked ${seLabel}` : "Liked a title";
-    case "watchlisted_movie":
-      return "Added to their watchlist";
-    case "followed_user":
-      return item.metadata.targetUsername
-        ? `Started following @${item.metadata.targetUsername}`
-        : "Followed someone";
-    case "created_list":
-      return "Created a new list";
-    case "liked_comment":
-      return "Liked a comment";
-    default:
-      return "Updated their activity";
-  }
-};
-
 const AttachedMediaCard = ({ item }: { item: FeedItem }) => {
+  const { t } = useTranslation();
+
   if (item.kind === "created_list") {
     const list = item.list;
     if (list) {
@@ -66,7 +44,7 @@ const AttachedMediaCard = ({ item }: { item: FeedItem }) => {
           viewTransition
         >
           <span className="min-w-0 truncate text-sm font-semibold text-foreground">
-            {item.metadata.listTitle ?? "a list"}
+            {item.metadata.listTitle ?? t("feed.activityCard.listFallback")}
           </span>
         </Link>
       );
@@ -94,6 +72,8 @@ const AttachedMediaCard = ({ item }: { item: FeedItem }) => {
 };
 
 export const FeedActivityCard = memo(function FeedActivityCard({ item }: FeedActivityCardProps) {
+  const { t } = useTranslation();
+
   if (item.kind === "post" || item.kind === "liked_post" || item.kind === "commented_post") {
     return <PostActivityCard item={item} />;
   }
@@ -114,6 +94,38 @@ export const FeedActivityCard = memo(function FeedActivityCard({ item }: FeedAct
   const actorName = item.actor.displayUsername ?? item.actor.username;
   const actorInitial = item.actor.username.slice(0, 1).toUpperCase();
   const actorAvatar = item.actor.avatarUrl ?? null;
+  const seLabel = toSeasonEpisodeLabel(item);
+  let timelineVerb: string;
+  switch (item.kind) {
+    case "diary_entry":
+      timelineVerb = t("feed.activityCard.loggedWatch");
+      break;
+    case "liked_movie":
+      if (seLabel && item.metadata.rating !== null) {
+        timelineVerb = t("feed.activityCard.rated", { label: seLabel });
+      } else {
+        timelineVerb = seLabel
+          ? t("feed.activityCard.likedEpisode", { label: seLabel })
+          : t("feed.activityCard.likedTitle");
+      }
+      break;
+    case "watchlisted_movie":
+      timelineVerb = t("feed.activityCard.watchlisted");
+      break;
+    case "followed_user":
+      timelineVerb = item.metadata.targetUsername
+        ? t("feed.activityCard.followedUser", { username: item.metadata.targetUsername })
+        : t("feed.activityCard.followedSomeone");
+      break;
+    case "created_list":
+      timelineVerb = t("feed.activityCard.createdList");
+      break;
+    case "liked_comment":
+      timelineVerb = t("feed.activityCard.likedComment");
+      break;
+    default:
+      timelineVerb = t("feed.activityCard.default");
+  }
 
   return (
     <article className="surface-card flex gap-3 p-4">
@@ -133,7 +145,7 @@ export const FeedActivityCard = memo(function FeedActivityCard({ item }: FeedAct
         />
 
         <p className="mt-0.5 text-[15px] leading-snug text-foreground/90">
-          {getTimelineVerb(item)}
+          {timelineVerb}
         </p>
 
         <AttachedMediaCard item={item} />

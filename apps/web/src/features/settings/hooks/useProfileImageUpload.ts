@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { authKeys } from "@/features/auth/hooks/useAuth";
 import { profileKeys } from "@/features/profile/hooks/useProfile";
@@ -9,7 +10,7 @@ import {
   type ProfileUploadContentType,
   type ProfileUploadType,
 } from "@/features/uploads/api";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import { IMAGE_UPLOAD_MIME_TYPES } from "@/features/settings/model/settings.constants";
 import { getImageValidationError } from "@/features/settings/model/settings.validation";
 import type { MeProfile } from "@/types/api";
@@ -27,6 +28,7 @@ type UseProfileImageUploadResult = {
 export const useProfileImageUpload = (
   user: MeProfile | null,
 ): UseProfileImageUploadResult => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
@@ -107,16 +109,14 @@ export const useProfileImageUpload = (
         }),
       ]).catch(() => undefined);
 
-      setAvatarUploadSuccess("Avatar image uploaded.");
+      setAvatarUploadSuccess(t("settings.profile.avatarUploadSuccess"));
     } catch (error) {
       queryClient.setQueryData(authKeys.me, previousAuthProfile);
       queryClient.setQueryData(profileKeys.detail(user.username), previousUserProfile);
 
-      const message = isApiError(error)
-        ? error.message
-        : "Could not upload image right now.";
-
-      setAvatarUploadError(message);
+      setAvatarUploadError(
+        localizedApiErrorMessage(error) ?? t("settings.profile.avatarUploadError"),
+      );
     } finally {
       URL.revokeObjectURL(previewAvatarUrl);
       setIsAvatarUploading(false);

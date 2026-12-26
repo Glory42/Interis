@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { displayNameOf } from "@interis/core";
 import { getProfileReviewDetail } from "@/features/reviews/api";
 import { ProfileReviewDetailPage } from "@/features/reviews/components/ProfileReviewDetailPage";
 import { reviewKeys } from "@/features/reviews/hooks/review-keys";
-import { displayNameOf, reviewShareText } from "@interis/core";
+import { localizedReviewShareText } from "@/lib/localized-share-meta";
+import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/reviews/$username/$reviewId")({
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/reviews/$username/$reviewId")({
       return {};
     }
 
-    const text = reviewShareText({
+    const text = localizedReviewShareText({
       authorName: displayNameOf(loaderData.author),
       mediaTitle: loaderData.media.title,
       content: loaderData.content,
@@ -37,6 +39,7 @@ export const Route = createFileRoute("/reviews/$username/$reviewId")({
     };
   },
   component: ReviewDetailRoute,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="reviews.routeError.title" />,
 });
 
 function ReviewDetailRoute() {

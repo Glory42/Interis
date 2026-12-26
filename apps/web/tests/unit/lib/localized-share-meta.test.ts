@@ -1,15 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
+  listShareText,
   mediaShareText,
   personShareText,
+  profileShareText,
   recapShareText,
+  reviewShareText,
   seasonShareText,
 } from "@interis/core";
 import { setActiveLocale } from "@/features/locale/locale-runtime";
 import {
+  localizedListShareText,
   localizedMediaShareText,
   localizedPersonShareText,
+  localizedProfileShareText,
   localizedRecapShareText,
+  localizedReviewShareText,
   localizedSeasonShareText,
 } from "@/lib/localized-share-meta";
 
@@ -48,6 +54,74 @@ describe("localized route head share text", () => {
     );
     expect(localizedPersonShareText({ name: "Greta Gerwig", role: "actor" })).toEqual(
       personShareText({ name: "Greta Gerwig", role: "actor" }),
+    );
+    expect(
+      localizedReviewShareText({
+        authorName: "Ana",
+        mediaTitle: "Heat",
+        content: "secret",
+        containsSpoilers: true,
+      }),
+    ).toEqual(
+      reviewShareText({
+        authorName: "Ana",
+        mediaTitle: "Heat",
+        content: "secret",
+        containsSpoilers: true,
+      }),
+    );
+    expect(
+      localizedReviewShareText({
+        authorName: "Ana",
+        mediaTitle: "Heat",
+        content: "A crew of thieves.",
+        containsSpoilers: false,
+      }),
+    ).toEqual(
+      reviewShareText({
+        authorName: "Ana",
+        mediaTitle: "Heat",
+        content: "A crew of thieves.",
+        containsSpoilers: false,
+      }),
+    );
+    expect(localizedProfileShareText({ username: "ana", displayName: "Ana", bio: "  " })).toEqual(
+      profileShareText({ username: "ana", displayName: "Ana", bio: "  " }),
+    );
+    expect(
+      localizedProfileShareText({ username: "ana", displayName: "Ana", bio: "Film diary." }),
+    ).toEqual(
+      profileShareText({ username: "ana", displayName: "Ana", bio: "Film diary." }),
+    );
+    expect(
+      localizedListShareText({
+        title: "Top",
+        ownerName: "Ana",
+        description: null,
+        entryCount: 1,
+      }),
+    ).toEqual(
+      listShareText({
+        title: "Top",
+        ownerName: "Ana",
+        description: null,
+        entryCount: 1,
+      }),
+    );
+    expect(
+      localizedListShareText({
+        title: "Top",
+        ownerName: "Ana",
+        description: "Winter rewatch.",
+        entryCount: 2,
+      }),
+    ).toEqual(
+      listShareText({
+        title: "Top",
+        ownerName: "Ana",
+        description: "Winter rewatch.",
+        entryCount: 2,
+      }),
     );
 
     const recap = {

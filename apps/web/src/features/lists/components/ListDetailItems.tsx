@@ -1,12 +1,12 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import type { ListDetail } from "@/features/lists/api";
 import { getPosterUrl } from "@/features/media/tmdb-images";
+import { formatNumber } from "@/lib/format-locale";
 
 type ListItem = ListDetail["items"][number];
-
-const MISSING_TITLE = "Title no longer available";
 
 const routeFor = (item: ListItem) => (item.itemType === "movie" ? "/movies/$tmdbId" : "/serials/$tmdbId");
 
@@ -30,15 +30,17 @@ export const ListDetailRow = memo(function ListDetailRow({
   rank: number | null;
   ownerId?: string;
 }) {
+  const { t } = useTranslation();
+  const missingTitle = t("lists.detailItems.missingTitle");
   const credit = [item.releaseYear, item.credit].filter(Boolean).join(" · ");
   return (
     <li
-      aria-label={item.title ?? MISSING_TITLE}
+      aria-label={item.title ?? missingTitle}
       className="flex items-center gap-3 border-b border-[color:var(--line)] px-1 py-3 last:border-b-0 sm:gap-3.5"
     >
       {rank !== null ? (
         <span
-          aria-label={`Rank ${rank}`}
+          aria-label={t("lists.detailItems.rankAria", { rank: formatNumber(rank) })}
           className="w-6 shrink-0 text-center font-display text-[18px] leading-none font-semibold text-primary italic tabular-nums sm:w-8 sm:text-[21px]"
         >
           {String(rank).padStart(2, "0")}
@@ -62,7 +64,7 @@ export const ListDetailRow = memo(function ListDetailRow({
                 : "font-display text-[17px] leading-[1.2] font-bold text-muted-foreground sm:text-[17.5px]"
             }
           >
-            {item.title ?? MISSING_TITLE}
+            {item.title ?? missingTitle}
           </TitleLink>
           {credit ? (
             <span className="font-mono text-[9px] tracking-[0.08em] text-[color:var(--faint)] uppercase">
@@ -77,7 +79,7 @@ export const ListDetailRow = memo(function ListDetailRow({
         ) : null}
         {item.addedBy && ownerId && item.addedBy.userId !== ownerId ? (
           <p className="mt-0.5 font-mono text-[9px] tracking-[0.08em] text-[color:var(--faint)] uppercase">
-            {`Added by ${item.addedBy.username}`}
+            {t("lists.detailItems.addedBy", { username: item.addedBy.username })}
           </p>
         ) : null}
       </div>
@@ -91,6 +93,7 @@ export const ListDetailRow = memo(function ListDetailRow({
 });
 
 export const ListDetailPoster = memo(function ListDetailPoster({ item, rank }: { item: ListItem; rank: number | null }) {
+  const { t } = useTranslation();
   const credit = [item.releaseYear, item.credit].filter(Boolean).join(" · ");
   return (
     <TitleLink item={item} className="group block">
@@ -106,7 +109,7 @@ export const ListDetailPoster = memo(function ListDetailPoster({ item, rank }: {
         ) : null}
       </div>
       <p className="line-clamp-1 font-display text-[13px] leading-[1.2] font-bold text-foreground">
-        {item.title ?? MISSING_TITLE}
+        {item.title ?? t("lists.detailItems.missingTitle")}
       </p>
       {credit ? (
         <p className="mt-0.5 line-clamp-1 font-mono text-[9px] text-[color:var(--faint)]">{credit}</p>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { MediaPosterGridItem } from "@/features/profile/components/MediaPosterGridItem";
 import { SentenceSelect } from "@/components/ui/SentenceSelect";
 import {
@@ -15,6 +16,7 @@ import {
   type MediaShelfCounts,
   type MediaShelfFilter,
 } from "@/features/profile/components/media-shelf-filter";
+import { formatNumber } from "@/lib/format-locale";
 
 type ProfileMediaInteractionGridSectionProps = {
   errorLabel: string;
@@ -54,6 +56,7 @@ export const ProfileMediaInteractionGridSection = ({
   isLoadingMore = false,
   onLoadMore,
 }: ProfileMediaInteractionGridSectionProps) => {
+  const { t } = useTranslation();
   const isShelfEmpty = mediaShelfCount("all", counts) === 0;
 
   return (
@@ -73,13 +76,15 @@ export const ProfileMediaInteractionGridSection = ({
       {!isPending && !isError && !isShelfEmpty ? (
         <div>
           <p className="body-s mb-4 text-muted-foreground">
-            {`Showing ${mediaShelfCount(activeFilter, counts)} `}
+            {t("profile.mediaGrid.showingPrefix", {
+              formatted: formatNumber(mediaShelfCount(activeFilter, counts)),
+            })}
             <SentenceSelect value={activeFilter} options={mediaShelfOptions(counts)} onChange={onFilterChange} />
-            {` ${sentenceSuffix}.`}
+            {t("profile.mediaGrid.showingSuffix", { suffix: sentenceSuffix })}
           </p>
 
           {items.length === 0 ? (
-            <p className="body-s text-muted-foreground">Nothing here for this filter yet.</p>
+            <p className="body-s text-muted-foreground">{t("profile.mediaGrid.emptyFilter")}</p>
           ) : (
             <div className={PROFILE_MEDIA_GRID_CLASSES}>
               {items.map((item) => (
@@ -100,7 +105,7 @@ export const ProfileMediaInteractionGridSection = ({
                 onClick={onLoadMore}
                 className="rounded-full border border-border/70 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isLoadingMore ? "Loading..." : "Load more"}
+                {isLoadingMore ? t("profile.common.loadingMore") : t("profile.common.loadMore")}
               </button>
             </div>
           ) : null}

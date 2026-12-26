@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { ProfileHeaderCompact } from "@/features/profile/components/ProfileHeaderCompact";
 import { ProfileActions } from "@/features/profile/components/ProfileActions";
@@ -21,7 +22,7 @@ import {
   useUnblockUser,
   useUnmuteUser,
 } from "@/features/moderation/hooks/useModeration";
-import { isApiError } from "@/lib/api-client";
+import { localizedApiErrorMessage } from "@/lib/api-error-message";
 import type { PublicProfile } from "@/types/api";
 import { ProfileHeaderSkeleton } from "@/components/ui/PageSkeletons";
 
@@ -36,6 +37,7 @@ export const ProfileLayout = ({
   activeTab,
   children,
 }: ProfileLayoutProps) => {
+  const { t } = useTranslation();
   const { user, isUserLoading } = useAuth();
   const profileQuery = useUserProfile(username);
   const [followError, setFollowError] = useState<{
@@ -74,7 +76,7 @@ export const ProfileLayout = ({
     return (
       <div className="mx-auto flex min-h-[55vh] w-full max-w-6xl items-center px-4 py-8">
         <div className=" border border-border/60 bg-card/40 p-4 text-sm text-muted-foreground">
-          This user does not exist or cannot be loaded right now.
+          {t("profile.layout.loadError")}
         </div>
       </div>
     );
@@ -102,9 +104,7 @@ export const ProfileLayout = ({
     } catch (error) {
       setFollowError({
         username: profile.username,
-        message: isApiError(error)
-          ? error.message
-          : "Could not update follow status right now.",
+        message: localizedApiErrorMessage(error) ?? t("profile.layout.followError"),
       });
     }
   };

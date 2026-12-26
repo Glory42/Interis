@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/lib/format-locale";
 import { LIST_DESCRIPTION_MAX_LENGTH, LIST_TITLE_MAX_LENGTH } from "@/types/api";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { ModalShell } from "@/components/ui/ModalShell";
@@ -35,6 +37,7 @@ export const ListCreateEditDialog = (props: ListCreateEditDialogProps) => {
 };
 
 const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
+  const { t } = useTranslation();
   const { onClose } = props;
 
   const initialTitle = props.mode === "edit" ? props.list.title : "";
@@ -82,34 +85,39 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
       onClose();
     });
 
+  const visibilityOptions = ["public", "private"] as const;
+  const rankingOptions = ["ranked", "unranked"] as const;
+
   return (
     <ModalShell onClose={onClose} containerClassName="max-w-md">
       <section className="theme-modal-panel relative w-full overflow-hidden border border-border/80 bg-card/95 p-0 animate-fade-up">
         <ModalHeader
-          title={props.mode === "create" ? "New List" : "Edit List"}
+          title={props.mode === "create" ? t("lists.dialog.newTitle") : t("lists.dialog.editTitle")}
           onClose={onClose}
-          closeAriaLabel={props.mode === "create" ? "Close new list dialog" : "Close edit list dialog"}
+          closeAriaLabel={
+            props.mode === "create" ? t("lists.dialog.closeNewAria") : t("lists.dialog.closeEditAria")
+          }
         />
 
         <div className="space-y-4 px-4 py-4">
             <div>
               <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                Title
+                {t("lists.form.titleLabel")}
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value.slice(0, LIST_TITLE_MAX_LENGTH))}
-                placeholder="Give your list a name..."
+                placeholder={t("lists.form.titlePlaceholder")}
                 className="w-full border border-border/75 bg-background/45 px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
             </div>
 
             <div>
               <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                Description{" "}
+                {t("lists.form.descriptionLabel")}{" "}
                 <span className="normal-case tracking-normal opacity-60">
-                  (optional)
+                  {t("lists.form.optional")}
                 </span>
               </label>
               <textarea
@@ -117,28 +125,28 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
                 onChange={(e) =>
                   setDescription(e.target.value.slice(0, LIST_DESCRIPTION_MAX_LENGTH))
                 }
-                placeholder="What's this list about?"
+                placeholder={t("lists.form.descriptionPlaceholder")}
                 rows={3}
                 className="w-full resize-none border border-border/75 bg-background/45 px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
               />
               <p className="mt-1 font-mono text-[10px] text-muted-foreground/60">
-                {description.length}/{LIST_DESCRIPTION_MAX_LENGTH}
+                {formatNumber(description.length)}/{formatNumber(LIST_DESCRIPTION_MAX_LENGTH)}
               </p>
             </div>
 
             <div className="flex gap-4">
               <div className="flex-1">
                 <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Visibility
+                  {t("lists.form.visibilityLabel")}
                 </p>
                 <div className="flex gap-2">
-                  {(["Public", "Private"] as const).map((v) => {
-                    const active = v === "Public" ? isPublic : !isPublic;
+                  {visibilityOptions.map((v) => {
+                    const active = v === "public" ? isPublic : !isPublic;
                     return (
                       <button
                         key={v}
                         type="button"
-                        onClick={() => setIsPublic(v === "Public")}
+                        onClick={() => setIsPublic(v === "public")}
                         className="flex-1 border px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors"
                         style={{
                           borderColor: active
@@ -152,7 +160,7 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
                             : "transparent",
                         }}
                       >
-                        {v}
+                        {v === "public" ? t("lists.form.public") : t("lists.form.private")}
                       </button>
                     );
                   })}
@@ -161,16 +169,16 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
 
               <div className="flex-1">
                 <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Ranking
+                  {t("lists.form.rankingLabel")}
                 </p>
                 <div className="flex gap-2">
-                  {(["Ranked", "Unranked"] as const).map((v) => {
-                    const active = v === "Ranked" ? isRanked : !isRanked;
+                  {rankingOptions.map((v) => {
+                    const active = v === "ranked" ? isRanked : !isRanked;
                     return (
                       <button
                         key={v}
                         type="button"
-                        onClick={() => setIsRanked(v === "Ranked")}
+                        onClick={() => setIsRanked(v === "ranked")}
                         className="flex-1 border px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors"
                         style={{
                           borderColor: active
@@ -184,7 +192,7 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
                             : "transparent",
                         }}
                       >
-                        {v}
+                        {v === "ranked" ? t("lists.form.ranked") : t("lists.form.unranked")}
                       </button>
                     );
                   })}
@@ -198,7 +206,7 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
                 onClick={onClose}
                 className="rounded-full border border-border/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
               >
-                Cancel
+                {t("lists.form.cancel")}
               </button>
               <button
                 type="button"
@@ -208,12 +216,12 @@ const ListCreateEditDialogContent = (props: ListCreateEditDialogProps) => {
               >
                 {isPending ? (
                   <span className="inline-flex items-center gap-1.5">
-                    <TickLoader /> Saving
+                    <TickLoader /> {t("lists.dialog.saving")}
                   </span>
                 ) : props.mode === "create" ? (
-                  "Create"
+                  t("lists.form.create")
                 ) : (
-                  "Save"
+                  t("lists.form.save")
                 )}
               </button>
             </div>

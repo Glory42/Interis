@@ -69,6 +69,14 @@ export const trAuth = {
     continue: "Devam et",
   },
   setupQuestion: {
+    head: {
+      title: "Güvenlik sorusu · Interis",
+      description:
+        "Hesabına geri dönebilmek için yalnızca senin yanıtlayabileceğin bir kurtarma sorusu belirle.",
+    },
+    routeError: {
+      title: "Güvenlik sorusu kurulumu kullanılamıyor",
+    },
     title: "Yalnızca senin yanıtlayabileceğin bir soru belirle.",
     subtitle:
       "Interis sıfırlama e-postası göndermez. Şifreni unutursan bu soru sayesinde hesabına geri dönebilirsin.",

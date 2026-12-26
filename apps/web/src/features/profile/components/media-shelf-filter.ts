@@ -1,13 +1,11 @@
 import type { UserMediaShelfType } from "@/features/profile/api";
+import { translate, type TranslationKey } from "@/features/locale/i18n";
+import { formatNumber } from "@/lib/format-locale";
 
 export type MediaShelfFilter = "all" | "movie" | "serial";
 export type MediaShelfCounts = { movie: number; tv: number };
 
-export const mediaShelfFilters: Array<{ key: MediaShelfFilter; label: string }> = [
-  { key: "all", label: "All" },
-  { key: "movie", label: "Movie" },
-  { key: "serial", label: "Serial" },
-];
+export const mediaShelfFilters: MediaShelfFilter[] = ["all", "movie", "serial"];
 
 export const toMediaShelfType = (filter: MediaShelfFilter): UserMediaShelfType =>
   filter === "serial" ? "tv" : filter;
@@ -18,16 +16,25 @@ export const mediaShelfCount = (filter: MediaShelfFilter, counts: MediaShelfCoun
   return counts.movie + counts.tv;
 };
 
-const optionWords: Record<MediaShelfFilter, { word: string; label: string }> = {
-  all: { word: "films and series", label: "Films and series" },
-  movie: { word: "films", label: "Films" },
-  serial: { word: "series", label: "Series" },
+const optionWordKeys: Record<MediaShelfFilter, TranslationKey> = {
+  all: "profile.mediaShelf.optionWords.all",
+  movie: "profile.mediaShelf.optionWords.movie",
+  serial: "profile.mediaShelf.optionWords.serial",
+};
+const optionLabelKeys: Record<MediaShelfFilter, TranslationKey> = {
+  all: "profile.mediaShelf.optionLabels.all",
+  movie: "profile.mediaShelf.optionLabels.movie",
+  serial: "profile.mediaShelf.optionLabels.serial",
 };
 
 // Sentence-filter options; counts are optional because liked reviews don't report them.
 export const mediaShelfOptions = (counts?: MediaShelfCounts) =>
-  mediaShelfFilters.map(({ key }) => ({
-    value: key,
-    word: optionWords[key].word,
-    label: counts ? `${optionWords[key].label} · ${mediaShelfCount(key, counts)}` : optionWords[key].label,
-  }));
+  mediaShelfFilters.map((key) => {
+    const word = translate(optionWordKeys[key]);
+    const label = translate(optionLabelKeys[key]);
+    return {
+      value: key,
+      word,
+      label: counts ? `${label} · ${formatNumber(mediaShelfCount(key, counts))}` : label,
+    };
+  });
