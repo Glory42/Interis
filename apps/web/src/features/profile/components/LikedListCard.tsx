@@ -5,18 +5,12 @@ import type { LikedList } from "@/features/profile/api";
 import { formatRelativeTime } from "@/lib/time";
 import { formatNumber, toIntlLocale } from "@/lib/format-locale";
 import { ListCoverStack } from "@/components/lists/ListCoverStack";
-import type { TranslationKey } from "@/features/locale/i18n";
-
-const kindKeys: Record<string, TranslationKey> = {
-  movie: "profile.likedList.kinds.movie",
-  serial: "profile.likedList.kinds.serial",
-  mixed: "profile.likedList.kinds.mixed",
-};
+import { listKindMeta } from "@/components/lists/list-kind";
 
 export const LikedListCard = memo(function LikedListCard({ list }: { list: LikedList }) {
   const { t } = useTranslation();
-  const kindLabel = list.derivedType ? kindKeys[list.derivedType] : undefined;
-  const derivedTypeLabel = kindLabel ? t(kindLabel).toLocaleUpperCase(toIntlLocale()) : null;
+  const kind = listKindMeta(list.derivedType);
+  const derivedTypeLabel = kind ? t(kind.labelKey).toLocaleUpperCase(toIntlLocale()) : null;
 
   return (
     <Link

@@ -2,8 +2,6 @@ import { toIsoWeek } from "@interis/core";
 import { translate } from "@/features/locale/i18n";
 import { toIntlLocale } from "@/lib/format-locale";
 
-export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-
 const mondayOf = (date: Date) => {
   const dayFromMonday = (date.getDay() + 6) % 7;
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() - dayFromMonday);

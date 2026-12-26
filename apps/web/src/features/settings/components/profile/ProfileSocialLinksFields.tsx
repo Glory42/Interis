@@ -9,12 +9,12 @@ import { Check, Link2, Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   PROFILE_SOCIAL_PLATFORMS,
-  PROFILE_SOCIAL_PLATFORM_CONFIG,
   detectSocialPlatformFromLink,
   type ProfileSocialPlatform,
 } from "@interis/core";
 import { getProfileSocialLinks, SOCIAL_PLATFORM_ICONS } from "@/components/profile/profile-socials";
 import { socialLinkErrorMessage } from "@/features/settings/model/social-link-error";
+import { socialPlatformLabel } from "@/lib/social-platform-label";
 import type { ProfileSocials } from "@/types/api";
 
 type ProfileSocialLinksFieldsProps = {
@@ -50,11 +50,6 @@ export const ProfileSocialLinksFields = ({
   const pendingDetection = linkValue.trim()
     ? detectSocialPlatformFromLink(linkValue)
     : null;
-  const platformLabel = (platform: ProfileSocialPlatform) =>
-    platform === "website"
-      ? t("settings.profile.fields.website")
-      : PROFILE_SOCIAL_PLATFORM_CONFIG[platform].label;
-
   const applyLink = (raw: string): boolean => {
     const detection = detectSocialPlatformFromLink(raw);
     if (!detection.ok) {
@@ -119,7 +114,7 @@ export const ProfileSocialLinksFields = ({
   };
 
   const pendingLabel =
-    pendingDetection?.ok ? platformLabel(pendingDetection.platform) : null;
+    pendingDetection?.ok ? socialPlatformLabel(pendingDetection.platform) : null;
 
   const finishEditing = () => {
     setEditingPlatform(null);
@@ -136,7 +131,7 @@ export const ProfileSocialLinksFields = ({
         <div className="grid gap-2.5 md:grid-cols-2">
           {orderedPlatforms.map((platform) => {
             const Icon = SOCIAL_PLATFORM_ICONS[platform];
-            const label = platformLabel(platform);
+            const label = socialPlatformLabel(platform);
             const inputId = `settings-social-${platform}`;
             const isEditing = editingPlatform === platform;
             const rawValue = values[platform] ?? "";

@@ -4,6 +4,7 @@ import { formatJoinedDate, getProfileDisplayName } from "@/features/profile/util
 import { getProfileSocialLinks } from "@/components/profile/profile-socials";
 import { formatNumber } from "@/lib/format-locale";
 import { favoriteGenreLabel } from "@/lib/favorite-genre-label";
+import { socialPlatformLabel } from "@/lib/social-platform-label";
 import type { PublicProfile } from "@/types/api";
 
 type ProfileHeaderCompactProps = {
@@ -103,8 +104,8 @@ export const ProfileHeaderCompact = ({
           ) : null}
           {socials.length > 0 ? (
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              {socials.map(({ platform, label, icon: Icon, url, display }) => {
-                const socialLabel = platform === "website" ? t("profile.header.socialWebsite") : label;
+              {socials.map(({ platform, icon: Icon, url, display }) => {
+                const socialLabel = socialPlatformLabel(platform);
                 return (
                   <a
                     key={platform}

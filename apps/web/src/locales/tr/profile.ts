@@ -23,7 +23,6 @@ export const trProfile = {
     followers: "takipçi",
     enjoys: "sevdiği türler",
     socialAria: "{{label}}: {{display}}",
-    socialWebsite: "Web sitesi",
   },
   actions: {
     editProfile: "Profili düzenle",
@@ -287,7 +286,6 @@ export const trProfile = {
     items: "başlık",
     liked: "{{time}} beğenildi",
     ranked: "SIRALI",
-    kinds: { movie: "Film", serial: "Dizi", mixed: "Karma" },
   },
   likedReview: { byPrefix: "İnceleyen:", liked: "{{time}} beğenildi" },
 } as const satisfies WidenStrings<typeof enProfile>;

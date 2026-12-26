@@ -61,8 +61,6 @@ export const enFeed = {
   kinds: {
     film: "Film",
     series: "Series",
-    tv: "TV",
-    mixed: "Mixed",
   },
   filter: {
     prefix: "Showing ",

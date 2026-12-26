@@ -64,8 +64,6 @@ export const trFeed = {
   kinds: {
     film: "Film",
     series: "Dizi",
-    tv: "TV",
-    mixed: "Karışık",
   },
   filter: {
     prefix: "Takip ettiğin kişilerden ",

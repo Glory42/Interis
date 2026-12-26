@@ -20,7 +20,6 @@ export const enProfile = {
     followers: "followers",
     enjoys: "enjoys",
     socialAria: "{{label}}: {{display}}",
-    socialWebsite: "Website",
   },
   actions: {
     editProfile: "Edit profile",
@@ -284,7 +283,6 @@ export const enProfile = {
     items: "items",
     liked: "liked {{time}}",
     ranked: "RANKED",
-    kinds: { movie: "Film", serial: "TV", mixed: "Mixed" },
   },
   likedReview: { byPrefix: "by", liked: "liked {{time}}" },
 } as const;

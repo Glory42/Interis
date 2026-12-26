@@ -1,9 +1,6 @@
-import {
-  PROFILE_SOCIAL_PLATFORM_CONFIG,
-  type ProfileSocialPlatform,
-  type SocialLinkErrorCode,
-} from "@interis/core";
+import type { ProfileSocialPlatform, SocialLinkErrorCode } from "@interis/core";
 import { translate } from "@/features/locale/i18n";
+import { socialPlatformLabel } from "@/lib/social-platform-label";
 
 type SocialLinkErrorLike = {
   code: SocialLinkErrorCode;
@@ -18,11 +15,7 @@ export const socialLinkErrorMessage = ({
   platform,
   host,
 }: SocialLinkErrorLike): string => {
-  const platformLabel = platform
-    ? platform === "website"
-      ? translate("settings.profile.fields.website")
-      : PROFILE_SOCIAL_PLATFORM_CONFIG[platform].label
-    : "";
+  const platformLabel = platform ? socialPlatformLabel(platform) : "";
 
   switch (code) {
     case "invalidHandle":

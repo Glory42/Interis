@@ -1,21 +1,22 @@
 import { Film, Shuffle, Tv, type LucideIcon } from "lucide-react";
+import type { TranslationKey } from "@/features/locale/i18n";
 
 type ListKindMeta = {
-  label: "Film" | "TV" | "Mixed";
+  labelKey: TranslationKey;
   Icon: LucideIcon;
   color: string;
 };
 
-// One mapping for the List kind label/icon/color across profile, likes and feed.
+// One mapping for the List kind label key/icon/color across profile, likes and feed.
 export const listKindMeta = (derivedType: string | null): ListKindMeta | null => {
   if (derivedType === "movie") {
-    return { label: "Film", Icon: Film, color: "text-[color:var(--film)]" };
+    return { labelKey: "lists.kind.film", Icon: Film, color: "text-[color:var(--film)]" };
   }
   if (derivedType === "serial") {
-    return { label: "TV", Icon: Tv, color: "text-[color:var(--series)]" };
+    return { labelKey: "lists.kind.tv", Icon: Tv, color: "text-[color:var(--series)]" };
   }
   if (derivedType === "mixed") {
-    return { label: "Mixed", Icon: Shuffle, color: "text-muted-foreground" };
+    return { labelKey: "lists.kind.mixed", Icon: Shuffle, color: "text-muted-foreground" };
   }
   return null;
 };

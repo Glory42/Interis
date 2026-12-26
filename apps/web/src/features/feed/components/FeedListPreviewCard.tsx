@@ -23,14 +23,7 @@ export const FeedListPreviewCard = memo(function FeedListPreviewCard({
   const { t } = useTranslation();
   const kind = listKindMeta(list.derivedType);
   const KindIcon = kind?.Icon ?? null;
-  const kindLabel =
-    list.derivedType === "movie"
-      ? t("feed.kinds.film")
-      : list.derivedType === "serial"
-        ? t("feed.kinds.tv")
-        : list.derivedType === "mixed"
-          ? t("feed.kinds.mixed")
-          : kind?.label;
+  const kindLabel = kind ? t(kind.labelKey) : null;
 
   return (
     <Link

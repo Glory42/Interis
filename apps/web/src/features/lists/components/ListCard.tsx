@@ -55,14 +55,7 @@ export const ListCard = memo(function ListCard({
 
   const kind = listKindMeta(list.derivedType);
   const KindIcon = kind?.Icon ?? null;
-  const kindLabel =
-    list.derivedType === "movie"
-      ? t("lists.kind.film")
-      : list.derivedType === "serial"
-        ? t("lists.kind.tv")
-        : list.derivedType === "mixed"
-          ? t("lists.kind.mixed")
-          : null;
+  const kindLabel = kind ? t(kind.labelKey) : null;
   const itemCount = formatNumber(list.itemCount);
   const relativeUpdated = formatRelativeTime(list.updatedAt);
 
