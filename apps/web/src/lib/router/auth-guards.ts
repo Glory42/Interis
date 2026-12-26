@@ -4,6 +4,14 @@ import { authQueryOptions } from "@/features/auth/hooks/useAuth";
 import { getSafeRedirectPath } from "@/lib/router/redirect";
 import type { MeProfile } from "@/types/api";
 
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    // Routes whose beforeLoad guard needs a session also set this so the root
+    // can leave the page when the session is signed out in place.
+    requiresAuth?: boolean;
+  }
+}
+
 type AuthGuardInput = {
   queryClient: QueryClient;
   redirectPath?: string;

@@ -9,6 +9,7 @@ type WelcomeSearch = { step?: OnboardingStep };
 export const Route = createFileRoute("/welcome")({
   validateSearch: (search: Record<string, unknown>): WelcomeSearch =>
     search.step === "people" ? { step: "people" } : {},
+  staticData: { requiresAuth: true },
   beforeLoad: async ({ context }) => {
     await requirePendingOnboarding({ queryClient: context.queryClient });
   },

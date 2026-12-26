@@ -7,6 +7,7 @@ import { requireAuthenticatedUser } from "@/lib/router/auth-guards";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 
 export const Route = createFileRoute("/settings")({
+  staticData: { requiresAuth: true },
   beforeLoad: async ({ context, location }) => {
     await requireAuthenticatedUser({
       queryClient: context.queryClient,
