@@ -1,4 +1,9 @@
-import { shareCardPath, type ShareCardPathKind, type ShareText } from "@interis/core";
+import {
+  shareCardPathForLocale,
+  type ShareCardPathKind,
+  type ShareText,
+} from "@interis/core";
+import { getActiveLocale } from "@/features/locale/locale-store";
 
 // Web-side adapters for share metadata: the preview wording and card paths live in
 // @interis/core; only the API origin, URL versioning and router head shape are web-specific.
@@ -8,7 +13,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, ""
 export type { ShareText };
 
 // The API's generated 1200×630 card; `updatedAt` versions it like the API's own meta does.
-// A recap's id is "<username>/<year>".
+// A recap's id is "<username>/<year>". Turkish opts in through ?locale=tr; English stays exact.
 export const shareCardUrl = (
   kind: ShareCardPathKind,
   id: string | number,
@@ -16,7 +21,7 @@ export const shareCardUrl = (
 ): string => {
   const seconds = updatedAt ? Math.floor(Date.parse(updatedAt) / 1000) : Number.NaN;
   const version = Number.isFinite(seconds) ? seconds.toString(36) : undefined;
-  return `${API_BASE_URL}${shareCardPath(kind, id, version)}`;
+  return `${API_BASE_URL}${shareCardPathForLocale(kind, id, version, getActiveLocale())}`;
 };
 
 // The head() meta entries for a shareable page.

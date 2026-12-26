@@ -10,7 +10,7 @@ export type MediaCardInput = {
   mediaKind: "film" | "series";
   title: string;
   year: number | null;
-  // "Directed by …" for a Film, "Created by …" for a Series.
+  // Complete localized credit line, e.g. "Directed by …" for a Film.
   credit: string | null;
   genres: string[];
   overview: string | null;

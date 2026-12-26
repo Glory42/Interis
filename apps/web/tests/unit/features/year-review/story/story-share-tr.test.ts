@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setActiveLocale } from "@/features/locale/locale-runtime";
-import { shareStoryCard } from "@/features/year-review/story/story-share";
+import { shareStoryCard, storyCardUrl } from "@/features/year-review/story/story-share";
 
 const setNavigator = (values: Record<string, unknown>) => {
   for (const [key, value] of Object.entries(values)) {
@@ -9,17 +9,17 @@ const setNavigator = (values: Record<string, unknown>) => {
 };
 
 describe("shareStoryCard (Turkish)", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
   beforeEach(() => {
     setActiveLocale("tr", { persist: false });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        new Response(new Blob(["jpeg"], { type: "image/jpeg" }), {
-          status: 200,
-          headers: { "content-type": "image/jpeg" },
-        }),
-      ),
+    fetchMock = vi.fn(async () =>
+      new Response(new Blob(["jpeg"], { type: "image/jpeg" }), {
+        status: 200,
+        headers: { "content-type": "image/jpeg" },
+      }),
     );
+    vi.stubGlobal("fetch", fetchMock);
     setNavigator({
       clipboard: { writeText: vi.fn(async () => undefined) },
       canShare: undefined,
@@ -49,5 +49,7 @@ describe("shareStoryCard (Turkish)", () => {
     expect(payload.text).toBe("Interis'te yıl özetim.");
     expect(payload.title).toBe("Glory'nin 2025 özeti");
     expect(payload.url).toBe("http://localhost:3000/recap/glory42/2025");
+    expect(storyCardUrl("glory42", 2025)).toMatch(/\/api\/public\/og\/recap-story\/glory42\/2025\.jpg\?locale=tr$/);
+    expect(fetchMock).toHaveBeenCalledWith(storyCardUrl("glory42", 2025));
   });
 });
