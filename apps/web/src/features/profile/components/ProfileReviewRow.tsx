@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { RocketDisplay } from "@/components/film/rating/RocketDisplay";
 import { toIsoWeek } from "@interis/core";
 import type { UserReview } from "@/features/profile/api";
-import { formatWeekdayMonthDay } from "@/features/profile/utils/profile.utils";
+import { formatWeekdayMonthDay } from "@/lib/time";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { isCardBackgroundClick } from "@/lib/card-click";
 import { formatNumber } from "@/lib/format-locale";
@@ -18,13 +18,15 @@ export const ProfileReviewRow = memo(function ProfileReviewRow({ review, usernam
   const navigate = useNavigate();
   const kind = isTv ? t("profile.mediaKinds.series") : t("profile.mediaKinds.film");
   const date = new Date(review.createdAt);
-  const kicker = Number.isNaN(date.getTime())
-    ? t("profile.reviewRow.kickerNoDate", { kind })
-    : t("profile.reviewRow.kicker", {
-        kind,
-        date: formatWeekdayMonthDay(date),
-        week: formatNumber(toIsoWeek(date), { useGrouping: false }),
-      });
+  const weekdayMonthDay = formatWeekdayMonthDay(date);
+  const kicker =
+    weekdayMonthDay === null
+      ? t("profile.reviewRow.kickerNoDate", { kind })
+      : t("profile.reviewRow.kicker", {
+          kind,
+          date: weekdayMonthDay,
+          week: formatNumber(toIsoWeek(date), { useGrouping: false }),
+        });
 
   // The whole row opens the review.
   const openReview = (event: MouseEvent<HTMLElement>) => {

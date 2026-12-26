@@ -2,14 +2,14 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { CreditsList } from "@/components/film/CreditsList";
 import type { ReviewDetail } from "@/features/reviews/api";
-import { formatReviewDayLabel } from "@/features/reviews/components/profile-review-detail/utils";
+import { formatWeekdayMonthDay } from "@/lib/time";
 import { formatNumber } from "@/lib/format-locale";
 
 // The review's facts as one credits block, plus the way to the title itself.
 export const ProfileReviewSidebar = ({ detail }: { detail: ReviewDetail }) => {
   const { t } = useTranslation();
   const isTv = detail.mediaType === "tv";
-  const reviewedLabel = formatReviewDayLabel(detail.createdAt);
+  const reviewedLabel = formatWeekdayMonthDay(detail.createdAt);
   return (
     <aside className="space-y-3.5 lg:sticky lg:top-6">
       <section aria-label={t("reviews.detail.sidebar.creditsAria")} className="surface-card p-4 sm:p-[17px]">

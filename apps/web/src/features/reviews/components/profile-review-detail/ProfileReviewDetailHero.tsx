@@ -8,7 +8,7 @@ import { toIsoWeek } from "@interis/core";
 import type { ReviewDetail } from "@/features/reviews/api";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { formatWatchedLabel } from "@/features/media/detail/watched-label";
-import { formatReviewDayLabel } from "@/features/reviews/components/profile-review-detail/utils";
+import { formatWeekdayMonthDay } from "@/lib/time";
 import { formatNumber } from "@/lib/format-locale";
 import { formatRatingLabel } from "@/lib/rating";
 import { cssVariables } from "@/lib/css-variables";
@@ -28,7 +28,7 @@ export const ProfileReviewDetailHero = ({ username, detail, displayAuthorName, a
   const isTv = detail.mediaType === "tv";
   const reviewed = new Date(detail.createdAt);
   const hasDate = !Number.isNaN(reviewed.getTime());
-  const reviewDay = hasDate ? formatReviewDayLabel(detail.createdAt) : null;
+  const reviewDay = hasDate ? formatWeekdayMonthDay(reviewed) : null;
   const mediaKind = isTv ? t("reviews.detail.hero.slateTv") : t("reviews.detail.hero.slateFilm");
   const credit = isTv
     ? detail.media.creator && t("reviews.detail.hero.createdBy", { creator: detail.media.creator })

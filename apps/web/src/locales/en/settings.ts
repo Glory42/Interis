@@ -60,7 +60,6 @@ export const enSettings = {
   },
   actions: {
     cancel: "Cancel",
-    close: "Close",
     loadMore: "Load more",
     loading: "Loading…",
     saveChanges: "Save changes",

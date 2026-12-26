@@ -3,7 +3,7 @@ import { displayNameOf } from "@interis/core";
 import { getProfileReviewDetail } from "@/features/reviews/api";
 import { ProfileReviewDetailPage } from "@/features/reviews/components/ProfileReviewDetailPage";
 import { reviewKeys } from "@/features/reviews/hooks/review-keys";
-import { formatReviewShareText } from "@/features/reviews/review-share-text";
+import { localizedReviewShareText } from "@/lib/localized-share-meta";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/reviews/$username/$reviewId")({
       return {};
     }
 
-    const text = formatReviewShareText({
+    const text = localizedReviewShareText({
       authorName: displayNameOf(loaderData.author),
       mediaTitle: loaderData.media.title,
       content: loaderData.content,

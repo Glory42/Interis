@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { ThemeId } from "@interis/theme";
 import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,20 +7,12 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useUpdateMyTheme } from "@/features/theme/hooks/useTheme";
 import { getDefaultThemeId, listThemes, resolveThemeId, type ThemeDefinition } from "@/features/theme/theme-registry";
 import { useSecretThemeUnlocked } from "@/features/theme/secret-theme";
+import { THEME_DESCRIPTION_KEYS } from "@/features/theme/theme-descriptions";
 import { SettingsSectionHeader } from "@/features/settings/components/SettingsSectionHeader";
 import { SettingsSaveStatus } from "@/features/settings/components/SettingsSaveStatus";
 import { cn } from "@/lib/utils";
 import { applyAndPersistTheme } from "@/features/theme/theme-runtime";
 import { localizedApiErrorMessage } from "@/lib/api-error-message";
-import type { TranslationKey } from "@/features/locale/i18n";
-
-const THEME_DESCRIPTION_KEYS: Record<ThemeId, TranslationKey> = {
-  "rose-pine": "themes.descriptions.rosePine",
-  "null-log": "themes.descriptions.nullLog",
-  nitrate: "themes.descriptions.nitrate",
-  "this-is-cinema": "themes.descriptions.thisIsCinema",
-  "red-room": "themes.descriptions.redRoom",
-};
 
 export const SettingsThemeSection = () => {
   const { t } = useTranslation();

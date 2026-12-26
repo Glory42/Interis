@@ -1,7 +1,7 @@
 import { LineRowsSkeleton, LoadingRegion } from "@/components/ui/PageSkeletons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from "@/lib/format-locale";
+import { formatDateValue, formatNumber } from "@/lib/format-locale";
 import { Link } from "@tanstack/react-router";
 import { SentenceSelect } from "@/components/ui/SentenceSelect";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -12,7 +12,6 @@ import {
   useUnblockUser,
   useUnmuteUser,
 } from "@/features/moderation/hooks/useModeration";
-import { formatDateValue } from "@/lib/format-locale";
 
 const UnblockButton = ({ username }: { username: string }) => {
   const { t } = useTranslation();

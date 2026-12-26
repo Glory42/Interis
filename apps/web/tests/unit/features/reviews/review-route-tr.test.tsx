@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 import { Route as ReviewRoute } from "@/routes/reviews/$username/$reviewId";
-import { formatReviewShareText } from "@/features/reviews/review-share-text";
+import { localizedReviewShareText } from "@/lib/localized-share-meta";
 import { reviewShareText } from "@interis/core";
 import { setActiveLocale } from "@/features/locale/locale-runtime";
 
@@ -55,7 +55,7 @@ describe("review route head and error in Turkish", () => {
   it("localizes the share title and description for spoiler and plain reviews", () => {
     setActiveLocale("tr", { persist: false });
     expect(
-      formatReviewShareText({
+      localizedReviewShareText({
         authorName: "Glory",
         mediaTitle: "Clayface",
         content: "A great film.",
@@ -85,7 +85,7 @@ describe("review route head and error in Turkish", () => {
       content: "A great film.",
       containsSpoilers: false,
     };
-    expect(formatReviewShareText(input)).toEqual(reviewShareText(input));
+    expect(localizedReviewShareText(input)).toEqual(reviewShareText(input));
   });
 
   it("renders the localized route error boundary title", async () => {

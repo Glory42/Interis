@@ -1,8 +1,11 @@
 import {
+  listShareParts,
   mediaShareParts,
   personShareParts,
+  profileShareParts,
   recapShareParts,
   recapShareTitleKind,
+  reviewShareParts,
   seasonShareSeason,
   type RecapShareSummary,
   type ShareText,
@@ -53,6 +56,68 @@ export const localizedPersonShareText = (input: {
         : "share.personDirector",
       { name: input.name },
     ),
+  };
+};
+
+export const localizedReviewShareText = (input: {
+  authorName: string;
+  mediaTitle: string;
+  content: string;
+  containsSpoilers: boolean;
+}): ShareText => {
+  const parts = reviewShareParts(input);
+  return {
+    title: translate("reviews.share.title", {
+      author: parts.authorName,
+      title: parts.mediaTitle,
+    }),
+    description: parts.containsSpoilers
+      ? translate("reviews.share.spoilersDescription", {
+          title: parts.mediaTitle,
+        })
+      : (parts.excerpt ?? ""),
+  };
+};
+
+export const localizedProfileShareText = (input: {
+  username: string;
+  displayName: string;
+  bio: string | null;
+}): ShareText => {
+  const parts = profileShareParts(input);
+  return {
+    title: parts.title,
+    description:
+      parts.bioExcerpt ??
+      translate("profile.head.journalDescription", {
+        name: input.displayName,
+      }),
+  };
+};
+
+export const localizedListShareText = (input: {
+  title: string;
+  ownerName: string;
+  description: string | null;
+  entryCount: number;
+}): ShareText => {
+  const parts = listShareParts(input);
+  return {
+    title: translate("profile.listShare.title", {
+      title: parts.title,
+      owner: parts.ownerName,
+    }),
+    description:
+      parts.excerpt ??
+      translate(
+        parts.entryCount === 1
+          ? "profile.listShare.descriptionOne"
+          : "profile.listShare.descriptionMany",
+        {
+          formatted: formatNumber(parts.entryCount),
+          name: parts.ownerName,
+        },
+      ),
   };
 };
 

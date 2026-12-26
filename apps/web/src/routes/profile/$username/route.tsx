@@ -4,8 +4,8 @@ import type { ProfileTab } from "@/features/profile/components/ProfileTabs";
 import { ProfileLayout } from "@/features/profile/layout/ProfileLayout";
 import { profileKeys } from "@/features/profile/hooks/useProfile";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
-import { displayNameOf, profileShareParts } from "@interis/core";
-import { translate } from "@/features/locale/i18n";
+import { displayNameOf } from "@interis/core";
+import { localizedProfileShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 export const Route = createFileRoute("/profile/$username")({
@@ -20,18 +20,11 @@ export const Route = createFileRoute("/profile/$username")({
       return {};
     }
 
-    const displayName = displayNameOf(loaderData);
-    const parts = profileShareParts({
+    const text = localizedProfileShareText({
       username: loaderData.username,
-      displayName,
+      displayName: displayNameOf(loaderData),
       bio: loaderData.bio ?? null,
     });
-    const text = {
-      title: parts.title,
-      description:
-        parts.bioExcerpt ??
-        translate("profile.head.journalDescription", { name: displayName }),
-    };
 
     return {
       meta: shareHeadMeta(text, { image: shareCardUrl("profile", loaderData.username), ogType: "profile" }),

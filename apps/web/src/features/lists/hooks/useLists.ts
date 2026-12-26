@@ -43,15 +43,13 @@ const FORM_SEARCH_MIN_QUERY_LENGTH = 2;
 const FORM_SEARCH_STALE_TIME_MS = 30_000;
 
 // A like shows on the list's own detail and in the liker's liked-lists tab.
-const invalidateListLike = async (
-  queryClient: QueryClient,
-  listId: string,
-  viewerUsername?: string,
-) => {
-  await queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) });
-  if (!viewerUsername) return;
-  await queryClient.invalidateQueries({ queryKey: profileKeys.likedLists(viewerUsername) });
-};
+const invalidateListLike = (queryClient: QueryClient, listId: string, viewerUsername?: string) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: listKeys.detail(listId) }),
+    ...(viewerUsername
+      ? [queryClient.invalidateQueries({ queryKey: profileKeys.likedLists(viewerUsername) })]
+      : []),
+  ]);
 
 export const useListFormSearchFilms = (query: string) =>
   useQuery({

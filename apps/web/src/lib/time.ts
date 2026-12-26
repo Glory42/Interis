@@ -1,6 +1,6 @@
 import { resolveTimeZone, toDayKey } from "@interis/core";
 import type { Locale } from "@interis/contracts";
-import { toIntlLocale } from "@/lib/format-locale";
+import { formatDateValue, toIntlLocale } from "@/lib/format-locale";
 
 type RelativeTimeMaxUnit = "day" | "year";
 
@@ -117,3 +117,19 @@ export const formatDateOnlyLabel = (
 
 // The viewer's IANA time zone ("Europe/Istanbul"); the API splits feed days by it.
 export const viewerTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+// "Sun Nov 1" / "1 Kas Paz": shortest localized weekday-month-day without the ICU comma.
+export const formatWeekdayMonthDay = (
+  value: Date | string,
+  locale?: Locale,
+): string | null => {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return formatDateValue(
+    date,
+    { weekday: "short", month: "short", day: "numeric" },
+    locale,
+  ).replace(",", "");
+};

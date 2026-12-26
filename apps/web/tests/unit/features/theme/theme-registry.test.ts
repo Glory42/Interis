@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { listThemes, resolveThemeId } from "@/features/theme/theme-registry";
 import { SECRET_THEME_ID, unlockSecretTheme } from "@/features/theme/secret-theme";
 import { applyThemeToDom } from "@/features/theme/theme-runtime";
+import { THEME_DESCRIPTION_KEYS } from "@/features/theme/theme-descriptions";
+import { translate } from "@/features/locale/i18n";
 
 const THEME_IDS = ["rose-pine", "null-log", "nitrate", "this-is-cinema"] as const;
 const ALL_THEME_IDS = [...THEME_IDS, SECRET_THEME_ID] as const;
@@ -81,6 +83,15 @@ describe("theme registry", () => {
     unlockSecretTheme();
     for (const theme of listThemes()) {
       expect(theme.favicon, theme.id).toBe(`/favicons/${theme.id}.svg`);
+    }
+  });
+
+  it("keeps English theme descriptions in sync with the package registry", () => {
+    for (const theme of listThemes(true)) {
+      expect(
+        translate(THEME_DESCRIPTION_KEYS[theme.id], undefined, "en"),
+        theme.id,
+      ).toBe(theme.description);
     }
   });
 

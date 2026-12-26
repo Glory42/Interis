@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { ReelCells } from "@/components/film/ReelCells";
 import { useUpdateEpisodeInteraction } from "@/features/tv/hooks/useTv";
 import type { CurrentlyWatchingSeries } from "@/features/profile/api/schemas";
-import { formatWeekdayMonthDay } from "@/features/profile/utils/profile.utils";
+import { formatWeekdayMonthDay } from "@/lib/time";
 import { getPosterUrl } from "@/features/media/tmdb-images";
 import { formatNumber } from "@/lib/format-locale";
 
@@ -13,8 +13,10 @@ const pad = (value: number) => String(value).padStart(2, "0");
 const toLastWatched = (value: string, now: Date): string | null => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
+  const weekdayMonthDay = formatWeekdayMonthDay(date);
+  if (weekdayMonthDay === null) return null;
   const year = date.getFullYear() === now.getFullYear() ? "" : ` ${formatNumber(date.getFullYear(), { useGrouping: false })}`;
-  return `${formatWeekdayMonthDay(date)}${year}`;
+  return `${weekdayMonthDay}${year}`;
 };
 
 const MarkNextButton = ({ tmdbId, next }: { tmdbId: number; next: NonNullable<CurrentlyWatchingSeries["currentEpisode"]> }) => {

@@ -63,7 +63,6 @@ export const trSettings = {
   },
   actions: {
     cancel: "Vazgeç",
-    close: "Kapat",
     loadMore: "Daha fazla yükle",
     loading: "Yükleniyor…",
     saveChanges: "Değişiklikleri kaydet",

@@ -26,10 +26,6 @@ export const formatJoinedDate = (
   });
 };
 
-// "Sun Nov 1" / "1 Kas Paz": shortest localized weekday-month-day without the ICU comma.
-export const formatWeekdayMonthDay = (value: Date | string): string =>
-  formatDateValue(value, { weekday: "short", month: "short", day: "numeric" }).replace(",", "");
-
 export const getRelativeTime = (value: string | null | undefined): string => {
   if (!value) {
     return translate("profile.utils.noActivity");
