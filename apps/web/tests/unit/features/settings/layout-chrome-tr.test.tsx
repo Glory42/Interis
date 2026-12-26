@@ -134,8 +134,27 @@ describe("footer and navigation in Turkish", () => {
       "/profile/cinefan",
     );
     expect(within(menu).getByRole("link", { name: "Yönetim" })).toHaveAttribute("href", "/admin");
-    expect(within(menu).getByRole("button", { name: "Tema" })).toBeInTheDocument();
     expect(within(menu).getByRole("link", { name: "Ayarlar" })).toHaveAttribute("href", "/settings");
+    const preferencesButton = within(menu).getByRole("button", { name: /Tercihler/ });
+    expect(preferencesButton).toHaveAttribute("aria-expanded", "false");
+    expect(within(menu).queryByRole("button", { name: "Türkçe" })).not.toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(preferencesButton);
+
+    expect(preferencesButton).toHaveAttribute("aria-expanded", "true");
+    expect(within(menu).getByRole("button", { name: "Rose Pine" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(menu).getByRole("button", { name: "Türkçe" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(menu).getByRole("button", { name: "English" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     expect(within(menu).getByRole("button", { name: "Çıkış yap" })).toBeInTheDocument();
   });
 
@@ -158,6 +177,7 @@ describe("footer and navigation in Turkish", () => {
     expect(screen.getByRole("button", { name: "Genel aramayı aç" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Bildirimleri aç" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Profil menüsünü aç" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tercihler" })).not.toBeInTheDocument();
   });
 });
 

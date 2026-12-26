@@ -8,7 +8,7 @@ import {
   PrimaryNavLinks,
   ProfileMenu,
 } from "@/components/layout/navbar/AppNavbarParts";
-import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
+import { GuestPreferencesMenu } from "@/components/layout/navbar/parts/GuestPreferencesMenu";
 import { useAppNavbarController } from "@/components/layout/navbar/useAppNavbarController";
 
 export const AppNavbar = () => {
@@ -20,6 +20,7 @@ export const AppNavbar = () => {
     isSearchDialogOpen,
     isProfileMenuOpen,
     visiblePrimaryNavItems,
+    pathname,
     profileMenuRef,
     profileImageUrl,
     profileInitial,
@@ -44,7 +45,6 @@ export const AppNavbar = () => {
           </nav>
 
           <div className="col-start-3 flex min-w-0 items-center justify-end gap-3 self-stretch">
-            <LanguageSwitcher />
             <DesktopSearchButton
               isSearchDialogOpen={isSearchDialogOpen}
               onOpen={openSearchDialog}
@@ -81,6 +81,7 @@ export const AppNavbar = () => {
               />
             ) : null}
 
+            {!isUserLoading && !user ? <GuestPreferencesMenu key={pathname} /> : null}
             {!isUserLoading && !user ? <DesktopGuestActions /> : null}
           </div>
         </div>

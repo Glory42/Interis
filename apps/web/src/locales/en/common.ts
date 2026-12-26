@@ -3,11 +3,6 @@ export const enCommon = {
   week: {
     label: "WK {{week}} · {{range}}",
   },
-  locale: {
-    switcherLabel: "Language",
-    english: "English",
-    turkish: "Türkçe",
-  },
   meta: {
     title: "Interis",
     description:
@@ -69,6 +64,8 @@ export const enCommon = {
   toast: {
     languageErrorTitle: "Couldn't change language",
     languageErrorDetail: "Your language wasn't saved. Please try again.",
+    themeErrorTitle: "Couldn't change theme",
+    themeErrorDetail: "Your theme wasn't saved. Please try again.",
   },
   apiErrors: {
     network: "Unable to reach the server. Check your connection and try again.",

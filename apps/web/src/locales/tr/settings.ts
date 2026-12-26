@@ -9,13 +9,9 @@ export const trSettings = {
       title: "Profil ayarları · Interis",
       description: "Profilini, ilk 4 favorini ve favori türlerini güncelle.",
     },
-    theme: {
-      title: "Tema ayarları · Interis",
-      description: "Bir tema seç ve hesabına kaydet.",
-    },
-    language: {
-      title: "Dil ayarları · Interis",
-      description: "Arayüz ve film bilgileri için dili seç.",
+    preferences: {
+      title: "Tercihler ayarları · Interis",
+      description: "Temanı ve dilini seç — değişiklikler anında uygulanır.",
     },
     auth: {
       title: "Hesap ve güvenlik · Interis",
@@ -49,12 +45,10 @@ export const trSettings = {
   headerTitle: "Hesap Ayarları",
   loadingSection: "Ayarlar yükleniyor",
   sectionsAria: "Ayar bölümleri",
-  accountLine: "@{{username}}{{theme}}",
   signOut: "Çıkış yap",
   tabs: {
     profile: "Profil",
-    theme: "Tema",
-    language: "Dil",
+    preferences: "Tercihler",
     auth: "Hesap ve güvenlik",
     blocked: "Engellenenler ve sessize alınanlar",
     data: "Verilerin",
@@ -72,12 +66,6 @@ export const trSettings = {
     saving: "Kaydediliyor…",
     savingDots: "Kaydediliyor...",
     unsavedChanges: "Kaydedilmemiş değişiklikler.",
-  },
-  language: {
-    title: "Dil",
-    description: "Arayüz ve film bilgileri için dili seç.",
-    accountHint: "Seçimin hesabına ve bu tarayıcıya kaydedilir.",
-    guestHint: "Seçimin bu tarayıcıya kaydedilir.",
   },
   account: {
     loading: "Hesap ayarları yükleniyor",
@@ -293,21 +281,6 @@ export const trSettings = {
     },
     save: {
       errorFallback: "Profil ayarları şu anda kaydedilemedi.",
-    },
-  },
-  theme: {
-    loading: "Tema ayarları yükleniyor",
-    title: "Tema",
-    description: "Bir tema seç, ardından hesabına kaydet.",
-    saveError: "Tema şu anda kaydedilemedi.",
-    current: "Geçerli",
-    selected: "Seçili",
-    secret: "Gizli",
-    default: "Varsayılan",
-    preview: {
-      diary: "Günlük",
-      screeningRoom: "Gösterim odası",
-      meta: "Gece Gösterimi, Işıklar Kısık · 12 film",
     },
   },
   notifications: {

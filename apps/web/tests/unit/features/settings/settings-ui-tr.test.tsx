@@ -11,7 +11,7 @@ import { authKeys } from "@/features/auth/hooks/useAuth";
 import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { SettingsLayout } from "@/features/settings/components/SettingsLayout";
 import { SettingsProfilePage } from "@/features/settings/pages/SettingsProfilePage";
-import { SettingsThemeSection } from "@/features/settings/components/sections/SettingsThemeSection";
+import { SettingsPreferencesSection } from "@/features/settings/components/sections/SettingsPreferencesSection";
 import { SettingsNotificationsSection } from "@/features/settings/components/sections/SettingsNotificationsSection";
 
 beforeAll(() => {
@@ -153,8 +153,8 @@ describe("settings profile in Turkish", () => {
   });
 });
 
-describe("settings theme and notifications in Turkish", () => {
-  it("localizes the theme picker, status labels and save updates", async () => {
+describe("settings preferences and notifications in Turkish", () => {
+  it("localizes the preferences page with instant-saving theme and language cards", async () => {
     setActiveLocale("tr", { persist: false });
     let serverThemeId = "null-log";
     server.use(
@@ -166,46 +166,69 @@ describe("settings theme and notifications in Turkish", () => {
       http.get("*/api/users/me", () => HttpResponse.json({ ...me, themeId: serverThemeId })),
     );
     const user = userEvent.setup();
-    renderWithProviders(<SettingsThemeSection />, { queryClient: signedIn("null-log") });
+    renderWithProviders(<SettingsPreferencesSection />, {
+      queryClient: signedIn("null-log"),
+    });
 
-    expect(await screen.findByRole("heading", { name: "Tema" })).toBeInTheDocument();
-    expect(screen.getByText("Bir tema seç, ardından hesabına kaydet.")).toBeInTheDocument();
-    await screen.findByRole("button", { name: /NULL:\/\/LOG/ });
-    expect(within(screen.getByRole("button", { name: /NULL:\/\/LOG/ })).getByText("Geçerli")).toBeInTheDocument();
-    expect(within(screen.getByRole("button", { name: /Rose Pine/ })).getByText("Varsayılan")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Nitrate/ })).toBeInTheDocument();
-    expect(screen.getAllByText("Günlük").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Gösterim odası").length).toBeGreaterThan(0);
-    expect(
-      within(screen.getByRole("button", { name: /Rose Pine/ })).getByText(
-        "Gerçek Rosé Pine paleti: eylemler için iris, filmler için gül, diziler için köpük.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("button", { name: /NULL:\/\/LOG/ })).getByText(
-        "Saf siyah AMOLED terminal: eylemler için yeşil fosfor, filmler için kehribar, diziler için turkuaz.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("button", { name: /Nitrate/ })).getByText(
-        "Eski nitrat film stoğu: kahverengi-siyah selüloit, kehribar projeksiyon ışığı, filmler için kırmızı-turuncu ve diziler için bakır yeşili.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("button", { name: /This Is Cinema/ })).getByText(
-        "Gümüş perde noir: mürekkep siyahı, sıcak fildişi ve film şeridi grileri, beğeniler için tek bir kırmızı vurgu.",
-      ),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tercihler" })).toBeInTheDocument();
+    expect(screen.getByText("Görünümünü ve dilini seç — değişiklikler anında uygulanır.")).toBeInTheDocument();
 
-    const saveButton = screen.getByRole("button", { name: "Değişiklikleri kaydet" });
-    expect(saveButton).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: /Nitrate/ }));
-    expect(saveButton).toBeEnabled();
-    await user.click(saveButton);
-    expect(await screen.findByText("Kaydedildi.")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Nitrate/ })).toHaveTextContent("Geçerli"),
+    const themeRegion = screen.getByRole("region", { name: "Tema" });
+    const languageRegion = screen.getByRole("region", { name: "Dil" });
+    expect(within(themeRegion).getByRole("heading", { name: "Tema" })).toBeInTheDocument();
+    expect(within(languageRegion).getByRole("heading", { name: "Dil" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Değişiklikleri kaydet" })).not.toBeInTheDocument();
+
+    await within(themeRegion).findByRole("button", { name: /NULL:\/\/LOG/ });
+    expect(
+      within(themeRegion).getByRole("button", { name: /NULL:\/\/LOG/ }),
+    ).toHaveTextContent("Geçerli");
+    expect(
+      within(themeRegion).getByRole("button", { name: /Rose Pine/ }),
+    ).toHaveTextContent("Varsayılan");
+    expect(within(themeRegion).getByRole("button", { name: /Nitrate/ })).toBeInTheDocument();
+    expect(within(themeRegion).getAllByText("Günlük").length).toBeGreaterThan(0);
+    expect(within(themeRegion).getAllByText("Gösterim odası").length).toBeGreaterThan(0);
+    expect(
+      within(themeRegion).getByRole("button", { name: /Rose Pine/ }),
+    ).toHaveTextContent(
+      "Gerçek Rosé Pine paleti: eylemler için iris, filmler için gül, diziler için köpük.",
     );
+    expect(
+      within(themeRegion).getByRole("button", { name: /NULL:\/\/LOG/ }),
+    ).toHaveTextContent(
+      "Saf siyah AMOLED terminal: eylemler için yeşil fosfor, filmler için kehribar, diziler için turkuaz.",
+    );
+    expect(
+      within(themeRegion).getByRole("button", { name: /Nitrate/ }),
+    ).toHaveTextContent(
+      "Eski nitrat film stoğu: kahverengi-siyah selüloit, kehribar projeksiyon ışığı, filmler için kırmızı-turuncu ve diziler için bakır yeşili.",
+    );
+    expect(
+      within(themeRegion).getByRole("button", { name: /This Is Cinema/ }),
+    ).toHaveTextContent(
+      "Gümüş perde noir: mürekkep siyahı, sıcak fildişi ve film şeridi grileri, beğeniler için tek bir kırmızı vurgu.",
+    );
+
+    expect(
+      within(languageRegion).getByRole("button", { name: /Türkçe/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(languageRegion).getByRole("button", { name: /English/ }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(
+      within(languageRegion).getByText("Seçimin hesabına ve bu tarayıcıya kaydedilir."),
+    ).toBeInTheDocument();
+
+    await user.click(within(themeRegion).getByRole("button", { name: /Nitrate/ }));
+    expect((await within(themeRegion).findAllByText("Geçerli")).length).toBeGreaterThan(0);
+    await waitFor(() => expect(serverThemeId).toBe("nitrate"));
+    expect(
+      within(themeRegion).getByRole("button", { name: /Nitrate/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(themeRegion).getByRole("button", { name: /NULL:\/\/LOG/ }),
+    ).not.toHaveTextContent("Geçerli");
   });
 
   it("renders notification settings chrome and the unavailable state in Turkish", async () => {

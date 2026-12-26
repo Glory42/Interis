@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { isLateShow } from "@/features/easter-eggs/late-show";
-import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
 import { useIsRedRoomTheme } from "@/features/theme/useIsRedRoomTheme";
 
 export const LandingHero = ({ specimen, now = new Date() }: { specimen: ReactNode; now?: Date }) => {
@@ -21,10 +20,7 @@ export const LandingHero = ({ specimen, now = new Date() }: { specimen: ReactNod
   return (
     <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-10 pb-6 lg:grid-cols-[1fr_26rem] lg:items-center lg:pt-16">
       <div>
-        <div className="flex items-center justify-between gap-3">
-          <p className="kicker text-primary">{kicker}</p>
-          <LanguageSwitcher className="md:hidden" />
-        </div>
+        <p className="kicker text-primary">{kicker}</p>
         <h1 className="display-1 mt-2 leading-[0.95] text-foreground">{t("landing.hero.heading")}</h1>
         <p className="body mt-4 max-w-xl text-muted-foreground">
           {t("landing.hero.body", { rating: ratingCopy })}

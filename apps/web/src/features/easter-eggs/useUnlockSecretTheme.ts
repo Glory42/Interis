@@ -39,7 +39,7 @@ export const useUnlockSecretTheme = (): (() => void) => {
 
     showToast(
       isNewlyUnlocked ? "Secret theme unlocked" : SECRET_THEME_LABEL,
-      "The secret print is yours — it lives in Settings → Theme.",
+      "The secret print is yours — it lives in Settings → Preferences.",
       { tone: "success" },
     );
 

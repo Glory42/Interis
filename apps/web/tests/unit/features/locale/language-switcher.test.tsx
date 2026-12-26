@@ -8,7 +8,7 @@ import { server } from "../../../support/msw/server";
 import { createDeferred } from "../../../support/async/deferred";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 import { authKeys } from "@/features/auth/hooks/useAuth";
-import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
+import { PreferencesQuickControls } from "@/features/preferences/components/PreferencesQuickControls";
 import { useLocale } from "@/features/locale/useLocale";
 import { initializeLocaleRuntime, resetLocaleRuntimeForTests, setActiveLocale } from "@/features/locale/locale-runtime";
 import { getActiveLocale } from "@/features/locale/locale-store";
@@ -53,7 +53,7 @@ const Probe = () => {
     <>
       <span data-testid="copy">{t("common.notFound.title")}</span>
       <span data-testid="locale">{locale}</span>
-      <LanguageSwitcher />
+      <PreferencesQuickControls />
       <Toaster />
     </>
   );
@@ -65,21 +65,21 @@ describe("guest language switcher", () => {
     const user = userEvent.setup();
     renderWithProviders(<Probe />);
 
-    const english = await screen.findByRole("button", { name: "EN" });
+    const english = await screen.findByRole("button", { name: "English" });
     expect(english).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "TR" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Türkçe" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
 
-    await user.click(screen.getByRole("button", { name: "TR" }));
+    await user.click(screen.getByRole("button", { name: "Türkçe" }));
 
     await waitFor(() =>
       expect(screen.getByTestId("copy")).toHaveTextContent("Karartma."),
     );
     expect(window.localStorage.getItem("interis:locale")).toBe("tr");
     expect(document.documentElement.lang).toBe("tr");
-    expect(screen.getByRole("button", { name: "TR" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Türkçe" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -121,7 +121,7 @@ describe("logged-in language switcher", () => {
     const user = userEvent.setup();
     renderWithProviders(<Probe />, { queryClient });
 
-    await user.click(await screen.findByRole("button", { name: "TR" }));
+    await user.click(await screen.findByRole("button", { name: "Türkçe" }));
 
     await waitFor(() =>
       expect(screen.getByTestId("copy")).toHaveTextContent("Karartma."),
@@ -161,7 +161,7 @@ describe("logged-in language switcher", () => {
     const user = userEvent.setup();
     renderWithProviders(<Probe />, { queryClient });
 
-    await user.click(await screen.findByRole("button", { name: "EN" }));
+    await user.click(await screen.findByRole("button", { name: "English" }));
 
     const toast = await screen.findByRole("status");
     expect(toast).toHaveTextContent("Dil değiştirilemedi");
@@ -171,11 +171,11 @@ describe("logged-in language switcher", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("copy")).toHaveTextContent("Karartma.");
-      expect(screen.getByRole("button", { name: "TR" })).toHaveAttribute(
+      expect(screen.getByRole("button", { name: "Türkçe" })).toHaveAttribute(
         "aria-pressed",
         "true",
       );
-      expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute(
+      expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
         "aria-pressed",
         "false",
       );
@@ -201,7 +201,7 @@ const QueryProbe = () => {
     <>
       <span data-testid="title">{query.data ?? ""}</span>
       <span data-testid="locale">{locale}</span>
-      <LanguageSwitcher />
+      <PreferencesQuickControls />
     </>
   );
 };
@@ -231,7 +231,7 @@ describe("locale-keyed query cache", () => {
       "Fight Club",
     );
 
-    await user.click(screen.getByRole("button", { name: "TR" }));
+    await user.click(screen.getByRole("button", { name: "Türkçe" }));
 
     expect(await screen.findByText("Dövüş Kulübü")).toBeInTheDocument();
     expect(screen.getByTestId("locale")).toHaveTextContent("tr");

@@ -5,8 +5,7 @@ import { renderWithProviders } from "../../../support/render/render-with-provide
 import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { Route as SettingsRoute } from "@/routes/settings/route";
 import { Route as SettingsProfileRoute } from "@/routes/settings/profile";
-import { Route as SettingsThemeRoute } from "@/routes/settings/theme";
-import { Route as SettingsLanguageRoute } from "@/routes/settings/language";
+import { Route as SettingsPreferencesRoute } from "@/routes/settings/preferences";
 import { Route as SettingsAuthRoute } from "@/routes/settings/auth";
 import { Route as SettingsBlockedRoute } from "@/routes/settings/blocked";
 import { Route as SettingsDataRoute } from "@/routes/settings/data";
@@ -44,8 +43,8 @@ describe("localized settings and security-question route heads", () => {
     expect(metaTitle(SettingsRoute)).toBe("Ayarlar · Interis");
     expect(metaDescription(SettingsRoute)).toContain("Profilini, temayı, dili");
     expect(metaTitle(SettingsProfileRoute)).toBe("Profil ayarları · Interis");
-    expect(metaTitle(SettingsThemeRoute)).toBe("Tema ayarları · Interis");
-    expect(metaTitle(SettingsLanguageRoute)).toBe("Dil ayarları · Interis");
+    expect(metaTitle(SettingsPreferencesRoute)).toBe("Tercihler ayarları · Interis");
+    expect(metaDescription(SettingsPreferencesRoute)).toContain("Temanı ve dilini seç");
     expect(metaTitle(SettingsAuthRoute)).toBe("Hesap ve güvenlik · Interis");
     expect(metaTitle(SettingsBlockedRoute)).toBe("Engellenenler ve sessize alınanlar · Interis");
     expect(metaTitle(SettingsDataRoute)).toBe("Verilerin · Interis");

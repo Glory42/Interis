@@ -37,14 +37,13 @@ describe("SettingsLayout", () => {
     });
 
     expect(await screen.findByRole("heading", { name: "Account Settings" })).toBeInTheDocument();
-    expect(screen.getByText("@cinefan · Nitrate")).toBeInTheDocument();
+    expect(screen.queryByText("@cinefan · Nitrate")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
 
     const nav = await screen.findByRole("navigation", { name: "Settings sections" });
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
       "Profile",
-      "Theme",
-      "Language",
+      "Preferences",
       "Account & security",
       "Blocked & muted",
       "Your data",

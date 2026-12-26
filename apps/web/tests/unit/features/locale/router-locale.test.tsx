@@ -13,7 +13,7 @@ import {
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../support/msw/server";
-import { LanguageSwitcher } from "@/features/locale/components/LanguageSwitcher";
+import { PreferencesQuickControls } from "@/features/preferences/components/PreferencesQuickControls";
 import { LocaleProvider } from "@/features/locale/LocaleProvider";
 import { translate } from "@/features/locale/i18n";
 import { getActiveLocale } from "@/features/locale/locale-store";
@@ -56,7 +56,7 @@ const renderLocalizedRouter = () => {
       return (
         <>
           <h1>{data?.title}</h1>
-          <LanguageSwitcher />
+          <PreferencesQuickControls />
         </>
       );
     },
@@ -100,7 +100,7 @@ describe("locale switch with router loaders and head", () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("Cut to black."));
 
-    await user.click(screen.getByRole("button", { name: "TR" }));
+    await user.click(screen.getByRole("button", { name: "Türkçe" }));
 
     expect(
       await screen.findByRole("heading", { name: "Dövüş Kulübü" }),

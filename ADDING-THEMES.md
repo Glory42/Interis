@@ -126,7 +126,7 @@ Commit both generated files. Do not edit `theme-tokens.css` or `theme-registry.j
 
 **Files:** `apps/web/tests/unit/features/theme/theme-registry.test.ts` and `apps/web/tests/unit/features/settings/settings-theme.test.tsx`
 
-Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check over `ALL_THEME_IDS` (`THEME_IDS` plus the secret theme); the settings test checks every theme gets a tile, deriving its tile count from the lists. The settings tiles (`SettingsThemeSection.tsx`), profile menu (`NavbarThemeSubmenu.tsx`) and backend/web validation read IDs, labels and preview metadata from `@interis/theme`; theme descriptions come from the web `themes` catalogue mapped in `theme-descriptions.ts` as described in Step 2.
+Add your theme ID to `THEME_IDS` in both. The registry test asserts `listThemes()` returns exactly this list and runs the contrast check over `ALL_THEME_IDS` (`THEME_IDS` plus the secret theme); the settings test checks every theme gets a tile, deriving its tile count from the lists. The settings tiles (`ThemePreviewCard.tsx` in `features/settings/components/preferences/`), the shared profile/guest picker (`ThemeOptionList.tsx` in `features/preferences/components/`) and backend/web validation read IDs, labels and preview metadata from `@interis/theme`; theme descriptions come from the web `themes` catalogue mapped in `theme-descriptions.ts` as described in Step 2.
 
 ### Step 6: Verify
 
@@ -139,7 +139,7 @@ pnpm --filter @interis/web build
 pnpm audit:repo
 ```
 
-Then test manually: start both services (`pnpm dev`), log in, open Settings → Theme, select the theme and confirm it applies immediately without flash, persists after reload, switches correctly after signing in on another browser, and renders navbar/modals/pills/buttons with readable contrast.
+Then test manually: start both services (`pnpm dev`), log in, open Settings → Preferences (`/settings/preferences`), select the theme and confirm it applies immediately without flash, persists after reload, switches correctly after signing in on another browser, and renders navbar/modals/pills/buttons with readable contrast.
 
 ---
 

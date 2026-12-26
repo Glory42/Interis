@@ -17,6 +17,7 @@ import { trMediaLogEditor } from "./mediaLogEditor";
 import { trNav } from "./nav";
 import { trOnboarding } from "./onboarding";
 import { trPeople } from "./people";
+import { trPreferences } from "./preferences";
 import { trProfile } from "./profile";
 import { trPush } from "./push";
 import { trReports } from "./reports";
@@ -66,6 +67,7 @@ export const tr = {
   lists: trLists,
   reviews: trReviews,
   stats: trStats,
+  preferences: trPreferences,
   profile: trProfile,
   diary: trDiary,
   feed: trFeed,
