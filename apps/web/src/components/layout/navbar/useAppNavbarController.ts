@@ -28,12 +28,17 @@ export const useAppNavbarController = () => {
   });
 
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
+  const [menuPathname, setMenuPathname] = useState(pathname);
+
+  // Close in the same render as a route change, before paint: a deferred
+  // effect could run after the menu was already hovered open and close it
+  // under the pointer.
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
+    setIsProfileMenuOpen(false);
+  }
 
   const visiblePrimaryNavItems = primaryNavItems;
-
-  useEffect(() => {
-    setIsProfileMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!isProfileMenuOpen) {
