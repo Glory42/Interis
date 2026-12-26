@@ -4,6 +4,7 @@ import { requireAdminUser } from "@/lib/router/auth-guards";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 
 export const Route = createFileRoute("/admin")({
+  staticData: { requiresAuth: true },
   beforeLoad: async ({ context, location }) => {
     await requireAdminUser({ queryClient: context.queryClient, redirectPath: location.pathname });
   },

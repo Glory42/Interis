@@ -21,6 +21,7 @@ import { useSecretThemeAccountSync } from "@/features/theme/useSecretThemeAccoun
 import { useThemeFavicon } from "@/features/theme/useThemeFavicon";
 import { GlobalSearchDialogProvider } from "@/features/search/components/GlobalSearchDialogProvider";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
+import { useAuthSessionRedirect } from "@/lib/router/useAuthSessionRedirect";
 import { cn } from "@/lib/utils";
 
 type RouterContext = {
@@ -31,6 +32,7 @@ const RootLayout = () => {
   const locale = useLocale();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user } = useAuth();
+  useAuthSessionRedirect();
   useLocaleAccountSync();
   usePushMessages();
   useSecretThemeAccountSync();
