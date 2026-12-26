@@ -1,4 +1,6 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { CARD_COLORS, CARD_FONTS, CARD_HEIGHT, CARD_WIDTH } from "./share-card-theme";
+import { cardIntlLocale, cardUpper, formatCardDecimal } from "./share-card-copy";
 
 export type CardStyle = Record<string, string | number>;
 export type CardNode = { type: string; key: null; props: Record<string, unknown> };
@@ -114,7 +116,12 @@ export const rocketIcon = (size: number, color: string, filled: boolean) =>
   );
 
 // Ten rockets filled to the 0.5–10 score, like RocketDisplay's row variant, plus the number.
-export const rocketScore = (rating: number, size = 30, color: string = CARD_COLORS.primary) =>
+export const rocketScore = (
+  rating: number,
+  locale: Locale = DEFAULT_LOCALE,
+  size = 30,
+  color: string = CARD_COLORS.primary,
+) =>
   box(
     { alignItems: "center", gap: 18 },
     box(
@@ -132,7 +139,7 @@ export const rocketScore = (rating: number, size = 30, color: string = CARD_COLO
         );
       }),
     ),
-    text({ fontFamily: CARD_FONTS.mono, fontSize: size * 1.05, color }, rating.toFixed(1)),
+    text({ fontFamily: CARD_FONTS.mono, fontSize: size * 1.05, color }, formatCardDecimal(rating, locale)),
   );
 
 export const poster = (src: string | null, width: number, height: number, label = "") =>
@@ -160,7 +167,12 @@ export const poster = (src: string | null, width: number, height: number, label 
         ),
       );
 
-export const avatar = (src: string | null, name: string, size: number) =>
+export const avatar = (
+  src: string | null,
+  name: string,
+  size: number,
+  locale: Locale = DEFAULT_LOCALE,
+) =>
   src
     ? h("img", { src, width: size, height: size, style: { width: size, height: size, borderRadius: size, objectFit: "cover" } })
     : box(
@@ -173,12 +185,21 @@ export const avatar = (src: string | null, name: string, size: number) =>
           alignItems: "center",
           justifyContent: "center",
         },
-        text({ fontFamily: CARD_FONTS.display, fontSize: size * 0.45, color: CARD_COLORS.primary }, (name.trim()[0] ?? "?").toUpperCase()),
+        text(
+          { fontFamily: CARD_FONTS.display, fontSize: size * 0.45, color: CARD_COLORS.primary },
+          cardUpper(name.trim()[0] ?? "?", locale),
+        ),
       );
 
 // The black slate across the top (as on the app's cards), the optional darkened backdrop,
 // and the content area below it.
-export const cardFrame = (input: { kind: string; accent: string; backdrop?: string | null; body: CardNode }) =>
+export const cardFrame = (input: {
+  kind: string;
+  accent: string;
+  backdrop?: string | null;
+  body: CardNode;
+  locale?: Locale;
+}) =>
   box(
     {
       width: CARD_WIDTH,
@@ -220,7 +241,7 @@ export const cardFrame = (input: { kind: string; accent: string; backdrop?: stri
         color: CARD_COLORS.slateText,
       },
       box({ alignItems: "center", gap: 12 }, rocketIcon(22, CARD_COLORS.primary, true), text({ color: CARD_COLORS.fg }, "INTERIS")),
-      text({ color: input.accent }, input.kind.toUpperCase()),
+      text({ color: input.accent }, input.kind.toLocaleUpperCase(cardIntlLocale(input.locale))),
     ),
     box({ flexGrow: 1, position: "relative", padding: "40px 64px 48px" }, input.body),
   );

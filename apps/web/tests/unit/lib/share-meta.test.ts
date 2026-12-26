@@ -5,6 +5,7 @@ import {
   reviewShareText,
   shareExcerpt,
 } from "@interis/core";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 
 describe("share meta", () => {
@@ -30,10 +31,25 @@ describe("share meta", () => {
   });
 
   it("versions card URLs by the content's update time", () => {
+    setActiveLocale("en", { persist: false });
     expect(shareCardUrl("review", "abc", "2026-01-01T00:00:00.000Z")).toBe(
       `http://localhost/api/public/og/review/abc.jpg?v=${(1767225600).toString(36)}`,
     );
     expect(shareCardUrl("movie", 27205)).toBe("http://localhost/api/public/og/movie/27205.jpg");
+  });
+
+  it("opts card URLs into Turkish with locale=tr while keeping English URLs unchanged", () => {
+    setActiveLocale("en", { persist: false });
+    expect(shareCardUrl("movie", 27205)).toBe("http://localhost/api/public/og/movie/27205.jpg");
+
+    setActiveLocale("tr", { persist: false });
+    expect(shareCardUrl("movie", 27205)).toBe(
+      "http://localhost/api/public/og/movie/27205.jpg?locale=tr",
+    );
+    expect(shareCardUrl("review", "abc", "2026-01-01T00:00:00.000Z")).toBe(
+      `http://localhost/api/public/og/review/abc.jpg?v=${(1767225600).toString(36)}&locale=tr`,
+    );
+    setActiveLocale("en", { persist: false });
   });
 
   it("sums up a recap by its headline numbers and top director or genre", () => {

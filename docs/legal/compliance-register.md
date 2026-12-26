@@ -1,6 +1,6 @@
 # Compliance register — Interis
 
-Last reviewed: 2026-12-25
+Last reviewed: 2026-12-26
 Maintained by: Görkem Karyol (`me@gorkemkaryol.dev`)
 Baseline: KVKK (Türkiye) + GDPR-aware, English policies + Turkish KVKK notice
 
@@ -39,7 +39,7 @@ Personal data categories processed by Interis, derived from the Drizzle entities
 | Diary & reviews | watched date, rating (0.5–10), rewatch, tags, private note (≤1000 chars), review text, spoiler flag, likes | `modules/diary`, `modules/reviews`, `modules/interactions`, `modules/media-interactions` | Private notes are only returned to their owner; diary/reviews can be public |
 | Social content | posts, comments, list titles/descriptions/entries/notes, collaborators/invites, watch goals, follows, blocks/mutes, activity records, notification inbox | `modules/posts`, `modules/lists`, `modules/social`, `modules/moderation`, `modules/notifications`, `modules/watch-goals` | Public content is exposed on profiles and the read-only public API |
 | Season/episode tracking | season/episode interactions and progress | `modules/tv`, `modules/media-interactions` | Associated with the user account |
-| Push notifications | subscription endpoint, `p256dh`/`auth` keys, user-agent, failure count, timestamps, category preferences | `modules/push/push.entity.ts`, `infrastructure/push` | Only when user enables browser push; no marketing push |
+| Push notifications | subscription endpoint, `p256dh`/`auth` keys, user-agent, failure count, timestamps, category preferences | `modules/push/push.entity.ts`, `infrastructure/push` | Only when user enables browser push; no marketing push; payload copy uses the recipient's existing `profile.locale` (English fallback) |
 | Reports & moderation | reporter id, target type/id, content snapshot, reason, details, status, resolution action/note, resolver id | `modules/reports/reports.entity.ts` | Snapshots can outlive deleted content |
 | Admin audit & suspensions | actor id/username, action, target type/id/label, reason, timestamps; suspension reason/dates/by | `modules/admin/admin-audit-log.entity.ts`, `users.entity.ts` | Actor username is kept if an admin account is deleted |
 | Technical/security | rate-limit counters (in-memory), request logs and error metadata at Render/Cloudflare, IP address | `commons/middlewares/rateLimiters.ts`, `commons/utils/logger.ts` | Logger redacts authorization/cookie headers; provider logs may contain IP/UA |
@@ -214,3 +214,8 @@ so the register stays factual. Summary:
   interface language preference (`en`/`tr`), used by the web runtime and the
   inline page-head bootstrap script; disclosed in Cookie Policy v1.2. No new
   processor or retention change.
+- **2026-12-26 — v1.0.5:** Push notification payload copy now reads the
+  recipient's existing `profile.locale` preference (`en`/`tr`, English
+  fallback); public share meta and cards accept explicit `?locale=tr` URLs
+  cached separately from English. No new personal-data category, processor,
+  storage key or retention change.

@@ -2,12 +2,6 @@ import type { WidenStrings } from "../types";
 import type { enProfile } from "../en/profile";
 
 export const trProfile = {
-  head: { journalDescription: "{{name}} adlı kişinin Interis'teki film ve dizi günlüğü." },
-  listShare: {
-    title: "{{title}} · {{owner}} listesi",
-    descriptionOne: "{{name}} tarafından Interis'te seçilen {{formatted}} başlık.",
-    descriptionMany: "{{name}} tarafından Interis'te seçilen {{formatted}} başlık.",
-  },
   layout: {
     loading: "Profil yükleniyor",
     loadError: "Bu kullanıcı yok ya da şu anda yüklenemiyor.",

@@ -1,6 +1,7 @@
+import type { Locale } from "@interis/contracts";
 import {
-  recapCardStats,
-  recapHighlight,
+  recapCardStatsForLocale,
+  recapHighlightForLocale,
   type ShareCardKind,
 } from "@interis/core";
 import {
@@ -10,11 +11,13 @@ import {
   renderRecapCard,
   renderRecapStoryCard,
   renderReviewCard,
+  shareCardCopy,
   type ShareCard,
 } from "../../../infrastructure/share-cards";
 import { tmdbImageUrl } from "../../../infrastructure/tmdb/tmdb-images.helper";
 import { shareRecapParamsSchema, shareTmdbIdSchema } from "../dto/public-share.dto";
 import { recapVersion } from "../helpers/recap-share.helper";
+import { localizedRecapPersona } from "../helpers/recap-persona-card.helper";
 import { PublicShareReadService } from "./public-share-read.service";
 
 export type ShareCardRender = { card: ShareCard; version: string | null };
@@ -26,7 +29,7 @@ export type ShareCardDefinition = {
   hasLegacyPng: boolean;
   idFromParams: (params: Record<string, string>) => string;
   isValidId: (id: string) => boolean;
-  render: (id: string) => Promise<ShareCardRender | null>;
+  render: (id: string, locale: Locale) => Promise<ShareCardRender | null>;
 };
 
 export const SHARE_CARD_CACHE_POLICY = {
@@ -63,13 +66,14 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: true,
     idFromParams: singleIdFromParams,
     isValidId: validSingleId,
-    render: async (id) => {
-      const review = await PublicShareReadService.getReview(id);
+    render: async (id, locale) => {
+      const review = await PublicShareReadService.getReview(id, locale);
       if (!review) return null;
       const card = await renderReviewCard({
         ...review,
         posterUrl: tmdbImageUrl(review.posterPath, "w342"),
         backdropUrl: tmdbImageUrl(review.backdropPath, "w780"),
+        locale,
       });
       return { card, version: review.version };
     },
@@ -80,10 +84,14 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: true,
     idFromParams: singleIdFromParams,
     isValidId: validSingleId,
-    render: async (id) => {
+    render: async (id, locale) => {
       const list = await PublicShareReadService.getList(id);
       if (!list) return null;
-      const card = await renderListCard({ ...list, posterUrls: cardPosterUrls(list.posterPaths) });
+      const card = await renderListCard({
+        ...list,
+        posterUrls: cardPosterUrls(list.posterPaths),
+        locale,
+      });
       return { card, version: list.version };
     },
   },
@@ -93,18 +101,20 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: true,
     idFromParams: singleIdFromParams,
     isValidId: validSingleId,
-    render: async (id) => {
+    render: async (id, locale) => {
       const profile = await PublicShareReadService.getProfile(id);
       if (!profile) return null;
+      const copy = shareCardCopy(locale);
       const card = await renderProfileCard({
         ...profile,
         stats: [
-          { label: "Film logs", value: profile.filmLogCount },
-          { label: "TV logs", value: profile.seriesLogCount },
-          { label: "Reviews", value: profile.reviewCount },
-          { label: "Followers", value: profile.followerCount },
+          { label: copy.profileStats.filmLogs, value: profile.filmLogCount },
+          { label: copy.profileStats.tvLogs, value: profile.seriesLogCount },
+          { label: copy.profileStats.reviews, value: profile.reviewCount },
+          { label: copy.profileStats.followers, value: profile.followerCount },
         ],
         favoritePosterUrls: cardPosterUrls(profile.favoritePosterPaths),
+        locale,
       });
       return { card, version: null };
     },
@@ -115,13 +125,16 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: true,
     idFromParams: singleIdFromParams,
     isValidId: validTmdbId,
-    render: async (id) => {
-      const media = await PublicShareReadService.getFilm(Number(id), { withRating: true });
+    render: async (id, locale) => {
+      const media = await PublicShareReadService.getFilm(Number(id), { withRating: true, locale });
       if (!media) return null;
+      const copy = shareCardCopy(locale);
       const card = await renderMediaCard({
         ...media,
+        credit: media.credit ? copy.creditFilm(media.credit) : null,
         posterUrl: tmdbImageUrl(media.posterPath, "w342"),
         backdropUrl: tmdbImageUrl(media.backdropPath, "w780"),
+        locale,
       });
       return { card, version: null };
     },
@@ -132,13 +145,16 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: true,
     idFromParams: singleIdFromParams,
     isValidId: validTmdbId,
-    render: async (id) => {
-      const media = await PublicShareReadService.getSeries(Number(id), { withRating: true });
+    render: async (id, locale) => {
+      const media = await PublicShareReadService.getSeries(Number(id), { withRating: true, locale });
       if (!media) return null;
+      const copy = shareCardCopy(locale);
       const card = await renderMediaCard({
         ...media,
+        credit: media.credit ? copy.creditSeries(media.credit) : null,
         posterUrl: tmdbImageUrl(media.posterPath, "w342"),
         backdropUrl: tmdbImageUrl(media.backdropPath, "w780"),
+        locale,
       });
       return { card, version: null };
     },
@@ -149,17 +165,18 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: false,
     idFromParams: idFromRecapParams,
     isValidId: validRecapId,
-    render: async (id) => {
+    render: async (id, locale) => {
       const [username, year] = splitRecapId(id);
-      const recap = await PublicShareReadService.getYearReview(username, year);
+      const recap = await PublicShareReadService.getYearReview(username, year, locale);
       if (!recap) return null;
       const card = await renderRecapCard({
         ...recap.user,
         year: recap.year,
         isPartialYear: recap.isPartialYear,
-        stats: recapCardStats(recap),
-        highlight: recapHighlight(recap),
+        stats: recapCardStatsForLocale(recap, locale),
+        highlight: recapHighlightForLocale(recap, locale),
         posterUrls: cardPosterUrls(recap.posterPaths),
+        locale,
       });
       return { card, version: recapVersion(recap) };
     },
@@ -170,16 +187,17 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: false,
     idFromParams: idFromRecapParams,
     isValidId: validRecapId,
-    render: async (id) => {
+    render: async (id, locale) => {
       const [username, year] = splitRecapId(id);
-      const recap = await PublicShareReadService.getYearReview(username, year);
+      const recap = await PublicShareReadService.getYearReview(username, year, locale);
       if (!recap?.persona) return null;
+      const persona = localizedRecapPersona(recap, locale) ?? recap.persona;
       const card = await renderRecapStoryCard({
         displayName: recap.user.displayName,
         username: recap.user.username,
         year: recap.year,
         isPartialYear: recap.isPartialYear,
-        persona: recap.persona,
+        persona,
         totals: {
           films: recap.totals.films,
           series: recap.totals.series,
@@ -190,6 +208,7 @@ export const SHARE_CARD_DEFINITIONS = {
         backdropUrl: tmdbImageUrl(recap.topFilm?.backdropPath, "w1280"),
         topFilmTitle: recap.topFilm?.title ?? null,
         posterUrls: cardPosterUrls(recap.posterPaths),
+        locale,
       });
       return { card, version: recapVersion(recap) };
     },

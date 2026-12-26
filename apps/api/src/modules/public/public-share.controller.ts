@@ -43,29 +43,29 @@ const LEGACY_CARD_CACHE_CONTROL = "public, max-age=86400";
 export class PublicShareController {
   // GET /api/public/meta/review/:username/:reviewId
   static async reviewMeta(req: Request<{ username: string; reviewId: string }>, res: Response) {
-    sendMeta(res, await PublicMetaService.review(req.params.username, req.params.reviewId));
+    sendMeta(res, await PublicMetaService.review(req.params.username, req.params.reviewId, req.locale));
   }
 
   // GET /api/public/meta/profile/:username
   static async profileMeta(req: Request<{ username: string }>, res: Response) {
-    sendMeta(res, await PublicMetaService.profile(req.params.username));
+    sendMeta(res, await PublicMetaService.profile(req.params.username, req.locale));
   }
 
   // GET /api/public/meta/list/:listId
   static async listMeta(req: Request<{ listId: string }>, res: Response) {
-    sendMeta(res, await PublicMetaService.list(req.params.listId));
+    sendMeta(res, await PublicMetaService.list(req.params.listId, req.locale));
   }
 
   // GET /api/public/meta/recap/:username/:year
   static async recapMeta(req: Request<{ username: string; year: string }>, res: Response) {
     const params = shareRecapParamsSchema.safeParse(req.params);
-    sendMeta(res, params.success ? await PublicMetaService.recap(params.data.username, params.data.year) : null);
+    sendMeta(res, params.success ? await PublicMetaService.recap(params.data.username, params.data.year, req.locale) : null);
   }
 
   // GET /api/public/meta/movie/:tmdbId
   static async filmMeta(req: Request<{ tmdbId: string }>, res: Response) {
     const tmdbId = parseOrNull<number>(shareTmdbIdSchema, req.params.tmdbId);
-    sendMeta(res, tmdbId === null ? null : await PublicMetaService.film(tmdbId));
+    sendMeta(res, tmdbId === null ? null : await PublicMetaService.film(tmdbId, req.locale));
   }
 
   // GET /api/public/meta/serial/:tmdbId and /api/public/meta/serial/:tmdbId/season/:seasonNumber
@@ -77,14 +77,18 @@ export class PublicShareController {
       sendMeta(res, null);
       return;
     }
-    sendMeta(res, await PublicMetaService.series(tmdbId, seasonNumber));
+    sendMeta(res, await PublicMetaService.series(tmdbId, seasonNumber, req.locale));
   }
 
   // GET /api/public/meta/person/:role/:slug
   static async personMeta(req: Request<{ role: string; slug: string }>, res: Response) {
     const role = parseOrNull<"actor" | "director">(sharePersonRoleSchema, req.params.role);
     const slug = req.params.slug.trim().toLowerCase();
-    sendMeta(res, role === null || !/^[a-z0-9-]{1,200}$/.test(slug) ? null : await PublicMetaService.person(role, slug));
+    sendMeta(res,
+      role === null || !/^[a-z0-9-]{1,200}$/.test(slug)
+        ? null
+        : await PublicMetaService.person(role, slug, req.locale),
+    );
   }
 
   // GET /api/public/og/:kind/:id.png → 301 to the .jpg card.
@@ -106,7 +110,7 @@ export class PublicShareController {
 
       const version = typeof req.query.v === "string" ? req.query.v.slice(0, 16) : undefined;
       try {
-        const card = await PublicCardService.render(kind, id, version);
+        const card = await PublicCardService.render(kind, id, version, req.locale);
         if (!card) {
           res.setHeader("Cache-Control", NOT_FOUND_CACHE_CONTROL);
           sendNotFound(res, "Not found");

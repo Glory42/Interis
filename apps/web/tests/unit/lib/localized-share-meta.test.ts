@@ -198,5 +198,19 @@ describe("localized route head share text", () => {
       description:
         "Interis'te 1 film, 2 dizi ve 30 saat. En çok izlenen tür: Drama.",
     });
+    expect(
+      localizedRecapShareText({
+        year: 2025,
+        isPartialYear: true,
+        depth: "empty",
+        user: { displayName: "Ana" },
+        totals: { films: 0, series: 0, hoursWatched: 0 },
+        topDirectors: [],
+        topGenres: [],
+      }),
+    ).toEqual({
+      title: "Ana · 2025 şimdiye kadar",
+      description: "Interis'te Ana adlı kişinin film ve dizi yılı.",
+    });
   });
 });

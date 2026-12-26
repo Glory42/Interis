@@ -20,3 +20,59 @@ describe("buildPushPayload for list invites", () => {
     expect(payload.url).toBe("/profile/owner/lists/list-1");
   });
 });
+
+describe("buildPushPayload locale copy", () => {
+  const names = { actorUsername: "owner", recipientUsername: "friend" };
+
+  it.each([
+    ["follow", "seni takip etmeye başladı"],
+    ["like_review", "incelemeni beğendi"],
+    ["like_post", "gönderini beğendi"],
+    ["like_activity", "etkinliğini beğendi"],
+    ["comment_review", "incelemene yorum yaptı"],
+    ["comment_post", "gönderine yorum yaptı"],
+    ["list_invite", "seni bir listeyi düzenlemeye davet etti"],
+    ["list_invite_accepted", "listene katıldı"],
+  ] as const)("localizes %s for Turkish recipients", (type, action) => {
+    const payload = buildPushPayload({ type, entityId: "e1" }, names, "tr");
+    expect(payload.title).toBe("Interis");
+    expect(payload.body).toBe(`@owner ${action}`);
+  });
+
+  it("keeps the default English copy and falls back for a missing actor", () => {
+    expect(
+      buildPushPayload({ type: "follow", entityId: "e1" }, names).body,
+    ).toBe("@owner started following you");
+    expect(
+      buildPushPayload(
+        { type: "follow", entityId: "e1" },
+        { actorUsername: null, recipientUsername: "friend" },
+        "tr",
+      ).body,
+    ).toBe("Birisi seni takip etmeye başladı");
+    expect(
+      buildPushPayload(
+        { type: "follow", entityId: "e1" },
+        { actorUsername: null, recipientUsername: "friend" },
+      ).body,
+    ).toBe("Someone started following you");
+  });
+
+  it("localizes moderation notices without carrying the removal reason", () => {
+    const metadata = JSON.stringify({ targetType: "review", reason: "private reason", excerpt: "secret" });
+    expect(
+      buildPushPayload({ type: "content_removed", entityId: "e1", metadata }, names, "tr"),
+    ).toEqual({
+      title: "Interis",
+      body: "Bir moderatör incelemeni kaldırdı",
+      url: "/",
+      tag: "content_removed:e1",
+    });
+    expect(
+      buildPushPayload({ type: "content_removed", entityId: "e1", metadata: "{}" }, names).body,
+    ).toBe("A moderator removed your post");
+    expect(
+      buildPushPayload({ type: "content_removed", entityId: "e1", metadata: "{}" }, names, "tr").body,
+    ).toBe("Bir moderatör gönderini kaldırdı");
+  });
+});

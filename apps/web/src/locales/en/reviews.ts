@@ -21,10 +21,6 @@ export const enReviews = {
   routeError: {
     title: "Review unavailable",
   },
-  share: {
-    title: "{{author}}'s review of {{title}}",
-    spoilersDescription: "Contains spoilers for {{title}}. Read on Interis.",
-  },
   detail: {
     loading: "Loading review",
     loadError: "Could not load this review.",

@@ -87,6 +87,30 @@ describe("notifications go out as Web Push", () => {
     }
   });
 
+  it("uses the recipient's profile locale for push copy with English fallback", async () => {
+    const target = await subscribedUser("pshloc");
+    const turkish = await sendJson(server.baseUrl, target.jar, "PUT", "/api/users/me/locale", {
+      locale: "tr",
+    });
+    expect(turkish.status).toBe(200);
+    const fan = await signUpWithId(server.baseUrl, "pshlocf");
+    await follow(fan.jar, target.username);
+
+    expect(pushesTo(target.endpoints)[0]?.payload).toEqual({
+      title: "Interis",
+      body: `@${fan.username} seni takip etmeye başladı`,
+      url: `/profile/${fan.username}`,
+      tag: `follow:${fan.userId}`,
+    });
+
+    const defaultTarget = await subscribedUser("pshlen");
+    const otherFan = await signUpWithId(server.baseUrl, "pshlenf");
+    await follow(otherFan.jar, defaultTarget.username);
+    expect(pushesTo(defaultTarget.endpoints)[0]?.payload.body).toBe(
+      `@${otherFan.username} started following you`,
+    );
+  });
+
   it("skips categories the recipient turned off", async () => {
     const author = await subscribedUser("pshpfa");
     const fan = await signUpWithId(server.baseUrl, "pshpfb");

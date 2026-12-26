@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import type { ShareCardKind } from "@interis/core";
 import type { ShareCard } from "../../../infrastructure/share-cards";
 import {
@@ -27,8 +28,13 @@ const remember = (key: string, value: ShareCardRender) => {
 
 export class PublicCardService {
   // Null when the content isn't public; throws when rendering fails or times out.
-  static async render(kind: ShareCardKind, id: string, requestedVersion?: string): Promise<ShareCard | null> {
-    const key = `${kind}:${id}`;
+  static async render(
+    kind: ShareCardKind,
+    id: string,
+    requestedVersion?: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<ShareCard | null> {
+    const key = `${kind}:${id}:${locale}`;
     const hit = cache.get(key);
     if (hit && hit.expiresAt > Date.now() && (!requestedVersion || hit.version === requestedVersion)) {
       return hit.card;
@@ -37,7 +43,7 @@ export class PublicCardService {
 
     let pending = inFlight.get(key);
     if (!pending) {
-      const render = getShareCardDefinition(kind).render(id);
+      const render = getShareCardDefinition(kind).render(id, locale);
       pending = withTimeout(render, SHARE_CARD_CACHE_POLICY.renderTimeoutMs).finally(() => inFlight.delete(key));
       inFlight.set(key, pending);
     }

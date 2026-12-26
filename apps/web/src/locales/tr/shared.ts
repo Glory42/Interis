@@ -33,10 +33,6 @@ export const trShared = {
     previousMonth: "Önceki ay",
     nextMonth: "Sonraki ay",
   },
-  decade: {
-    ler: "{{decade}}'ler",
-    lar: "{{decade}}'lar",
-  },
   favoriteGenres: {
     action: "Aksiyon",
     adventure: "Macera",

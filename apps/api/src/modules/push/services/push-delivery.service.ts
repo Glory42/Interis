@@ -1,3 +1,4 @@
+import { normalizeLocale } from "@interis/contracts";
 import { sendWebPush } from "../../../infrastructure/push/web-push.client";
 import { logger } from "../../../commons/utils/logger";
 import {
@@ -48,10 +49,14 @@ export class PushDeliveryService {
     );
     const usernameOf = (id: string) => users.find((row) => row.id === id)?.username ?? null;
     const payload = JSON.stringify(
-      buildPushPayload(notification, {
-        actorUsername: usernameOf(notification.actorId),
-        recipientUsername: usernameOf(notification.recipientId),
-      }),
+      buildPushPayload(
+        notification,
+        {
+          actorUsername: usernameOf(notification.actorId),
+          recipientUsername: usernameOf(notification.recipientId),
+        },
+        normalizeLocale(first.locale),
+      ),
     );
 
     const outcomes = await Promise.all(targets.map((target) => sendOne(target, payload)));

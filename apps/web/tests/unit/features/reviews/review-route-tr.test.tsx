@@ -75,6 +75,9 @@ describe("review route head and error in Turkish", () => {
     expect(meta.find((entry) => entry.name === "description")?.content).toBe(
       "Clayface için spoiler içerir. Interis'te okuyun.",
     );
+    expect(meta.find((entry) => entry.property === "og:image")?.content).toMatch(
+      /\/api\/public\/og\/review\/r1\.jpg\?v=[0-9a-z]+&locale=tr$/,
+    );
   });
 
   it("keeps the English share text matching the core helper", () => {
