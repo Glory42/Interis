@@ -3,16 +3,21 @@ import { screen } from "@testing-library/react";
 import { LEGAL_CONTROLLER } from "@/features/legal/controller";
 import { LegalConsentNotice } from "@/features/legal/components/LegalConsentNotice";
 import { LegalDocumentPage } from "@/features/legal/components/LegalDocumentPage";
+import { LegalIndexPage } from "@/features/legal/components/LegalIndexPage";
 import { LEGAL_DOCUMENTS, getLegalDocument } from "@/features/legal/registry";
+import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 
 describe("legal documents", () => {
-  it("registers all four required documents with paths, related links and contact", () => {
+  it("registers all required English and Turkish documents with paths, related links and contact", () => {
     expect(LEGAL_DOCUMENTS.map((document) => document.id)).toEqual([
       "privacy",
-      "kvkk",
       "terms",
       "cookies",
+      "privacy-tr",
+      "terms-tr",
+      "cookies-tr",
+      "kvkk",
     ]);
 
     for (const document of LEGAL_DOCUMENTS) {
@@ -29,6 +34,35 @@ describe("legal documents", () => {
       expect(relatedIds).toEqual(otherIds);
       expect(JSON.stringify(document)).not.toMatch(/\b(?:TODO|TBD|lorem ipsum|placeholder)\b/i);
     }
+  });
+
+  it("publishes cross-linked English and Turkish variants of Privacy, Terms and Cookies", () => {
+    const pairs = [
+      ["privacy", "privacy-tr"],
+      ["terms", "terms-tr"],
+      ["cookies", "cookies-tr"],
+    ] as const;
+    for (const [englishId, turkishId] of pairs) {
+      const english = getLegalDocument(englishId);
+      const turkish = getLegalDocument(turkishId);
+      expect(english.language).toBe("en");
+      expect(turkish.language).toBe("tr");
+      expect(turkish.title).not.toBe(english.title);
+      expect(english.related.some((related) => related.id === turkishId)).toBe(true);
+      expect(turkish.related.some((related) => related.id === englishId)).toBe(true);
+      expect(turkish.related.some((related) => related.id === "kvkk")).toBe(true);
+      expect(english.related.some((related) => related.id === "kvkk")).toBe(true);
+      const turkishText = JSON.stringify(turkish);
+      expect(turkishText).not.toContain(LEGAL_CONTROLLER.capacity);
+      expect(turkishText).not.toContain(LEGAL_CONTROLLER.jurisdiction);
+      expect(turkishText).toContain(LEGAL_CONTROLLER.tr.capacity);
+      expect(turkishText).toContain(LEGAL_CONTROLLER.tr.jurisdiction);
+    }
+    const kvkk = JSON.stringify(getLegalDocument("kvkk"));
+    expect(kvkk).not.toContain(LEGAL_CONTROLLER.capacity);
+    expect(kvkk).not.toContain(LEGAL_CONTROLLER.jurisdiction);
+    expect(kvkk).toContain(LEGAL_CONTROLLER.tr.capacity);
+    expect(kvkk).toContain(LEGAL_CONTROLLER.tr.jurisdiction);
   });
 
   it("includes the core KVKK and privacy disclosures", () => {
@@ -58,6 +92,28 @@ describe("legal documents", () => {
       "href",
       `mailto:${LEGAL_CONTROLLER.email}`,
     );
+  });
+
+  it("lists English and Turkish legal documents on the legal index", async () => {
+    setActiveLocale("en", { persist: false });
+    renderWithProviders(<LegalIndexPage />, { routePath: "/legal/" });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Legal documents" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "English documents" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Türkçe belgeler" })).toBeInTheDocument();
+    for (const [title, path] of [
+      ["Privacy Policy", "/legal/privacy"],
+      ["Terms of Service", "/legal/terms"],
+      ["Cookie Policy", "/legal/cookies"],
+      ["KVKK Aydınlatma Metni", "/legal/kvkk"],
+      ["Gizlilik Politikası", "/legal/privacy-tr"],
+      ["Hizmet Koşulları", "/legal/terms-tr"],
+      ["Çerez Politikası", "/legal/cookies-tr"],
+    ] as const) {
+      expect(screen.getByRole("link", { name: title })).toHaveAttribute("href", path);
+    }
   });
 
   it("renders the signup consent checkbox with links to terms, privacy and KVKK", async () => {

@@ -1,4 +1,12 @@
-export const LEGAL_DOCUMENT_IDS = ["privacy", "kvkk", "terms", "cookies"] as const;
+export const LEGAL_DOCUMENT_IDS = [
+  "privacy",
+  "terms",
+  "cookies",
+  "privacy-tr",
+  "terms-tr",
+  "cookies-tr",
+  "kvkk",
+] as const;
 
 export type LegalDocumentId = (typeof LEGAL_DOCUMENT_IDS)[number];
 

@@ -36,9 +36,12 @@ import { Route as SettingsAuthRouteImport } from './routes/settings/auth'
 import { Route as SerialsUpNextRouteImport } from './routes/serials/up-next'
 import { Route as SerialsTmdbIdRouteImport } from './routes/serials/$tmdbId'
 import { Route as MoviesTmdbIdRouteImport } from './routes/movies/$tmdbId'
+import { Route as LegalTermsTrRouteImport } from './routes/legal/terms-tr'
 import { Route as LegalTermsRouteImport } from './routes/legal/terms'
+import { Route as LegalPrivacyTrRouteImport } from './routes/legal/privacy-tr'
 import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
 import { Route as LegalKvkkRouteImport } from './routes/legal/kvkk'
+import { Route as LegalCookiesTrRouteImport } from './routes/legal/cookies-tr'
 import { Route as LegalCookiesRouteImport } from './routes/legal/cookies'
 import { Route as DirectorSlugRouteImport } from './routes/director/$slug'
 import { Route as AdminReportsRouteImport } from './routes/admin/reports'
@@ -204,9 +207,19 @@ const MoviesTmdbIdRoute = MoviesTmdbIdRouteImport.update({
   path: '/movies/$tmdbId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalTermsTrRoute = LegalTermsTrRouteImport.update({
+  id: '/terms-tr',
+  path: '/terms-tr',
+  getParentRoute: () => LegalRoute,
+} as any)
 const LegalTermsRoute = LegalTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => LegalRoute,
+} as any)
+const LegalPrivacyTrRoute = LegalPrivacyTrRouteImport.update({
+  id: '/privacy-tr',
+  path: '/privacy-tr',
   getParentRoute: () => LegalRoute,
 } as any)
 const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
@@ -217,6 +230,11 @@ const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
 const LegalKvkkRoute = LegalKvkkRouteImport.update({
   id: '/kvkk',
   path: '/kvkk',
+  getParentRoute: () => LegalRoute,
+} as any)
+const LegalCookiesTrRoute = LegalCookiesTrRouteImport.update({
+  id: '/cookies-tr',
+  path: '/cookies-tr',
   getParentRoute: () => LegalRoute,
 } as any)
 const LegalCookiesRoute = LegalCookiesRouteImport.update({
@@ -396,9 +414,12 @@ export interface FileRoutesByFullPath {
   '/admin/reports': typeof AdminReportsRoute
   '/director/$slug': typeof DirectorSlugRoute
   '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/cookies-tr': typeof LegalCookiesTrRoute
   '/legal/kvkk': typeof LegalKvkkRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/privacy-tr': typeof LegalPrivacyTrRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/legal/terms-tr': typeof LegalTermsTrRoute
   '/movies/$tmdbId': typeof MoviesTmdbIdRoute
   '/serials/$tmdbId': typeof SerialsTmdbIdRoute
   '/serials/up-next': typeof SerialsUpNextRoute
@@ -453,9 +474,12 @@ export interface FileRoutesByTo {
   '/admin/reports': typeof AdminReportsRoute
   '/director/$slug': typeof DirectorSlugRoute
   '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/cookies-tr': typeof LegalCookiesTrRoute
   '/legal/kvkk': typeof LegalKvkkRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/privacy-tr': typeof LegalPrivacyTrRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/legal/terms-tr': typeof LegalTermsTrRoute
   '/movies/$tmdbId': typeof MoviesTmdbIdRoute
   '/serials/$tmdbId': typeof SerialsTmdbIdRoute
   '/serials/up-next': typeof SerialsUpNextRoute
@@ -516,9 +540,12 @@ export interface FileRoutesById {
   '/admin/reports': typeof AdminReportsRoute
   '/director/$slug': typeof DirectorSlugRoute
   '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/cookies-tr': typeof LegalCookiesTrRoute
   '/legal/kvkk': typeof LegalKvkkRoute
   '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/privacy-tr': typeof LegalPrivacyTrRoute
   '/legal/terms': typeof LegalTermsRoute
+  '/legal/terms-tr': typeof LegalTermsTrRoute
   '/movies/$tmdbId': typeof MoviesTmdbIdRoute
   '/serials/$tmdbId': typeof SerialsTmdbIdRoute
   '/serials/up-next': typeof SerialsUpNextRoute
@@ -579,9 +606,12 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/director/$slug'
     | '/legal/cookies'
+    | '/legal/cookies-tr'
     | '/legal/kvkk'
     | '/legal/privacy'
+    | '/legal/privacy-tr'
     | '/legal/terms'
+    | '/legal/terms-tr'
     | '/movies/$tmdbId'
     | '/serials/$tmdbId'
     | '/serials/up-next'
@@ -636,9 +666,12 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/director/$slug'
     | '/legal/cookies'
+    | '/legal/cookies-tr'
     | '/legal/kvkk'
     | '/legal/privacy'
+    | '/legal/privacy-tr'
     | '/legal/terms'
+    | '/legal/terms-tr'
     | '/movies/$tmdbId'
     | '/serials/$tmdbId'
     | '/serials/up-next'
@@ -698,9 +731,12 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/director/$slug'
     | '/legal/cookies'
+    | '/legal/cookies-tr'
     | '/legal/kvkk'
     | '/legal/privacy'
+    | '/legal/privacy-tr'
     | '/legal/terms'
+    | '/legal/terms-tr'
     | '/movies/$tmdbId'
     | '/serials/$tmdbId'
     | '/serials/up-next'
@@ -954,11 +990,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MoviesTmdbIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/terms-tr': {
+      id: '/legal/terms-tr'
+      path: '/terms-tr'
+      fullPath: '/legal/terms-tr'
+      preLoaderRoute: typeof LegalTermsTrRouteImport
+      parentRoute: typeof LegalRoute
+    }
     '/legal/terms': {
       id: '/legal/terms'
       path: '/terms'
       fullPath: '/legal/terms'
       preLoaderRoute: typeof LegalTermsRouteImport
+      parentRoute: typeof LegalRoute
+    }
+    '/legal/privacy-tr': {
+      id: '/legal/privacy-tr'
+      path: '/privacy-tr'
+      fullPath: '/legal/privacy-tr'
+      preLoaderRoute: typeof LegalPrivacyTrRouteImport
       parentRoute: typeof LegalRoute
     }
     '/legal/privacy': {
@@ -973,6 +1023,13 @@ declare module '@tanstack/react-router' {
       path: '/kvkk'
       fullPath: '/legal/kvkk'
       preLoaderRoute: typeof LegalKvkkRouteImport
+      parentRoute: typeof LegalRoute
+    }
+    '/legal/cookies-tr': {
+      id: '/legal/cookies-tr'
+      path: '/cookies-tr'
+      fullPath: '/legal/cookies-tr'
+      preLoaderRoute: typeof LegalCookiesTrRouteImport
       parentRoute: typeof LegalRoute
     }
     '/legal/cookies': {
@@ -1262,17 +1319,23 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
 
 interface LegalRouteChildren {
   LegalCookiesRoute: typeof LegalCookiesRoute
+  LegalCookiesTrRoute: typeof LegalCookiesTrRoute
   LegalKvkkRoute: typeof LegalKvkkRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalPrivacyTrRoute: typeof LegalPrivacyTrRoute
   LegalTermsRoute: typeof LegalTermsRoute
+  LegalTermsTrRoute: typeof LegalTermsTrRoute
   LegalIndexRoute: typeof LegalIndexRoute
 }
 
 const LegalRouteChildren: LegalRouteChildren = {
   LegalCookiesRoute: LegalCookiesRoute,
+  LegalCookiesTrRoute: LegalCookiesTrRoute,
   LegalKvkkRoute: LegalKvkkRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalPrivacyTrRoute: LegalPrivacyTrRoute,
   LegalTermsRoute: LegalTermsRoute,
+  LegalTermsTrRoute: LegalTermsTrRoute,
   LegalIndexRoute: LegalIndexRoute,
 }
 

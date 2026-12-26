@@ -27,6 +27,9 @@ export const enCommon = {
       terms: "Terms",
       cookies: "Cookies",
       kvkk: "KVKK",
+      privacyTr: "Gizlilik (TR)",
+      termsTr: "Koşullar (TR)",
+      cookiesTr: "Çerezler (TR)",
     },
   },
   notFound: {

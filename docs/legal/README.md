@@ -16,10 +16,13 @@ and `audit:legal` guard keep it aligned with the code.
 - **Controller:** Görkem Karyol, individual developer operating Interis, Türkiye.
   Contact: `me@gorkemkaryol.dev`.
 - **Baseline:** Turkish KVKK (6698) + GDPR-aware, with English published
-  policies and a Turkish KVKK aydınlatma metni.
+  policies, Turkish translations of the Privacy Policy, Terms of Service and
+  Cookie Policy, and a Turkish KVKK aydınlatma metni.
 - **Audience:** the site and app interface can be used in English or Turkish;
-  published legal policies are in English and Turkish data subjects are pointed
-  to the Turkish KVKK notice.
+  English policies live at `/legal/{privacy,terms,cookies}`, their Turkish
+  translations at `/legal/{privacy,terms,cookies}-tr`, and the KVKK notice at
+  `/legal/kvkk`. The legal index at `/legal/` lists both language groups and
+  every document cross-links all others.
 - **No optional tracking:** only essential auth cookies and browser-local
   preferences. If analytics, ads, trackers or optional cookies are added, the
   cookie policy, storage inventory and consent flow must be updated in the same
@@ -69,22 +72,27 @@ pnpm audit:repo                               # runs legal audit with the other 
 
 ## What `audit:legal` enforces
 
-- All required documents (`privacy`, `kvkk`, `terms`, `cookies`) exist in the
-  web registry, have valid metadata (version, effective date, language, unique
-  section IDs, related links) and contain the controller contact.
+- All required documents (`privacy`, `kvkk`, `terms`, `cookies`, plus Turkish
+  translations `privacy-tr`, `terms-tr`, `cookies-tr`) exist in the web
+  registry, have valid metadata (version, effective date, expected language,
+  unique section IDs, related links to every other document) and contain the
+  controller contact.
 - Every legal document has a route file, the route is present in the generated
-  route tree, and the footer links to every document path.
-- Signup shows the `LegalConsentNotice` with links to Terms, Privacy and KVKK.
+  route tree, `/legal/` lists all documents, and the footer links to every
+  document path.
+- Signup shows the `LegalConsentNotice` with locale-aware links to Terms and
+  Privacy plus the KVKK notice.
 - Published legal content contains no placeholder markers (`TODO`, `TBD`,
   `[insert`, `lorem ipsum`, `placeholder`).
 - Every API env key in `apps/api/.env.example` is classified as either an
   internal key or a processor key in `docs/legal/processors.json`, with no stale
-  keys; every processor is named in the compliance register, privacy policy and
-  KVKK notice.
+  keys; every processor is named in the compliance register, both English and
+  Turkish privacy policies and the KVKK notice.
 - Every cookie and browser-storage key in `docs/legal/storage-inventory.json`
-  is disclosed in the cookie policy; every file under `apps/web/src` (plus
-  `apps/web/index.html`) that touches `localStorage`, `sessionStorage`,
-  `document.cookie` or `indexedDB` is recorded in the inventory.
+  is disclosed in both the English and Turkish cookie policies; every file under
+  `apps/web/src` (plus `apps/web/index.html`) that touches `localStorage`,
+  `sessionStorage`, `document.cookie` or `indexedDB` is recorded in the
+  inventory.
 - The compliance register contains the required sections and a valid
   `Last reviewed` date.
 
@@ -97,7 +105,8 @@ or cookies:
 2. Update the data model/feature as needed, preserving data minimisation,
    retention and owner-only access for private fields.
 3. Update the affected legal documents in `apps/web/src/features/legal/documents/`
-   and bump their `version`/`effectiveDate` in the document file.
+   (both English and Turkish variants when the fact applies to both) and bump
+   each changed document's `version`/`effectiveDate`.
 4. Update [`compliance-register.md`](compliance-register.md),
    [`processors.json`](processors.json) or [`storage-inventory.json`](storage-inventory.json)
    as applicable. Add new decisions/gaps to [`open-questions.md`](open-questions.md).

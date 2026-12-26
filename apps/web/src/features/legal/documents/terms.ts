@@ -9,11 +9,12 @@ export const termsDocument: LegalDocumentContent = {
   label: "Terms",
   title: "Terms of Service",
   description: "The agreement between you and Interis for using the site, apps and public API.",
-  version: "1.0",
-  effectiveDate: "2026-12-22",
+  version: "1.1",
+  effectiveDate: "2026-12-26",
   intro: [
     `These Terms of Service ("Terms") govern your access to and use of Interis (${site}) and its API, operated by ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, in the ${LEGAL_CONTROLLER.jurisdiction}.`,
     `By creating an account or using Interis, you agree to these Terms and acknowledge our Privacy Policy (/legal/privacy) and KVKK Aydınlatma Metni (/legal/kvkk). If you do not agree, do not use the service. Questions can be sent to ${email}.`,
+    "A Turkish translation of these Terms is available at /legal/terms-tr.",
   ],
   sections: [
     {
@@ -115,7 +116,10 @@ export const termsDocument: LegalDocumentContent = {
   ],
   related: [
     { id: "privacy", note: "How we handle your personal data" },
+    { id: "privacy-tr", note: "Turkish translation" },
     { id: "kvkk", note: "KVKK Aydınlatma Metni (Türkçe)" },
     { id: "cookies", note: "Cookies and browser storage" },
+    { id: "cookies-tr", note: "Turkish translation" },
+    { id: "terms-tr", note: "Turkish translation" },
   ],
 };

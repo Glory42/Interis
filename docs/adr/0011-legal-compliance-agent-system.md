@@ -1,9 +1,12 @@
 # Legal compliance as a tracked, agent-assisted system
 
+> **Amended (2026-12-26):** Published Turkish translations of the Privacy Policy, Terms
+> of Service and Cookie Policy alongside a `/legal/` index and two-language audit checks.
+
 Interis collects real personal data (accounts, emails, sessions with IP/user-agent,
 private diary notes, avatars, push subscriptions, reports and moderation records), uses
-several third-party processors, and has a Turkish operator serving English-language
-users. The site had no published privacy policy, KVKK notice, terms, cookie policy or
+several third-party processors, and has a Turkish operator serving English- and
+Turkish-language readers. The site had no published privacy policy, KVKK notice, terms, cookie policy or
 mechanism keeping those documents aligned with code changes. Legal text written once
 by hand drifts silently as features land, and a solo maintainer cannot monitor every
 data-touching change from memory.
@@ -13,12 +16,14 @@ data-touching change from memory.
 Treat legal compliance as a versioned, code-adjacent system rather than a static
 document:
 
-- **Published documents are code data.** Privacy Policy (EN), KVKK Aydınlatma Metni
-  (TR), Terms of Service (EN) and Cookie Policy (EN) live in
-  `apps/web/src/features/legal/documents/`, share a typed structure and render through
-  `LegalDocumentPage` at `/legal/*`. Controller identity is centralised in
-  `controller.ts`. The footer links every document; signup shows `LegalConsentNotice`
-  linking Terms, Privacy and KVKK.
+- **Published documents are code data.** Privacy Policy, Terms of Service and Cookie
+  Policy are published in both English (`privacy`, `terms`, `cookies`) and Turkish
+  (`privacy-tr`, `terms-tr`, `cookies-tr`) plus the Turkish KVKK Aydınlatma Metni
+  (`kvkk`) in `apps/web/src/features/legal/documents/`, share a typed structure and
+  render through `LegalDocumentPage` at `/legal/*`. Controller identity and localized
+  descriptors live in `controller.ts`. The `/legal/` index lists both language groups,
+  the footer links every document, every document cross-links all others and signup
+  shows `LegalConsentNotice` with locale-aware Terms/Privacy links plus KVKK.
 - **A tracked compliance register is the source of truth.** `docs/legal/compliance-register.md`
   records the data inventory derived from Drizzle entities, purposes, KVKK/GDPR legal
   bases, processors and transfers, retention, storage, rights tooling, security
@@ -32,16 +37,17 @@ document:
   verified facts without inventing promises).
 - **Deterministic guards enforce the mechanics.** `tools/legal-audit.ts`
   (`pnpm audit:legal`, included in `pnpm audit:repo` and the CI `tooling` job) checks
-  required documents and metadata, routes + generated route tree, footer and signup
-  links, placeholder markers, processor/env-key parity, processor mentions in the
-  register/privacy/KVKK notice, storage inventory vs scanned web storage usage and
-  cookie-policy disclosure, and required register sections. Its unit tests run under
-  `bun test tools`.
-- **Baseline:** KVKK (Türkiye) + GDPR-aware, written in plain English with a Turkish
-  KVKK notice; controller is Görkem Karyol, individual developer, contact
-  `me@gorkemkaryol.dev`. No analytics/tracking; only essential auth cookies and
-  browser-local preferences. Any future optional tracking requires consent, policy and
-  inventory updates.
+  all seven required documents with their expected languages and cross-links, `/legal/`
+  index grouping, routes + generated route tree, footer and locale-aware signup links,
+  placeholder markers, localized controller descriptors, processor/env-key parity,
+  processor mentions in the register/both privacy policies/KVKK notice, storage
+  inventory vs scanned web storage usage and disclosure in both cookie policies, and
+  required register sections. Its unit tests run under `bun test tools`.
+- **Baseline:** KVKK (Türkiye) + GDPR-aware, published in plain English and Turkish
+  (Privacy, Terms and Cookies in both languages; Turkish KVKK notice); controller is
+  Görkem Karyol, individual developer, contact `me@gorkemkaryol.dev`. No
+  analytics/tracking; only essential auth cookies and browser-local preferences. Any
+  future optional tracking requires consent, policy and inventory updates.
 - **Honesty over completeness:** known gaps (legal review, postal address, provider
   DPA/SCC confirmation, retention cleanup jobs, age gate, full export, acceptance
   evidence) are tracked as open questions rather than hidden in legalese. The system
@@ -58,7 +64,8 @@ document:
 - Users get transparent, product-specific policies in both English and Turkish, linked
   from the footer and signup, instead of generic templates.
 - Legal review by a qualified Turkish lawyer is still required before relying on the
-  documents as final; the open-questions list is the handoff for that review.
+  documents and Turkish translations as final; the open-questions list is the handoff
+  for that review.
 
 ## Alternatives considered
 

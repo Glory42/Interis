@@ -67,17 +67,29 @@ describe("footer and navigation in Turkish", () => {
     );
 
     const legal = screen.getByRole("navigation", { name: "Yasal" });
-    expect(within(legal).getByRole("link", { name: "Gizlilik" })).toHaveAttribute(
+    expect(within(legal).getByRole("link", { name: "Privacy (EN)" })).toHaveAttribute(
       "href",
       "/legal/privacy",
     );
-    expect(within(legal).getByRole("link", { name: "Koşullar" })).toHaveAttribute(
+    expect(within(legal).getByRole("link", { name: "Gizlilik" })).toHaveAttribute(
+      "href",
+      "/legal/privacy-tr",
+    );
+    expect(within(legal).getByRole("link", { name: "Terms (EN)" })).toHaveAttribute(
       "href",
       "/legal/terms",
     );
-    expect(within(legal).getByRole("link", { name: "Çerezler" })).toHaveAttribute(
+    expect(within(legal).getByRole("link", { name: "Koşullar" })).toHaveAttribute(
+      "href",
+      "/legal/terms-tr",
+    );
+    expect(within(legal).getByRole("link", { name: "Cookies (EN)" })).toHaveAttribute(
       "href",
       "/legal/cookies",
+    );
+    expect(within(legal).getByRole("link", { name: "Çerezler" })).toHaveAttribute(
+      "href",
+      "/legal/cookies-tr",
     );
     expect(within(legal).getByRole("link", { name: "KVKK" })).toHaveAttribute(
       "href",

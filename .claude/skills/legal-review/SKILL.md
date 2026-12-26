@@ -74,12 +74,12 @@ Use this mapping to make sure the right source-of-truth files change together:
 
 | Change | Required updates |
 | --- | --- |
-| New personal data field/category or processing purpose | `docs/legal/compliance-register.md` (Data inventory + Legal bases + Retention), published Privacy Policy + KVKK notice (`apps/web/src/features/legal/documents/`), bump version/effectiveDate, open questions if new gap |
-| New third-party service / API / env key | `docs/legal/processors.json` (processor/envKeys or internalEnvKeys), register Processors + International transfers, Privacy Policy + KVKK notice mention; describe data/location honestly |
-| New cookie or browser storage key/file | `docs/legal/storage-inventory.json`, Cookie Policy (purpose + lifetime), consent mechanism if not strictly necessary |
+| New personal data field/category or processing purpose | `docs/legal/compliance-register.md` (Data inventory + Legal bases + Retention), published English and Turkish Privacy Policies + KVKK notice (`apps/web/src/features/legal/documents/{privacy,privacy-tr,kvkk}.ts`), bump both versions/effective dates, open questions if new gap |
+| New third-party service / API / env key | `docs/legal/processors.json` (processor/envKeys or internalEnvKeys), register Processors + International transfers, processor mention in both English/Turkish Privacy Policies + KVKK notice; describe data/location honestly |
+| New cookie or browser storage key/file | `docs/legal/storage-inventory.json`, English and Turkish Cookie Policies (`cookies.ts`, `cookies-tr.ts`) with purpose + lifetime, consent mechanism if not strictly necessary |
 | New user right / deletion/export flow | Register Data subject rights + runbook if the procedure changes; update legal docs where user-facing |
-| New legal document or route | `registry.ts`, `documents/`, `routes/legal/`, footer link, `LegalConsentNotice` if relevant, `routes:generate`, related links in other docs, guard coverage |
-| Controller/contact change | `apps/web/src/features/legal/controller.ts`, register, all legal docs, `docs/legal/README.md` |
+| New legal document, translation variant or route | `registry.ts`, `types.ts`, `documents/` (plus `*-tr.ts` translations), `routes/legal/`, `/legal/` index + footer labels, locale-aware `LegalConsentNotice` if relevant, `routes:generate`, related links in every other doc, audit guard/tests |
+| Controller/contact change | `apps/web/src/features/legal/controller.ts` (shared identifiers + English/Turkish descriptors), register, all English and Turkish legal docs, `docs/legal/README.md` |
 
 - [ ] Every applicable row above is satisfied in the same PR.
 - [ ] `pnpm audit:legal` passes and `apps/web` tests/lint pass if pages changed.

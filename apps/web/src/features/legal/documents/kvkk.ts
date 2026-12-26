@@ -10,18 +10,19 @@ export const kvkkDocument: LegalDocumentContent = {
   title: "KVKK Aydınlatma Metni",
   description:
     "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu, işlenen veriler, amaçlar, hukuki sebepler, aktarım, saklama ve haklarınıza ilişkin bilgilendirme.",
-  version: "1.2",
-  effectiveDate: "2026-12-25",
+  version: "1.3",
+  effectiveDate: "2026-12-26",
   intro: [
-    `Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi kapsamında, ${site} adresinde sunulan Interis hizmetini işleten veri sorumlusu tarafından hazırlanmıştır. İngilizce gizlilik politikamıza /legal/privacy adresinden ulaşabilirsiniz.`,
+    `Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi kapsamında, ${site} adresinde sunulan Interis hizmetini işleten veri sorumlusu tarafından hazırlanmıştır. İngilizce gizlilik politikamıza /legal/privacy, Türkçe gizlilik politikamıza /legal/privacy-tr adresinden ulaşabilirsiniz.`,
     "Interis'i kullanarak veya hesap oluşturarak bu metinde açıklanan kişisel veri işleme faaliyetlerinden haberdar olursunuz. Sorularınız ve KVKK kapsamındaki talepleriniz için bize e-posta ile ulaşabilirsiniz.",
+    "Hizmet Koşulları'nın Türkçe sürümü /legal/terms-tr, Çerez Politikası'nın Türkçe sürümü /legal/cookies-tr adresinde yer alır.",
   ],
   sections: [
     {
       id: "veri-sorumlusu",
       heading: "1. Veri sorumlusu",
       paragraphs: [
-        `Veri sorumlusu: ${LEGAL_CONTROLLER.name} (gerçek kişi, Interis geliştiricisi ve işletmecisi), ${LEGAL_CONTROLLER.jurisdiction}.`,
+        `Veri sorumlusu: ${LEGAL_CONTROLLER.name} (${LEGAL_CONTROLLER.tr.capacity}), ${LEGAL_CONTROLLER.tr.jurisdiction}.`,
         `İletişim: ${email}. Yazılı talebiniz üzerine tebligat adresi e-posta ile paylaşılır.`,
       ],
     },
@@ -49,7 +50,7 @@ export const kvkkDocument: LegalDocumentContent = {
         "Interis hizmetini sunmak: hesap oluşturma, oturum açma, günlük/inceleme/liste/takip/akış/bildirim özelliklerini çalıştırma ve herkese açık profilinizi gösterme.",
         "Hesap ve hizmet güvenliğini sağlamak: oturum yönetimi, yeniden kullanılan belirteçlerin tespiti, hız sınırlama, kötüye kullanımın önlenmesi, özel notların korunması ve yönetici işlemlerinin denetlenmesi.",
         "Talep ettiğiniz bildirimleri göndermek (tarayıcı bildirimleri).",
-        "İçerik bildirimlerini incelemek, Kullanım Şartları'nı uygulamak, güvenliği sağlamak ve hukuki hakları tesis etmek ya da savunmak.",
+        "İçerik bildirimlerini incelemek, Hizmet Koşulları'nı uygulamak, güvenliği sağlamak ve hukuki hakları tesis etmek ya da savunmak.",
         "Yasal yükümlülükleri yerine getirmek ve yetkili makamların hukuka uygun taleplerini yanıtlamak.",
         "Destek ve gizlilik taleplerini yanıtlamak.",
       ],
@@ -126,7 +127,7 @@ export const kvkkDocument: LegalDocumentContent = {
       id: "cerezler",
       heading: "10. Çerezler ve tarayıcı depolaması",
       paragraphs: [
-        "Yalnızca oturumunuzu açık tutmak için zorunlu kimlik doğrulama çerezlerini kullanırız. Reklam çerezi, üçüncü taraf izleme veya analiz aracı kullanmayız. Tercihler, taslaklar ve son aramalar için tarayıcınızın yerel veya oturum depolamasını kullanırız. Ayrıntılı liste için Çerez Politikamıza (/legal/cookies) bakabilirsiniz.",
+        "Yalnızca oturumunuzu açık tutmak için zorunlu kimlik doğrulama çerezlerini kullanırız. Reklam çerezi, üçüncü taraf izleme veya analiz aracı kullanmayız. Tercihler, taslaklar ve son aramalar için tarayıcınızın yerel veya oturum depolamasını kullanırız. Ayrıntılı liste için Çerez Politikamıza (/legal/cookies-tr; İngilizce: /legal/cookies) bakabilirsiniz.",
       ],
     },
     {
@@ -147,7 +148,10 @@ export const kvkkDocument: LegalDocumentContent = {
   ],
   related: [
     { id: "privacy", note: "Privacy Policy (English)" },
+    { id: "privacy-tr", note: "Gizlilik Politikası (Türkçe)" },
     { id: "cookies", note: "Cookies and browser storage" },
+    { id: "cookies-tr", note: "Çerez Politikası (Türkçe)" },
     { id: "terms", note: "Terms of Service" },
+    { id: "terms-tr", note: "Hizmet Koşulları (Türkçe)" },
   ],
 };

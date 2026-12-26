@@ -10,11 +10,12 @@ export const privacyDocument: LegalDocumentContent = {
   title: "Privacy Policy",
   description:
     "What personal data Interis processes, why we process it, who we share it with, and the choices and rights you have.",
-  version: "1.2",
-  effectiveDate: "2026-12-25",
+  version: "1.3",
+  effectiveDate: "2026-12-26",
   intro: [
     `Interis (${site}) is a social film and TV journal operated by ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, based in the ${LEGAL_CONTROLLER.jurisdiction}. We are the data controller for the personal data described in this policy.`,
     `This policy explains how we handle personal data and is written to meet the transparency expectations of the EU/UK GDPR and the Turkish Personal Data Protection Law (KVKK). Turkish readers can find the KVKK aydınlatma metni at /legal/kvkk. If you have questions or want to exercise a right, email ${email}.`,
+    "A Turkish translation of this policy is available at /legal/privacy-tr.",
   ],
   sections: [
     {
@@ -130,8 +131,11 @@ export const privacyDocument: LegalDocumentContent = {
     },
   ],
   related: [
+    { id: "privacy-tr", note: "Turkish translation" },
     { id: "kvkk", note: "KVKK Aydınlatma Metni (Türkçe)" },
     { id: "cookies", note: "Which cookies and browser storage we use" },
+    { id: "cookies-tr", note: "Turkish translation" },
     { id: "terms", note: "The rules for using Interis" },
+    { id: "terms-tr", note: "Turkish translation" },
   ],
 };
