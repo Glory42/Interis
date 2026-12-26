@@ -51,7 +51,7 @@ export const cookiesTrDocument: LegalDocumentContent = {
         "interis:watch-region (localStorage) — nerede izlenir sağlayıcılarının kullanılabilirliği için bölgeyi elle seçtiğinizde bu ülke/bölgeyi hatırlar; değiştirilene veya temizlenene kadar saklanır.",
         "interis:recent-searches (localStorage) — bu tarayıcıda son sekiz arama sorgunuzu saklar; her aramada güncellenir ve son aramaları veya site verilerini temizlediğinizde silinir.",
         "interis:onboarding-taste:<userId> (sessionStorage) — ilk kullanım sırasında zevk seçimlerinizi sayfa yenilemeleri arasında korur; tarayıcı oturumu sona erdiğinde veya seçimler kaydedildiğinde temizlenir.",
-        "interis:recap-banner:<userId>:<year> (localStorage) — yıllık özet bağlantısını kapattığınızı hatırlar; o tarayıcı ve yıl için saklanır.",
+        "interis:recap-banner:<userId>:<year> (localStorage) — yıllık özet bildirimini kapattığınızı hatırlar; o tarayıcı ve yıl için saklanır.",
         "interis:recap-sound (localStorage) — yıllık özet hikâyesinde sesin kapalı olup olmadığını hatırlar; değiştirilene veya temizlenene kadar saklanır.",
       ],
     },
@@ -67,7 +67,7 @@ export const cookiesTrDocument: LegalDocumentContent = {
       heading: "5. Çerezleri ve depolamayı nasıl kontrol edersiniz",
       bullets: [
         "Çerezleri tarayıcı ayarlarınızdan engelleyebilir veya silebilirsiniz. Kimlik doğrulama çerezlerini engellemek oturum açmanızı veya oturumunuzu açık tutmanızı engeller.",
-        "Yerel ve oturum depolamasını (tarayıcı ayarlarında genellikle Site verileri veya Depolama altında) temizleyerek tercihleri, taslakları ve son aramaları silebilirsiniz. Bu aynı zamanda temayı ve kapatılmış bağlantıları sıfırlar.",
+        "Yerel ve oturum depolamasını (tarayıcı ayarlarında genellikle Site verileri veya Depolama altında) temizleyerek tercihleri, taslakları ve son aramaları silebilirsiniz. Bu aynı zamanda temayı ve kapatılmış bildirimleri sıfırlar.",
         "Çoğu tarayıcı kapandığında oturum verilerini temizleyen bir gizli/incognito mod sunar; interis.gorkemkaryol.dev için tüm site verilerini istediğiniz zaman temizleyebilirsiniz.",
         "İzleme çerezleri kullanmadığımız için işlenecek bir devre dışı bırakma bağlantısı veya Global Privacy Control sinyali yoktur; tarayıcı depolaması silme işlemlerine uyarız.",
       ],
@@ -77,7 +77,7 @@ export const cookiesTrDocument: LegalDocumentContent = {
       heading: "6. Değişiklikler ve iletişim",
       paragraphs: [
         `Çerezlerin veya tarayıcı depolamasının işleyişini değiştirmeden önce bu politikayı yeni bir sürüm ve yürürlük tarihiyle güncelleriz. Bu politikayla ilgili sorularınızı ${email} adresine gönderebilirsiniz.`,
-        `Veri sorumlusu: ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, ${LEGAL_CONTROLLER.jurisdiction}.`,
+        `Veri sorumlusu: ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.tr.capacity}, ${LEGAL_CONTROLLER.tr.jurisdiction}.`,
       ],
     },
   ],

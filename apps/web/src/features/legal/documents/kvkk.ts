@@ -22,7 +22,7 @@ export const kvkkDocument: LegalDocumentContent = {
       id: "veri-sorumlusu",
       heading: "1. Veri sorumlusu",
       paragraphs: [
-        `Veri sorumlusu: ${LEGAL_CONTROLLER.name} (gerçek kişi, Interis geliştiricisi ve işletmecisi), ${LEGAL_CONTROLLER.jurisdiction}.`,
+        `Veri sorumlusu: ${LEGAL_CONTROLLER.name} (${LEGAL_CONTROLLER.tr.capacity}), ${LEGAL_CONTROLLER.tr.jurisdiction}.`,
         `İletişim: ${email}. Yazılı talebiniz üzerine tebligat adresi e-posta ile paylaşılır.`,
       ],
     },
@@ -127,7 +127,7 @@ export const kvkkDocument: LegalDocumentContent = {
       id: "cerezler",
       heading: "10. Çerezler ve tarayıcı depolaması",
       paragraphs: [
-        "Yalnızca oturumunuzu açık tutmak için zorunlu kimlik doğrulama çerezlerini kullanırız. Reklam çerezi, üçüncü taraf izleme veya analiz aracı kullanmayız. Tercihler, taslaklar ve son aramalar için tarayıcınızın yerel veya oturum depolamasını kullanırız. Ayrıntılı liste için Çerez Politikamıza (/legal/cookies) bakabilirsiniz.",
+        "Yalnızca oturumunuzu açık tutmak için zorunlu kimlik doğrulama çerezlerini kullanırız. Reklam çerezi, üçüncü taraf izleme veya analiz aracı kullanmayız. Tercihler, taslaklar ve son aramalar için tarayıcınızın yerel veya oturum depolamasını kullanırız. Ayrıntılı liste için Çerez Politikamıza (/legal/cookies-tr; İngilizce: /legal/cookies) bakabilirsiniz.",
       ],
     },
     {

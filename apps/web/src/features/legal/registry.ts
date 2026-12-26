@@ -48,6 +48,16 @@ export const getLegalDocument = (id: LegalDocumentId): LegalDocument =>
 export const LEGAL_DOCUMENTS: readonly LegalDocument[] =
   LEGAL_DOCUMENT_IDS.map(getLegalDocument);
 
+export type LegalDocumentGroup = {
+  language: LegalLanguage;
+  documents: readonly LegalDocument[];
+};
+
+export const LEGAL_GROUPS: readonly LegalDocumentGroup[] = [
+  { language: "en", documents: LEGAL_DOCUMENTS.filter((document) => document.language === "en") },
+  { language: "tr", documents: LEGAL_DOCUMENTS.filter((document) => document.language === "tr") },
+];
+
 const TRANSLATED_DOCUMENT_IDS = {
   privacy: "privacy-tr",
   terms: "terms-tr",

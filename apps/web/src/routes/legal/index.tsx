@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalIndexPage } from "@/features/legal/components/LegalIndexPage";
 import { translate } from "@/features/locale/i18n";
+import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 
 export const Route = createFileRoute("/legal/")({
   head: () => ({
@@ -10,4 +11,5 @@ export const Route = createFileRoute("/legal/")({
     ],
   }),
   component: LegalIndexPage,
+  errorComponent: (props) => <RouteErrorBoundary {...props} titleKey="legal.routeError.title" />,
 });

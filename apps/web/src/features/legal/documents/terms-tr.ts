@@ -13,7 +13,7 @@ export const termsTrDocument: LegalDocumentContent = {
   version: "1.0",
   effectiveDate: "2026-12-26",
   intro: [
-    `Bu Hizmet Koşulları ("Koşullar"), ${LEGAL_CONTROLLER.jurisdiction} ülkesinde ${LEGAL_CONTROLLER.capacity} olarak faaliyet gösteren ${LEGAL_CONTROLLER.name} tarafından işletilen Interis (${site}) sitesine, uygulamalarına ve API'sine erişiminizi ve bunları kullanımınızı düzenler.`,
+    `Bu Hizmet Koşulları ("Koşullar"), ${LEGAL_CONTROLLER.tr.jurisdiction}'nde ${LEGAL_CONTROLLER.tr.capacity} olan ${LEGAL_CONTROLLER.name} tarafından işletilen Interis (${site}) sitesine, uygulamalarına ve API'sine erişiminizi ve bunları kullanımınızı düzenler.`,
     `Hesap oluşturarak veya Interis'i kullanarak bu Koşulları kabul eder; Gizlilik Politikamızı (/legal/privacy-tr; İngilizce: /legal/privacy) ve KVKK Aydınlatma Metni'ni (/legal/kvkk) okuduğunuzu kabul edersiniz. Kabul etmiyorsanız hizmeti kullanmayın. Sorularınız için ${email} adresine yazabilirsiniz.`,
   ],
   sections: [
@@ -78,7 +78,7 @@ export const termsTrDocument: LegalDocumentContent = {
     },
     {
       id: "erisilebilirlik",
-      heading: "8. Erişilebilirlik ve değişiklikler",
+      heading: "8. Kullanılabilirlik ve değişiklikler",
       paragraphs: [
         "Interis ücretsiz sunulan kişisel bir projedir. Hizmet; bakım, kötüye kullanımın azaltılması veya altyapı sorunları dahil olmak üzere her zaman değiştirilebilir, kesintiye uğrayabilir, sınırlandırılabilir veya durdurulabilir. Hizmetin kesintisiz veya hatasız olacağını ya da verilerin her zaman erişilebilir olacağını garanti etmeyiz; önemli her şeyin kendi kopyanızı günlük dışa aktarma özelliğini kullanarak saklayın.",
       ],
@@ -109,8 +109,8 @@ export const termsTrDocument: LegalDocumentContent = {
       id: "uygulanacak-hukuk",
       heading: "12. Uygulanacak hukuk ve iletişim",
       paragraphs: [
-        `Bu Koşullar, ikamet ettiğiniz ülkedeki zorunlu tüketici korumaları saklı kalmak kaydıyla ${LEGAL_CONTROLLER.jurisdiction} hukukuna tabidir. Uyuşmazlıklarda, yasanın size yerel mahkemelerinizde dava açma hakkı verdiği durumlar dışında ${LEGAL_CONTROLLER.jurisdiction} mahkemeleri yetkilidir.`,
-        `Herhangi bir sorunu gayriresmî olarak çözmeye çalışabilmemiz için lütfen önce ${email} adresinden bizimle iletişime geçin. Veri sorumlusu: ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, ${LEGAL_CONTROLLER.jurisdiction}.`,
+        `Bu Koşullar, ikamet ettiğiniz ülkedeki zorunlu tüketici korumaları saklı kalmak kaydıyla ${LEGAL_CONTROLLER.tr.jurisdiction} hukukuna tabidir. Uyuşmazlıklarda, yasanın size yerel mahkemelerinizde dava açma hakkı verdiği durumlar dışında ${LEGAL_CONTROLLER.tr.jurisdiction} mahkemeleri yetkilidir.`,
+        `Herhangi bir sorunu gayriresmî olarak çözmeye çalışabilmemiz için lütfen önce ${email} adresinden bizimle iletişime geçin. Veri sorumlusu: ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.tr.capacity}, ${LEGAL_CONTROLLER.tr.jurisdiction}.`,
       ],
     },
   ],

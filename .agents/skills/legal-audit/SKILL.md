@@ -30,10 +30,11 @@ pnpm --filter @interis/web routes:generate   # only if legal routes changed
 pnpm audit:repo
 ```
 
-`pnpm audit:legal` checks document metadata/routes/footer/signup notice,
-placeholder markers, processor/env-key classification, storage inventory vs
-actual web storage usage, and required register sections. It does not check
-whether the prose is accurate — the sections below do.
+`pnpm audit:legal` checks document metadata/routes/`/legal/` index/footer,
+locale-aware signup notice, placeholder markers, expected languages, processor/
+env-key classification, storage inventory vs actual web storage usage in both
+cookie policies, and required register sections. It does not check whether the
+prose is accurate — the sections below do.
 
 ## Audit areas
 
@@ -74,9 +75,10 @@ Cross-check `docs/legal/processors.json` against:
   internal keys in `internalEnvKeys`).
 - Outbound calls/infrastructure: `infrastructure/r2`, `infrastructure/push`,
   `infrastructure/tmdb`, hosting config in `DEPLOYMENT.md`.
-- Each processor must be named in the compliance register, Privacy Policy and
-  KVKK notice, with data, role and location. Transfers outside Türkiye/EEA must
-  be described honestly; unresolved DPA/SCC questions go to open questions.
+- Each processor must be named in the compliance register, both English and
+  Turkish Privacy Policies and the KVKK notice, with data, role and location.
+  Transfers outside Türkiye/EEA must be described honestly; unresolved DPA/SCC
+  questions go to open questions.
 
 ### 4. Cookies, browser storage and tracking
 
@@ -84,8 +86,8 @@ Scan `apps/web/src` and `apps/web/index.html` for `localStorage`,
 `sessionStorage`, `document.cookie`, `indexedDB`, `navigator.serviceWorker`,
 analytics/tracker packages and third-party scripts. Verify:
 
-- Every key/file is in `docs/legal/storage-inventory.json` and disclosed in the
-  Cookie Policy with purpose and lifetime.
+- Every key/file is in `docs/legal/storage-inventory.json` and disclosed in
+  both English and Turkish Cookie Policies with purpose and lifetime.
 - Auth cookies remain httpOnly/Secure in production, names match defaults/env.
 - PWA/service-worker cache still excludes `/api/*`.
 - No optional/analytics cookie exists without a consent mechanism + policy +
@@ -96,19 +98,26 @@ analytics/tracker packages and third-party scripts. Verify:
 Read `apps/web/src/features/legal/controller.ts`, `registry.ts` and
 `documents/*.ts`, plus `docs/legal/README.md` and `open-questions.md`.
 
-- Controller name/contact/effective dates match the register.
-- All four required documents exist (`privacy`, `kvkk`, `terms`, `cookies`),
-  each has all 3 related links, valid version/effective date, no placeholder
+- Controller name/contact/effective dates match the register; English docs use
+  English controller descriptors and Turkish docs use `LEGAL_CONTROLLER.tr.*`
+  (no English controller prose in published Turkish copy).
+- All seven required documents exist (`privacy`, `terms`, `cookies`,
+  `privacy-tr`, `terms-tr`, `cookies-tr`, `kvkk`) with the expected language,
+  each has all 6 related links, valid version/effective date, no placeholder
   markers and no generic promises contradicted by the code.
-- English Privacy Policy + Turkish KVKK notice cover the same facts (purposes,
-  processors, transfers, retention, rights, children, security).
+- The `/legal/` index lists every document grouped by language, the footer
+  links every document, and signup consent uses locale-aware links to
+  English/Turkish Terms & Privacy plus the KVKK notice.
+- English and Turkish Privacy Policies, the Turkish KVKK notice and the
+  compliance register cover the same facts (purposes, processors, transfers,
+  retention, rights, children, security).
 - KVKK notice includes veri sorumlusu, veri kategorileri, amaçlar, hukuki
   sebepler, aktarım/yurt dışı aktarım, saklama, m.11 hakları, başvuru yöntemi.
-- Terms cover eligibility, accounts, user content licence, acceptable use,
-  public API, moderation, copyright, availability, liability limits (saving
-  mandatory consumer rights), changes, governing law and contact.
-- Cookie Policy lists every cookie/storage key and states there is no
-  analytics/ad tracking (or describes consent if that changed).
+- English and Turkish Terms cover eligibility, accounts, user content licence,
+  acceptable use, public API, moderation, copyright, availability, liability
+  limits (saving mandatory consumer rights), changes, governing law and contact.
+- English and Turkish Cookie Policies list every cookie/storage key and state
+  there is no analytics/ad tracking (or describes consent if that changed).
 
 ### 6. User rights and security tooling
 

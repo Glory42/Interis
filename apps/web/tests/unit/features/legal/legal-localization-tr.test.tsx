@@ -186,6 +186,25 @@ describe("legal route chrome in Turkish", () => {
     );
   });
 
+  it("renders the localized legal index error fallback", async () => {
+    setActiveLocale("tr", { persist: false });
+    const Component = LegalIndexRoute.options.errorComponent as ComponentType<{
+      error: Error;
+      reset: () => void;
+    }>;
+    renderWithProviders(<Component error={new Error("boom")} reset={vi.fn()} />);
+    expect(
+      await screen.findByRole("heading", { name: "Yasal belge kullanılamıyor" }),
+    ).toBeInTheDocument();
+    cleanup();
+
+    setActiveLocale("en", { persist: false });
+    renderWithProviders(<Component error={new Error("boom")} reset={vi.fn()} />);
+    expect(
+      await screen.findByRole("heading", { name: "Legal document unavailable" }),
+    ).toBeInTheDocument();
+  });
+
   it("renders the localized legal route error fallback", async () => {
     setActiveLocale("tr", { persist: false });
     const Component = LegalCookiesRoute.options.errorComponent as ComponentType<{

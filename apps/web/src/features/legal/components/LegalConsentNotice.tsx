@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
-import { getActiveLocale } from "@/features/locale/locale-store";
+import { useLocale } from "@/features/locale/useLocale";
 import { getLegalDocument, getLegalDocumentForLocale } from "../registry";
 
 type LegalConsentNoticeProps = {
@@ -10,7 +10,7 @@ type LegalConsentNoticeProps = {
 
 export const LegalConsentNotice = ({ accepted, onAcceptedChange }: LegalConsentNoticeProps) => {
   const { t } = useTranslation();
-  const locale = getActiveLocale();
+  const locale = useLocale();
   const terms = getLegalDocumentForLocale("terms", locale);
   const privacy = getLegalDocumentForLocale("privacy", locale);
   const kvkk = getLegalDocument("kvkk");

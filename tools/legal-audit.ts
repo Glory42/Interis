@@ -5,13 +5,20 @@ import { LEGAL_CONTROLLER } from "../apps/web/src/features/legal/controller";
 import {
   LEGAL_DOCUMENTS,
   LEGAL_FOOTER_LINKS,
+  LEGAL_GROUPS,
   getLegalDocument,
+  type LegalDocumentGroup,
 } from "../apps/web/src/features/legal/registry";
-import type { LegalDocument, LegalDocumentId, LegalLanguage } from "../apps/web/src/features/legal/types";
+import type {
+  LegalDocument,
+  LegalDocumentId,
+  LegalDocumentLink,
+  LegalLanguage,
+} from "../apps/web/src/features/legal/types";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
-const REQUIRED_DOCUMENT_IDS: readonly LegalDocumentId[] = [
+export const REQUIRED_DOCUMENT_IDS: readonly LegalDocumentId[] = [
   "privacy",
   "terms",
   "cookies",
@@ -21,7 +28,7 @@ const REQUIRED_DOCUMENT_IDS: readonly LegalDocumentId[] = [
   "kvkk",
 ];
 
-const REQUIRED_DOCUMENT_LANGUAGES = {
+export const REQUIRED_DOCUMENT_LANGUAGES = {
   privacy: "en",
   terms: "en",
   cookies: "en",
@@ -187,6 +194,12 @@ export const validateDocument = (
   if (!text.includes(LEGAL_CONTROLLER.email)) {
     errors.push(`${label} does not include the controller contact email`);
   }
+  if (
+    document.language === "tr" &&
+    (text.includes(LEGAL_CONTROLLER.capacity) || text.includes(LEGAL_CONTROLLER.jurisdiction))
+  ) {
+    errors.push(`${label} uses English controller descriptors in Turkish copy`);
+  }
   for (const marker of findPlaceholderMarkers(text)) {
     errors.push(`${label} contains placeholder marker "${marker}"`);
   }
@@ -249,7 +262,7 @@ export const validateEnvCoverage = (
 export const validateProcessorMentions = (
   manifest: ProcessorManifest,
   registerText: string,
-  privacyTexts: readonly string[],
+  privacyPolicies: readonly { id: string; text: string }[],
   kvkkText: string,
 ): string[] => {
   const errors: string[] = [];
@@ -257,9 +270,11 @@ export const validateProcessorMentions = (
     if (!registerText.includes(processor.name)) {
       errors.push(`compliance register does not mention processor "${processor.name}"`);
     }
-    for (const privacyText of privacyTexts) {
-      if (!privacyText.includes(processor.name)) {
-        errors.push(`privacy policy does not mention processor "${processor.name}"`);
+    for (const policy of privacyPolicies) {
+      if (!policy.text.includes(processor.name)) {
+        errors.push(
+          `privacy policy "${policy.id}" does not mention processor "${processor.name}"`,
+        );
       }
     }
     if (!kvkkText.includes(processor.name)) {
@@ -277,8 +292,10 @@ export const validateStorageInventory = (input: {
   cookieText: string;
   usageByFile: ReadonlyMap<string, readonly string[]>;
   existingFiles: ReadonlySet<string>;
+  policyLabel?: string;
 }): string[] => {
   const { inventory, cookieText, usageByFile, existingFiles } = input;
+  const policy = input.policyLabel ? `cookie policy "${input.policyLabel}"` : "cookie policy";
   const errors: string[] = [];
 
   if (!isValidDate(inventory.lastReviewed)) {
@@ -295,7 +312,7 @@ export const validateStorageInventory = (input: {
     }
     cookieNames.add(cookie.name);
     if (cookie.name && !cookieText.includes(cookie.name)) {
-      errors.push(`cookie policy does not disclose cookie "${cookie.name}"`);
+      errors.push(`${policy} does not disclose cookie "${cookie.name}"`);
     }
   }
 
@@ -327,7 +344,7 @@ export const validateStorageInventory = (input: {
     }
     for (const key of entry.keys) {
       if (!cookieText.includes(key)) {
-        errors.push(`cookie policy does not disclose storage key "${key}" (${entry.path})`);
+        errors.push(`${policy} does not disclose storage key "${key}" (${entry.path})`);
       }
     }
   }
@@ -377,8 +394,45 @@ export const scanWebStorage = (
   return { usageByFile, existingFiles };
 };
 
-const validateRoutes = (rootDir: string): string[] => {
+export const validateLegalIndexGrouping = (
+  groups: readonly LegalDocumentGroup[] = LEGAL_GROUPS,
+  documents: readonly LegalDocument[] = LEGAL_DOCUMENTS,
+): string[] => {
   const errors: string[] = [];
+  const knownIds = new Set(documents.map((document) => document.id));
+  const seen = new Set<string>();
+  for (const language of ["en", "tr"] as const) {
+    if (!groups.some((group) => group.language === language)) {
+      errors.push(`legal index is missing the "${language}" document group`);
+    }
+  }
+  for (const group of groups) {
+    for (const document of group.documents) {
+      if (!knownIds.has(document.id)) {
+        errors.push(`legal index group "${group.language}" lists unknown document "${document.id}"`);
+      }
+      if (seen.has(document.id)) {
+        errors.push(`legal index lists document "${document.id}" more than once`);
+      }
+      seen.add(document.id);
+      if (document.language !== group.language) {
+        errors.push(
+          `legal index group "${group.language}" lists "${document.id}" with language "${document.language}"`,
+        );
+      }
+    }
+  }
+  for (const document of documents) {
+    if (!seen.has(document.id)) {
+      errors.push(`legal index is missing document "${document.id}"`);
+    }
+  }
+  return errors;
+};
+
+export const validateRoutes = (rootDir: string): string[] => {
+  const errors: string[] = [];
+  errors.push(...validateLegalIndexGrouping());
   const routeTreePath = "apps/web/src/routeTree.gen.ts";
   const routeTree = existsSync(resolve(rootDir, routeTreePath)) ? read(rootDir, routeTreePath) : "";
 
@@ -390,13 +444,31 @@ const validateRoutes = (rootDir: string): string[] => {
   const indexPagePath = "apps/web/src/features/legal/components/LegalIndexPage.tsx";
   if (!existsSync(resolve(rootDir, indexRoutePath))) {
     errors.push(`${indexRoutePath} is missing`);
-  } else if (!read(rootDir, indexRoutePath).includes("LegalIndexPage")) {
-    errors.push(`${indexRoutePath} must render LegalIndexPage`);
+  } else {
+    const source = read(rootDir, indexRoutePath);
+    if (!source.includes("LegalIndexPage")) {
+      errors.push(`${indexRoutePath} must render LegalIndexPage`);
+    }
+    if (!source.includes("errorComponent") || !source.includes("RouteErrorBoundary")) {
+      errors.push(`${indexRoutePath} must define a localized RouteErrorBoundary`);
+    }
   }
   if (!existsSync(resolve(rootDir, indexPagePath))) {
     errors.push(`${indexPagePath} is missing`);
-  } else if (!read(rootDir, indexPagePath).includes("LEGAL_DOCUMENTS")) {
-    errors.push(`${indexPagePath} must list LEGAL_DOCUMENTS`);
+  } else {
+    const source = read(rootDir, indexPagePath);
+    if (!source.includes("LEGAL_GROUPS.map")) {
+      errors.push(`${indexPagePath} must render every LEGAL_GROUPS document`);
+    }
+    if (!source.includes("document.path")) {
+      errors.push(`${indexPagePath} must link every document path`);
+    }
+  }
+
+  if (!routeTree) {
+    errors.push(`${routeTreePath} is missing; run pnpm --filter @interis/web routes:generate`);
+  } else if (!routeTree.includes("'/legal/':")) {
+    errors.push(`${routeTreePath} does not include route "/legal/"; run routes:generate`);
   }
 
   for (const document of LEGAL_DOCUMENTS) {
@@ -412,23 +484,24 @@ const validateRoutes = (rootDir: string): string[] => {
         errors.push(`${routeFile} must use legalRouteOptions("${document.id}")`);
       }
     }
-    if (!routeTree) {
-      errors.push(`${routeTreePath} is missing; run pnpm --filter @interis/web routes:generate`);
-    } else if (!routeTree.includes(`'${document.path}':`)) {
+    if (routeTree && !routeTree.includes(`'${document.path}':`)) {
       errors.push(`${routeTreePath} does not include route "${document.path}"; run routes:generate`);
     }
   }
   return errors;
 };
 
-const validateFooterAndSignup = (rootDir: string): string[] => {
+export const validateFooterAndSignup = (
+  rootDir: string,
+  footerLinks: readonly LegalDocumentLink[] = LEGAL_FOOTER_LINKS,
+): string[] => {
   const errors: string[] = [];
   const footer = read(rootDir, "apps/web/src/components/layout/AppFooter.tsx");
   if (!footer.includes("LEGAL_FOOTER_LINKS")) {
     errors.push("AppFooter.tsx must render legal links from LEGAL_FOOTER_LINKS");
   }
   for (const document of LEGAL_DOCUMENTS) {
-    if (!LEGAL_FOOTER_LINKS.some((link) => link.path === document.path)) {
+    if (!footerLinks.some((link) => link.path === document.path)) {
       errors.push(`LEGAL_FOOTER_LINKS is missing ${document.path}`);
     }
   }
@@ -497,22 +570,26 @@ const validateController = (): string[] => {
   const errors: string[] = [];
   if (!LEGAL_CONTROLLER.name.trim()) errors.push("LEGAL_CONTROLLER.name is empty");
   if (!LEGAL_CONTROLLER.email.includes("@")) errors.push("LEGAL_CONTROLLER.email is not an email");
+  if (!LEGAL_CONTROLLER.tr.capacity.trim()) errors.push("LEGAL_CONTROLLER.tr.capacity is empty");
+  if (!LEGAL_CONTROLLER.tr.jurisdiction.trim()) errors.push("LEGAL_CONTROLLER.tr.jurisdiction is empty");
   return errors;
 };
 
-const validateDocuments = (): string[] => {
+export const validateDocuments = (
+  documents: readonly LegalDocument[] = LEGAL_DOCUMENTS,
+): string[] => {
   const errors: string[] = [];
   const knownIds = new Set<LegalDocumentId>(REQUIRED_DOCUMENT_IDS);
 
   for (const required of REQUIRED_DOCUMENT_IDS) {
-    if (!LEGAL_DOCUMENTS.some((document) => document.id === required)) {
+    if (!documents.some((document) => document.id === required)) {
       errors.push(`legal document "${required}" is missing from the web registry`);
     }
   }
 
   const seenIds = new Set<string>();
   const seenPaths = new Set<string>();
-  for (const document of LEGAL_DOCUMENTS) {
+  for (const document of documents) {
     if (seenIds.has(document.id)) errors.push(`legal registry repeats document id "${document.id}"`);
     if (seenPaths.has(document.path)) errors.push(`legal registry repeats path "${document.path}"`);
     seenIds.add(document.id);
@@ -540,22 +617,30 @@ export const runLegalAudit = (rootDir: string = ROOT): string[] => {
   const processors = JSON.parse(read(rootDir, "docs/legal/processors.json")) as ProcessorManifest;
   const inventory = JSON.parse(read(rootDir, "docs/legal/storage-inventory.json")) as StorageInventory;
   const registerText = read(rootDir, "docs/legal/compliance-register.md");
-  const privacyTexts = [
-    serializeDocument(getLegalDocument("privacy")),
-    serializeDocument(getLegalDocument("privacy-tr")),
+  const privacyPolicies = [
+    { id: "privacy", text: serializeDocument(getLegalDocument("privacy")) },
+    { id: "privacy-tr", text: serializeDocument(getLegalDocument("privacy-tr")) },
   ];
   const kvkkText = serializeDocument(getLegalDocument("kvkk"));
-  const cookieTexts = [
-    serializeDocument(getLegalDocument("cookies")),
-    serializeDocument(getLegalDocument("cookies-tr")),
+  const cookiePolicies = [
+    { id: "cookies", text: serializeDocument(getLegalDocument("cookies")) },
+    { id: "cookies-tr", text: serializeDocument(getLegalDocument("cookies-tr")) },
   ];
 
   errors.push(...validateEnvCoverage(parseEnvExampleKeys(envSource), processors));
-  errors.push(...validateProcessorMentions(processors, registerText, privacyTexts, kvkkText));
+  errors.push(...validateProcessorMentions(processors, registerText, privacyPolicies, kvkkText));
 
   const { usageByFile, existingFiles } = scanWebStorage(rootDir);
-  for (const cookieText of cookieTexts) {
-    errors.push(...validateStorageInventory({ inventory, cookieText, usageByFile, existingFiles }));
+  for (const policy of cookiePolicies) {
+    errors.push(
+      ...validateStorageInventory({
+        inventory,
+        cookieText: policy.text,
+        usageByFile,
+        existingFiles,
+        policyLabel: policy.id,
+      }),
+    );
   }
 
   return errors;

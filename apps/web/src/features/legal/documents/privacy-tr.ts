@@ -13,7 +13,7 @@ export const privacyTrDocument: LegalDocumentContent = {
   version: "1.0",
   effectiveDate: "2026-12-26",
   intro: [
-    `Interis (${site}), ${LEGAL_CONTROLLER.jurisdiction} merkezli ${LEGAL_CONTROLLER.name} (${LEGAL_CONTROLLER.capacity}) tarafından işletilen sosyal bir film ve dizi günlüğüdür. Bu politikada açıklanan kişisel veriler bakımından veri sorumlusuyuz.`,
+    `Interis (${site}), merkezi ${LEGAL_CONTROLLER.tr.jurisdiction} olan ${LEGAL_CONTROLLER.name} (${LEGAL_CONTROLLER.tr.capacity}) tarafından işletilen sosyal bir film ve dizi günlüğüdür. Bu politikada açıklanan kişisel veriler bakımından veri sorumlusuyuz.`,
     `Bu politika kişisel verilerinizi nasıl işlediğimizi açıklar; AB/Birleşik Krallık GDPR'ının şeffaflık beklentileri ile 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamındaki şeffaflık yükümlülüklerini karşılamak üzere yazılmıştır. Bu politikanın İngilizce sürümü /legal/privacy adresinde, KVKK Aydınlatma Metni ise /legal/kvkk adresinde yer alır. Sorularınız için veya bir hakkınızı kullanmak için ${email} adresine e-posta gönderebilirsiniz.`,
   ],
   sections: [
@@ -125,7 +125,7 @@ export const privacyTrDocument: LegalDocumentContent = {
       heading: "11. Değişiklikler ve iletişim",
       paragraphs: [
         "Otomatik kararlar almayız veya sizi pazarlama amacıyla profillemeyiz. Hizmet değiştikçe bu politikayı güncelleyebiliriz; sürüm ve yürürlük tarihi sayfanın başında gösterilir, önemli değişiklikler uygun olduğunda sitede veya e-posta ile duyurulur.",
-        `Veri sorumlusu ve iletişim: ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.capacity}, ${LEGAL_CONTROLLER.jurisdiction} — ${email}. Ayrıca Türkiye Kişisel Verileri Koruma Kurumu'na veya yerel denetim makamınıza şikâyette bulunabilirsiniz.`,
+        `Veri sorumlusu ve iletişim: ${LEGAL_CONTROLLER.name}, ${LEGAL_CONTROLLER.tr.capacity}, ${LEGAL_CONTROLLER.tr.jurisdiction} — ${email}. Ayrıca Kişisel Verileri Koruma Kurulu'na veya yerel denetim makamınıza şikâyette bulunabilirsiniz.`,
       ],
     },
   ],

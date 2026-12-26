@@ -1,11 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
-import { LEGAL_DOCUMENTS } from "../registry";
-
-const GROUPS = [
-  { language: "en", heading: "legal.index.englishHeading", headingId: "legal-en-heading" },
-  { language: "tr", heading: "legal.index.turkishHeading", headingId: "legal-tr-heading" },
-] as const;
+import { LEGAL_GROUPS } from "../registry";
 
 export const LegalIndexPage = () => {
   const { t } = useTranslation();
@@ -19,14 +14,19 @@ export const LegalIndexPage = () => {
         </p>
       </header>
       <div className="mt-8 space-y-10">
-        {GROUPS.map((group) => (
-          <section key={group.language} aria-labelledby={group.headingId}>
-            <h2 id={group.headingId} className="display-4 text-foreground">
-              {t(group.heading)}
-            </h2>
-            <ul className="mt-4 space-y-4">
-              {LEGAL_DOCUMENTS.filter((document) => document.language === group.language).map(
-                (document) => (
+        {LEGAL_GROUPS.map((group) => {
+          const headingId = `legal-${group.language}-heading`;
+          return (
+            <section key={group.language} aria-labelledby={headingId}>
+              <h2 id={headingId} className="display-4 text-foreground">
+                {t(
+                  group.language === "en"
+                    ? "legal.index.englishHeading"
+                    : "legal.index.turkishHeading",
+                )}
+              </h2>
+              <ul className="mt-4 space-y-4">
+                {group.documents.map((document) => (
                   <li key={document.id}>
                     <Link
                       to={document.path}
@@ -37,11 +37,11 @@ export const LegalIndexPage = () => {
                     </Link>
                     <p className="body-s mt-1 text-muted-foreground">{document.description}</p>
                   </li>
-                ),
-              )}
-            </ul>
-          </section>
-        ))}
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

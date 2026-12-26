@@ -9,7 +9,7 @@ import { setActiveLocale } from "@/features/locale/locale-runtime";
 import { renderWithProviders } from "../../../support/render/render-with-providers";
 
 describe("legal documents", () => {
-  it("registers all four required documents with paths, related links and contact", () => {
+  it("registers all required English and Turkish documents with paths, related links and contact", () => {
     expect(LEGAL_DOCUMENTS.map((document) => document.id)).toEqual([
       "privacy",
       "terms",
@@ -52,7 +52,17 @@ describe("legal documents", () => {
       expect(turkish.related.some((related) => related.id === englishId)).toBe(true);
       expect(turkish.related.some((related) => related.id === "kvkk")).toBe(true);
       expect(english.related.some((related) => related.id === "kvkk")).toBe(true);
+      const turkishText = JSON.stringify(turkish);
+      expect(turkishText).not.toContain(LEGAL_CONTROLLER.capacity);
+      expect(turkishText).not.toContain(LEGAL_CONTROLLER.jurisdiction);
+      expect(turkishText).toContain(LEGAL_CONTROLLER.tr.capacity);
+      expect(turkishText).toContain(LEGAL_CONTROLLER.tr.jurisdiction);
     }
+    const kvkk = JSON.stringify(getLegalDocument("kvkk"));
+    expect(kvkk).not.toContain(LEGAL_CONTROLLER.capacity);
+    expect(kvkk).not.toContain(LEGAL_CONTROLLER.jurisdiction);
+    expect(kvkk).toContain(LEGAL_CONTROLLER.tr.capacity);
+    expect(kvkk).toContain(LEGAL_CONTROLLER.tr.jurisdiction);
   });
 
   it("includes the core KVKK and privacy disclosures", () => {
