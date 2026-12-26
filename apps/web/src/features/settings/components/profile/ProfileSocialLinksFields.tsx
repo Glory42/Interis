@@ -14,6 +14,7 @@ import {
   type ProfileSocialPlatform,
 } from "@interis/core";
 import { getProfileSocialLinks, SOCIAL_PLATFORM_ICONS } from "@/components/profile/profile-socials";
+import { socialLinkErrorMessage } from "@/features/settings/model/social-link-error";
 import type { ProfileSocials } from "@/types/api";
 
 type ProfileSocialLinksFieldsProps = {
@@ -54,35 +55,10 @@ export const ProfileSocialLinksFields = ({
       ? t("settings.profile.fields.website")
       : PROFILE_SOCIAL_PLATFORM_CONFIG[platform].label;
 
-  const socialErrorMessage = (
-    detection: Exclude<ReturnType<typeof detectSocialPlatformFromLink>, { ok: true }>,
-  ): string => {
-    const platform = detection.platform ? platformLabel(detection.platform) : "";
-    const host = detection.host ?? "";
-    switch (detection.code) {
-      case "invalidHandle":
-        return t("settings.profile.socials.errors.invalidHandle", { platform });
-      case "wrongHost":
-        return t("settings.profile.socials.errors.wrongHost", { platform });
-      case "profileLinkOrHandle":
-        return t("settings.profile.socials.errors.profileLinkOrHandle", { platform });
-      case "pasteProfileLink":
-        return t("settings.profile.socials.errors.pasteProfileLink");
-      case "httpScheme":
-        return t("settings.profile.socials.errors.httpScheme");
-      case "invalidLink":
-        return t("settings.profile.socials.errors.invalidLink");
-      case "fullProfileLink":
-        return t("settings.profile.socials.errors.fullProfileLink", { host });
-      case "invalidProfile":
-        return t("settings.profile.socials.errors.invalidProfile");
-    }
-  };
-
   const applyLink = (raw: string): boolean => {
     const detection = detectSocialPlatformFromLink(raw);
     if (!detection.ok) {
-      setLinkError(socialErrorMessage(detection));
+      setLinkError(socialLinkErrorMessage(detection));
       return false;
     }
 

@@ -17,6 +17,7 @@ import { enOnboarding } from "./onboarding";
 import { enPeople } from "./people";
 import { enProfile } from "./profile";
 import { enPush } from "./push";
+import { enReports } from "./reports";
 import { enReviews } from "./reviews";
 import { enSearch } from "./search";
 import { enSettings } from "./settings";
@@ -67,6 +68,7 @@ export const en = {
   diary: enDiary,
   feed: enFeed,
   push: enPush,
+  reports: enReports,
   uploads: enUploads,
 } as const;
 

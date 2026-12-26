@@ -1,4 +1,9 @@
-import { buildSocialsPatch, buildUpdatedSocials } from "@interis/core";
+import {
+  buildSocialsPatch,
+  buildUpdatedSocials,
+  normalizeSocialValue,
+  SocialLinkValidationError,
+} from "@interis/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -10,6 +15,7 @@ import {
   MAX_FAVORITE_GENRES,
 } from "@/features/settings/model/settings.constants";
 import { localizedApiErrorMessage } from "@/lib/api-error-message";
+import { socialLinkErrorMessage } from "@/features/settings/model/social-link-error";
 import type {
   FavoriteGenre,
   MeProfile,
@@ -145,6 +151,17 @@ export const useProfileSettingsDraft = (user: MeProfile) => {
     }
 
     const nextSocialsPatch = buildSocialsPatch(savedProfile.socials, desired.socials);
+    for (const platform of Object.keys(nextSocialsPatch) as ProfileSocialPlatform[]) {
+      try {
+        normalizeSocialValue(platform, nextSocialsPatch[platform] ?? "");
+      } catch (error) {
+        if (error instanceof SocialLinkValidationError) {
+          setSaveError(socialLinkErrorMessage(error));
+          return;
+        }
+        throw error;
+      }
+    }
     const socialsNeedSave = Object.keys(nextSocialsPatch).length > 0;
     const bioNeedsSave = desired.bio !== savedProfile.bio;
     const locationNeedsSave = desired.location !== savedProfile.location;

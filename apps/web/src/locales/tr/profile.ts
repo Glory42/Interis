@@ -116,7 +116,7 @@ export const trProfile = {
       earned: "{{formatted}} kazanıldı",
       doubleFeature: { label: "Çift gösterim", detail: "Aynı günde iki veya daha fazla kayıt." },
       oneWeekRun: { label: "Bir haftalık seri", detail: "Üst üste {{formatted}} gün." },
-      centuryScreening: { label: "Yüzyıncı gösterim", detail: "100 kayıt ve saymaya devam." },
+      centuryScreening: { label: "Yüzüncü gösterim", detail: "100 kayıt ve saymaya devam." },
     },
   },
   reviewRow: {

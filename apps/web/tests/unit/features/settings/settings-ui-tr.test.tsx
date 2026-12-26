@@ -122,6 +122,35 @@ describe("settings profile in Turkish", () => {
     await user.click(saveButton);
     expect(await screen.findByText("Kaydedildi.")).toBeInTheDocument();
   });
+  it("validates an edited social link in Turkish before sending it", async () => {
+    setActiveLocale("tr", { persist: false });
+    let saveCalls = 0;
+    server.use(
+      http.put("*/api/users/me", () => {
+        saveCalls += 1;
+        return HttpResponse.json(me);
+      }),
+    );
+    const queryClient = signedIn();
+    queryClient.setQueryData(authKeys.me, {
+      ...me,
+      socials: { instagram: "https://www.instagram.com/cinefan" },
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsProfilePage />, { queryClient });
+
+    await user.click(await screen.findByRole("button", { name: "Instagram düzenle" }));
+    const input = screen.getByLabelText("Instagram");
+    await user.clear(input);
+    await user.type(input, "https://example.com/cinefan");
+    await user.click(screen.getByRole("button", { name: "Instagram düzenlemesini bitir" }));
+    await user.click(screen.getByRole("button", { name: "Değişiklikleri kaydet" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Instagram bağlantısı yalnızca Instagram adresine yönlendirmeli.",
+    );
+    expect(saveCalls).toBe(0);
+  });
 });
 
 describe("settings theme and notifications in Turkish", () => {

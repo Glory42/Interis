@@ -8,6 +8,7 @@ import { getPosterUrl } from "@/features/media/tmdb-images";
 import { LikeMark } from "@/components/ui/LikeMark";
 import { formatRatingLabel } from "@/lib/rating";
 import { cn } from "@/lib/utils";
+import { toIntlLocale } from "@/lib/format-locale";
 
 type TitlesRow = Extract<FeedRow, { kind: "titles" }>;
 type FollowsRow = Extract<FeedRow, { kind: "follows" }>;
@@ -52,7 +53,8 @@ const userNames = (usernames: string[]): FoldedName[] =>
     ),
   }));
 
-const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+const capitalize = (text: string) =>
+  `${text.charAt(0).toLocaleUpperCase(toIntlLocale())}${text.slice(1)}`;
 
 // A run of liked or watchlisted titles: a few tiny posters and the names, all of them a click away.
 export const TitlesLine = ({ row, variant = "card" }: { row: TitlesRow; variant?: FoldedVariant }) => {

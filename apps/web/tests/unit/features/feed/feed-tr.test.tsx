@@ -15,6 +15,7 @@ import { FindPeopleSection } from "@/features/feed/components/FindPeopleSection"
 import { QuickLogComposer } from "@/features/feed/components/QuickLogComposer";
 import { ReviewActivityCard } from "@/features/feed/components/ReviewActivityCard";
 import { ReviewActivityDialog } from "@/features/feed/components/ReviewActivityDialog";
+import { FollowsLine, TitlesLine } from "@/features/feed/components/FeedFoldedRows";
 import type { FeedItem, FeedListPreview, FeedTitleGroup } from "@/features/feed/types";
 import type { MeProfile } from "@/types/api";
 
@@ -181,6 +182,33 @@ describe("Following Feed in Turkish", () => {
     expect(link).toHaveTextContent("Sıralı");
     await user.click(screen.getByRole("button", { name: "+2 daha fazla liste" }));
     expect(screen.getByRole("button", { name: "Daha az liste göster" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("capitalizes Turkish compact folded rows with Turkish dotted İ", async () => {
+    setActiveLocale("tr", { persist: false });
+    renderWithProviders(
+      <>
+        <TitlesLine
+          variant="compact"
+          row={{
+            kind: "titles",
+            key: "l1+l2",
+            day: "2026-11-02",
+            action: "watchlisted",
+            actor,
+            titles: [movie, { ...movie, tmdbId: 2, title: "Bleach" }],
+          }}
+        />
+        <FollowsLine
+          variant="compact"
+          row={{ kind: "follows", key: "f1+f2", day: "2026-11-02", actor, usernames: ["reel_drifter", "nightowl"] }}
+        />
+      </>,
+    );
+
+    expect(await screen.findByText("İzleme listesine 2 başlık ekledi ·")).toBeInTheDocument();
+    expect(screen.getByText("2 kişiyi takip etti ·")).toBeInTheDocument();
+    expect(screen.queryByText(/^Izleme/)).not.toBeInTheDocument();
   });
 
   it("localizes the rail and weekly numbers", async () => {

@@ -71,11 +71,17 @@ const signedIn = (): QueryClient => {
 describe("Post activity in Turkish", () => {
   it("localizes the post card verb while keeping the post text", async () => {
     setActiveLocale("tr", { persist: false });
-    renderWithProviders(<PostActivityCard item={postItem()} />);
+    const user = userEvent.setup();
+    renderWithProviders(<PostActivityCard item={postItem()} />, {
+      queryClient: signedIn(),
+    });
 
     expect(await screen.findByText("Bir gönderiye yorum yaptı")).toBeInTheDocument();
     expect(screen.getByText("Yorum metni")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bildir" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Bildir" }));
+    expect(await screen.findByText("Gönderiyi bildir")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Spam" })).toBeChecked();
+    expect(screen.getByPlaceholderText("Ek ayrıntılar (isteğe bağlı)")).toBeInTheDocument();
   });
 
   it("renders the post dialog, comments and delete confirm in Turkish", async () => {

@@ -19,6 +19,7 @@ import { trOnboarding } from "./onboarding";
 import { trPeople } from "./people";
 import { trProfile } from "./profile";
 import { trPush } from "./push";
+import { trReports } from "./reports";
 import { trReviews } from "./reviews";
 import { trSearch } from "./search";
 import { trSettings } from "./settings";
@@ -69,5 +70,6 @@ export const tr = {
   diary: trDiary,
   feed: trFeed,
   push: trPush,
+  reports: trReports,
   uploads: trUploads,
 } as const satisfies WidenStrings<EnglishCatalogue>;
