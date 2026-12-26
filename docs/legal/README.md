@@ -105,7 +105,8 @@ or cookies:
 2. Update the data model/feature as needed, preserving data minimisation,
    retention and owner-only access for private fields.
 3. Update the affected legal documents in `apps/web/src/features/legal/documents/`
-   and bump their `version`/`effectiveDate` in the document file.
+   (both English and Turkish variants when the fact applies to both) and bump
+   each changed document's `version`/`effectiveDate`.
 4. Update [`compliance-register.md`](compliance-register.md),
    [`processors.json`](processors.json) or [`storage-inventory.json`](storage-inventory.json)
    as applicable. Add new decisions/gaps to [`open-questions.md`](open-questions.md).

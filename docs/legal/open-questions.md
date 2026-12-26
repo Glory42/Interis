@@ -18,7 +18,8 @@ push subscriptions) because the site is publicly reachable.
 **Keep doing now (low effort, already implemented):**
 
 - Keep the Privacy Policy, KVKK Aydınlatma Metni, Cookie Policy and Terms
-  published, linked from the footer, and shown at signup with the required
+  published in English and Turkish (Privacy/Terms/Cookies), linked from the
+  footer and `/legal/` index, and shown at signup with the required
   "I am at least 16 years old and accept the Terms of Service" checkbox.
 - Keep `me@gorkemkaryol.dev` reachable and follow
   `runbook-data-requests.md` for requests; users can export their diary and
