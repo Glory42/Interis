@@ -1,3 +1,7 @@
+import {
+  personaCopyForLocale,
+  personaShortNameForLocale,
+} from "@interis/core";
 import type {
   YearReviewDepth,
   YearReviewPersona,
@@ -34,50 +38,6 @@ export type PersonaInput = {
   distinctDirectors: number;
 };
 
-type PersonaDefinition = {
-  name: string;
-  tagline: string;
-};
-
-const PERSONA_DEFINITIONS: Record<YearReviewPersonaId, PersonaDefinition> = {
-  "time-traveller": {
-    name: "The Time Traveller",
-    tagline: "You spent the year in the past. It looked better there.",
-  },
-  completionist: {
-    name: "The Completionist",
-    tagline: "One more episode. You said that more than once.",
-  },
-  rewatcher: {
-    name: "The Rewatcher",
-    tagline: "You know what you like. You went back to check.",
-  },
-  marathoner: {
-    name: "The Marathoner",
-    tagline: "Sleep is a post-credits scene.",
-  },
-  curator: {
-    name: "The Curator",
-    tagline: "You don't just watch. You arrange.",
-  },
-  critic: {
-    name: "The Critic",
-    tagline: "You have notes. You wrote them down.",
-  },
-  romantic: {
-    name: "The Romantic",
-    tagline: "You lead with your heart.",
-  },
-  explorer: {
-    name: "The Explorer",
-    tagline: "No two nights the same.",
-  },
-  devotee: {
-    name: "The Devotee",
-    tagline: "A steady year at the movies.",
-  },
-};
-
 // Earlier entries win ties within 0.05.
 const PERSONA_ORDER: YearReviewPersonaId[] = [
   "time-traveller",
@@ -93,7 +53,6 @@ const PERSONA_ORDER: YearReviewPersonaId[] = [
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 const ratio = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
-const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 const scoreFor = (input: PersonaInput): Record<YearReviewPersonaId, number> => {
   const totalTitles = input.films + input.series;
@@ -151,47 +110,6 @@ const scoreFor = (input: PersonaInput): Record<YearReviewPersonaId, number> => {
   };
 };
 
-const describe = (id: YearReviewPersonaId, input: PersonaInput): string => {
-  switch (id) {
-    case "time-traveller":
-      return `Your median watch was released in ${input.viewingAge}. ${percent(
-        input.pre1980Share ?? 0,
-      )} of what you watched was made before 1980.`;
-    case "completionist":
-      return `${input.series} series, ${input.episodes.toLocaleString(
-        "en-US",
-      )} episodes. You do not leave a story half-told.`;
-    case "rewatcher":
-      return `${percent(ratio(input.rewatchLogs, input.logs))} of your logs were rewatches. Comfort is a valid genre.`;
-    case "marathoner":
-      return `${input.logs.toLocaleString("en-US")} logs, ${input.hoursWatched.toLocaleString(
-        "en-US",
-      )} hours, a ${input.longestStreakDays}-day streak. The credits rolled and you pressed play again.`;
-    case "curator":
-      return `${input.reviewCount} ${input.reviewCount === 1 ? "review" : "reviews"}, ${
-        input.listsCreated
-      } ${input.listsCreated === 1 ? "list" : "lists"}. You turn a year of watching into something other people can read.`;
-    case "critic": {
-      const delta = Math.abs((input.averageRating ?? 0) - (input.communityAverage ?? 0));
-      return `You rated ${delta.toFixed(1)} below the room. You have notes, and you wrote them down.`;
-    }
-    case "romantic":
-      return input.averageRating !== null && input.communityAverage !== null
-        ? `You averaged ${input.averageRating.toFixed(
-            1,
-          )} while the community averaged ${input.communityAverage.toFixed(
-            1,
-          )}. You lead with your heart.`
-        : "You lead with your heart.";
-    case "explorer":
-      return `${input.distinctGenres} genres, ${input.distinctDirectors} directors. You kept changing the channel.`;
-    case "devotee":
-      return `${input.logs.toLocaleString("en-US")} logs, ${input.hoursWatched.toLocaleString(
-        "en-US",
-      )} hours, and a seat that knew your name.`;
-  }
-};
-
 const traitsFor = (
   input: PersonaInput,
   winnerId: YearReviewPersonaId,
@@ -207,7 +125,7 @@ const traitsFor = (
   if (topGenre) traits.push(topGenre);
 
   const secondary = ranked.find((entry) => entry.id !== winnerId && entry.score >= 0.35);
-  if (secondary) traits.push(PERSONA_DEFINITIONS[secondary.id].name.replace(/^The /, ""));
+  if (secondary) traits.push(personaShortNameForLocale(secondary.id));
 
   if (input.averageRating !== null && input.ratedLogs > 0) {
     traits.push(`${input.averageRating.toFixed(1)} avg`);
@@ -229,12 +147,32 @@ export const resolvePersona = (input: PersonaInput): YearReviewPersona | null =>
   // A thin year needs a clear signal; the Devotee floor is not enough.
   if (input.depth === "thin" && (input.logs < 5 || winner.score < 0.6)) return null;
 
-  const definition = PERSONA_DEFINITIONS[winner.id];
+  const copy = personaCopyForLocale({
+    persona: { id: winner.id, traits: [] },
+    totals: {
+      series: input.series,
+      episodes: input.episodes,
+      logs: input.logs,
+      rewatchLogs: input.rewatchLogs,
+      hoursWatched: input.hoursWatched,
+    },
+    viewingAge: input.viewingAge,
+    pre1980Share: input.pre1980Share,
+    longestStreak: { days: input.longestStreakDays },
+    distinctGenres: input.distinctGenres,
+    distinctDirectors: input.distinctDirectors,
+    reviewsCount: input.reviewCount,
+    listsCreated: input.listsCreated,
+    ratings: {
+      average: input.averageRating,
+      communityAverage: input.communityAverage,
+    },
+  });
   return {
     id: winner.id,
-    name: definition.name,
-    tagline: definition.tagline,
-    description: describe(winner.id, input),
+    name: copy.name,
+    tagline: copy.tagline,
+    description: copy.description,
     traits: traitsFor(input, winner.id, ranked),
     score: Math.round(winner.score * 1000) / 1000,
   };

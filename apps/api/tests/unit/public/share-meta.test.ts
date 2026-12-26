@@ -202,7 +202,7 @@ describe("localized share meta formatting", () => {
       ),
     ).toEqual({
       title: "Ana · 2025 şimdiye kadar",
-      description: "Interis'te Ana'in film ve dizi yılı.",
+      description: "Interis'te Ana adlı kişinin film ve dizi yılı.",
     });
     expect(
       recapShareTextForLocale(

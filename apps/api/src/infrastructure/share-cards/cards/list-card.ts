@@ -4,7 +4,7 @@ import { avatar, box, cardFrame, clampChars, kicker, poster, text } from "../sha
 import { CARD_COLORS, CARD_FONTS } from "../share-card-theme";
 import { renderShareImage } from "../render-share-card";
 import type { ShareCard } from "../share-card.types";
-import { cardLabel, shareCardCopy } from "../share-card-copy";
+import { cardLabel, formatCardEntryCount, shareCardCopy } from "../share-card-copy";
 
 export type ListCardInput = {
   title: string;
@@ -28,7 +28,7 @@ export const renderListCard = async (input: ListCardInput): Promise<ShareCard> =
     loadCardImageList(urls),
     loadCardImages({ avatar: input.ownerAvatarUrl }),
   ]);
-  const titles = `${input.entryCount} ${input.entryCount === 1 ? copy.titleOne : copy.titleMany}`;
+  const titles = `${formatCardEntryCount(input.entryCount, locale)} ${input.entryCount === 1 ? copy.titleOne : copy.titleMany}`;
 
   const body = box(
     { flexDirection: "column", width: "100%", gap: 28 },

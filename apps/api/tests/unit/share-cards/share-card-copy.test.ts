@@ -2,7 +2,9 @@ import { describe, expect, it } from "bun:test";
 import {
   cardIntlLocale,
   cardLabel,
+  cardUpper,
   formatCardDecimal,
+  formatCardEntryCount,
   formatCardNumber,
   shareCardCopy,
 } from "../../../src/infrastructure/share-cards/share-card-copy";
@@ -18,6 +20,8 @@ describe("share card copy", () => {
     expect(formatCardNumber(1000, "en")).toBe("1,000");
     expect(formatCardDecimal(8.5, "en")).toBe("8.5");
     expect(cardLabel("Dizi", "en")).toBe("Dizi");
+    expect(cardUpper("dizi", "en")).toBe("DIZI");
+    expect(formatCardEntryCount(1000, "en")).toBe("1000");
   });
 
   it("provides Turkish card copy, casing and Intl formatting", () => {
@@ -35,5 +39,7 @@ describe("share card copy", () => {
     expect(cardLabel("Dizi kayıtları", "tr")).toBe("DİZİ KAYITLARI");
     expect(formatCardNumber(1000, "tr")).toBe("1.000");
     expect(formatCardDecimal(8.5, "tr")).toBe("8,5");
+    expect(cardUpper("dizi", "tr")).toBe("DİZİ");
+    expect(formatCardEntryCount(1000, "tr")).toBe("1.000");
   });
 });

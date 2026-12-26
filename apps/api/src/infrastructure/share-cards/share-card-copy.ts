@@ -1,3 +1,8 @@
+import {
+  copyIntlLocale,
+  formatCopyDecimal,
+  formatCopyNumber,
+} from "@interis/core";
 import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 
 // Cards stay platform-neutral strings; each locale supplies its own fixed copy.
@@ -115,7 +120,7 @@ export const shareCardCopy = (locale: Locale = DEFAULT_LOCALE): ShareCardCopy =>
   CARD_COPY[locale];
 
 export const cardIntlLocale = (locale: Locale = DEFAULT_LOCALE): string =>
-  locale === "tr" ? "tr-TR" : "en-US";
+  copyIntlLocale(locale);
 
 export const cardUpper = (value: string, locale: Locale = DEFAULT_LOCALE): string =>
   value.toLocaleUpperCase(cardIntlLocale(locale));
@@ -126,10 +131,11 @@ export const cardLabel = (value: string, locale: Locale = DEFAULT_LOCALE): strin
   locale === "tr" ? cardUpper(value, locale) : value;
 
 export const formatCardNumber = (value: number, locale: Locale = DEFAULT_LOCALE): string =>
-  new Intl.NumberFormat(cardIntlLocale(locale)).format(value);
+  formatCopyNumber(value, locale);
+
+// List cards historically printed raw English counts; Turkish gets Intl grouping.
+export const formatCardEntryCount = (value: number, locale: Locale = DEFAULT_LOCALE): string =>
+  locale === "tr" ? formatCardNumber(value, locale) : String(value);
 
 export const formatCardDecimal = (value: number, locale: Locale = DEFAULT_LOCALE): string =>
-  new Intl.NumberFormat(cardIntlLocale(locale), {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(value);
+  formatCopyDecimal(value, locale);

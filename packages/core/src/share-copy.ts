@@ -1,3 +1,4 @@
+import { formatCopyNumber, type CopyLocale } from "./copy-format";
 import {
   listShareParts,
   listShareText,
@@ -23,11 +24,7 @@ import {
   type ShareText,
 } from "./share-meta";
 
-// Matches @interis/contracts' Locale union without adding a dependency to core.
-export type ShareCopyLocale = "en" | "tr";
-
-const shareNumber = (value: number, locale: ShareCopyLocale): string =>
-  new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US").format(value);
+export type ShareCopyLocale = CopyLocale;
 
 export const reviewShareTextForLocale = (
   input: {
@@ -77,7 +74,7 @@ export const listShareTextForLocale = (
     title: `${parts.title} · ${parts.ownerName} listesi`,
     description:
       parts.excerpt ??
-      `${parts.ownerName} tarafından Interis'te seçilen ${shareNumber(parts.entryCount, locale)} başlık.`,
+      `${parts.ownerName} tarafından Interis'te seçilen ${formatCopyNumber(parts.entryCount, locale)} başlık.`,
   };
 };
 
@@ -145,14 +142,14 @@ export const recapShareTextForLocale = (
   if (isEmpty) {
     return {
       title,
-      description: `Interis'te ${name}'in film ve dizi yılı.`,
+      description: `Interis'te ${name} adlı kişinin film ve dizi yılı.`,
     };
   }
 
   const parts = counts.map((part) => {
     const noun =
       part.kind === "film" ? "film" : part.kind === "series" ? "dizi" : "saat";
-    return `${shareNumber(part.count, locale)} ${noun}`;
+    return `${formatCopyNumber(part.count, locale)} ${noun}`;
   });
   const joined =
     parts.length > 1

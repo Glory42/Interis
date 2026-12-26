@@ -138,4 +138,36 @@ export class MediaTranslationService {
     const catalog = await MediaTranslationService.getGenreCatalog(mediaType, locale);
     return applyLocalizedGenreNames(storedGenres, catalog);
   }
+
+  // Maps canonical English TMDB genre names to localized names by id across
+  // both catalogs (e.g. "Science Fiction" -> "Bilim Kurgu"). Aggregate
+  // surfaces that only keep genre names use this; missing catalogs fall back
+  // to the stored English names.
+  static async getLocalizedGenreNameMap(locale: Locale): Promise<Map<string, string>> {
+    if (locale === DEFAULT_LOCALE) {
+      return new Map();
+    }
+    const [movieEnglish, movieLocalized, seriesEnglish, seriesLocalized] = await Promise.all([
+      MediaTranslationService.getGenreCatalog("movie", DEFAULT_LOCALE),
+      MediaTranslationService.getGenreCatalog("movie", locale),
+      MediaTranslationService.getGenreCatalog("tv", DEFAULT_LOCALE),
+      MediaTranslationService.getGenreCatalog("tv", locale),
+    ]);
+    const names = new Map<string, string>();
+    const addPairs = (
+      english: Array<{ id: number; name: string }>,
+      localized: Array<{ id: number; name: string }>,
+    ) => {
+      const localizedById = new Map(localized.map((genre) => [genre.id, genre.name]));
+      for (const genre of english) {
+        const localizedName = localizedById.get(genre.id);
+        if (localizedName) {
+          names.set(genre.name.trim().toLowerCase(), localizedName);
+        }
+      }
+    };
+    addPairs(movieEnglish, movieLocalized);
+    addPairs(seriesEnglish, seriesLocalized);
+    return names;
+  }
 }

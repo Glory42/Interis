@@ -4,7 +4,7 @@ import { box, clampChars, h, text } from "../share-card-elements";
 import { CARD_FONTS, STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from "../share-card-theme";
 import { renderShareImage } from "../render-share-card";
 import type { ShareCard } from "../share-card.types";
-import { cardLabel, formatCardNumber, shareCardCopy, type ShareCardCopy } from "../share-card-copy";
+import { cardLabel, cardUpper, formatCardNumber, shareCardCopy, type ShareCardCopy } from "../share-card-copy";
 
 export type RecapStoryCardInput = {
   displayName: string;
@@ -40,6 +40,11 @@ const STORY = {
 const WALL = { columns: 4, width: 220, height: 330, gap: 16 };
 const CARD_PADDING = 72;
 
+export const storyAvatarInitial = (
+  name: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string => cardUpper(name.trim()[0] ?? "?", locale);
+
 const storyAvatar = (
   src: string | null,
   name: string,
@@ -65,7 +70,7 @@ const storyAvatar = (
         },
         text(
           { fontFamily: CARD_FONTS.display, fontSize: size * 0.45, color: STORY.primary },
-          cardLabel(name.trim()[0] ?? "?", locale),
+          storyAvatarInitial(name, locale),
         ),
       );
 

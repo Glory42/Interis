@@ -24,10 +24,6 @@ export const trReviews = {
   routeError: {
     title: "İnceleme kullanılamıyor",
   },
-  share: {
-    title: "{{author}} adlı kullanıcının {{title}} incelemesi",
-    spoilersDescription: "{{title}} için spoiler içerir. Interis'te okuyun.",
-  },
   detail: {
     loading: "İnceleme yükleniyor",
     loadError: "Bu inceleme yüklenemedi.",

@@ -1,10 +1,4 @@
 export const enProfile = {
-  head: { journalDescription: "{{name}}'s movie and TV journal on Interis." },
-  listShare: {
-    title: "{{title}} · a list by {{owner}}",
-    descriptionOne: "{{formatted}} title curated by {{name}} on Interis.",
-    descriptionMany: "{{formatted}} titles curated by {{name}} on Interis.",
-  },
   layout: {
     loading: "Loading profile",
     loadError: "This user does not exist or cannot be loaded right now.",

@@ -6,6 +6,7 @@ import {
   type MediaOverlayMap,
 } from "../../media/helpers/media-nested-localization.helper";
 import type { MediaType } from "../../media/constants/media-type.constant";
+import { MediaTranslationService } from "../../media/services/media-translation.service";
 import { isSuspensionInEffect } from "../../../commons/auth/suspension.helper";
 import { createTtlCache } from "../../../infrastructure/cache/ttl-cache.helper";
 import { WatchGoalsService } from "../../watch-goals/watch-goals.service";
@@ -207,11 +208,53 @@ const collectYearTitleRefs = (review: YearReview) => {
   return titles;
 };
 
+type GenreNameMap = Map<string, string>;
+
+const localizeRecapGenres = async (
+  review: YearReview,
+  locale: Locale,
+): Promise<{ topGenres: YearReview["topGenres"]; names: GenreNameMap }> => {
+  if (locale === DEFAULT_LOCALE || review.topGenres.length === 0) {
+    return { topGenres: review.topGenres, names: new Map() };
+  }
+  const names = await MediaTranslationService.getLocalizedGenreNameMap(locale);
+  if (names.size === 0) {
+    return { topGenres: review.topGenres, names };
+  }
+  return {
+    topGenres: review.topGenres.map((row) => ({
+      ...row,
+      genre: names.get(row.genre.trim().toLowerCase()) ?? row.genre,
+    })),
+    names,
+  };
+};
+
+const localizeGenreTraits = (
+  persona: YearReview["persona"],
+  names: GenreNameMap,
+): YearReview["persona"] => {
+  if (!persona || names.size === 0) return persona;
+  let changed = false;
+  const traits = persona.traits.map((trait) => {
+    const localized = names.get(trait.trim().toLowerCase());
+    if (localized && localized !== trait) {
+      changed = true;
+      return localized;
+    }
+    return trait;
+  });
+  return changed ? { ...persona, traits } : persona;
+};
+
 const localizeYearReview = async (
   review: YearReview,
   locale: Locale,
 ): Promise<YearReview> => {
-  const overlays = await loadMediaOverlays(locale, collectYearTitleRefs(review));
+  const [overlays, genres] = await Promise.all([
+    loadMediaOverlays(locale, collectYearTitleRefs(review)),
+    localizeRecapGenres(review, locale),
+  ]);
   const localize = <T extends LocalizableYearTitle>(title: T) =>
     localizeYearTitle(title, locale, overlays);
   const localizeNullable = <T extends LocalizableYearTitle>(title: T | null) =>
@@ -248,6 +291,8 @@ const localizeYearReview = async (
     topRated: review.topRated.map(localize),
     topFilms: review.topFilms.map(localize),
     topSeries: review.topSeries.map(localize),
+    topGenres: genres.topGenres,
+    persona: localizeGenreTraits(review.persona, genres.names),
     topFilm: localizeNullable(review.topFilm),
     topSeriesSpotlight: localizeNullable(review.topSeriesSpotlight),
     mostRewatched: localizeNullable(review.mostRewatched),

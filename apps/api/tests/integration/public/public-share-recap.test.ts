@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { apiRequest } from "../../support/app/http-client";
 import { signUpTestUser } from "../../support/app/auth-flow";
 import { startTestServer, type RunningTestServer } from "../../support/app/test-server";
+import { installTmdbFetchMock } from "../../support/tmdb-fetch-mock";
 import { WATCH_LOG_MEDIA, watchLogClient } from "../../support/factories/watch-log.factory";
 import { db } from "../../../src/infrastructure/database/db";
 import { user } from "../../../src/infrastructure/database/auth.entity";
@@ -19,6 +20,7 @@ describe("Year in Review link preview (/api/public/meta/recap, /api/public/og/re
     return testServer.baseUrl;
   };
   const films = watchLogClient(baseUrl, FILM);
+  const tmdb = installTmdbFetchMock(() => new Response("not found", { status: 404 }));
 
   beforeAll(async () => {
     testServer = await startTestServer();
@@ -27,6 +29,7 @@ describe("Year in Review link preview (/api/public/meta/recap, /api/public/og/re
   afterAll(async () => {
     await testServer?.close();
     testServer = null;
+    tmdb.restore();
   });
 
   const getMeta = async (path: string) => {
