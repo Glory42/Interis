@@ -5,12 +5,7 @@ import { formatNumber } from "@/lib/format-locale";
 export type MediaShelfFilter = "all" | "movie" | "serial";
 export type MediaShelfCounts = { movie: number; tv: number };
 
-// Getter labels stay dynamic so a language switch updates every render without a reload.
-export const mediaShelfFilters: Array<{ key: MediaShelfFilter; label: string }> = [
-  { key: "all", get label() { return translate("profile.mediaShelf.filters.all"); } },
-  { key: "movie", get label() { return translate("profile.mediaShelf.filters.movie"); } },
-  { key: "serial", get label() { return translate("profile.mediaShelf.filters.serial"); } },
-];
+export const mediaShelfFilters: MediaShelfFilter[] = ["all", "movie", "serial"];
 
 export const toMediaShelfType = (filter: MediaShelfFilter): UserMediaShelfType =>
   filter === "serial" ? "tv" : filter;
@@ -34,7 +29,7 @@ const optionLabelKeys: Record<MediaShelfFilter, TranslationKey> = {
 
 // Sentence-filter options; counts are optional because liked reviews don't report them.
 export const mediaShelfOptions = (counts?: MediaShelfCounts) =>
-  mediaShelfFilters.map(({ key }) => {
+  mediaShelfFilters.map((key) => {
     const word = translate(optionWordKeys[key]);
     const label = translate(optionLabelKeys[key]);
     return {

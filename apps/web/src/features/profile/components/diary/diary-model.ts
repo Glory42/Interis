@@ -42,15 +42,6 @@ export type DiaryMonth = {
   rows: DiaryRow[];
 };
 
-export const channelDisplayLabel: Record<FeedChannel, string> = {
-  get movie() {
-    return translate("profile.diary.channels.movie");
-  },
-  get serial() {
-    return translate("profile.diary.channels.serial");
-  },
-};
-
 const upperInLocale = (value: string, locale: Locale): string => value.toLocaleUpperCase(toIntlLocale(locale));
 
 export const toDateParts = (value: string, locale: Locale = getActiveLocale()): {

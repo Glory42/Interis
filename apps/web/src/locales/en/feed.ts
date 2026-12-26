@@ -3,10 +3,6 @@ export const enFeed = {
     week: "WK {{week}}",
   },
   seasonLabel: "Season {{number}}",
-  channels: {
-    movie: "MOVIE",
-    serial: "SERIAL",
-  },
   verbs: {
     watched: "watched",
     rewatched: "rewatched",

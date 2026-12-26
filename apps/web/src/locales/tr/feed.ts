@@ -6,10 +6,6 @@ export const trFeed = {
     week: "HF {{week}}",
   },
   seasonLabel: "Sezon {{number}}",
-  channels: {
-    movie: "FİLM",
-    serial: "DİZİ",
-  },
   verbs: {
     watched: "izledi",
     rewatched: "tekrar izledi",

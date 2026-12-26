@@ -52,7 +52,6 @@ export const enProfile = {
   mediaShelf: {
     optionWords: { all: "films and series", movie: "films", serial: "series" },
     optionLabels: { all: "Films and series", movie: "Films", serial: "Series" },
-    filters: { all: "All", movie: "Movie", serial: "Serial" },
   },
   mediaGrid: {
     showingPrefix: "Showing {{formatted}} ",
@@ -93,7 +92,6 @@ export const enProfile = {
     monthCount: "{{formatted}} logged",
     loadOlder: "Load older",
     loadingOlder: "Loading…",
-    channels: { movie: "Movie", serial: "Serial" },
     unknownMonth: "UNK",
     undated: "UNDATED",
     noArt: "No Art",

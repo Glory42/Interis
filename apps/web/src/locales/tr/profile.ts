@@ -55,7 +55,6 @@ export const trProfile = {
   mediaShelf: {
     optionWords: { all: "film ve dizi", movie: "film", serial: "dizi" },
     optionLabels: { all: "Film ve dizi", movie: "Filmler", serial: "Diziler" },
-    filters: { all: "Tümü", movie: "Film", serial: "Dizi" },
   },
   mediaGrid: {
     showingPrefix: "{{formatted}} ",
@@ -96,7 +95,6 @@ export const trProfile = {
     monthCount: "{{formatted}} kayıt",
     loadOlder: "Daha eskiyi yükle",
     loadingOlder: "Yükleniyor…",
-    channels: { movie: "Film", serial: "Dizi" },
     unknownMonth: "BİL",
     undated: "TARİHSİZ",
     noArt: "Görsel yok",

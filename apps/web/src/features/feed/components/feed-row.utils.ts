@@ -37,22 +37,15 @@ export const inferFeedChannel = (item: FeedItem): FeedChannel | null => {
 export const feedChannelMeta: Record<
   FeedChannel,
   {
-    label: string;
     color: string;
     tint: string;
   }
 > = {
   movie: {
-    get label() {
-      return translate("feed.channels.movie");
-    },
     color: "var(--module-movie)",
     tint: "rgba(0, 255, 136, 0.08)",
   },
   serial: {
-    get label() {
-      return translate("feed.channels.serial");
-    },
     color: "var(--module-serial)",
     tint: "rgba(0, 207, 255, 0.08)",
   },

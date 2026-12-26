@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { TranslationKey } from "@/features/locale/i18n";
+import { useLocale } from "@/features/locale/useLocale";
 
 export type ProfileTab =
   | "overview"
@@ -61,6 +62,7 @@ type IndicatorRect = { left: number; width: number };
 
 export const ProfileTabs = ({ username, activeTab, hideStats = false }: ProfileTabsProps) => {
   const { t } = useTranslation();
+  const locale = useLocale();
   const tabRefs = useRef<Partial<Record<ProfileTab, HTMLAnchorElement>>>({});
   const [indicator, setIndicator] = useState<IndicatorRect | null>(null);
 
@@ -71,7 +73,7 @@ export const ProfileTabs = ({ username, activeTab, hideStats = false }: ProfileT
       // Phones scroll the tab row; keep the current tab in sight.
       activeElement.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     }
-  }, [activeTab]);
+  }, [activeTab, locale]);
 
   return (
     <nav

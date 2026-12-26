@@ -180,6 +180,28 @@ describe("profile chrome in Turkish", () => {
     expect(screen.getByRole("link", { name: "Listeler" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "İstatistikler" })).toBeInTheDocument();
   });
+
+  it("re-measures the active tab indicator after a live locale switch", async () => {
+    setActiveLocale("en", { persist: false });
+    renderWithProviders(<ProfileTabs username="glory42" activeTab="diary" />);
+
+    const link = await screen.findByRole("link", { name: "Diary" });
+    const nav = screen.getByRole("navigation", { name: "Profile sections" });
+    const indicator = nav.querySelector("div");
+    expect(indicator).toBeTruthy();
+
+    Object.defineProperty(link, "offsetLeft", { configurable: true, value: 44 });
+    Object.defineProperty(link, "offsetWidth", { configurable: true, value: 90 });
+    act(() => {
+      setActiveLocale("tr", { persist: false });
+    });
+
+    expect(await screen.findByRole("link", { name: "Günlük" })).toBe(link);
+    expect(indicator).toHaveStyle({
+      transform: "translateX(44px)",
+      width: "90px",
+    });
+  });
 });
 
 describe("diary and review rows in Turkish", () => {
