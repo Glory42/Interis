@@ -1,8 +1,10 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { loadCardImageList, loadCardImages } from "../share-card-image.helper";
 import { avatar, box, cardFrame, clampChars, kicker, posterMosaic, statBlock, text } from "../share-card-elements";
 import { CARD_COLORS, CARD_FONTS } from "../share-card-theme";
 import { renderShareImage } from "../render-share-card";
 import type { ShareCard } from "../share-card.types";
+import { cardLabel, formatCardNumber, shareCardCopy } from "../share-card-copy";
 
 export type RecapCardInput = {
   displayName: string;
@@ -16,14 +18,19 @@ export type RecapCardInput = {
   // The top genre or director, e.g. { label: "Top director", value: "Agnès Varda" }.
   highlight: { label: string; value: string } | null;
   posterUrls: string[];
+  locale?: Locale;
 };
 
 const POSTER = { width: 150, height: 225 };
 
 export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard> => {
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const copy = shareCardCopy(locale);
   const posterUrls = input.posterUrls.slice(0, 4);
   const [own, posters] = await Promise.all([loadCardImages({ avatar: input.avatarUrl }), loadCardImageList(posterUrls)]);
-  const heading = input.isPartialYear ? `${input.year} so far` : `${input.year} in review`;
+  const heading = input.isPartialYear
+    ? copy.recapPartialHeading(input.year)
+    : copy.recapFullHeading(input.year);
 
   const body = box(
     { width: "100%", gap: 56 },
@@ -31,7 +38,7 @@ export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard>
       { flexDirection: "column", flexGrow: 1, flexShrink: 1, width: 0, gap: 26 },
       box(
         { alignItems: "center", gap: 20 },
-        avatar(own.images.avatar, input.displayName, 64),
+        avatar(own.images.avatar, input.displayName, 64, locale),
         box(
           { flexDirection: "column", gap: 4, flexShrink: 1 },
           text({ fontFamily: CARD_FONTS.display, fontSize: 30, lineHeight: 1.1, lineClamp: 1 }, clampChars(input.displayName, 30)),
@@ -47,8 +54,8 @@ export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard>
             { gap: 48, marginTop: "auto" },
             ...input.stats.map((entry) =>
               statBlock({
-                label: entry.label,
-                value: entry.value.toLocaleString("en-US"),
+                label: cardLabel(entry.label, locale),
+                value: formatCardNumber(entry.value, locale),
                 valueSize: 76,
                 valueLineHeight: 1,
                 valueLetterSpacing: -2,
@@ -58,11 +65,11 @@ export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard>
               }),
             ),
           )
-        : text({ fontSize: 26, lineHeight: 1.4, color: CARD_COLORS.muted, marginTop: "auto" }, "Nothing logged yet — the reel is still loading."),
+        : text({ fontSize: 26, lineHeight: 1.4, color: CARD_COLORS.muted, marginTop: "auto" }, copy.recapEmpty),
       input.highlight &&
         box(
           { alignItems: "center", gap: 16 },
-          kicker(input.highlight.label, CARD_COLORS.primary),
+          kicker(cardLabel(input.highlight.label, locale), CARD_COLORS.primary),
           text({ fontFamily: CARD_FONTS.display, fontSize: 28, lineClamp: 1 }, clampChars(input.highlight.value, 40)),
         ),
     ),
@@ -75,6 +82,8 @@ export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard>
     }),
   );
 
-  const image = await renderShareImage(cardFrame({ kind: "Year in review", accent: CARD_COLORS.primary, body }));
+  const image = await renderShareImage(
+    cardFrame({ kind: copy.yearInReview, accent: CARD_COLORS.primary, body, locale }),
+  );
   return { image, complete: own.complete && posters.complete };
 };

@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "../../../infrastructure/database/db";
 import { user } from "../../../infrastructure/database/auth.entity";
+import { profiles } from "../../users/users.entity";
 import { pushPreferences, pushSubscriptions } from "../push.entity";
 
 export type PushDeliveryTarget = Awaited<
@@ -66,9 +67,11 @@ export class PushSubscriptionsRepository {
         likes: pushPreferences.likes,
         comments: pushPreferences.comments,
         moderation: pushPreferences.moderation,
+        locale: profiles.locale,
       })
       .from(pushSubscriptions)
       .leftJoin(pushPreferences, eq(pushPreferences.userId, pushSubscriptions.userId))
+      .leftJoin(profiles, eq(profiles.userId, pushSubscriptions.userId))
       .where(eq(pushSubscriptions.userId, userId));
   }
 

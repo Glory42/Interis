@@ -55,6 +55,13 @@ Every public endpoint accepts an optional `locale` query parameter:
 - Public `Cache-Control` and `Vary` headers are unchanged. The server response cache keys by the full request URL (`req.originalUrl`), so `en` and `tr` responses are cached separately and never mixed.
 - Public GET handlers only read translation overlays; they never write translation rows.
 
+### Link previews, share cards and push copy
+
+- `/api/public/meta/*` and `/api/public/og/*.jpg` accept the same optional `?locale=tr` opt-in; missing, `en`, unsupported or malformed values keep the existing English copy and URLs byte-for-byte.
+- Turkish link-preview metadata localizes the generated copy and media titles where a Turkish overlay exists, and its generated card `image` URL carries `locale=tr` (alongside any content `v=` version). Turkish share cards render localized text and Intl-formatted numbers/ratings.
+- Public caches and the server card cache key on the full URL/locale, so English and Turkish metadata/cards are cached separately and never mixed. `Accept-Language` remains ignored; user-authored content is never translated.
+- Browser push payloads use each recipient's stored `profile.locale` (`en` or `tr`, English fallback) for notification and moderation copy while keeping the same deep-link URLs and payload privacy.
+
 ## Rate limiting
 
 Public routes use a dedicated per-IP limiter:

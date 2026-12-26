@@ -1,8 +1,10 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { loadCardImageList, loadCardImages } from "../share-card-image.helper";
 import { box, clampChars, h, text } from "../share-card-elements";
 import { CARD_FONTS, STORY_CARD_HEIGHT, STORY_CARD_WIDTH } from "../share-card-theme";
 import { renderShareImage } from "../render-share-card";
 import type { ShareCard } from "../share-card.types";
+import { cardLabel, formatCardNumber, shareCardCopy, type ShareCardCopy } from "../share-card-copy";
 
 export type RecapStoryCardInput = {
   displayName: string;
@@ -20,6 +22,7 @@ export type RecapStoryCardInput = {
   backdropUrl?: string | null;
   topFilmTitle?: string | null;
   posterUrls: string[];
+  locale?: Locale;
 };
 
 const STORY = {
@@ -37,7 +40,12 @@ const STORY = {
 const WALL = { columns: 4, width: 220, height: 330, gap: 16 };
 const CARD_PADDING = 72;
 
-const storyAvatar = (src: string | null, name: string, size: number) =>
+const storyAvatar = (
+  src: string | null,
+  name: string,
+  size: number,
+  locale: Locale,
+) =>
   src
     ? h("img", {
         src,
@@ -57,11 +65,11 @@ const storyAvatar = (src: string | null, name: string, size: number) =>
         },
         text(
           { fontFamily: CARD_FONTS.display, fontSize: size * 0.45, color: STORY.primary },
-          (name.trim()[0] ?? "?").toUpperCase(),
+          cardLabel(name.trim()[0] ?? "?", locale),
         ),
       );
 
-const storyPoster = (src: string | null, index: number) =>
+const storyPoster = (src: string | null, index: number, copy: ShareCardCopy) =>
   src
     ? h("img", {
         src,
@@ -87,7 +95,7 @@ const storyPoster = (src: string | null, index: number) =>
         },
         text(
           { fontFamily: CARD_FONTS.mono, fontSize: 18, letterSpacing: 2, color: STORY.faint },
-          `FILM ${String(index + 1).padStart(2, "0")}`,
+          `${copy.storyPosterPrefix} ${String(index + 1).padStart(2, "0")}`,
         ),
       );
 
@@ -127,6 +135,8 @@ const stat = (label: string, value: string, divider: boolean) =>
   );
 
 export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<ShareCard> => {
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const copy = shareCardCopy(locale);
   const posterUrls = input.posterUrls.slice(0, WALL.columns * 2);
   const [own, posters] = await Promise.all([
     loadCardImages({ avatar: input.avatarUrl, backdrop: input.backdropUrl ?? null }),
@@ -185,12 +195,12 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
         ),
         text(
           { fontFamily: CARD_FONTS.mono, fontSize: 22, letterSpacing: 4, color: STORY.muted },
-          `${input.year} RECAP`,
+          `${input.year} ${copy.storyRecapSuffix}`,
         ),
       ),
       box(
         { width: "100%", flexDirection: "row", alignItems: "center", gap: 20, marginTop: 34 },
-        storyAvatar(own.images.avatar, input.displayName, 76),
+        storyAvatar(own.images.avatar, input.displayName, 76, locale),
         box(
           { flexDirection: "column", gap: 4, minWidth: 0 },
           text(
@@ -213,7 +223,7 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
         { width: "100%", flexDirection: "column", gap: 0, marginTop: 56 },
         text(
           { fontFamily: CARD_FONTS.mono, fontSize: 26, letterSpacing: 4, color: STORY.film },
-          "THIS YEAR, YOU WERE",
+          copy.storyThisYear,
         ),
         text(
           {
@@ -226,7 +236,7 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
             textTransform: "uppercase",
             color: STORY.fg,
           },
-          clampChars(input.persona.name, 28),
+          clampChars(cardLabel(input.persona.name, locale), 28),
         ),
         text(
           {
@@ -253,14 +263,14 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
       ),
       box(
         { width: "100%", flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 30 },
-        ...input.persona.traits.slice(0, 5).map(trait),
+        ...input.persona.traits.slice(0, 5).map((label) => trait(cardLabel(label, locale))),
       ),
       posterUrls.length > 0
         ? box(
             { width: "100%", flexDirection: "column", marginTop: 34 },
             text(
               { fontFamily: CARD_FONTS.mono, fontSize: 20, letterSpacing: 4, color: STORY.film },
-              "THE YEAR IN FRAMES",
+              copy.storyYearInFrames,
             ),
             box(
               {
@@ -270,7 +280,7 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
                 gap: WALL.gap,
                 marginTop: 14,
               },
-              ...posters.images.map((image, index) => storyPoster(image, index)),
+              ...posters.images.map((image, index) => storyPoster(image, index, copy)),
             ),
           )
         : null,
@@ -279,7 +289,7 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
             { width: "100%", flexDirection: "column", gap: 6, marginTop: 34 },
             text(
               { fontFamily: CARD_FONTS.mono, fontSize: 18, letterSpacing: 4, color: STORY.film },
-              "FILM OF THE YEAR",
+              copy.storyFilmOfYear,
             ),
             text(
               {
@@ -302,10 +312,10 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
           paddingTop: 24,
           borderTop: `1px solid ${STORY.line}`,
         },
-        stat("FILMS", input.totals.films.toLocaleString("en-US"), false),
-        stat("SERIES", input.totals.series.toLocaleString("en-US"), true),
-        stat("EPISODES", input.totals.episodes.toLocaleString("en-US"), true),
-        stat("HOURS", input.totals.hours.toLocaleString("en-US"), true),
+        stat(copy.storyFilms, formatCardNumber(input.totals.films, locale), false),
+        stat(copy.storySeries, formatCardNumber(input.totals.series, locale), true),
+        stat(copy.storyEpisodes, formatCardNumber(input.totals.episodes, locale), true),
+        stat(copy.storyHours, formatCardNumber(input.totals.hours, locale), true),
       ),
       box(
         {
@@ -319,7 +329,7 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
         },
         text(
           { fontFamily: CARD_FONTS.mono, fontSize: 18, letterSpacing: 2, color: STORY.faint },
-          input.isPartialYear ? `${input.year} SO FAR` : "A YEAR IN THE DARK",
+          input.isPartialYear ? copy.storyPartialFooter(input.year) : copy.storyFullFooter,
         ),
         text(
           { fontFamily: CARD_FONTS.mono, fontSize: 18, letterSpacing: 2, color: STORY.faint },

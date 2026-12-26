@@ -103,6 +103,22 @@ describe("createPublicResponseCache", () => {
     expect(trAgain.res.sentBodies).toEqual([{ title: "Türkçe" }]);
   });
 
+  it("caches English and Turkish share meta separately by locale URL", () => {
+    const cache = createPublicResponseCache({ ttlMs: 60_000, maxEntries: 10 });
+    const respond = (text: string) => (res: Response) => res.status(200).json({ title: text });
+
+    const en = run(cache, "/api/public/meta/profile/alice", respond("Alice"));
+    const tr = run(cache, "/api/public/meta/profile/alice?locale=tr", respond("Alice TR"));
+    const enHit = run(cache, "/api/public/meta/profile/alice", respond("Changed"));
+    const trHit = run(cache, "/api/public/meta/profile/alice?locale=tr", respond("Changed"));
+
+    expect([en.handlerCalls, tr.handlerCalls, enHit.handlerCalls, trHit.handlerCalls]).toEqual([
+      1, 1, 0, 0,
+    ]);
+    expect(enHit.res.sentBodies).toEqual([{ title: "Alice" }]);
+    expect(trHit.res.sentBodies).toEqual([{ title: "Alice TR" }]);
+  });
+
   it("evicts the oldest entry once full, and is a pass-through when ttl is 0", () => {
     const cache = createPublicResponseCache({ ttlMs: 60_000, maxEntries: 1 });
     const respond = (res: Response) => res.status(200).json({});

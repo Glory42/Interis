@@ -62,6 +62,19 @@ describe("Year in Review link preview (/api/public/meta/recap, /api/public/og/re
     expect(card.headers.get("cache-control")).toBe("public, max-age=3600, s-maxage=21600");
     const bytes = new Uint8Array(await card.arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+
+    const tr = await getMeta(`/${username}/2025?locale=tr`);
+    expect(tr.body).toMatchObject({
+      kind: "recap",
+      title: `${username} · 2025 incelemesi`,
+      description: "Interis'te 1 film ve 4 saat. En çok izlenen yönetmen: Ada Lens.",
+    });
+    expect(tr.body?.image).toMatch(
+      new RegExp(`^/api/public/og/recap/${username}/2025\\.jpg\\?v=[0-9a-f]{10}&locale=tr$`),
+    );
+    const trCard = await apiRequest(baseUrl(), tr.body!.image!);
+    expect(trCard.status).toBe(200);
+    expect(trCard.headers.get("content-type")).toBe("image/jpeg");
   });
 
   it("reads the current year as so far, and still previews an empty year", async () => {

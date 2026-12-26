@@ -1,12 +1,13 @@
+import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import {
-  listShareText,
-  mediaShareText,
-  personShareText,
-  profileShareText,
-  recapShareText,
-  reviewShareText,
-  seasonShareText,
-  shareCardPath,
+  listShareTextForLocale,
+  mediaShareTextForLocale,
+  personShareTextForLocale,
+  profileShareTextForLocale,
+  recapShareTextForLocale,
+  reviewShareTextForLocale,
+  seasonShareTextForLocale,
+  shareCardPathForLocale,
 } from "@interis/core";
 import { tmdbImageUrl } from "../../../infrastructure/tmdb/tmdb-images.helper";
 import { recapVersion } from "../helpers/recap-share.helper";
@@ -16,92 +17,120 @@ import { PublicShareReadService } from "./public-share-read.service";
 // Link-preview meta per shareable page. `path` is relative to the web app's origin and a
 // relative `image` to the API's, so neither depends on which host served the request.
 export class PublicMetaService {
-  static async review(username: string, reviewId: string): Promise<ShareMeta | null> {
-    const review = await PublicShareReadService.getReview(reviewId);
+  static async review(
+    username: string,
+    reviewId: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<ShareMeta | null> {
+    const review = await PublicShareReadService.getReview(reviewId, locale);
     if (!review || review.authorUsername !== username) return null;
     return {
       kind: "review",
       ogType: "article",
-      ...reviewShareText(review),
-      image: shareCardPath("review", review.id, review.version),
+      ...reviewShareTextForLocale(review, locale),
+      image: shareCardPathForLocale("review", review.id, review.version, locale),
       path: `/reviews/${encodeURIComponent(username)}/${review.id}`,
     };
   }
 
-  static async profile(username: string): Promise<ShareMeta | null> {
+  static async profile(username: string, locale: Locale = DEFAULT_LOCALE): Promise<ShareMeta | null> {
     const profile = await PublicShareReadService.getProfile(username);
     if (!profile) return null;
     return {
       kind: "profile",
       ogType: "profile",
-      ...profileShareText(profile),
-      image: shareCardPath("profile", profile.username),
+      ...profileShareTextForLocale(profile, locale),
+      image: shareCardPathForLocale("profile", profile.username, undefined, locale),
       path: `/profile/${encodeURIComponent(profile.username)}`,
     };
   }
 
-  static async list(listId: string): Promise<ShareMeta | null> {
+  static async list(listId: string, locale: Locale = DEFAULT_LOCALE): Promise<ShareMeta | null> {
     const list = await PublicShareReadService.getList(listId);
     if (!list) return null;
     return {
       kind: "list",
       ogType: "website",
       // By username, as the in-app List page (and its <head>) names the owner.
-      ...listShareText({ ...list, ownerName: list.ownerUsername }),
-      image: shareCardPath("list", list.id, list.version),
+      ...listShareTextForLocale({ ...list, ownerName: list.ownerUsername }, locale),
+      image: shareCardPathForLocale("list", list.id, list.version, locale),
       path: `/profile/${encodeURIComponent(list.ownerUsername)}/lists/${list.id}`,
     };
   }
 
-  static async recap(username: string, year: number): Promise<ShareMeta | null> {
-    const recap = await PublicShareReadService.getYearReview(username, year);
+  static async recap(
+    username: string,
+    year: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<ShareMeta | null> {
+    const recap = await PublicShareReadService.getYearReview(username, year, locale);
     if (!recap) return null;
     return {
       kind: "recap",
       ogType: "website",
-      ...recapShareText(recap),
-      image: shareCardPath("recap", `${recap.user.username}/${year}`, recapVersion(recap)),
+      ...recapShareTextForLocale(recap, locale),
+      image: shareCardPathForLocale(
+        "recap",
+        `${recap.user.username}/${year}`,
+        recapVersion(recap),
+        locale,
+      ),
       path: `/recap/${encodeURIComponent(recap.user.username)}/${year}`,
     };
   }
 
-  static async film(tmdbId: number): Promise<ShareMeta | null> {
-    const film = await PublicShareReadService.getFilm(tmdbId, { withRating: false });
+  static async film(tmdbId: number, locale: Locale = DEFAULT_LOCALE): Promise<ShareMeta | null> {
+    const film = await PublicShareReadService.getFilm(tmdbId, { withRating: false, locale });
     if (!film) return null;
     return {
       kind: "film",
       ogType: "video.movie",
-      ...mediaShareText(film),
-      image: shareCardPath("movie", tmdbId),
+      ...mediaShareTextForLocale(film, locale),
+      image: shareCardPathForLocale("movie", tmdbId, undefined, locale),
       path: `/movies/${tmdbId}`,
     };
   }
 
-  static async series(tmdbId: number, seasonNumber?: number): Promise<ShareMeta | null> {
-    const series = await PublicShareReadService.getSeries(tmdbId, { withRating: false });
+  static async series(
+    tmdbId: number,
+    seasonNumber?: number,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<ShareMeta | null> {
+    const series = await PublicShareReadService.getSeries(tmdbId, { withRating: false, locale });
     if (!series) return null;
-    const text = mediaShareText(series);
+    const text = mediaShareTextForLocale(series, locale);
+    const image = shareCardPathForLocale("serial", tmdbId, undefined, locale);
     if (seasonNumber === undefined) {
-      return { kind: "series", ogType: "video.tv_show", ...text, image: shareCardPath("serial", tmdbId), path: `/serials/${tmdbId}` };
+      return {
+        kind: "series",
+        ogType: "video.tv_show",
+        ...text,
+        image,
+        path: `/serials/${tmdbId}`,
+      };
     }
 
     if (series.numberOfSeasons !== null && seasonNumber > series.numberOfSeasons) return null;
     return {
       kind: "season",
       ogType: "video.tv_show",
-      ...seasonShareText(series, seasonNumber),
-      image: shareCardPath("serial", tmdbId),
+      ...seasonShareTextForLocale(series, seasonNumber, locale),
+      image,
       path: `/serials/${tmdbId}/season/${seasonNumber}`,
     };
   }
 
-  static async person(role: "actor" | "director", slug: string): Promise<ShareMeta | null> {
+  static async person(
+    role: "actor" | "director",
+    slug: string,
+    locale: Locale = DEFAULT_LOCALE,
+  ): Promise<ShareMeta | null> {
     const person = await PublicShareReadService.getPerson(slug);
     if (!person) return null;
     return {
       kind: "person",
       ogType: "profile",
-      ...personShareText({ name: person.name, role }),
+      ...personShareTextForLocale({ name: person.name, role }, locale),
       image: tmdbImageUrl(person.profilePath, "h632"),
       path: `/${role}/${encodeURIComponent(person.slug)}`,
     };
