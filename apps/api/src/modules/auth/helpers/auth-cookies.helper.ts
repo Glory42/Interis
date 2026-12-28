@@ -1,6 +1,6 @@
 import type { CookieOptions, Response } from "express";
 import { env } from "../../../infrastructure/config/env";
-import type { IssuedSession } from "../types/auth.types";
+import type { AccessTokenSession, IssuedSession } from "../types/auth.types";
 
 const isProduction = env.NODE_ENV === "production";
 
@@ -11,11 +11,15 @@ const baseCookieOptions: CookieOptions = {
   path: "/",
 };
 
-export const setAuthCookies = (res: Response, session: IssuedSession): void => {
+export const setAccessCookie = (res: Response, session: AccessTokenSession): void => {
   res.cookie(env.AUTH_ACCESS_COOKIE_NAME, session.accessToken, {
     ...baseCookieOptions,
     expires: session.accessTokenExpiresAt,
   });
+};
+
+export const setAuthCookies = (res: Response, session: IssuedSession): void => {
+  setAccessCookie(res, session);
 
   res.cookie(env.AUTH_REFRESH_COOKIE_NAME, session.refreshToken, {
     ...baseCookieOptions,

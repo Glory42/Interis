@@ -6,7 +6,12 @@ import {
   type AuthSessionRow,
 } from "../repositories/auth-sessions.repository";
 import { TokenService } from "./token.service";
-import type { IssuedSession, SessionDeviceInfo } from "../types/auth.types";
+import type {
+  AccessTokenSession,
+  CookieRefreshResult,
+  IssuedSession,
+  SessionDeviceInfo,
+} from "../types/auth.types";
 
 const isActive = (session: Pick<AuthSessionRow, "revokedAt" | "expiresAt">): boolean => {
   return !session.revokedAt && session.expiresAt.getTime() > Date.now();
@@ -16,12 +21,17 @@ const isActive = (session: Pick<AuthSessionRow, "revokedAt" | "expiresAt">): boo
 // recognised as theft (see rotateRefreshToken), then pruned.
 const DEAD_SESSION_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
-const issueForSession = async (
+// When the access token expires, a page load fires several authenticated
+// requests in parallel — all carrying the same refresh cookie. One request
+// rotates the token; the rest present the just-superseded one. Treat that as
+// benign concurrent use for a short window instead of token theft, otherwise
+// the browser's own parallel requests revoke the session (the logout bug).
+export const REFRESH_REUSE_GRACE_MS = 30 * 1000;
+
+const issueAccessSession = async (
   sessionId: string,
   userId: string,
-  refreshToken: string,
-  refreshTokenExpiresAt: Date,
-): Promise<IssuedSession> => {
+): Promise<AccessTokenSession> => {
   const accessToken = await TokenService.signAccessToken({ userId, sessionId });
 
   return {
@@ -29,9 +39,42 @@ const issueForSession = async (
     userId,
     accessToken,
     accessTokenExpiresAt: new Date(Date.now() + env.JWT_ACCESS_TTL_SECONDS * 1000),
+  };
+};
+
+const issueForSession = async (
+  sessionId: string,
+  userId: string,
+  refreshToken: string,
+  refreshTokenExpiresAt: Date,
+): Promise<IssuedSession> => {
+  const access = await issueAccessSession(sessionId, userId);
+
+  return {
+    ...access,
     refreshToken,
     refreshTokenExpiresAt,
   };
+};
+
+const rotateCurrentSession = async (
+  session: AuthSessionRow,
+  presentedHash: string,
+): Promise<IssuedSession | null> => {
+  const newRefreshToken = TokenService.generateOpaqueToken();
+  const newExpiresAt = new Date(Date.now() + env.REFRESH_TOKEN_TTL_SECONDS * 1000);
+
+  const didRotate = await AuthSessionsRepository.rotateRefreshTokenIfCurrent(
+    session.id,
+    presentedHash,
+    TokenService.hashOpaqueToken(newRefreshToken),
+    newExpiresAt,
+  );
+  if (!didRotate) {
+    return null;
+  }
+
+  return issueForSession(session.id, session.userId, newRefreshToken, newExpiresAt);
 };
 
 export class SessionService {
@@ -94,9 +137,11 @@ export class SessionService {
     return session !== null && isActive(session);
   }
 
-  // Rotate-on-use: a valid refresh token issues a new access+refresh pair
-  // and the old refresh hash is kept one generation back (see
-  // `previousRefreshTokenHash`) so replaying it is detectable.
+  // Strict rotate-on-use (native Bearer transport): a valid refresh token
+  // issues a new access+refresh pair and the old refresh hash is kept one
+  // generation back (see `previousRefreshTokenHash`) so replaying it is
+  // detectable. Native clients single-flight their refresh, so any replay is
+  // treated as theft and kills the session.
   static async rotateRefreshToken(refreshToken: string): Promise<IssuedSession | null> {
     const hash = TokenService.hashOpaqueToken(refreshToken);
     const session = await AuthSessionsRepository.findByRefreshTokenHash(hash);
@@ -106,17 +151,12 @@ export class SessionService {
         return null;
       }
 
-      const newRefreshToken = TokenService.generateOpaqueToken();
-      const newExpiresAt = new Date(Date.now() + env.REFRESH_TOKEN_TTL_SECONDS * 1000);
-
-      await AuthSessionsRepository.rotateRefreshToken(
-        session.id,
-        hash,
-        TokenService.hashOpaqueToken(newRefreshToken),
-        newExpiresAt,
-      );
-
-      return issueForSession(session.id, session.userId, newRefreshToken, newExpiresAt);
+      const issued = await rotateCurrentSession(session, hash);
+      if (issued) {
+        return issued;
+      }
+      // Lost a concurrent rotation — fall through so the previous-token
+      // reuse check below runs against the hash that just became previous.
     }
 
     // Not the current refresh token for any session — check whether it's a
@@ -129,6 +169,42 @@ export class SessionService {
       await AuthSessionsRepository.revoke(replayedSession.id);
     }
 
+    return null;
+  }
+
+  // Cookie transport refresh: same rotation core, but tolerates the
+  // just-superseded refresh token for a short grace window because browsers
+  // fan out parallel requests with the same cookie when the access token
+  // expires. The grace path only mints an access token; the request that won
+  // the rotation already responded with the new refresh cookie.
+  static async refreshCookieSession(refreshToken: string): Promise<CookieRefreshResult | null> {
+    const hash = TokenService.hashOpaqueToken(refreshToken);
+    const session = await AuthSessionsRepository.findByRefreshTokenHash(hash);
+
+    if (session) {
+      if (!isActive(session)) {
+        return null;
+      }
+
+      const issued = await rotateCurrentSession(session, hash);
+      if (issued) {
+        return { rotated: true, session: issued };
+      }
+    }
+
+    const previousSession = await AuthSessionsRepository.findByPreviousRefreshTokenHash(hash);
+    if (!previousSession || !isActive(previousSession)) {
+      return null;
+    }
+
+    if (Date.now() - previousSession.updatedAt.getTime() <= REFRESH_REUSE_GRACE_MS) {
+      return {
+        rotated: false,
+        session: await issueAccessSession(previousSession.id, previousSession.userId),
+      };
+    }
+
+    await AuthSessionsRepository.revoke(previousSession.id);
     return null;
   }
 

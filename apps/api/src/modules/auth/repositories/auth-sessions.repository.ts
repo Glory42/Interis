@@ -72,20 +72,33 @@ export class AuthSessionsRepository {
     return row ?? null;
   }
 
-  static async rotateRefreshToken(
+  // Compare-and-swap on the current hash so concurrent refresh requests can't
+  // both rotate the same token; the loser sees false and handles the previous
+  // token path instead of overwriting the winner's hash.
+  static async rotateRefreshTokenIfCurrent(
     id: string,
-    previousRefreshTokenHash: string,
+    expectedRefreshTokenHash: string,
     newRefreshTokenHash: string,
     expiresAt: Date,
-  ): Promise<void> {
-    await db
+  ): Promise<boolean> {
+    const updated = await db
       .update(authSessions)
       .set({
-        previousRefreshTokenHash,
+        previousRefreshTokenHash: expectedRefreshTokenHash,
         refreshTokenHash: newRefreshTokenHash,
         expiresAt,
       })
-      .where(eq(authSessions.id, id));
+      .where(
+        and(
+          eq(authSessions.id, id),
+          eq(authSessions.refreshTokenHash, expectedRefreshTokenHash),
+          isNull(authSessions.revokedAt),
+          gt(authSessions.expiresAt, new Date()),
+        ),
+      )
+      .returning({ id: authSessions.id });
+
+    return updated.length > 0;
   }
 
   static async revoke(id: string): Promise<void> {

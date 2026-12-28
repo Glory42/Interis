@@ -4,7 +4,7 @@ const insertMock = mock(() => Promise.resolve());
 const findByIdMock = mock(() => Promise.resolve<unknown>(null));
 const findByRefreshTokenHashMock = mock(() => Promise.resolve<unknown>(null));
 const findByPreviousRefreshTokenHashMock = mock(() => Promise.resolve<unknown>(null));
-const rotateRefreshTokenMock = mock(() => Promise.resolve());
+const rotateRefreshTokenIfCurrentMock = mock(() => Promise.resolve(true));
 const revokeMock = mock(() => Promise.resolve());
 const revokeAllForUserMock = mock(() => Promise.resolve());
 const listActiveForUserMock = mock(() => Promise.resolve([]));
@@ -17,7 +17,7 @@ mock.module("../../../src/modules/auth/repositories/auth-sessions.repository", (
     findById: findByIdMock,
     findByRefreshTokenHash: findByRefreshTokenHashMock,
     findByPreviousRefreshTokenHash: findByPreviousRefreshTokenHashMock,
-    rotateRefreshToken: rotateRefreshTokenMock,
+    rotateRefreshTokenIfCurrent: rotateRefreshTokenIfCurrentMock,
     revoke: revokeMock,
     revokeAllForUser: revokeAllForUserMock,
     listActiveForUser: listActiveForUserMock,
@@ -36,6 +36,7 @@ const activeSession = (overrides: Partial<Record<string, unknown>> = {}) => ({
   previousRefreshTokenHash: null,
   revokedAt: null,
   expiresAt: new Date(Date.now() + 60_000),
+  updatedAt: new Date(),
   ...overrides,
 });
 
@@ -45,7 +46,8 @@ describe("SessionService (unit)", () => {
     findByIdMock.mockClear();
     findByRefreshTokenHashMock.mockClear();
     findByPreviousRefreshTokenHashMock.mockClear();
-    rotateRefreshTokenMock.mockClear();
+    rotateRefreshTokenIfCurrentMock.mockClear();
+    rotateRefreshTokenIfCurrentMock.mockResolvedValue(true);
     revokeMock.mockClear();
     revokeAllForUserMock.mockClear();
     listActiveForUserMock.mockClear();
@@ -123,7 +125,7 @@ describe("SessionService (unit)", () => {
     expect(issued).not.toBeNull();
     expect(issued?.sessionId).toBe(session.id);
     expect(issued?.userId).toBe(session.userId);
-    expect(rotateRefreshTokenMock).toHaveBeenCalledTimes(1);
+    expect(rotateRefreshTokenIfCurrentMock).toHaveBeenCalledTimes(1);
     expect(revokeMock).not.toHaveBeenCalled();
   });
 
@@ -135,7 +137,57 @@ describe("SessionService (unit)", () => {
     const issued = await SessionService.rotateRefreshToken("some-refresh-token");
 
     expect(issued).toBeNull();
-    expect(rotateRefreshTokenMock).not.toHaveBeenCalled();
+    expect(rotateRefreshTokenIfCurrentMock).not.toHaveBeenCalled();
+  });
+
+  it("refreshCookieSession rotates the current token and returns a refresh pair", async () => {
+    findByRefreshTokenHashMock.mockResolvedValueOnce(activeSession());
+
+    const result = await SessionService.refreshCookieSession("current-refresh-token");
+
+    expect(result?.rotated).toBe(true);
+    expect(result?.session.sessionId).toBe("session-1");
+    expect("refreshToken" in (result?.session ?? {})).toBe(true);
+    expect(rotateRefreshTokenIfCurrentMock).toHaveBeenCalledTimes(1);
+    expect(revokeMock).not.toHaveBeenCalled();
+  });
+
+  it("refreshCookieSession tolerates the previous token during the grace window without rotating again", async () => {
+    findByRefreshTokenHashMock.mockResolvedValueOnce(null);
+    findByPreviousRefreshTokenHashMock.mockResolvedValueOnce(
+      activeSession({ updatedAt: new Date(Date.now() - 5_000) }),
+    );
+
+    const result = await SessionService.refreshCookieSession("stale-refresh-token");
+
+    expect(result?.rotated).toBe(false);
+    expect(result?.session.sessionId).toBe("session-1");
+    expect("refreshToken" in (result?.session ?? {})).toBe(false);
+    expect(rotateRefreshTokenIfCurrentMock).not.toHaveBeenCalled();
+    expect(revokeMock).not.toHaveBeenCalled();
+  });
+
+  it("refreshCookieSession handles losing the rotation race via the grace window", async () => {
+    findByRefreshTokenHashMock.mockResolvedValueOnce(activeSession());
+    rotateRefreshTokenIfCurrentMock.mockResolvedValueOnce(false);
+    findByPreviousRefreshTokenHashMock.mockResolvedValueOnce(activeSession());
+
+    const result = await SessionService.refreshCookieSession("contended-refresh-token");
+
+    expect(result?.rotated).toBe(false);
+    expect(revokeMock).not.toHaveBeenCalled();
+  });
+
+  it("refreshCookieSession revokes a previous token replayed after the grace window", async () => {
+    findByRefreshTokenHashMock.mockResolvedValueOnce(null);
+    findByPreviousRefreshTokenHashMock.mockResolvedValueOnce(
+      activeSession({ updatedAt: new Date(Date.now() - 60_000) }),
+    );
+
+    const result = await SessionService.refreshCookieSession("old-refresh-token");
+
+    expect(result).toBeNull();
+    expect(revokeMock).toHaveBeenCalledWith("session-1");
   });
 
   it("treats a replayed (already-rotated) refresh token as compromise and revokes the session", async () => {

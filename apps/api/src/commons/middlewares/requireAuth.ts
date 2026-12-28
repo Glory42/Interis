@@ -9,7 +9,7 @@ import { getBearerTokenFromHeaders } from "../auth/authorization.helper";
 import { SessionService } from "../../modules/auth/services/session.service";
 import { AuthUsersRepository } from "../../modules/auth/repositories/auth-users.repository";
 import { toAuthUser } from "../../modules/auth/helpers/auth-user-mapper.helper";
-import { setAuthCookies } from "../../modules/auth/helpers/auth-cookies.helper";
+import { setAccessCookie, setAuthCookies } from "../../modules/auth/helpers/auth-cookies.helper";
 import { sendUnauthorized, sendForbidden } from "../http/validation-response.helper";
 import { db } from "../../infrastructure/database/db";
 import { profiles } from "../../modules/users/users.entity";
@@ -71,26 +71,37 @@ export const requireAuth = async (
     return;
   }
 
-  const rotated = await SessionService.rotateRefreshToken(refreshToken);
-  if (!rotated) {
+  const refreshResult = await SessionService.refreshCookieSession(refreshToken);
+  if (!refreshResult) {
     sendUnauthorized(res);
     return;
   }
 
-  const userRow = await AuthUsersRepository.findById(rotated.userId);
+  const userRow = await AuthUsersRepository.findById(refreshResult.session.userId);
   if (!userRow) {
     sendUnauthorized(res);
     return;
   }
 
-  const profile = await resolveProfileFlags(rotated.userId);
+  const profile = await resolveProfileFlags(refreshResult.session.userId);
   if (profile?.isSuspended) {
     sendForbidden(res, "Account suspended");
     return;
   }
 
-  setAuthCookies(res, rotated);
+  // A concurrent request already rotated the refresh token and sent the new
+  // refresh cookie; only update the access cookie in the grace path so we
+  // don't overwrite the winner's refresh cookie.
+  if (refreshResult.rotated) {
+    setAuthCookies(res, refreshResult.session);
+  } else {
+    setAccessCookie(res, refreshResult.session);
+  }
   req.user = toAuthUser(userRow);
-  req.session = { id: rotated.sessionId, userId: rotated.userId, isAdmin: profile?.isAdmin ?? false };
+  req.session = {
+    id: refreshResult.session.sessionId,
+    userId: refreshResult.session.userId,
+    isAdmin: profile?.isAdmin ?? false,
+  };
   next();
 };
