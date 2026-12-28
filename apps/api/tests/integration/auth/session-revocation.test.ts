@@ -1,5 +1,8 @@
 import { SignJWT } from "jose";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { eq } from "drizzle-orm";
+import { db } from "../../../src/infrastructure/database/db";
+import { authSessions } from "../../../src/infrastructure/database/auth.entity";
 import { createCookieJar } from "../../support/app/cookie-jar";
 import { apiRequest } from "../../support/app/http-client";
 import { startTestServer, type RunningTestServer } from "../../support/app/test-server";
@@ -113,7 +116,7 @@ describe("session revocation and refresh rotation", () => {
     expect(setCookies.some((cookie) => cookie.startsWith(`${REFRESH_COOKIE}=`))).toBe(true);
   });
 
-  it("rejects a replayed refresh token and kills the whole session", async () => {
+  it("tolerates the just-rotated token within the grace window, then kills the session when replayed after it", async () => {
     const jar = createCookieJar();
     const auth = buildAuthCredentials("replay");
 
@@ -160,9 +163,26 @@ describe("session revocation and refresh rotation", () => {
     }
     const rotatedRefreshToken = rotatedRefreshCookie.split(";")[0]?.split("=")[1];
 
-    // Replaying the original (now-stale) refresh token should be treated as
-    // theft — the whole session gets revoked, including the freshly
-    // rotated token.
+    // A parallel request that still carries the old cookie lands inside the
+    // grace window: it gets a fresh access token but no refresh cookie (the
+    // winner already set it) and the session stays alive.
+    const graceResponse = await apiRequest(getServer().baseUrl, "/api/users/me", {
+      headers: {
+        cookie: `${ACCESS_COOKIE}=${await forgeExpiredAccessToken()}; ${REFRESH_COOKIE}=${originalRefreshToken}`,
+      },
+    });
+    expect(graceResponse.status).toBe(200);
+    const graceSetCookies = graceResponse.headers.getSetCookie?.() ?? [];
+    expect(graceSetCookies.some((cookie) => cookie.startsWith(`${ACCESS_COOKIE}=`))).toBe(true);
+    expect(graceSetCookies.some((cookie) => cookie.startsWith(`${REFRESH_COOKIE}=`))).toBe(false);
+
+    // Move the rotation outside the grace window: replaying the original
+    // token is now treated as theft and revokes the whole session.
+    await db
+      .update(authSessions)
+      .set({ updatedAt: new Date(Date.now() - 60_000) })
+      .where(eq(authSessions.userId, user.id));
+
     const replayResponse = await apiRequest(getServer().baseUrl, "/api/users/me", {
       headers: {
         cookie: `${ACCESS_COOKIE}=${await forgeExpiredAccessToken()}; ${REFRESH_COOKIE}=${originalRefreshToken}`,
@@ -176,5 +196,63 @@ describe("session revocation and refresh rotation", () => {
       },
     });
     expect(rotatedTokenResponse.status).toBe(401);
+  });
+
+  it("concurrent requests with the same refresh cookie all succeed and only one rotates it", async () => {
+    const jar = createCookieJar();
+    const auth = buildAuthCredentials("crace");
+
+    const signUpResponse = await apiRequest(
+      getServer().baseUrl,
+      "/api/auth/sign-up/email",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(auth),
+      },
+      jar,
+    );
+    expect(signUpResponse.ok).toBe(true);
+
+    const originalRefreshToken = jar.get(REFRESH_COOKIE);
+    if (!originalRefreshToken) {
+      throw new Error("Refresh token cookie not found after sign-up");
+    }
+
+    const secretKey = new TextEncoder().encode(process.env.JWT_ACCESS_SECRET);
+    const { user } = (await signUpResponse.json()) as { user: { id: string } };
+    const expiredAccessToken = await new SignJWT({ sid: "irrelevant-expired-session" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(user.id)
+      .setIssuedAt(Math.floor(Date.now() / 1000) - 3600)
+      .setExpirationTime(Math.floor(Date.now() / 1000) - 1800)
+      .sign(secretKey);
+    const cookie = `${ACCESS_COOKIE}=${expiredAccessToken}; ${REFRESH_COOKIE}=${originalRefreshToken}`;
+
+    const responses = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        apiRequest(getServer().baseUrl, "/api/users/me", { headers: { cookie } }),
+      ),
+    );
+    expect(responses.map((response) => response.status)).toEqual([200, 200, 200, 200, 200]);
+
+    const refreshSetCookies = responses.flatMap((response) =>
+      (response.headers.getSetCookie?.() ?? []).filter((setCookie) =>
+        setCookie.startsWith(`${REFRESH_COOKIE}=`),
+      ),
+    );
+    expect(refreshSetCookies).toHaveLength(1);
+    const rotatedRefreshToken = refreshSetCookies[0]?.split(";")[0]?.split("=")[1];
+    if (!rotatedRefreshToken) {
+      throw new Error("Rotated refresh token cookie not found");
+    }
+
+    // The winning token still owns a live session afterwards.
+    const followUp = await apiRequest(getServer().baseUrl, "/api/users/me", {
+      headers: {
+        cookie: `${ACCESS_COOKIE}=${expiredAccessToken}; ${REFRESH_COOKIE}=${rotatedRefreshToken}`,
+      },
+    });
+    expect(followUp.status).toBe(200);
   });
 });

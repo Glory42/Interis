@@ -30,3 +30,16 @@ export type IssuedSession = {
   refreshToken: string;
   refreshTokenExpiresAt: Date;
 };
+
+export type AccessTokenSession = Pick<
+  IssuedSession,
+  "sessionId" | "userId" | "accessToken" | "accessTokenExpiresAt"
+>;
+
+// `rotated: false` means the presented refresh token was the immediately
+// previous one, still inside the concurrent-reuse grace window: only a fresh
+// access token was issued and the browser must keep the refresh cookie the
+// winning request already set.
+export type CookieRefreshResult =
+  | { rotated: true; session: IssuedSession }
+  | { rotated: false; session: AccessTokenSession };
