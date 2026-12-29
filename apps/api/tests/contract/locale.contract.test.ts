@@ -23,7 +23,7 @@ import {
   updateLocaleInputSchema,
   userInteractionFilmSchema,
   userReviewSchema,
-  yearReviewTitleSchema,
+  interisWrapTitleSchema,
 } from "@interis/contracts";
 
 const expectDirectFallback = (
@@ -254,7 +254,7 @@ describe("additive translationFallback contract fields", () => {
       posterPath: null,
       releaseYear: 2020,
     });
-    expectDirectFallback(yearReviewTitleSchema, {
+    expectDirectFallback(interisWrapTitleSchema, {
       mediaType: "movie",
       tmdbId: 101,
       title: "Film",

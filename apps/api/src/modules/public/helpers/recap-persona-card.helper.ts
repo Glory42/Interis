@@ -1,13 +1,13 @@
 import { DEFAULT_LOCALE, type Locale } from "@interis/contracts";
 import { personaCopyForLocale } from "@interis/core";
-import type { YearReview } from "../../year-review/types/year-review.types";
+import type { InterisWrap } from "../../interis-wrap/types/interis-wrap.types";
 
-type Persona = NonNullable<YearReview["persona"]>;
+type Persona = NonNullable<InterisWrap["persona"]>;
 
 // English cards keep the server persona object; Turkish copy and trait rules
 // come from @interis/core so story slides and share cards share one source.
 export const localizedRecapPersona = (
-  recap: YearReview,
+  recap: InterisWrap,
   locale: Locale = DEFAULT_LOCALE,
 ): Persona | null => {
   const persona = recap.persona;

@@ -5,7 +5,7 @@ import { isUuid } from "../../../commons/helpers/uuid.helper";
 import { FilmsService } from "../../films/films.service";
 import { TvService } from "../../tv/tv.service";
 import { PeopleRepository } from "../../people/repositories/people.repository";
-import { YearReviewService } from "../../year-review/year-review.service";
+import { InterisWrapService } from "../../interis-wrap/interis-wrap.service";
 import { MediaTranslationService } from "../../media/services/media-translation.service";
 import { PublicShareRepository } from "../repositories/public-share.repository";
 
@@ -145,13 +145,13 @@ export class PublicShareReadService {
     };
   }
 
-  // The same cached Year in Review the recap page reads; null for an unknown or suspended user.
-  static async getYearReview(
+  // The same cached Interis Wrap the recap page reads; null for an unknown or suspended user.
+  static async getInterisWrap(
     username: string,
     year: number,
     locale: Locale = DEFAULT_LOCALE,
   ) {
-    return YearReviewService.read(username, year, locale);
+    return InterisWrapService.read(username, year, locale);
   }
 
   // Cached People only, like the in-app page: an unknown slug is a 404 there too.

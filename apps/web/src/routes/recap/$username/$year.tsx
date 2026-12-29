@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useIsOwnProfile } from "@/features/profile/hooks/useProfile";
-import { getYearReview } from "@/features/year-review/api";
-import { yearReviewKeys } from "@/features/year-review/hooks/useYearReview";
-import { buildStory } from "@/features/year-review/story/build-story";
-import { StoryPlayer } from "@/features/year-review/story/story-player";
-import { StorySlideRenderer } from "@/features/year-review/story/story-slide-renderer";
-import { shareStoryCard } from "@/features/year-review/story/story-share";
-import type { StoryActions, StorySlide } from "@/features/year-review/story/story.types";
-import { parseYearReviewYearParam } from "@interis/core";
+import { getInterisWrap } from "@/features/interis-wrap/api";
+import { interisWrapKeys } from "@/features/interis-wrap/hooks/useInterisWrap";
+import { buildStory } from "@/features/interis-wrap/story/build-story";
+import { StoryPlayer } from "@/features/interis-wrap/story/story-player";
+import { StorySlideRenderer } from "@/features/interis-wrap/story/story-slide-renderer";
+import { storyCardUrl } from "@/features/interis-wrap/story/story-share";
+import { recapPath } from "@/features/interis-wrap/interis-wrap-model";
+import { ShareModal } from "@/components/share/ShareModal";
+import { useWrapShareThemes } from "@/features/interis-wrap/hooks/useWrapShareThemes";
+import type { StoryActions, StorySlide } from "@/features/interis-wrap/story/story.types";
+import { parseInterisWrapYearParam } from "@interis/core";
 import { localizedRecapShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 import { tmdbImageUrl } from "@/lib/tmdb-image";
@@ -21,12 +24,12 @@ export const Route = createFileRoute("/recap/$username/$year")({
     slide: typeof search.slide === "string" ? search.slide : undefined,
   }),
   loader: async ({ context, params }) => {
-    const year = parseYearReviewYearParam(params.year);
+    const year = parseInterisWrapYearParam(params.year);
     if (year === null) return null;
     return context.queryClient
       .fetchQuery({
-        queryKey: yearReviewKeys.detail(params.username, year),
-        queryFn: ({ signal }) => getYearReview(params.username, year, { signal }),
+        queryKey: interisWrapKeys.detail(params.username, year),
+        queryFn: ({ signal }) => getInterisWrap(params.username, year, { signal }),
       })
       .catch(() => null);
   },
@@ -41,7 +44,7 @@ export const Route = createFileRoute("/recap/$username/$year")({
   },
   component: RecapStoryRoute,
   errorComponent: (props) => (
-    <RouteErrorBoundary {...props} titleKey="yearReview.routeError.recap" />
+    <RouteErrorBoundary {...props} titleKey="interisWrap.routeError.recap" />
   ),
 });
 
@@ -56,6 +59,10 @@ function RecapStoryRoute() {
   const isLoggedIn = Boolean(user);
   const reviewYear = review?.year ?? Number(year);
   const slides = useMemo(() => (review ? buildStory(review) : []), [review]);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const { imageThemes, defaultImageThemeId } = useWrapShareThemes(
+    review?.persona?.id ?? null,
+  );
 
   // The cover gives the story a quiet beat before Begin; use it to warm the
   // backdrops and posters the data cards need, so they do not pop in mid-show.
@@ -75,7 +82,12 @@ function RecapStoryRoute() {
   // Keep the deep link fresh without a router navigation on every card; a
   // pending slide navigation can otherwise land after Escape and bounce back.
   const handleSlideChange = useCallback((next: StorySlide) => {
+    // Skip history updates if a CTA has already navigated away from the story.
+    if (!window.location.pathname.startsWith("/recap/")) return;
     const url = new URL(window.location.href);
+    // Keep a plain /recap/:user/:year link clean on first paint; only mark
+    // the card once the viewer has moved off the cover.
+    if (next.id === "cover" && !url.searchParams.has("slide")) return;
     url.searchParams.set("slide", next.id);
     window.history.replaceState(window.history.state, "", url);
   }, []);
@@ -84,17 +96,9 @@ function RecapStoryRoute() {
     void navigate({ to: "/profile/$username/stats", params: { username } });
   }, [navigate, username]);
 
-  const handleShare = useCallback(async () => {
-    if (!review) return;
-    await shareStoryCard({
-      username: review.user.username,
-      year: review.year,
-      title: t("yearReview.recapStoryTitle", {
-        name: review.user.displayName,
-        year: review.year,
-      }),
-    });
-  }, [review, t]);
+  const handleShare = useCallback(() => {
+    setIsShareOpen(true);
+  }, []);
 
   const renderSlide = useCallback(
     (next: StorySlide, actions: StoryActions) => (
@@ -114,19 +118,44 @@ function RecapStoryRoute() {
 
   if (!review) {
     return (
-      <p className="body-s text-muted-foreground">{t("yearReview.page.unavailable")}</p>
+      <p className="body-s text-muted-foreground">{t("interisWrap.page.unavailable")}</p>
     );
   }
 
+  const shareUrl =
+    typeof window === "undefined"
+      ? ""
+      : new URL(recapPath(review.user.username, review.year), window.location.origin).toString();
+  const shareTitle = t("interisWrap.recapStoryTitle", {
+    name: review.user.displayName,
+    year: review.year,
+  });
+
   return (
-    <StoryPlayer
-      slides={slides}
-      year={review.year}
-      initialSlideId={slide}
-      onSlideChange={handleSlideChange}
-      onShare={() => void handleShare()}
-      onExit={handleExit}
-      renderSlide={renderSlide}
-    />
+    <>
+      <StoryPlayer
+        slides={slides}
+        year={review.year}
+        personaId={review.persona?.id ?? null}
+        initialSlideId={slide}
+        onSlideChange={handleSlideChange}
+        onShare={handleShare}
+        onExit={handleExit}
+        renderSlide={renderSlide}
+      />
+      <ShareModal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        url={shareUrl}
+        title={shareTitle}
+        text={t("interisWrapStory.share.text")}
+        imageFileName={`interis-${review.year}-wrap.jpg`}
+        imageThemes={imageThemes}
+        defaultImageThemeId={defaultImageThemeId}
+        imageUrlForTheme={(themeId) =>
+          storyCardUrl(review.user.username, review.year, themeId)
+        }
+      />
+    </>
   );
 }

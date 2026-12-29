@@ -194,7 +194,7 @@ describe("localized route head share text", () => {
         topGenres: [{ genre: "Drama" }],
       }),
     ).toEqual({
-      title: "Ana · 2025 incelemesi",
+      title: "Ana · 2025 Interis Wrap",
       description:
         "Interis'te 1 film, 2 dizi ve 30 saat. En çok izlenen tür: Drama.",
     });

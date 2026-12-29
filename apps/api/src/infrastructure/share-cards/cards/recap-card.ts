@@ -83,7 +83,7 @@ export const renderRecapCard = async (input: RecapCardInput): Promise<ShareCard>
   );
 
   const image = await renderShareImage(
-    cardFrame({ kind: copy.yearInReview, accent: CARD_COLORS.primary, body, locale }),
+    cardFrame({ kind: copy.interisWrap, accent: CARD_COLORS.primary, body, locale }),
   );
   return { image, complete: own.complete && posters.complete };
 };

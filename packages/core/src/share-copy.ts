@@ -137,7 +137,7 @@ export const recapShareTextForLocale = (
   const title =
     recapShareTitleKind(recap) === "partial"
       ? `${name} · ${recap.year} şimdiye kadar`
-      : `${name} · ${recap.year} incelemesi`;
+      : `${name} · ${recap.year} Interis Wrap`;
   const { isEmpty, counts, highlight } = recapShareParts(recap);
   if (isEmpty) {
     return {

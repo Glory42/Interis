@@ -14,7 +14,7 @@ describe("share card copy", () => {
     const copy = shareCardCopy("en");
     expect(copy.mediaKindSeries).toBe("TV");
     expect(copy.review).toBe("Review");
-    expect(copy.recapFullHeading(2025)).toBe("2025 in review");
+    expect(copy.recapFullHeading(2025)).toBe("2025 Interis Wrap");
     expect(copy.storyFullFooter).toBe("A YEAR IN THE DARK");
     expect(cardIntlLocale("en")).toBe("en-US");
     expect(formatCardNumber(1000, "en")).toBe("1,000");
@@ -30,8 +30,8 @@ describe("share card copy", () => {
     expect(copy.mediaKindSeries).toBe("Dizi");
     expect(copy.review).toBe("İnceleme");
     expect(copy.containsSpoilers).toBe("SPOILER İÇERİR");
-    expect(copy.yearInReview).toBe("Yıl incelemesi");
-    expect(copy.recapFullHeading(2025)).toBe("2025 incelemesi");
+    expect(copy.interisWrap).toBe("Interis Wrap");
+    expect(copy.recapFullHeading(2025)).toBe("2025 Interis Wrap");
     expect(copy.recapPartialHeading(2025)).toBe("2025 şimdiye kadar");
     expect(copy.storyThisYear).toBe("BU YIL SEN:");
     expect(copy.storyFilmOfYear).toBe("YILIN FİLMİ");

@@ -4,9 +4,9 @@
 
 **Prototype:** [`docs/design-review/recap-story.html`](../design-review/recap-story.html) — clickable, 13 cards, mock data.
 
-**What this is:** the presentation layer for a user's year in film and TV. It sits beside the existing Year in Review stats page; it does not replace it. The story is the trailer, the current page is the dossier.
+**What this is:** the presentation layer for a user's year in film and TV. It sits beside the existing Interis Wrap stats page; it does not replace it. The story is the trailer, the current page is the dossier.
 
-**Working names:** the feature is **Recap Story** in code; the UI says **Your 2025 Recap**. The campaign line is **"A Year in the Dark."**
+**Working names:** the feature is **Interis Wrap** in code (`features/interis-wrap`); the story remains the **Recap Story** (`recap` route / `Recap*` components). The campaign line is **"A Year in the Dark."**
 
 ---
 
@@ -65,13 +65,13 @@ Full-year deck: 13 cards. Conditional cards drop out when their data is missing.
 
 **03 · The five.** One hero poster for #1, then a 2×2 grid. The title and rating sit next to each poster. If the user has no ratings, the cards still work — rank by log count and recency, and omit the score. The list is not a carousel; it is one composed image.
 
-**04 · The one.** The emotional peak. Use the backdrop when available, with the poster in front. The rating is large. If the user wrote a review of that title, show one line of it in Instrument Serif; otherwise show the release year and director. Link to the title page.
+**04 · The one.** The emotional peak. Use the backdrop when available, with the poster in front. The rating is large. If the user wrote a review of that title, show one line of it in Instrument Serif; otherwise show the release year and director. Titles are display-only; media links are not clickable in the story, and clicking advances/backs the story.
 
 **05 · The series.** Three rows, each with a poster, title, rating and episode count. The footer line totals the series and episodes. Use the series accent (cyan) for the labels.
 
 **06 · The type.** The top genre is the visual: a huge word, set in the display face, with the share of the year underneath. The other two genres are small rows with percentages. Do not show a pie chart.
 
-**07 · The director.** The director's name is the hero. The count is the receipt. The poster strip shows up to 3 of their films from that year. If the director has a person page, link the name. If there is no repeat director, skip the card rather than celebrating a single film.
+**07 · The director.** The director's name is the hero. The count is the receipt. The poster strip shows up to 3 of their films from that year. The director name is display-only, not a link. If there is no repeat director, skip the card rather than celebrating a single film.
 
 **08 · The time machine.** The surprise. The median release year is the "viewing age"; the decade bars show the spread. The 1970s bar is highlighted in amber. If the median is contemporary, the line changes to "You keep up" and the spread still carries the card. Include the oldest title when available.
 
@@ -79,7 +79,7 @@ Full-year deck: 13 cards. Conditional cards drop out when their data is missing.
 
 **10 · The taste.** Two numbers side by side: the user's average and the community average. The line is "You're a soft touch" if they are above the room, "You have notes" if below. Show the count of 9+ ratings and the most rewatched title. Use the rocket scale only if it reads at a glance; otherwise a simple bar.
 
-**11 · The words.** A quote card. The most-liked review is the emotional proof that this is a person, not a list. Show the like count and the title. Below: reviews, lists, new followers. If the review contains spoilers, show "Contains spoilers — read it on Interis" and link out; never leak the excerpt.
+**11 · The words.** A quote card. The most-liked review is the emotional proof that this is a person, not a list. Show the like count and the title. Below: reviews, lists, new followers. If the review contains spoilers, show "Contains spoilers." without leaking the excerpt; the quote card has no outbound link.
 
 **12 · The verdict.** The shareable artifact. Persona name, tagline, one-paragraph description, four trait chips, poster wall, and the receipts line. It should look complete even if it is the only card someone sees. Put `@username` and the Interis mark in the footer.
 
@@ -127,7 +127,7 @@ The persona is the "Listening Personality" equivalent. It is **behavioural**, no
 
 ### Inputs
 
-From the year review:
+From the Interis Wrap:
 
 - `logs`, `films`, `series`, `filmLogs`, `seriesLogs`, `episodes`
 - `hoursWatched`, `rewatchLogs`, `mostRewatched.logCount`
@@ -225,7 +225,7 @@ The story is theme-aware. The screening room borrows the active theme's stage, t
 | `primary-fg` | `--primary-foreground` | Text on the CTA |
 | `grain` | `--grain` | Film grain strength |
 
-Scrims use `color-mix` against `--bg`, not a baked black. All themes stay dark, so the washes stay low and let the room carry the colour. Share cards are separate artifacts and keep their fixed 1080×1920 / 1200×630 Cinema palette.
+Scrims use `color-mix` against `--bg`, not a baked black. All themes stay dark, so the washes stay low and let the room carry the colour. Share cards are separate artifacts: the 1080×1920 story card defaults to the persona-coloured Wrap palette, supports the site theme palettes (`rose-pine`, `null-log`, `nitrate`, `this-is-cinema`, `red-room`), and the 1200×630 link-preview card keeps its Cinema palette.
 
 ### The room
 
@@ -248,15 +248,15 @@ The cover gives the story a free beat before `Begin`; the route preloads the spo
 | Mono | JetBrains Mono 500/700 | Kickers, receipts, stats, progress. Uppercase labels at 10–11px, tracking `0.12em`. |
 | Serif | Instrument Serif italic | Taglines, review quotes, the "oldest watch" line. 22–30px. |
 
-Scale (mobile 9:16): hero 64–112px, statement 32–44px, persona name 44–64px, body 14–16px, label 10–11px. Desktop stage is 430–460px wide; use `clamp()` and keep the same proportions.
+Scale: hero 64–112px, statement 32–44px, persona name 44–64px, body 14–16px, label 10–11px, scaling with viewport units and `clamp()` while keeping the same proportions.
 
 ### Layout
 
-- 9:16 stage, `max-width: 460px`, `max-height: 92vh`, centered on a black page. On phones, full viewport with `100dvh` and safe-area padding.
+- Full-viewport stage (`100dvh`) across phones, tablets and desktops; content uses wide two-column compositions on large screens and stacks on phones. Safe-area padding is respected.
 - 22–24px side padding, 24px top/bottom, plus the progress bar.
-- The top bar holds the progress segments and pause/close. The bottom bar holds the hint and the slide count.
+- The top rail holds the progress segments, brand, mute and close; the bottom transport bar holds back, play/pause or next, and keyboard hints.
 - Content is composed, not scattered: a kicker at the top, the visual in the middle, the statement and receipts at the bottom.
-- The stage has a thin `1px` hairline and a soft shadow; no rounded cards, no glassmorphism.
+- Slides use art-directed palettes mixed from the active theme tokens and textures (grain, poster walls, projector beams); there are no rounded cards or glassmorphism.
 
 ### Motifs
 
@@ -269,9 +269,9 @@ Scale (mobile 9:16): hero 64–112px, statement 32–44px, persona name 44–64p
 
 ### Responsive
 
-- **Phone:** full-screen stage; progress bars at the top; tap zones full width; footer hints hidden below 380px; safe areas respected.
-- **Tablet/desktop:** centered stage with a blurred poster backdrop, a side rail for card list/pause/share, and keyboard controls. The page around the stage is dark and quiet.
-- **Landscape phone:** the stage stays 9:16 and letterboxes; do not stretch it.
+- **Phone:** full-screen stage; progress bars at the top; full-width tap/swipe deck; transport controls fit the bottom safe area; footer hints hidden on narrow screens.
+- **Tablet/desktop:** full-viewport composition with wide two-column slide layouts, blurred backdrop, top progress/brand rail and bottom transport bar; pointer and keyboard controls.
+- **Landscape phone:** responsive container queries keep the composition usable at short heights; no fixed 9:16 letterbox.
 
 ---
 
@@ -303,16 +303,16 @@ Scale (mobile 9:16): hero 64–112px, statement 32–44px, persona name 44–64p
 
 - `Begin` fades the cover down and starts the first card.
 - Tapping a progress segment jumps; the active segment's fill restarts.
-- The share button copies/downloads with a short "Saved" state; never blocks the player.
+- The share button opens the global `ShareModal`; it never blocks the player or leaves the story.
 - The end card can replay or return to the full breakdown.
 
 ### Sound
 
-A quiet procedural pad, not a playlist. It starts on the first gesture (`Begin`, tap, key or progress jump) so the browser autoplay policy is satisfied.
+A celebratory procedural soundtrack, not a playlist. It starts on the first gesture (`Begin`, tap, key, progress jump or transport control) so the browser autoplay policy is satisfied.
 
-- **Chords:** seven acts share the deck. The cold open is C minor; the volume moves to F major; titles to D minor; the spotlight to G minor; genre/director/time/rhythm/taste/words to A minor; the persona to Ab major; end credits return to C major. Neighbouring cards stay on the same chord.
-- **Texture:** three low oscillators per chord (sine root, detuned triangles), a 760Hz low-pass and a 2.2s attack. Chord changes crossfade over 2.8s; the master sits at 0.055, well under the dialogue-free reading level.
-- **Controls:** a speaker button next to pause and close. `interis:recap-sound` stores the per-browser choice; sound defaults on. Muting fades the master in 350ms.
+- **Themes:** ten persona-specific themes (default + nine personas), each with its own tempo, root/scale, chord progression, melody, arpeggio and bass patterns, groove pattern (four-on-the-floor, tropical, retro, brush, march, bounce, cinema, soft, sparkle) and synth waveforms.
+- **Mix:** schedule-based Web Audio engine with pad, pluck, lead, bass and synthesized drums; theme/act changes blend smoothly; the master level stays well below the dialogue-free reading level.
+- **Controls:** mute and exit live in the top rail; back, play/pause or next, and replay live in the bottom transport bar. `interis:recap-sound` stores the per-browser choice; sound defaults on. Muting fades the master in 350ms.
 - **Lifecycle:** a hidden tab suspends the context; exit fades out, stops every oscillator and closes the context. Pause keeps the bed playing rather than cutting it.
 - **Fallback:** browsers without `AudioContext` silently render the story; the mute button remains harmless. No audio files, no network requests, no audio on the share card or stats page.
 
@@ -324,8 +324,10 @@ The existing recap card stays 1200×630 for link previews. The story adds vertic
 
 ### Persona card (primary)
 
+- Persona-less thin or empty years render the same story card with a localized fallback title, tagline and description and no persona traits.
+- The card palette defaults to the persona's Wrap palette and can switch to any site theme palette through the share modal.
 - The top film's backdrop is the full-bleed background, under a `--bg` scrim.
-- Top: `INTERIS` / `2025 RECAP` in mono, small.
+- Top: `INTERIS` / `2025 · INTERIS WRAP` in mono, small.
 - Profile row: avatar, display name, `@username`.
 - Kicker: `THIS YEAR, YOU WERE`.
 - Name: the persona, uppercase, ~108px on one line or two.
@@ -343,19 +345,21 @@ The existing recap card stays 1200×630 for link previews. The story adds vertic
 - **The five:** 5 posters with rank numbers and ratings.
 - **The time machine:** `1974` + decade bars + `43% before 1980`.
 
-Per-slide share for every card is a phase 2 extension. V1 shares the persona and one data card; the end card shares the whole recap link.
+V1 shares the persona card (from the persona slide, end card and stats page); per-slide sharing for every data card remains a phase 2 extension.
 
 ### Share UX
 
-- Mobile: `navigator.share({ files })` when supported, with the JPEG and a first-person text line.
-- Desktop: download the JPEG and copy the deep link.
-- Failure: fall back to copy link; show a toast.
-- The link opens the current slide (`?slide=persona`), not the cover.
+- Both desktop and mobile open the global `ShareModal`: WhatsApp, X, Telegram, Reddit, Facebook and Email destinations, copy link, download image, copy image and native share when the browser exposes it.
+- The preview is a carousel: previous and next card-theme previews peek on the left and right with arrow controls; clicking a side card, swiping or using arrow keys changes theme with a directional slide/fade animation (reduced motion falls back to a quick fade). The caption shows swatches, theme name and position.
+- Default theme is the viewer's active site theme (with Wrap as an alternate); `red-room` is listed only when unlocked. Changing theme updates the preview and all image actions.
+- Image endpoint: `/api/public/og/recap-story/:username/:year.jpg?theme=<id>`; the theme participates in the server cache key and uses the matching persona/site palette. Omitted `theme` keeps the persona Wrap palette.
+- Failure: image load errors show a fallback state and status message; copy/link failures report in the modal without blocking the story.
+- Shared links use the bare `/recap/:username/:year` URL and open on the cover; `?slide=` remains a local deep-link state only.
 
 ### Copy examples
 
-- Persona: "I was The Time Traveller in 2025. 43% of what I watched was made before 1980. See your year in review on Interis."
-- Volume: "214 hours in the dark in 2025. 47 films, 12 series, 1,204 episodes. See my year in review on Interis."
+- Persona: "I was The Time Traveller in 2025. 43% of what I watched was made before 1980. See your Interis Wrap on Interis."
+- Volume: "214 hours in the dark in 2025. 47 films, 12 series, 1,204 episodes. See my Interis Wrap on Interis."
 
 ---
 
@@ -370,7 +374,7 @@ Per-slide share for every card is a phase 2 extension. V1 shares the persona and
 - Auto-advance pauses on a hidden tab or manual pause — never on focus or hover. Reduced motion defaults to manual.
 - Text over posters/backdrops always has a scrim; target 4.5:1 for body text and 3:1 for large display text.
 - Images: meaningful posters get `alt="{title} ({year})"`; decorative wall images get `alt=""`.
-- The soundtrack starts on Begin, never on page load. The speaker button has an action label ("Mute the recap music" / "Unmute the recap music") and the choice persists.
+- The soundtrack starts on Begin, never on page load. The speaker button has an action label ("Mute the Interis Wrap music" / "Unmute the Interis Wrap music") and the choice persists.
 - The story must be fully usable with keyboard only and with a screen reader. Test at 320px, 390px, tablet, and desktop.
 
 ---
@@ -379,7 +383,7 @@ Per-slide share for every card is a phase 2 extension. V1 shares the persona and
 
 ### API additions (issue #252)
 
-Additive to `YearReview`:
+Additive to `InterisWrap`:
 
 ```ts
 topFilms: RankedTitle[];        // up to 5, rating/logCount/watchedDate
@@ -410,33 +414,34 @@ Everything else the story needs already exists in the endpoint.
 ### Frontend modules (issues #253–#257)
 
 ```
-features/year-review/story/
-  story.types.ts          # StorySlide discriminated union
-  build-story.ts          # buildStory(review) -> StorySlide[]
-  story-player.tsx        # index, auto-advance, tap/keyboard/swipe, progress
-  story-slide.tsx         # shell: background, scrim, kicker, content
-  slides/
-    cover-slide.tsx
-    volume-slide.tsx
-    ranked-titles-slide.tsx
-    spotlight-slide.tsx
-    series-slide.tsx
-    genre-slide.tsx
-    director-slide.tsx
-    time-machine-slide.tsx
-    rhythm-slide.tsx
-    taste-slide.tsx
-    words-slide.tsx
-    persona-slide.tsx
-    end-credits-slide.tsx
-  story-share.tsx
-  story-model.test.ts
+features/interis-wrap/
+  interis-wrap-model.ts
+  components/             # banner, stats entry card, share button
+  story/
+    story.types.ts        # StorySlide discriminated union
+    build-story.ts        # buildStory(review) -> StorySlide[]
+    story-player.tsx      # navigation, auto-advance, tap/keyboard/swipe, focus
+    story-controls.tsx    # top rail and bottom transport
+    story-progress.tsx
+    story-slide-frame.tsx
+    story-slide-renderer.tsx
+    *-slide.tsx           # cover, volume, ranked, spotlight, genre, director,
+                          # time machine, rhythm, taste, words, persona, end
+    story-share.ts
+    use-story-player.ts
+    use-story-audio.ts
+    story-audio-engine.ts
+    story-audio-themes.ts
+    story-audio-buffers.ts
+components/share/
+  ShareModal.tsx          # global social/image/native share dialog
+  ShareCardPreview.tsx    # theme carousel preview + caption
 ```
 
 - `buildStory` is pure; it decides the deck and the order. No React, no fetch.
 - The player owns navigation and timing; slides are presentational.
 - The route is `/recap/$username/$year`; the root layout hides the app chrome for `/recap/*`.
-- The existing `/profile/$username/year/$year` page stays and gets a "Play the recap" CTA.
+- The existing `/profile/$username/year/$year` page stays and gets a "Play Interis Wrap" CTA.
 - The story's end card links back to it as "Full breakdown".
 - Share cards live in `apps/api/src/infrastructure/share-cards/` with a 1080×1920 frame; the existing 1200×630 recap card is unchanged.
 
@@ -446,7 +451,7 @@ features/year-review/story/
 - Persona: each archetype, ties, threshold, missing data, thin year.
 - Player: auto-advance with fake timers, pause/resume, tap zones, keyboard, swipe, deep link, reduced motion.
 - API: integration tests for the new fields and the three depth variants.
-- Share: 1080×1920 render, cache key per slide, native share fallback.
+- Share: 1080×1920 render, per-theme cache key, theme carousel, download/copy/native share and social destinations.
 - E2E: banner → story → all cards → end card → full breakdown; guest view; share link.
 
 ---
@@ -476,7 +481,7 @@ features/year-review/story/
 ### Non-goals for this design
 
 - No global percentile, leaderboard, or friends' recap hub.
-- No generated video. Audio is the procedural pad described above, not a rendered asset.
+- No generated video. Audio is the procedural soundtrack described above, not a rendered asset.
 - No new animation library.
 - No changes to the existing year page's layout or the 1200×630 share card.
 
@@ -498,6 +503,13 @@ The shipped feature follows the deck and the design system above. Decisions that
 
 - `/recap/:username/:year` is a top-level immersive route; the existing `/profile/:username/year/:year` remains the full breakdown. See [ADR 0004](../adr/0004-recap-story-as-an-immersive-route.md).
 - The story has 13 card components, a five-card thin deck and a one-card quiet year. The development placeholder is gone.
-- The entry points are the home recap banner, the stats-page recap card and the year page's "Play the recap" button. `/recap/*` has its own Pages Function link preview.
-- The share action fetches the 1080×1920 card at `/api/public/og/recap-story/:username/:year.jpg`, uses the native file share when available, and falls back to a JPEG download plus the deep link. The 1200×630 recap card remains the link-preview image.
+- The entry points are the home recap banner, the stats-page recap card and the year page's "Play Interis Wrap" button. `/recap/*` has its own Pages Function link preview.
+- The share action opens the global `ShareModal` with the 1080×1920 card from `/api/public/og/recap-story/:username/:year.jpg` (optional `?theme=`), allowing link/social sharing, image download/copy and native share. The 1200×630 recap card remains the link-preview image.
 - Focus is kept inside the story, mobile controls are 44px, the progress segments have a 19px hit area, and the existing live region, labels, keyboard controls and reduced-motion handling remain.
+
+### Redesign (2026-12-29)
+
+- The story player is full-viewport and responsive across desktop, tablet, phone and landscape; slides are display-only and media titles no longer link out.
+- The story soundtrack is persona-specific (ten procedural Web Audio themes) and starts on first gesture; `interis:recap-sound` persists the mute choice.
+- Sharing moved to a global theme-aware `ShareModal` with social destinations, copy link, download/copy image and native share. The story card theme carousel shows peeking neighbour cards, supports click/swipe/keyboard switching and animates directional transitions.
+- `/api/public/og/recap-story/:username/:year.jpg` accepts `?theme=` (wrap or an unlocked site theme) and caches renders per theme; the 1200×630 link-preview card is unchanged.

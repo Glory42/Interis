@@ -63,7 +63,7 @@ describe("share meta", () => {
       topGenres: [{ genre: "Drama" }],
     };
     expect(recapShareText(recap)).toEqual({
-      title: "Ana's 2025 in review",
+      title: "Ana's 2025 Interis Wrap",
       description: "1 film, 2 series and 30 hours on Interis. Top genre: Drama.",
     });
     expect(recapShareText({ ...recap, isPartialYear: true, depth: "empty" })).toEqual({

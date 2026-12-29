@@ -188,7 +188,7 @@ describe("localized share meta formatting", () => {
 
     const recap = localizedRecap();
     expect(recapShareTextForLocale(recap, "tr")).toEqual({
-      title: "Ana · 2025 incelemesi",
+      title: "Ana · 2025 Interis Wrap",
       description: "Interis'te 1 film, 2 dizi ve 30 saat. En çok izlenen tür: Drama.",
     });
     expect(
@@ -214,7 +214,7 @@ describe("localized share meta formatting", () => {
         "tr",
       ),
     ).toEqual({
-      title: "Ana · 2025 incelemesi",
+      title: "Ana · 2025 Interis Wrap",
       description: "Interis'te 3 film. En çok izlenen yönetmen: Ada Lens.",
     });
     expect(recapCardStatsForLocale(recap, "tr")).toEqual([

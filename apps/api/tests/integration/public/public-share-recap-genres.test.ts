@@ -21,7 +21,7 @@ const CATALOGS = {
   },
 } as const;
 
-describe("Year in Review Turkish genre localization", () => {
+describe("Interis Wrap Turkish genre localization", () => {
   let testServer: RunningTestServer | null = null;
   const baseUrl = () => {
     if (!testServer) throw new Error("Test server is not running");
@@ -83,7 +83,7 @@ describe("Year in Review Turkish genre localization", () => {
     expect(trMeta.status).toBe(200);
     expect(await trMeta.json()).toMatchObject({
       kind: "recap",
-      title: `${username} · 2025 incelemesi`,
+      title: `${username} · 2025 Interis Wrap`,
       description:
         "Interis'te 1 film ve 20 saat. En çok izlenen tür: Bilim Kurgu.",
     });

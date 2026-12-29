@@ -13,7 +13,7 @@ import { profiles } from "../../../src/modules/users/users.entity";
 const [FILM] = WATCH_LOG_MEDIA as [(typeof WATCH_LOG_MEDIA)[0]];
 const THIS_YEAR = new Date().getUTCFullYear();
 
-describe("Year in Review link preview (/api/public/meta/recap, /api/public/og/recap)", () => {
+describe("Interis Wrap link preview (/api/public/meta/recap, /api/public/og/recap)", () => {
   let testServer: RunningTestServer | null = null;
   const baseUrl = () => {
     if (!testServer) throw new Error("Test server is not running");
@@ -53,7 +53,7 @@ describe("Year in Review link preview (/api/public/meta/recap, /api/public/og/re
     expect(body).toMatchObject({
       kind: "recap",
       ogType: "website",
-      title: `${username}'s 2025 in review`,
+      title: `${username}'s 2025 Interis Wrap`,
       description: "1 film and 4 hours on Interis. Top director: Ada Lens.",
       path: `/recap/${username}/2025`,
     });
@@ -69,7 +69,7 @@ describe("Year in Review link preview (/api/public/meta/recap, /api/public/og/re
     const tr = await getMeta(`/${username}/2025?locale=tr`);
     expect(tr.body).toMatchObject({
       kind: "recap",
-      title: `${username} · 2025 incelemesi`,
+      title: `${username} · 2025 Interis Wrap`,
       description: "Interis'te 1 film ve 4 saat. En çok izlenen yönetmen: Ada Lens.",
     });
     expect(tr.body?.image).toMatch(

@@ -10,7 +10,7 @@ import { QuickLogComposer } from "@/features/feed/components/QuickLogComposer";
 import { FeedRail } from "@/features/feed/components/FeedRail";
 import { FindPeopleSection } from "@/features/feed/components/FindPeopleSection";
 import { FeedGoalReached } from "@/features/feed/components/FeedGoalReached";
-import { RecapBanner } from "@/features/year-review/components/RecapBanner";
+import { RecapBanner } from "@/features/interis-wrap/components/RecapBanner";
 import { useGroupedFeed, useMyFeedSummary, useTrendingNow } from "@/features/feed/hooks/useFeed";
 import { useTrendingSeries } from "@/features/tv/hooks/useTv";
 import { UpNextStrip } from "@/features/tv/components/up-next/UpNextStrip";

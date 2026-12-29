@@ -168,6 +168,30 @@
   }
 }
 
+@keyframes share-card-next {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes share-card-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes film-strip-scroll {
   from {
     transform: translateX(0);
@@ -643,6 +667,14 @@
     animation: fade-up 280ms var(--ease-out) both;
   }
 
+  .animate-share-card-next {
+    animation: share-card-next 260ms var(--ease-out) both;
+  }
+
+  .animate-share-card-prev {
+    animation: share-card-prev 260ms var(--ease-out) both;
+  }
+
   .animate-poster-crossfade {
     animation: fade-only 1.6s var(--ease-out) both;
   }
@@ -824,9 +856,25 @@
   }
 }
 
+/* Film perforation strip across the top of the Interis Wrap entry card. */
+.recap-entry-perf {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  pointer-events: none;
+  opacity: 0.6;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 9px,
+    color-mix(in srgb, var(--fg) 22%, transparent) 9px 15px
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-route-enter,
-  .animate-fade-up {
+  .animate-fade-up,
+  .animate-share-card-next,
+  .animate-share-card-prev {
     animation-name: fade-only;
     animation-duration: 150ms;
     animation-timing-function: ease;

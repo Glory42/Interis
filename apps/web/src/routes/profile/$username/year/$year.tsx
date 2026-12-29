@@ -1,21 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { getYearReview } from "@/features/year-review/api";
-import { yearReviewKeys } from "@/features/year-review/hooks/useYearReview";
-import { YearReviewPage } from "@/features/year-review/pages/YearReviewPage";
-import { parseYearReviewYearParam } from "@interis/core";
+import { getInterisWrap } from "@/features/interis-wrap/api";
+import { interisWrapKeys } from "@/features/interis-wrap/hooks/useInterisWrap";
+import { InterisWrapPage } from "@/features/interis-wrap/pages/InterisWrapPage";
+import { parseInterisWrapYearParam } from "@interis/core";
 import { localizedRecapShareText } from "@/lib/localized-share-meta";
 import { shareCardUrl, shareHeadMeta } from "@/lib/share-meta";
 import { RouteErrorBoundary } from "@/lib/router/RouteErrorBoundary";
 
 export const Route = createFileRoute("/profile/$username/year/$year")({
   loader: async ({ context, params }) => {
-    const year = parseYearReviewYearParam(params.year);
+    const year = parseInterisWrapYearParam(params.year);
     if (year === null) return null;
     return context.queryClient
       .fetchQuery({
-        queryKey: yearReviewKeys.detail(params.username, year),
-        queryFn: ({ signal }) => getYearReview(params.username, year, { signal }),
+        queryKey: interisWrapKeys.detail(params.username, year),
+        queryFn: ({ signal }) => getInterisWrap(params.username, year, { signal }),
       })
       .catch(() => null);
   },
@@ -28,18 +28,18 @@ export const Route = createFileRoute("/profile/$username/year/$year")({
       }),
     };
   },
-  component: YearReviewRoute,
+  component: InterisWrapRoute,
   errorComponent: (props) => (
-    <RouteErrorBoundary {...props} titleKey="yearReview.routeError.yearReview" />
+    <RouteErrorBoundary {...props} titleKey="interisWrap.routeError.interisWrap" />
   ),
 });
 
-function YearReviewRoute() {
+function InterisWrapRoute() {
   const { t } = useTranslation();
   const params = Route.useParams();
-  const year = parseYearReviewYearParam(params.year);
+  const year = parseInterisWrapYearParam(params.year);
   if (year === null) {
-    return <p className="body-s text-muted-foreground">{t("yearReview.page.unavailable")}</p>;
+    return <p className="body-s text-muted-foreground">{t("interisWrap.page.unavailable")}</p>;
   }
-  return <YearReviewPage key={year} username={params.username} year={year} />;
+  return <InterisWrapPage key={year} username={params.username} year={year} />;
 }

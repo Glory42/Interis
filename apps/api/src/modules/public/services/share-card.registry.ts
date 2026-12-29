@@ -29,7 +29,7 @@ export type ShareCardDefinition = {
   hasLegacyPng: boolean;
   idFromParams: (params: Record<string, string>) => string;
   isValidId: (id: string) => boolean;
-  render: (id: string, locale: Locale) => Promise<ShareCardRender | null>;
+  render: (id: string, locale: Locale, theme?: string) => Promise<ShareCardRender | null>;
 };
 
 export const SHARE_CARD_CACHE_POLICY = {
@@ -167,7 +167,7 @@ export const SHARE_CARD_DEFINITIONS = {
     isValidId: validRecapId,
     render: async (id, locale) => {
       const [username, year] = splitRecapId(id);
-      const recap = await PublicShareReadService.getYearReview(username, year, locale);
+      const recap = await PublicShareReadService.getInterisWrap(username, year, locale);
       if (!recap) return null;
       const card = await renderRecapCard({
         ...recap.user,
@@ -187,16 +187,35 @@ export const SHARE_CARD_DEFINITIONS = {
     hasLegacyPng: false,
     idFromParams: idFromRecapParams,
     isValidId: validRecapId,
-    render: async (id, locale) => {
+    render: async (id, locale, theme) => {
       const [username, year] = splitRecapId(id);
-      const recap = await PublicShareReadService.getYearReview(username, year, locale);
-      if (!recap?.persona) return null;
-      const persona = localizedRecapPersona(recap, locale) ?? recap.persona;
+      const recap = await PublicShareReadService.getInterisWrap(username, year, locale);
+      if (!recap) return null;
+      const copy = shareCardCopy(locale);
+      const fallbackPersona =
+        recap.depth === "empty"
+          ? {
+              name: copy.storyQuietYearName,
+              tagline: copy.storyQuietYearTagline,
+              description: copy.storyQuietYearDescription,
+              traits: [],
+            }
+          : {
+              name: copy.storyShortFilmName,
+              tagline: copy.storyShortFilmTagline,
+              description: copy.storyShortFilmDescription,
+              traits: [],
+            };
+      const persona = recap.persona
+        ? (localizedRecapPersona(recap, locale) ?? recap.persona)
+        : fallbackPersona;
       const card = await renderRecapStoryCard({
         displayName: recap.user.displayName,
         username: recap.user.username,
         year: recap.year,
         isPartialYear: recap.isPartialYear,
+        personaId: recap.persona?.id,
+        cardTheme: theme,
         persona,
         totals: {
           films: recap.totals.films,

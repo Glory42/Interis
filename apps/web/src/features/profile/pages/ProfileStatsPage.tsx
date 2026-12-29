@@ -8,7 +8,7 @@ import { useIsOwnProfile, useUserProfile } from "@/features/profile/hooks/usePro
 import { useDetailedStats } from "@/features/profile/hooks/useProfileStats";
 import { StatsSkeleton } from "@/components/ui/PageSkeletons";
 import { WatchGoalCard } from "@/features/profile/components/goal/WatchGoalCard";
-import { RecapEntryCard } from "@/features/year-review/components/RecapEntryCard";
+import { RecapEntryCard } from "@/features/interis-wrap/components/RecapEntryCard";
 import { formatNumber, formatOneDecimal } from "@/lib/format-locale";
 
 type ProfileStatsPageProps = {

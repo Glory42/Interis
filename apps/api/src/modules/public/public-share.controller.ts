@@ -2,7 +2,11 @@ import type { Request, Response } from "express";
 import { sendNotFound } from "../../commons/http/validation-response.helper";
 import { logger } from "../../commons/utils/logger";
 import { getTrustedOriginsFromEnv } from "../../infrastructure/config/origins";
-import { SHARE_CARD_CONTENT_TYPE, SHARE_CARD_EXTENSION } from "../../infrastructure/share-cards";
+import {
+  SHARE_CARD_CONTENT_TYPE,
+  SHARE_CARD_EXTENSION,
+  isStoryCardThemeId,
+} from "../../infrastructure/share-cards";
 import {
   sharePersonRoleSchema,
   shareRecapParamsSchema,
@@ -109,8 +113,11 @@ export class PublicShareController {
       }
 
       const version = typeof req.query.v === "string" ? req.query.v.slice(0, 16) : undefined;
+      const rawTheme = typeof req.query.theme === "string" ? req.query.theme : undefined;
+      const theme =
+        kind === "recap-story" && rawTheme && isStoryCardThemeId(rawTheme) ? rawTheme : undefined;
       try {
-        const card = await PublicCardService.render(kind, id, version, req.locale);
+        const card = await PublicCardService.render(kind, id, version, req.locale, theme);
         if (!card) {
           res.setHeader("Cache-Control", NOT_FOUND_CACHE_CONTROL);
           sendNotFound(res, "Not found");
