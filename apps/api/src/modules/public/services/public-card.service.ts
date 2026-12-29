@@ -33,8 +33,9 @@ export class PublicCardService {
     id: string,
     requestedVersion?: string,
     locale: Locale = DEFAULT_LOCALE,
+    theme?: string,
   ): Promise<ShareCard | null> {
-    const key = `${kind}:${id}:${locale}`;
+    const key = `${kind}:${id}:${locale}:${theme ?? "default"}`;
     const hit = cache.get(key);
     if (hit && hit.expiresAt > Date.now() && (!requestedVersion || hit.version === requestedVersion)) {
       return hit.card;
@@ -43,7 +44,7 @@ export class PublicCardService {
 
     let pending = inFlight.get(key);
     if (!pending) {
-      const render = getShareCardDefinition(kind).render(id, locale);
+      const render = getShareCardDefinition(kind).render(id, locale, theme);
       pending = withTimeout(render, SHARE_CARD_CACHE_POLICY.renderTimeoutMs).finally(() => inFlight.delete(key));
       inFlight.set(key, pending);
     }

@@ -6,7 +6,7 @@ import peopleRouter from "../../modules/people/people.routes";
 import diaryRouter from "../../modules/diary/diary.routes";
 import usersRouter from "../../modules/users/users.routes";
 import watchGoalsRouter from "../../modules/watch-goals/watch-goals.routes";
-import yearReviewRouter from "../../modules/year-review/year-review.routes";
+import interisWrapRouter from "../../modules/interis-wrap/interis-wrap.routes";
 import reviewsRouter from "../../modules/reviews/reviews.routes";
 import socialRouter from "../../modules/social/social.routes";
 import interactionsRouter from "../../modules/interactions/interactions.routes";
@@ -39,7 +39,7 @@ export const registerRoutes = (app: Express): void => {
   app.use("/api/people", peopleRouter);
   app.use("/api/diary", diaryRouter);
   app.use("/api/users/me/goal", watchGoalsRouter);
-  app.use("/api/users", yearReviewRouter);
+  app.use("/api/users", interisWrapRouter);
   app.use("/api/users", usersRouter);
   app.use("/api/reviews", reviewsRouter);
   app.use("/api/social", socialRouter);

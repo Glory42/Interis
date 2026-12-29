@@ -273,7 +273,7 @@ export const recapShareText = (recap: RecapShareSummary): ShareText => {
   const title =
     recapShareTitleKind(recap) === "partial"
       ? `${name}'s ${recap.year} so far`
-      : `${name}'s ${recap.year} in review`;
+      : `${name}'s ${recap.year} Interis Wrap`;
   const { isEmpty, counts, highlight } = recapShareParts(recap);
   if (isEmpty) {
     return { title, description: `${name}'s year in film and TV on Interis.` };

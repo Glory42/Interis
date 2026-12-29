@@ -22,7 +22,7 @@ test("owner opens the recap from stats, advances the deck, and exits", async ({ 
 
     await test.step("open the story from the stats recap card", async () => {
       await page.goto(`/profile/${user.username}/stats`);
-      await page.getByRole("link", { name: /Your \d{4} recap/ }).click();
+      await page.getByRole("link", { name: /Your \d{4} Interis Wrap/ }).click();
       await expect(page).toHaveURL(new RegExp(`/recap/${user.username}/\\d{4}`));
       await expect(page.getByRole("heading", { name: "A short film" })).toBeVisible({
         timeout: 15_000,
@@ -35,8 +35,8 @@ test("owner opens the recap from stats, advances the deck, and exits", async ({ 
       await expect(page.getByRole("heading", { name: "The year in titles." })).toBeVisible({
         timeout: 12_000,
       });
-      await page.getByRole("button", { name: "Mute the recap music" }).click();
-      await expect(page.getByRole("button", { name: "Unmute the recap music" })).toBeVisible();
+      await page.getByRole("button", { name: "Mute the Interis Wrap music" }).click();
+      await expect(page.getByRole("button", { name: "Unmute the Interis Wrap music" })).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page).toHaveURL(new RegExp(`/profile/${user.username}/stats`));
     });

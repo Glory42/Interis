@@ -47,14 +47,58 @@ describe("Recap story card (/api/public/og/recap-story)", () => {
     const trBytes = Buffer.from(await tr.arrayBuffer());
     expect(trBytes.length).toBeGreaterThan(1000);
     expect(trBytes.equals(bytes)).toBe(false);
+
+    const themed = await apiRequest(
+      baseUrl(),
+      `/api/public/og/recap-story/${username}/2025.jpg?theme=null-log`,
+    );
+    expect(themed.status).toBe(200);
+    expect(themed.headers.get("content-type")).toBe("image/jpeg");
+    const themedBytes = Buffer.from(await themed.arrayBuffer());
+    expect(themedBytes.length).toBeGreaterThan(1000);
+    expect(themedBytes.equals(bytes)).toBe(false);
+
+    const wrap = await apiRequest(
+      baseUrl(),
+      `/api/public/og/recap-story/${username}/2025.jpg?theme=wrap`,
+    );
+    expect(wrap.status).toBe(200);
+    expect(wrap.headers.get("content-type")).toBe("image/jpeg");
+
+    const unknownTheme = await apiRequest(
+      baseUrl(),
+      `/api/public/og/recap-story/${username}/2025.jpg?theme=not-a-theme`,
+    );
+    expect(unknownTheme.status).toBe(200);
+    expect(unknownTheme.headers.get("content-type")).toBe("image/jpeg");
+    const unknownThemeBytes = Buffer.from(await unknownTheme.arrayBuffer());
+    expect(unknownThemeBytes.equals(bytes)).toBe(true);
   });
 
-  it("404s for a year without a persona and for unknown users", async () => {
+  it("renders a thin-year fallback persona card", async () => {
+    const { jar, username } = await signUpTestUser(baseUrl(), "storythin");
+    const film = await FILM.seed("Story Thin Film");
+    for (let day = 1; day <= 3; day += 1) {
+      await films.logId(jar, film.tmdbId, `2025-02-0${day}`);
+    }
+
+    const response = await apiRequest(baseUrl(), `/api/public/og/recap-story/${username}/2025.jpg`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/jpeg");
+    const bytes = Buffer.from(await response.arrayBuffer());
+    expect(bytes.length).toBeGreaterThan(1000);
+    expect([...bytes.slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+  });
+
+  it("renders a fallback card for a year without a persona and 404s for unknown users", async () => {
     const { username } = await signUpTestUser(baseUrl(), "storyempt");
 
     const empty = await apiRequest(baseUrl(), `/api/public/og/recap-story/${username}/2025.jpg`);
-    expect(empty.status).toBe(404);
-    expect(empty.headers.get("cache-control")).toBe("public, max-age=60, s-maxage=300");
+    expect(empty.status).toBe(200);
+    expect(empty.headers.get("content-type")).toBe("image/jpeg");
+    const bytes = Buffer.from(await empty.arrayBuffer());
+    expect(bytes.length).toBeGreaterThan(1000);
+    expect([...bytes.slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
 
     const missing = await apiRequest(
       baseUrl(),

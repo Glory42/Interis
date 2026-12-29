@@ -3,7 +3,7 @@ export * from "./copy-format";
 export * from "./share-copy";
 export * from "./persona-copy";
 export * from "./profile-socials";
-export * from "./year-review-rules";
+export * from "./interis-wrap-rules";
 export * from "./interaction-rules";
 export * from "./calendar-day";
 export * from "./feed-rules";

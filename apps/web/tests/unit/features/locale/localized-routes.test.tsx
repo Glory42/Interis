@@ -120,13 +120,13 @@ describe("localized route heads", () => {
 
     expect(
       metaTitle(RecapRoute, { params: { year: "2025" }, loaderData: RECAP }),
-    ).toBe("Ana · 2025 incelemesi — Interis");
+    ).toBe("Ana · 2025 Interis Wrap — Interis");
     expect(
       metaDescription(RecapRoute, { params: { year: "2025" }, loaderData: RECAP }),
     ).toBe("Interis'te 1 film, 2 dizi ve 30 saat. En çok izlenen tür: Drama.");
     expect(
       metaTitle(ProfileYearRoute, { params: { year: "2025" }, loaderData: RECAP }),
-    ).toBe("Ana · 2025 incelemesi — Interis");
+    ).toBe("Ana · 2025 Interis Wrap — Interis");
   });
 });
 
@@ -142,8 +142,8 @@ describe("localized route error boundaries", () => {
       { route: ActorRoute, tr: "Oyuncu profili kullanılamıyor", en: "Actor profile unavailable" },
       { route: DirectorRoute, tr: "Yönetmen profili kullanılamıyor", en: "Director profile unavailable" },
       { route: WelcomeRoute, tr: "Kurulum yüklenemedi", en: "Could not load onboarding" },
-      { route: RecapRoute, tr: "Özet kullanılamıyor", en: "Recap unavailable" },
-      { route: ProfileYearRoute, tr: "Yıl özeti kullanılamıyor", en: "Year in review unavailable" },
+      { route: RecapRoute, tr: "Interis Wrap hikâyesi kullanılamıyor", en: "Interis Wrap story unavailable" },
+      { route: ProfileYearRoute, tr: "Interis Wrap kullanılamıyor", en: "Interis Wrap unavailable" },
     ];
 
     for (const { route, tr, en } of routes) {

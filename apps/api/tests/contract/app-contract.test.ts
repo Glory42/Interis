@@ -24,7 +24,7 @@ import {
   unifiedSearchResultSchema,
   unreadCountSchema,
   upNextResponseSchema,
-  yearReviewSchema,
+  interisWrapSchema,
   type ErrorEnvelope,
 } from "@interis/contracts";
 import { apiRequest } from "../support/app/http-client";
@@ -205,12 +205,12 @@ describe("app API contract", () => {
     expect(upNextResponseSchema.safeParse(await response.json()).success).toBe(true);
   });
 
-  it("matches the Year in Review schema", async () => {
+  it("matches the Interis Wrap schema", async () => {
     const { username } = await signUpTestUser(baseUrl(), "ctrecap");
 
     const recap = await apiRequest(baseUrl(), `/api/users/${username}/year/2024`);
     expect(recap.status).toBe(200);
-    expect(yearReviewSchema.safeParse(await recap.json()).success).toBe(true);
+    expect(interisWrapSchema.safeParse(await recap.json()).success).toBe(true);
   });
 
   it("matches feed, interaction and notification schemas", async () => {

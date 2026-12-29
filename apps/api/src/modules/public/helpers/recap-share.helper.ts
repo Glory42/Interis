@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { recapCardStats, recapHighlight } from "@interis/core";
-import type { YearReview } from "../../year-review/types/year-review.types";
+import type { InterisWrap } from "../../interis-wrap/types/interis-wrap.types";
 
 type RecapSummary = Pick<
-  YearReview,
+  InterisWrap,
   "year" | "isPartialYear" | "depth" | "totals" | "topGenres" | "topDirectors" | "posterPaths"
 >;
 

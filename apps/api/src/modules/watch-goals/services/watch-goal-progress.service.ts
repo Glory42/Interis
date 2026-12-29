@@ -40,7 +40,7 @@ export class WatchGoalProgressService {
     };
   }
 
-  // One year's goal and how it ended (or stands), for Year in Review; null without one.
+  // One year's goal and how it ended (or stands), for Interis Wrap; null without one.
   static async getYearResult(userId: string, year: number) {
     const row = await WatchGoalsRepository.findGoalProgress(userId, year);
     if (!row) return null;

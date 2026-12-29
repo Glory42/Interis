@@ -44,9 +44,9 @@ export default defineConfig([
         {
           allowFiles: [
             'src/lib/api-client.ts',
+            'src/lib/share-image.ts',
             'src/features/data-transfer/api.ts',
             'src/features/uploads/api.ts',
-            'src/features/year-review/story/story-share.ts',
           ],
         },
       ],

@@ -58,6 +58,7 @@ Every public endpoint accepts an optional `locale` query parameter:
 ### Link previews, share cards and push copy
 
 - `/api/public/meta/*` and `/api/public/og/*.jpg` accept the same optional `?locale=tr` opt-in; missing, `en`, unsupported or malformed values keep the existing English copy and URLs byte-for-byte.
+- `/api/public/og/recap-story/:username/:year.jpg` also accepts an optional `?theme=` selecting the card palette: `wrap` (persona-coloured, the default when omitted) or a supported site theme id (`rose-pine`, `null-log`, `nitrate`, `this-is-cinema`, `red-room`). Unknown values fall back to the Wrap palette; each theme is cached separately. The in-app picker only lists `red-room` once it is unlocked.
 - Turkish link-preview metadata localizes the generated copy and media titles where a Turkish overlay exists, and its generated card `image` URL carries `locale=tr` (alongside any content `v=` version). Turkish share cards render localized text and Intl-formatted numbers/ratings.
 - Public caches and the server card cache key on the full URL/locale, so English and Turkish metadata/cards are cached separately and never mixed. `Accept-Language` remains ignored; user-authored content is never translated.
 - Browser push payloads use each recipient's stored `profile.locale` (`en` or `tr`, English fallback) for notification and moderation copy while keeping the same deep-link URLs and payload privacy.

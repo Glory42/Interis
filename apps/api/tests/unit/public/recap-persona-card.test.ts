@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import type { YearReview } from "@interis/contracts";
+import type { InterisWrap } from "@interis/contracts";
 import { localizedRecapPersona } from "../../../src/modules/public/helpers/recap-persona-card.helper";
 
-const recap = (overrides: Partial<YearReview> = {}): YearReview =>
+const recap = (overrides: Partial<InterisWrap> = {}): InterisWrap =>
   ({
     year: 2025,
     isPartialYear: false,
@@ -40,7 +40,7 @@ const recap = (overrides: Partial<YearReview> = {}): YearReview =>
       score: 0.9,
     },
     ...overrides,
-  }) as YearReview;
+  }) as InterisWrap;
 
 describe("localizedRecapPersona", () => {
   it("returns the API persona unchanged for English", () => {

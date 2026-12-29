@@ -90,13 +90,13 @@
       "purpose": "Keeps onboarding taste picks across page refreshes for the session"
     },
     {
-      "path": "apps/web/src/features/year-review/components/RecapBanner.tsx",
+      "path": "apps/web/src/features/interis-wrap/components/RecapBanner.tsx",
       "types": ["localStorage"],
       "keys": ["interis:recap-banner:<userId>:<year>"],
       "purpose": "Remembers dismissal of the yearly recap banner"
     },
     {
-      "path": "apps/web/src/features/year-review/story/use-story-audio.ts",
+      "path": "apps/web/src/features/interis-wrap/story/use-story-audio.ts",
       "types": ["localStorage"],
       "keys": ["interis:recap-sound"],
       "purpose": "Remembers whether recap story audio is muted"

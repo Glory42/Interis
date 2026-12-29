@@ -63,7 +63,7 @@ export class PublicMetaService {
     year: number,
     locale: Locale = DEFAULT_LOCALE,
   ): Promise<ShareMeta | null> {
-    const recap = await PublicShareReadService.getYearReview(username, year, locale);
+    const recap = await PublicShareReadService.getInterisWrap(username, year, locale);
     if (!recap) return null;
     return {
       kind: "recap",

@@ -17,7 +17,7 @@ Interis lets people keep a public film and TV journal:
 - Build ranked or unranked lists of films and series, and collaborate on lists.
 - Follow people and read a Following Feed of logs, reviews, lists, likes, follows and posts.
 - Track series episode-by-episode with an Up Next queue and airing-soon calendar.
-- Explore Film and TV archives, title details, people pages and a Year in Review recap.
+- Explore Film and TV archives, title details, people pages and an Interis Wrap recap.
 - Choose from multiple visual themes and manage profile, privacy and notification settings.
 
 ## Public API

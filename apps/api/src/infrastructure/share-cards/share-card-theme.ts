@@ -1,4 +1,5 @@
-// The default theme (Rose Pine) roles from apps/web/src/index.css; cards always use it.
+// Default Rose Pine roles for 1200×630 link-preview cards; the 1080×1920 story
+// card selects its palette from @interis/theme instead.
 export const CARD_COLORS = {
   bg: "#191724",
   surface: "#1f1d2e",

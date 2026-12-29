@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import { recapCardStats, recapHighlight, recapShareText } from "@interis/core";
 import { recapVersion } from "../../../src/modules/public/helpers/recap-share.helper";
-import type { YearReview } from "../../../src/modules/year-review/types/year-review.types";
+import type { InterisWrap } from "../../../src/modules/interis-wrap/types/interis-wrap.types";
 
-const recap = (overrides: Partial<YearReview> = {}) =>
+const recap = (overrides: Partial<InterisWrap> = {}) =>
   ({
     year: 2025,
     isPartialYear: false,
@@ -14,12 +14,12 @@ const recap = (overrides: Partial<YearReview> = {}) =>
     topDirectors: [],
     posterPaths: ["/a.jpg"],
     ...overrides,
-  }) as YearReview;
+  }) as InterisWrap;
 
 describe("recap card version and share text", () => {
   it("sums up a recap by its headline numbers and top director or genre", () => {
     expect(recapShareText(recap())).toEqual({
-      title: "Ana's 2025 in review",
+      title: "Ana's 2025 Interis Wrap",
       description: "1 film, 2 series and 30 hours on Interis. Top genre: Drama.",
     });
     expect(recapShareText(recap({ isPartialYear: true, depth: "empty" }))).toEqual({
@@ -31,7 +31,7 @@ describe("recap card version and share text", () => {
   it("prefers the top director and leaves out zero Series and hours", () => {
     const withDirector = recap({
       topDirectors: [{ director: "Ada Lens", count: 2, slug: null }],
-      totals: { films: 3, series: 0, hoursWatched: 0 } as YearReview["totals"],
+      totals: { films: 3, series: 0, hoursWatched: 0 } as InterisWrap["totals"],
     });
     expect(recapHighlight(withDirector)).toEqual({ label: "Top director", value: "Ada Lens" });
     expect(recapCardStats(withDirector)).toEqual([{ label: "Films", value: 3 }]);

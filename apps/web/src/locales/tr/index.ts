@@ -34,8 +34,8 @@ import { trTvDetail } from "./tvDetail";
 import { trTvUpNext } from "./tvUpNext";
 import { trUploads } from "./uploads";
 import { trWatchProviders } from "./watchProviders";
-import { trYearReview } from "./yearReview";
-import { trYearReviewStory } from "./yearReviewStory";
+import { trInterisWrap } from "./interisWrap";
+import { trInterisWrapStory } from "./interisWrapStory";
 
 export const tr = {
   common: trCommon,
@@ -59,8 +59,8 @@ export const tr = {
   people: trPeople,
   onboarding: trOnboarding,
   dataTransfer: trDataTransfer,
-  yearReview: trYearReview,
-  yearReviewStory: trYearReviewStory,
+  interisWrap: trInterisWrap,
+  interisWrapStory: trInterisWrapStory,
   shared: trShared,
   themes: trThemes,
   social: trSocial,

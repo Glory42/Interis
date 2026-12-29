@@ -20,7 +20,7 @@ export type ShareCardCopy = {
   profileJournal: string;
   favorites: string;
   profileStats: { filmLogs: string; tvLogs: string; reviews: string; followers: string };
-  yearInReview: string;
+  interisWrap: string;
   recapPartialHeading: (year: number) => string;
   recapFullHeading: (year: number) => string;
   recapEmpty: string;
@@ -37,6 +37,12 @@ export type ShareCardCopy = {
   storyHours: string;
   storyPartialFooter: (year: number) => string;
   storyFullFooter: string;
+  storyQuietYearName: string;
+  storyQuietYearTagline: string;
+  storyQuietYearDescription: string;
+  storyShortFilmName: string;
+  storyShortFilmTagline: string;
+  storyShortFilmDescription: string;
 };
 
 const CARD_COPY: Record<Locale, ShareCardCopy> = {
@@ -59,13 +65,13 @@ const CARD_COPY: Record<Locale, ShareCardCopy> = {
       reviews: "Reviews",
       followers: "Followers",
     },
-    yearInReview: "Year in review",
+    interisWrap: "Interis Wrap",
     recapPartialHeading: (year) => `${year} so far`,
-    recapFullHeading: (year) => `${year} in review`,
+    recapFullHeading: (year) => `${year} Interis Wrap`,
     recapEmpty: "Nothing logged yet — the reel is still loading.",
     creditFilm: (name) => `Directed by ${name}`,
     creditSeries: (name) => `Created by ${name}`,
-    storyRecapSuffix: "RECAP",
+    storyRecapSuffix: "INTERIS WRAP",
     storyThisYear: "THIS YEAR, YOU WERE",
     storyYearInFrames: "THE YEAR IN FRAMES",
     storyFilmOfYear: "FILM OF THE YEAR",
@@ -76,6 +82,12 @@ const CARD_COPY: Record<Locale, ShareCardCopy> = {
     storyHours: "HOURS",
     storyPartialFooter: (year) => `${year} SO FAR`,
     storyFullFooter: "A YEAR IN THE DARK",
+    storyQuietYearName: "A QUIET YEAR",
+    storyQuietYearTagline: "The screen is still dark.",
+    storyQuietYearDescription: "Nothing logged this year — the reel is ready when you are.",
+    storyShortFilmName: "A SHORT FILM",
+    storyShortFilmTagline: "A few frames from the year.",
+    storyShortFilmDescription: "Not every year is a full feature — these are the scenes that stayed.",
   },
   tr: {
     mediaKindFilm: "Film",
@@ -96,13 +108,13 @@ const CARD_COPY: Record<Locale, ShareCardCopy> = {
       reviews: "İncelemeler",
       followers: "Takipçiler",
     },
-    yearInReview: "Yıl incelemesi",
+    interisWrap: "Interis Wrap",
     recapPartialHeading: (year) => `${year} şimdiye kadar`,
-    recapFullHeading: (year) => `${year} incelemesi`,
+    recapFullHeading: (year) => `${year} Interis Wrap`,
     recapEmpty: "Henüz kayıt yok — makara hâlâ yükleniyor.",
     creditFilm: (name) => `Yönetmen: ${name}`,
     creditSeries: (name) => `Oluşturan: ${name}`,
-    storyRecapSuffix: "ÖZETİ",
+    storyRecapSuffix: "INTERIS WRAP",
     storyThisYear: "BU YIL SEN:",
     storyYearInFrames: "KARELERDEKİ YIL",
     storyFilmOfYear: "YILIN FİLMİ",
@@ -113,6 +125,12 @@ const CARD_COPY: Record<Locale, ShareCardCopy> = {
     storyHours: "SAAT",
     storyPartialFooter: (year) => `${year} ŞİMDİYE KADAR`,
     storyFullFooter: "KARANLIKTA BİR YIL",
+    storyQuietYearName: "SESSİZ BİR YIL",
+    storyQuietYearTagline: "Ekran hâlâ karanlık.",
+    storyQuietYearDescription: "Bu yıl hiçbir kayıt yok — ama makara senin için hazır.",
+    storyShortFilmName: "KISA BİR FİLM",
+    storyShortFilmTagline: "Yıldan birkaç kare.",
+    storyShortFilmDescription: "Her yıl uzun metraj değil — burada kalan sahneler var.",
   },
 };
 

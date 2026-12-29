@@ -32,8 +32,8 @@ import { enTvDetail } from "./tvDetail";
 import { enTvUpNext } from "./tvUpNext";
 import { enUploads } from "./uploads";
 import { enWatchProviders } from "./watchProviders";
-import { enYearReview } from "./yearReview";
-import { enYearReviewStory } from "./yearReviewStory";
+import { enInterisWrap } from "./interisWrap";
+import { enInterisWrapStory } from "./interisWrapStory";
 
 export const en = {
   common: enCommon,
@@ -57,8 +57,8 @@ export const en = {
   people: enPeople,
   onboarding: enOnboarding,
   dataTransfer: enDataTransfer,
-  yearReview: enYearReview,
-  yearReviewStory: enYearReviewStory,
+  interisWrap: enInterisWrap,
+  interisWrapStory: enInterisWrapStory,
   shared: enShared,
   themes: enThemes,
   social: enSocial,
