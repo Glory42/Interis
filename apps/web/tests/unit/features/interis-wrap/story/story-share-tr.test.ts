@@ -13,10 +13,10 @@ describe("storyCardUrl (Turkish)", () => {
 
   it("includes the active locale and optional card theme", () => {
     expect(storyCardUrl("glory42", 2025)).toMatch(
-      /\/api\/public\/og\/recap-story\/glory42\/2025\.jpg\?locale=tr$/,
+      /\/api\/public\/og\/recap-story\/glory42\/2025\.jpg\?locale=tr&rev=\d+$/,
     );
     expect(storyCardUrl("glory42", 2026, "null-log")).toMatch(
-      /\/api\/public\/og\/recap-story\/glory42\/2026\.jpg\?locale=tr&theme=null-log$/,
+      /\/api\/public\/og\/recap-story\/glory42\/2026\.jpg\?locale=tr&rev=\d+&theme=null-log$/,
     );
   });
 });

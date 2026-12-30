@@ -5,6 +5,7 @@ import { ShareModal } from "@/components/share/ShareModal";
 import { Button } from "@/components/ui/button";
 import { recapPath } from "@/features/interis-wrap/interis-wrap-model";
 import { storyCardUrl } from "@/features/interis-wrap/story/story-share";
+import { usePrefetchStoryCard } from "@/features/interis-wrap/hooks/usePrefetchStoryCard";
 import { useWrapShareThemes } from "@/features/interis-wrap/hooks/useWrapShareThemes";
 
 type RecapShareButtonProps = {
@@ -25,6 +26,7 @@ export const RecapShareButton = ({
   const [isOpen, setIsOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const { imageThemes, defaultImageThemeId } = useWrapShareThemes(personaId);
+  usePrefetchStoryCard(username, year, defaultImageThemeId);
 
   const openShare = () => {
     setShareUrl(new URL(recapPath(username, year), window.location.origin).toString());
