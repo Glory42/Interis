@@ -11,6 +11,7 @@ import { StorySlideRenderer } from "@/features/interis-wrap/story/story-slide-re
 import { storyCardUrl } from "@/features/interis-wrap/story/story-share";
 import { recapPath } from "@/features/interis-wrap/interis-wrap-model";
 import { ShareModal } from "@/components/share/ShareModal";
+import { usePrefetchStoryCard } from "@/features/interis-wrap/hooks/usePrefetchStoryCard";
 import { useWrapShareThemes } from "@/features/interis-wrap/hooks/useWrapShareThemes";
 import type { StoryActions, StorySlide } from "@/features/interis-wrap/story/story.types";
 import { parseInterisWrapYearParam } from "@interis/core";
@@ -62,6 +63,12 @@ function RecapStoryRoute() {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const { imageThemes, defaultImageThemeId } = useWrapShareThemes(
     review?.persona?.id ?? null,
+  );
+  usePrefetchStoryCard(
+    review?.user.username ?? username,
+    reviewYear,
+    defaultImageThemeId,
+    Boolean(review),
   );
 
   // The cover gives the story a quiet beat before Begin; use it to warm the

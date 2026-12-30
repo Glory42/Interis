@@ -36,7 +36,8 @@ export const SHARE_CARD_CACHE_POLICY = {
   ttlMs: 10 * 60 * 1000,
   // Cards are ~80–130 KB each as JPEG.
   maxEntries: 120,
-  renderTimeoutMs: 8_000,
+  // 1080×1920 story cards still take several seconds on Render's shared CPU.
+  renderTimeoutMs: 20_000,
 };
 
 const validSingleId = (id: string) => id.length > 0 && id.length <= 64;
@@ -224,7 +225,6 @@ export const SHARE_CARD_DEFINITIONS = {
           hours: recap.totals.hoursWatched,
         },
         avatarUrl: recap.user.avatarUrl,
-        backdropUrl: tmdbImageUrl(recap.topFilm?.backdropPath, "w1280"),
         topFilmTitle: recap.topFilm?.title ?? null,
         posterUrls: cardPosterUrls(recap.posterPaths),
         locale,

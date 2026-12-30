@@ -3,6 +3,7 @@ import { apiRequest } from "../../support/app/http-client";
 import { signUpTestUser } from "../../support/app/auth-flow";
 import { startTestServer, type RunningTestServer } from "../../support/app/test-server";
 import { WATCH_LOG_MEDIA, watchLogClient } from "../../support/factories/watch-log.factory";
+import { PublicCardService } from "../../../src/modules/public/services/public-card.service";
 
 const [FILM] = WATCH_LOG_MEDIA as [(typeof WATCH_LOG_MEDIA)[0]];
 
@@ -105,5 +106,25 @@ describe("Recap story card (/api/public/og/recap-story)", () => {
       "/api/public/og/recap-story/no-such-story-user/2025.jpg",
     );
     expect(missing.status).toBe(404);
+  });
+
+  it("returns an uncached cross-origin fallback when rendering fails", async () => {
+    const originalRender = PublicCardService.render;
+    PublicCardService.render = async () => {
+      throw new Error("render failed");
+    };
+    try {
+      const response = await apiRequest(
+        baseUrl(),
+        "/api/public/og/recap-story/fallback-card-user/2025.jpg",
+        { redirect: "manual" },
+      );
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toEndWith("/og-image.png");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(response.headers.get("cross-origin-resource-policy")).toBe("cross-origin");
+    } finally {
+      PublicCardService.render = originalRender;
+    }
   });
 });
