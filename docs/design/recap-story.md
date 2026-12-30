@@ -326,7 +326,7 @@ The existing recap card stays 1200×630 for link previews. The story adds vertic
 
 - Persona-less thin or empty years render the same story card with a localized fallback title, tagline and description and no persona traits.
 - The card palette defaults to the persona's Wrap palette and can switch to any site theme palette through the share modal.
-- The top film's backdrop is the full-bleed background, under a `--bg` scrim.
+- A solid palette field is the background (no full-bleed backdrop or gradient layers), keeping the 1080×1920 raster fast on Render's shared CPU; avatar, poster grid and type carry the visual detail.
 - Top: `INTERIS` / `2025 · INTERIS WRAP` in mono, small.
 - Profile row: avatar, display name, `@username`.
 - Kicker: `THIS YEAR, YOU WERE`.
