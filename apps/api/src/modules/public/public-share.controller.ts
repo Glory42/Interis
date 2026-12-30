@@ -129,7 +129,9 @@ export class PublicShareController {
         res.status(200).send(card.image);
       } catch (error) {
         logger.warn({ err: error, kind, id }, "share card render failed");
-        res.setHeader("Cache-Control", "public, max-age=60");
+        // Never let browsers/CDN pin a failed card to its .jpg URL for hours.
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
         res.redirect(302, `${getTrustedOriginsFromEnv()[0]}/og-image.png`);
       }
     };

@@ -29,7 +29,6 @@ export type RecapStoryCardInput = {
   };
   totals: { films: number; series: number; episodes: number; hours: number };
   avatarUrl: string | null;
-  backdropUrl?: string | null;
   topFilmTitle?: string | null;
   posterUrls: string[];
   locale?: Locale;
@@ -73,12 +72,11 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
   const palette = themePalette ?? wrapCardPaletteForPersona(input.personaId);
   const posterUrls = input.posterUrls.slice(0, 8);
   const [own, posters] = await Promise.all([
-    loadCardImages({ avatar: input.avatarUrl, backdrop: input.backdropUrl ?? null }),
+    loadCardImages({ avatar: input.avatarUrl }),
     loadCardImageList(posterUrls),
   ]);
   const line = rgba(palette.fg, 0.16);
   const lineStrong = rgba(palette.accent, 0.34);
-  const wallImages = Array.from({ length: 12 }, (_, index) => posters.images[index % Math.max(1, posters.images.length)] ?? null);
   const featuredPosters = posters.images.slice(0, 8);
 
   const avatar = own.images.avatar
@@ -157,6 +155,8 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
           text({ fontFamily: CARD_FONTS.mono, fontSize: 18, letterSpacing: 2, color: palette.muted }, `${copy.storyPosterPrefix} ${String(index + 1).padStart(2, "0")}`),
         );
 
+  // A solid palette field keeps the 1080×1920 raster cheap: full-bleed photos and
+  // CSS gradients become slow resvg patterns/layers on Render's CPU.
   const body = box(
     {
       width: STORY_CARD_WIDTH,
@@ -168,35 +168,6 @@ export const renderRecapStoryCard = async (input: RecapStoryCardInput): Promise<
       fontFamily: CARD_FONTS.body,
       overflow: "hidden",
     },
-    wallImages.some(Boolean)
-      ? box(
-          { position: "absolute", left: 0, top: 0, width: STORY_CARD_WIDTH, height: STORY_CARD_HEIGHT, flexDirection: "row", flexWrap: "wrap", opacity: 0.13 },
-          ...wallImages.map((src, _index) =>
-            box(
-              { width: 360, height: 480, backgroundColor: palette.bg },
-              src
-                ? h("img", { src, width: 360, height: 480, style: { width: 360, height: 480, objectFit: "cover" } })
-                : text({ color: palette.muted }, ""),
-            ),
-          ),
-        )
-      : null,
-    own.images.backdrop
-      ? h("img", {
-          src: own.images.backdrop,
-          width: STORY_CARD_WIDTH,
-          height: STORY_CARD_HEIGHT,
-          style: { position: "absolute", left: 0, top: 0, width: STORY_CARD_WIDTH, height: STORY_CARD_HEIGHT, objectFit: "cover", opacity: 0.22 },
-        })
-      : null,
-    box({
-      position: "absolute",
-      left: 0,
-      top: 0,
-      width: STORY_CARD_WIDTH,
-      height: STORY_CARD_HEIGHT,
-      backgroundImage: `linear-gradient(155deg, ${rgba(palette.accent, 0.2)} 0%, transparent 42%), linear-gradient(335deg, ${rgba(palette.accent2, 0.14)} 0%, transparent 46%), linear-gradient(180deg, rgba(0,0,0,0.15) 0%, ${rgba(palette.bg, 0.82)} 46%, ${palette.bg} 100%)`,
-    }),
     text(
       {
         position: "absolute",

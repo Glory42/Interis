@@ -3,6 +3,7 @@ import { apiRequest } from "../../support/app/http-client";
 import { signUpTestUser } from "../../support/app/auth-flow";
 import { startTestServer, type RunningTestServer } from "../../support/app/test-server";
 import { WATCH_LOG_MEDIA, watchLogClient } from "../../support/factories/watch-log.factory";
+import { SHARE_CARD_CACHE_POLICY } from "../../../src/modules/public/services/share-card.registry";
 
 const [FILM] = WATCH_LOG_MEDIA as [(typeof WATCH_LOG_MEDIA)[0]];
 
@@ -105,5 +106,23 @@ describe("Recap story card (/api/public/og/recap-story)", () => {
       "/api/public/og/recap-story/no-such-story-user/2025.jpg",
     );
     expect(missing.status).toBe(404);
+  });
+
+  it("returns an uncached cross-origin fallback when rendering times out", async () => {
+    const previousTimeout = SHARE_CARD_CACHE_POLICY.renderTimeoutMs;
+    SHARE_CARD_CACHE_POLICY.renderTimeoutMs = 0;
+    try {
+      const response = await apiRequest(
+        baseUrl(),
+        "/api/public/og/recap-story/timeout-card-user/2025.jpg",
+        { redirect: "manual" },
+      );
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toEndWith("/og-image.png");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(response.headers.get("cross-origin-resource-policy")).toBe("cross-origin");
+    } finally {
+      SHARE_CARD_CACHE_POLICY.renderTimeoutMs = previousTimeout;
+    }
   });
 });
